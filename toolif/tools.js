@@ -1,5 +1,7 @@
 /* The two tools shown on the site, as a ToolIF host reads them.
-   card: the tool's own card text, word for word. bbox, com and site: metres, origin on the mount face. */
+   card: the tool's own card text, word for word. bbox, com and site: metres, origin on the mount face.
+   shape: the key of the tool's point shape in shapes.js. view: starting yaw and pitch of the drawing.
+   flat: drawn lying along the screen, as the tool is held when it works. */
 window.XL_TOOLS = {
   iron: {
     label: { en: "Clothes iron", zh: "熨斗" },
@@ -14,7 +16,9 @@ window.XL_TOOLS = {
     },
     mass: 0.76,
     com: [0, 0, 0.09],
-    bbox: [[-0.051, -0.118, 0], [0.051, 0.118, 0.124]],
+    bbox: [[-0.05, -0.118, 0], [0.05, 0.118, 0.124]],
+    shape: "iron",
+    view: [-1.2, 0.2],
     site: { name: "sole", kind: "plane", at: [0, 0, 0.124], size: [0.1, 0.2], press: [2, 15], speed: 0.15, dwell: 3 },
     act: [{ name: "heat", kind: "switch", labels: ["off", "on"] }],
     obs: [
@@ -35,7 +39,10 @@ window.XL_TOOLS = {
     },
     mass: 0.62,
     com: [0, 0, 0.12],
-    bbox: [[-0.03, -0.025, 0], [0.03, 0.025, 0.44]],
+    bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.44]],
+    shape: "knife",
+    flat: true,
+    view: [-0.22, 0.26],
     site: { name: "blade", kind: "edge", at: [0, 0.012, 0.34], size: [0.2, 0.002], press: [1, 20], speed: 0.05, dwell: 5 },
     act: [{ name: "speed", kind: "level", unit: "%", min: 0, max: 100 }],
     obs: [

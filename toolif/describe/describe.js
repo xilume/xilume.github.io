@@ -106,6 +106,7 @@
     if (t.supply) out.push('supply: ' + t.supply);
     if (t.amp) out.push('max_current_a: ' + t.amp);
     if (t.bus) out.push('bus: ' + t.bus);
+    if (val('model_link')) out.push('3d_model: ' + val('model_link'));
     if (val('notes')) out.push('notes: ' + val('notes'));
     return out.join('\n');
   }

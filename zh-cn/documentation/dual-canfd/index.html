@@ -4,31 +4,32 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>双路 Mini PCIe CAN FD 安装指南 | 熙联迈</title>
   <meta name="description" content="熙联迈 双路 Mini PCIe CAN FD 的硬件连接、Windows 与 Linux 驱动安装及通道检查">
-  <link rel="icon" href="/favicon.svg?v=20261218-readout2" type="image/svg+xml"><link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261218-readout2" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261218-stage1" type="image/svg+xml"><link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261218-stage1" sizes="180x180">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261218-readout2"><link rel="stylesheet" href="/zh-cn.css?v=20261218-readout2">
-  <link rel="stylesheet" href="/documentation/docs-support.css?v=20260907-1"><script defer src="/site.js?v=20261218-readout2"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261218-stage1"><link rel="stylesheet" href="/zh-cn.css?v=20261218-stage1">
+  <link rel="stylesheet" href="/documentation/docs-support.css?v=20260907-1"><script defer src="/site.js?v=20261218-stage1"></script>
   <link rel="canonical" href="https://xilume.co/zh-cn/documentation/dual-canfd/"><meta name="robots" content="index, follow">
   <link rel="alternate" hreflang="en" href="https://xilume.co/documentation/dual-canfd/"><link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/documentation/dual-canfd/"><link rel="alternate" hreflang="x-default" href="https://xilume.co/documentation/dual-canfd/">
   <meta property="og:site_name" content="熙联迈"><meta property="og:type" content="website"><meta property="og:title" content="双路 Mini PCIe CAN FD 安装指南 | 熙联迈"><meta property="og:description" content="熙联迈 双路 Mini PCIe CAN FD 的硬件连接、Windows 与 Linux 驱动安装及通道检查"><meta property="og:url" content="https://xilume.co/zh-cn/documentation/dual-canfd/">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261218-readout2">
-  <link rel="stylesheet" href="/xl.css?v=20261218-readout2">
-  <link rel="stylesheet" href="/xl-legacy.css?v=20261218-readout2">
+  <link rel="stylesheet" href="/site-refinement.css?v=20261218-stage1">
+  <link rel="stylesheet" href="/xl.css?v=20261218-stage1">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261218-stage1">
 </head>
 <body class="docs-page">
   <a class="skip-link" href="#main-content">跳到正文</a>
 <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
-      <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a><a href="/zh-cn/products/" aria-current="true">CAN 与串口</a><a href="/zh-cn/about/">公司</a></nav>
+      <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="主导航，小屏"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a><a href="/zh-cn/products/" aria-current="true">CAN 与串口</a><a href="/zh-cn/about/">公司</a></nav>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
       <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/documentation/dual-canfd/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">联系集成</a></div>
     </div>
   </header>
+  <p class="site-bridge">调试工具，我们用它们调试 Basalt 机械臂工具底座 <a href="/zh-cn/products/basalt/">了解 Basalt</a></p>
 <main id="main-content"><section class="docs-hero"><div class="container"><p class="breadcrumbs"><a href="/zh-cn/">首页</a><span>/</span><a href="/zh-cn/documentation/">文档</a><span>/</span>双路 Mini PCIe CAN FD</p><p class="section-label">安装与使用</p><h1>双路 Mini PCIe CAN FD</h1><p class="docs-lead">连接硬件，安装驱动，确认通道并完成首次通信</p></div></section><div class="container docs-layout"><nav class="docs-toc" aria-label="本页目录"><strong>本页内容</strong><a href="#package">包装内含</a><a href="#support-package">随附资料与软件</a><a href="#connection">硬件连接</a><a href="#windows">Windows</a><a href="#linux">Linux</a><a href="#first-can">首次 CAN 通信</a><a href="#compatibility">接口与兼容性</a><a href="#checks">识别与通信检查</a><a href="#resources">相关下载</a></nav><article class="docs-article"><section class="docs-section" id="package"><h2>包装内含</h2><p>产品包装包含模块及以下安装与接线配件</p><div class="docs-table-wrap"><table class="docs-table"><thead><tr><th scope="col">项目</th><th scope="col">数量</th></tr></thead><tbody><tr><td>DualCANFD Mini PCIe 模块</td><td>1</td></tr><tr><td>全高扩展挡板</td><td>1</td></tr><tr><td>DB9 转接线（9 针 D-sub）</td><td>2</td></tr></tbody></table></div><p><a href="/zh-cn/products/mini-pcie-dual-can-fd/#included">连接示例 · 两条 DB9 转接线 →</a></p></section><section class="docs-section" id="support-package"><h2>随附资料与软件</h2><p>随附资料按以下目录整理，建议先阅读 README，再按用户手册完成硬件连接与驱动安装；需要二次开发时，可使用 SDK 集成到自己的应用中</p><div class="docs-table-wrap"><table class="docs-table"><thead><tr><th scope="col">目录 / 文件</th><th scope="col">资料内容</th></tr></thead><tbody><tr><td><code>01_用户手册</code></td><td>安装、接线与使用说明</td></tr><tr><td><code>02_SDK</code></td><td>用于二次开发与应用集成的软件开发工具包</td></tr><tr><td><code>03_驱动</code></td><td>Windows 与 Linux 驱动</td></tr><tr><td><code>README_开始这里.md</code></td><td>优先阅读，了解资料内容与安装顺序</td></tr></tbody></table></div><p>完整资料包含用户手册、SDK、驱动与 README，可联系熙联迈获取；驱动包与上位机软件也可通过下方入口下载</p><div class="docs-reference-links"><a href="/zh-cn/contact/?product=DualCANFD">联系获取完整资料包 →</a><a href="#resources">Windows + Linux 驱动 ↓</a></div></section><section class="docs-section" id="connection"><h2>硬件连接</h2><p>模块通过 Mini PCIe 外形接口内接主机，主机数据通道使用 USB</p><ol class="docs-steps"><li><strong>核对主机接口</strong><p>确认目标插槽引出了 USB 信号，并核对模块供电与机械安装条件；仅提供 PCIe 信号的插槽不能完成本模块的 USB 通信</p></li><li><strong>安装模块</strong><p>关闭主机电源后，将模块固定在匹配的插槽与安装位置，使用随附的两条 DB9 转接线分别引出两路 CAN 接口</p></li><li><strong>连接总线</strong><p>按模块与线束标识连接 CANH、CANL 和对应参考地；120 Ω 终端只配置在总线的两个物理末端</p></li></ol></section><section class="docs-section" id="windows"><h2>Windows</h2><ol class="docs-steps"><li><strong>先安装驱动</strong><p>下载下方对应驱动包并完整解压，在 Windows 文件夹运行 <code>Xilume_Dual_CANFD_Windows_Driver_V1.0.0.1.exe</code></p></li><li><strong>连接设备并检查识别</strong><p>安装后连接设备，在设备管理器的“端口”中确认两个标有 Xilume CAN/CAN FD 的 COM 端点，COM 编号由系统分配</p></li><li><strong>打开 CAN FD 软件</strong><p>在熙联迈 CAN FD 控制中心中选择对应的 CAN 通道，设置通信参数后连接；需要记录和分析时可使用 TraceBox Analyzer Pro 英文版</p></li></ol><p class="docs-note">CAN FD 的 COM 端点承载熙联迈 CAN 命令协议，使用 CAN FD 控制中心或按协议开发的应用完成收发</p></section><section class="docs-section" id="linux"><h2>Linux</h2><p>需要 DKMS、编译工具及与当前运行内核匹配的头文件，安装程序会为本机内核编译驱动</p><p>完整解压驱动包，在其中的 Linux 文件夹打开终端</p><pre><code>chmod +x install.sh uninstall.sh verify.sh
 sudo ./install.sh</code></pre><p>安装完成后重新连接设备，再运行检查</p><pre><code>./verify.sh</code></pre><p>以检查结果中显示的实际 CAN 接口名为准，系统不保证始终分配 can0 与 can1</p><details class="docs-details"><summary>安装时需要重启或无法找到内核头文件</summary><p>如安装程序因 Secure Boot 提示导入本机密钥，请按程序说明完成重启与登记，再运行安装程序；定制内核需要由系统供应方提供匹配头文件，可通过 <code>uname -r</code> 确认当前版本</p></details></section><section class="docs-section" id="first-can"><h2>首次 CAN 通信</h2><p>以下示例用于已正确接线的测试总线，假设检查结果显示目标接口为 <code>can0</code>；请替换为实际接口名，并将速率与对端保持一致</p><h3>经典 CAN · 500 kbit/s</h3><pre><code>sudo ip link set can0 down
 sudo ip link set can0 type can bitrate 500000
@@ -41,7 +42,7 @@ sudo ip link set can0 up</code></pre><p>更高数据速率需要同时满足收�
       <div class="footer-cols">
         <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机器人与工具之间的标准接口</p></div>
         <nav aria-label="工具底座"><h2>工具底座</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a></nav>
-        <nav aria-label="CAN 与串口"><h2>CAN 与串口</h2><a href="/zh-cn/products/">全部产品</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
+        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部工具</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
         <nav aria-label="支持"><h2>支持</h2><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/solutions/">解决方案</a></nav>
         <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">关于</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/documentation/dual-canfd/">English</a></nav>
       </div>

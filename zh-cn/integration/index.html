@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Basalt 对机械臂的要求：ISO 9409-1-50-4-M6 法兰、24 V 直流供电、CAN 或 RS-485 总线。发来机械臂信息即可开始集成">
   <title>集成 | 把 Basalt 装上你的机械臂 | 熙联迈 Xilume</title>
-  <link rel="icon" href="/favicon.svg?v=20261218-readout2" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261218-readout2" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261218-stage1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261218-stage1" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
   <meta name="theme-color" content="#010611">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261218-readout2">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261218-readout2">
+  <link rel="stylesheet" href="/xl.css?v=20261218-stage1">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261218-stage1">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/zh-cn/integration/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/integration/">
@@ -50,7 +50,7 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261218-readout2"></script>
+  <script defer src="/site.js?v=20261218-stage1"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="xl">
@@ -58,12 +58,12 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
-      <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/" aria-current="page">集成</a><a href="/zh-cn/products/">CAN 与串口</a><a href="/zh-cn/about/">公司</a></nav>
+      <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/" aria-current="page">集成</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="主导航，小屏"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/" aria-current="page">集成</a><a href="/zh-cn/products/">CAN 与串口</a><a href="/zh-cn/about/">公司</a></nav>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/" aria-current="page">集成</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
       <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/integration/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">联系集成</a></div>
     </div>
   </header>
@@ -82,8 +82,21 @@
           <div class="band__head"><h2 id="need-title" class="t-h2">机械臂需要提供</h2></div>
           <div>
             <table class="spec"><tbody><tr><th scope="row">法兰</th><td>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</td></tr><tr><th scope="row">供电</th><td>24 V 直流</td></tr><tr><th scope="row">总线</th><td>CAN 或 RS&#8209;485</td></tr></tbody></table>
-            <p class="note spec-note">Rev A 设计值，可能调整 <a href="/zh-cn/products/basalt/#spec">完整规格</a></p>
+            <p class="note spec-note"><a href="/zh-cn/products/basalt/#spec">完整规格</a></p>
           </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="wires-title">
+        <div class="wrap">
+          <div class="band__head"><h2 id="wires-title" class="t-h2">哪边接什么</h2></div>
+          <ol class="chain">
+            <li><h3 class="t-h3">你的机械臂</h3><p>法兰 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
+            <li class="chain__wire"><b>24 V + CAN 或 RS&#8209;485</b><span>走法兰内部，或接侧面接口</span></li>
+            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>装在手腕上，Ø70 × 31.5 mm</p></li>
+            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>十个弹针触点，最大 3 A</span></li>
+            <li><h3 class="t-h3">任何 ToolIF 工具</h3><p>工具上装我们的模块</p></li>
+          </ol>
         </div>
       </section>
 
@@ -131,7 +144,7 @@
       <div class="footer-cols">
         <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机器人与工具之间的标准接口</p></div>
         <nav aria-label="工具底座"><h2>工具底座</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a></nav>
-        <nav aria-label="CAN 与串口"><h2>CAN 与串口</h2><a href="/zh-cn/products/">全部产品</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
+        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部工具</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
         <nav aria-label="支持"><h2>支持</h2><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/solutions/">解决方案</a></nav>
         <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">关于</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/integration/">English</a></nav>
       </div>

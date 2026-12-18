@@ -1,18 +1,19 @@
-/* What a robot reads from a tool, drawn: one canvas (mount face, bounds, centre of mass, working part)
-   and one panel built from the tool's controls and readings. Used on the home page, the ToolIF page
-   and the tool form. The two example tools come from tools.js. */
+/* What a robot reads from a tool, drawn: the tool's shape as coordinate points (or its box), the mount face,
+   centre of mass and working part, plus a panel built from the tool's controls and readings.
+   Used on the home page, the ToolIF page and the tool form. Tools come from tools.js, shapes from shapes.js. */
 (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var L = zh ? {
-    bounds: '外形范围', mass: '质量', com: '质心', site: '工作部位', limits: '使用限制', controls: '控制', readings: '读数',
-    plane: '平面', edge: '刃口', point: '点', press: '压力', speed: '速度', dwell: '单点停留', none: '无', base: '底座'
+    shape: '外形', points: '个点', bounds: '尺寸', mass: '质量', com: '质心', site: '工作部位', controls: '控制', readings: '读数',
+    plane: '平面', edge: '刃口', point: '点', press: '压力', speed: '速度', dwell: '单点停留', none: '无', box: '盒子'
   } : {
-    bounds: 'Bounds', mass: 'Mass', com: 'Centre of mass', site: 'Working part', limits: 'Limits', controls: 'Controls', readings: 'Readings',
-    plane: 'plane', edge: 'edge', point: 'point', press: 'Press', speed: 'Speed', dwell: 'In one place', none: 'None', base: 'Base'
+    shape: 'Shape', points: 'points', bounds: 'Size', mass: 'Mass', com: 'Centre of mass', site: 'Working part', controls: 'Controls', readings: 'Readings',
+    plane: 'plane', edge: 'edge', point: 'point', press: 'Press', speed: 'Speed', dwell: 'In one place', none: 'None', box: 'box'
   };
-  var C = { line: 'rgba(168,190,235,0.5)', back: 'rgba(168,190,235,0.18)', mist: '#9ba8be', dim: '#7f8ba3', fog: '#edf1f7', soft: '#78acff', gold: '#eab65a', deck: '#0b1730' };
+  var C = { line: 'rgba(168,190,235,0.5)', back: 'rgba(168,190,235,0.16)', mist: '#9ba8be', dim: '#7f8ba3', fog: '#edf1f7', soft: '#78acff', gold: '#eab65a', deck: '#0b1730' };
+  var RAMP = ['', 'rgba(96,128,204,0.55)', 'rgba(110,148,226,0.82)', '#8fb2f0', '#bdd3f8', '#f3f7ff'];
   var MONO = '"Martian Mono", ui-monospace, Menlo, Consolas, monospace';
 
   function human(name) {
@@ -20,19 +21,38 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   function mm(v) { return Math.round(v * 1000); }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* shapes arrive as base64: int16 positions in 0.1 mm, int8 normals and a working-part flag */
+  var cache = {};
+  function shapeOf(tool) {
+    var key = tool && tool.shape, src = key && window.XL_SHAPES && window.XL_SHAPES[key];
+    if (!src) return null;
+    if (cache[key]) return cache[key];
+    function bytes(b64) { var s = atob(b64), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+    var p = new Int16Array(bytes(src.p).buffer), m = new Int8Array(bytes(src.m).buffer);
+    return (cache[key] = { n: src.n, p: p, m: m, sx: new Float32Array(src.n), sy: new Float32Array(src.n), sz: new Float32Array(src.n) });
+  }
 
   /* ---------- canvas ---------- */
-  function Viewer(canvas) {
+  function Viewer(canvas, opt) {
+    opt = opt || {};
     this.c = canvas;
     this.g = canvas.getContext('2d');
+    this.labels = opt.labels !== false;      /* sizes, mass and names written on the drawing */
+    this.tags = opt.tags !== false;          /* coordinates beside single points */
     this.tool = null;
-    this.base = -0.62;      /* yaw the sway is centred on */
+    this.shape = null;
+    this.shown = 0;                          /* points revealed so far */
+    this.base = -0.62;
     this.yaw = this.base;
     this.pitch = 0.4;
     this.phase = 0;
-    this.act = 0;           /* 0..1, how hard the tool is working */
+    this.act = 0;
     this.t = 0;
     this.idle = 0;
+    this.hot = -1;                           /* point under the pointer */
+    this.tag = { i: -1, t: 0 };              /* point being called out on its own */
     this.seen = false;
     this.raf = 0;
     this.last = 0;
@@ -44,14 +64,26 @@
       self.step(dt);
       self.draw();
       if (self.onframe) self.onframe(dt);
-      if (self.seen && (!reduce || self.act > 0 || self.busy)) self.raf = requestAnimationFrame(self.frame);
+      if (self.seen && (!reduce || self.act > 0 || self.busy || self.revealing())) self.raf = requestAnimationFrame(self.frame);
     };
     this.bind();
   }
+  Viewer.prototype.revealing = function () { return !!(this.shape && this.shown < this.shape.n); };
   Viewer.prototype.kick = function () {
     if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.frame); }
   };
-  Viewer.prototype.set = function (tool) { this.tool = tool; this.act = 0; this.kick(); };
+  /* show a tool; reveal: its points arrive in order from the mount outward */
+  Viewer.prototype.set = function (tool, reveal) {
+    if (tool && tool !== this.tool && tool.view) { this.base = this.yaw = tool.view[0]; this.pitch = tool.view[1]; this.phase = 0; }
+    this.tool = tool;
+    this.shape = shapeOf(tool);
+    this.shown = this.shape ? (reveal && !reduce ? 0 : this.shape.n) : 0;
+    this.act = 0;
+    this.hot = -1;
+    this.tag = { i: -1, t: 0 };
+    this.kick();
+    if (!tool) this.draw();
+  };
   Viewer.prototype.bind = function () {
     var self = this, c = this.c, down = null;
     function size() {
@@ -73,18 +105,30 @@
     c.addEventListener('pointerdown', function (e) {
       down = { x: e.clientX, y: e.clientY, yaw: self.yaw, pitch: self.pitch };
       self.busy = true;
+      self.hot = -1;
       c.setPointerCapture(e.pointerId);
       c.classList.add('is-held');
       self.kick();
     });
     c.addEventListener('pointermove', function (e) {
-      if (!down) return;
-      self.yaw = down.yaw + (e.clientX - down.x) * 0.011;
-      self.pitch = Math.max(0.1, Math.min(0.95, down.pitch + (e.clientY - down.y) * 0.006));
-      self.base = self.yaw;
-      self.phase = 0;
-      self.idle = 0;
+      if (down) {
+        self.yaw = down.yaw + (e.clientX - down.x) * 0.011;
+        self.pitch = Math.max(-0.2, Math.min(1.1, down.pitch + (e.clientY - down.y) * 0.006));
+        self.base = self.yaw;
+        self.phase = 0;
+        self.idle = 0;
+        return;
+      }
+      /* the point nearest the pointer shows its coordinates */
+      var s = self.shape, r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = -1, bd = 196, i, dx, dy, dd;
+      if (s) for (i = 0; i < self.shown; i++) {
+        if (s.sz[i] > 0.12) continue;
+        dx = s.sx[i] - x; dy = s.sy[i] - y; dd = dx * dx + dy * dy;
+        if (dd < bd) { bd = dd; best = i; }
+      }
+      if (best !== self.hot) { self.hot = best; if (best >= 0) self.idle = -1.2; self.kick(); if (reduce) self.draw(); }
     });
+    c.addEventListener('pointerleave', function () { if (self.hot >= 0) { self.hot = -1; self.draw(); } });
     function up() { down = null; self.busy = false; c.classList.remove('is-held'); }
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
@@ -101,15 +145,28 @@
   };
   Viewer.prototype.step = function (dt) {
     this.t += dt;
-    if (reduce || this.busy) return;
-    this.idle += dt;
-    if (this.idle > 1.6) {
-      this.phase += dt * 0.42;
-      this.yaw = this.base + 0.5 * Math.sin(this.phase);
+    var s = this.shape;
+    if (s && this.shown < s.n) this.shown = Math.min(s.n, this.shown + Math.max(8, s.n * dt / 1.5));
+    if (reduce) return;
+    if (!this.busy) {
+      this.idle += dt;
+      if (this.idle > 1.6) {
+        this.phase += dt * 0.42;
+        this.yaw = this.base + 0.5 * Math.sin(this.phase);
+      }
+    }
+    /* every so often one point is called out with its coordinates */
+    if (s && this.tags && this.hot < 0 && !this.revealing()) {
+      this.tag.t -= dt;
+      if (this.tag.t <= -0.5) {
+        var k, i = 0;
+        for (k = 0; k < 24; k++) { i = (Math.random() * s.n) | 0; if (s.sz[i] < 0) break; }
+        this.tag = { i: i, t: 2.1 };
+      }
     }
   };
   Viewer.prototype.draw = function () {
-    var c = this.c, g = this.g, d = this.dpr || 1, W = c.width / d, H = c.height / d, tool = this.tool, self = this;
+    var c = this.c, g = this.g, d = this.dpr || 1, W = c.width / d, H = c.height / d, tool = this.tool, s3 = this.shape;
     g.setTransform(d, 0, 0, d, 0, 0);
     g.clearRect(0, 0, W, H);
     if (!tool || !W) return;
@@ -117,12 +174,18 @@
     var mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
     var dx = hi[0] - lo[0], dy = hi[1] - lo[1], dz = hi[2] - lo[2];
     var R = Math.max(0.5 * Math.sqrt(dx * dx + dy * dy + dz * dz), 0.05);
-    var s = Math.min(W, H) * 0.45 / R;
+    var flat = !!tool.flat;                   /* drawn lying along the screen, as a knife is held, instead of hanging */
+    var across = Math.sqrt(dx * dx + dy * dy);
+    var fit = flat ? Math.min(W * (this.labels ? 0.74 : 0.9) / (dz + 0.02), H * 0.6 / Math.max(dx, dy))
+      : this.labels ? Math.min(W, H) * (s3 ? 0.5 : 0.44) / R
+      : Math.min(W * 0.92 / across, H * 0.9 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.02));
+    var s = fit;
     var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    var ox = W / 2, oy = H / 2 + 4;
-    /* the tool hangs from the base: z runs down the screen, and the view looks up at the working part */
+    var ox = W / 2 + (flat ? s * 0.009 : 0), oy = H / 2 + (this.labels ? 4 : 0);
+    /* a hanging tool: z runs down the screen. a flat one: z runs across it and the working edge faces down */
     function P(p) {
-      var x = p[0] - mid[0], y = p[1] - mid[1], z = p[2] - mid[2];
+      var x = p[0] - mid[0], y = p[1] - mid[1], z = p[2] - mid[2], t;
+      if (flat) { t = x; x = z; z = y; y = t; }
       var x1 = x * cy - y * sy, y1 = x * sy + y * cy;
       return [ox + x1 * s, oy + (z * cp + y1 * sp) * s, y1 * cp - z * sp];
     }
@@ -140,19 +203,21 @@
     g.lineCap = 'round';
 
     /* the base: a disc above the mount face, with its contacts */
-    var rb = 0.035, zb = lo[2];
-    path(ring(rb, zb - 0.018), true); g.fillStyle = '#0a1429'; g.fill(); g.strokeStyle = C.back; g.lineWidth = 1; g.stroke();
-    var e1 = P([rb * Math.cos(-this.yaw), rb * Math.sin(-this.yaw), zb]), e2 = P([-rb * Math.cos(-this.yaw), -rb * Math.sin(-this.yaw), zb]);
-    var e3 = P([-rb * Math.cos(-this.yaw), -rb * Math.sin(-this.yaw), zb - 0.018]), e4 = P([rb * Math.cos(-this.yaw), rb * Math.sin(-this.yaw), zb - 0.018]);
-    g.beginPath(); g.moveTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.lineTo(e3[0], e3[1]); g.lineTo(e4[0], e4[1]); g.closePath(); g.fillStyle = '#0a1429'; g.fill();
-    path(ring(rb, zb), true); g.fillStyle = C.deck; g.fill(); g.strokeStyle = C.line; g.lineWidth = 1; g.stroke();
-    path(ring(rb * 0.62, zb), true); g.strokeStyle = C.back; g.stroke();
-    [[-0.006, -0.004], [0.006, -0.004], [-0.006, 0.004], [0.006, 0.004], [0, 0]].forEach(function (k) {
-      var q = P([k[0], k[1], zb]);
-      g.beginPath(); g.arc(q[0], q[1], 1.5, 0, 6.2832); g.fillStyle = C.gold; g.fill();
-    });
+    var rb = 0.035, zb = lo[2], bi;
+    for (bi = 6; bi >= 0; bi--) {
+      path(ring(rb, zb - 0.018 * bi / 6), true);
+      g.fillStyle = bi ? '#0a1429' : C.deck; g.fill();
+      if (bi === 6 || bi === 0) { g.strokeStyle = bi ? C.back : C.line; g.lineWidth = 1; g.stroke(); }
+    }
+    if (!s3) {
+      path(ring(rb * 0.62, zb), true); g.strokeStyle = C.back; g.stroke();
+      [[-0.006, -0.004], [0.006, -0.004], [-0.006, 0.004], [0.006, 0.004], [0, 0]].forEach(function (k) {
+        var q = P([k[0], k[1], zb]);
+        g.beginPath(); g.arc(q[0], q[1], 1.5, 0, 6.2832); g.fillStyle = C.gold; g.fill();
+      });
+    }
 
-    /* bounds: the far three edges are drawn faint and dashed */
+    /* the box around the tool: the whole shape when there are no points, a faint frame when there are */
     var corners = [], i, far = 0;
     for (i = 0; i < 8; i++) corners.push(P([i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]]));
     for (i = 1; i < 8; i++) { if (corners[i][2] > corners[far][2]) far = i; }
@@ -166,37 +231,85 @@
       }
     }
     g.lineWidth = 1;
-    g.setLineDash([3, 5]); g.strokeStyle = C.back; edges(true); g.setLineDash([]);
+    if (s3) {
+      if (this.labels) { g.setLineDash([2, 6]); g.strokeStyle = 'rgba(168,190,235,0.2)'; edges(true); edges(false); g.setLineDash([]); }
+    } else {
+      g.setLineDash([3, 5]); g.strokeStyle = C.back; edges(true); g.setLineDash([]);
+    }
 
-    /* working part */
     var site = tool.site, sp0 = null, hot = this.act, press = null;
-    if (site) {
-      var a = site.at, sx = (site.size && site.size[0] || 0.02) / 2, sy2 = (site.size && site.size[1] || 0.02) / 2;
-      var pulse = hot ? 0.82 + 0.18 * Math.sin(this.t * 3.2) : 0;
+    var pulse = hot ? 0.82 + 0.18 * Math.sin(this.t * 3.2) : 0;
+
+    /* the shape, point by point */
+    if (s3) {
+      var n = Math.floor(this.shown), p = s3.p, m = s3.m, k, x, y, z, x1, y1, nx, ny, nz, vx, vy, vz, lit, b, q, sz;
+      var bins = [[], [], [], [], [], []], siteBin = [], backBin = [];
+      var lx = -0.38, ly = -0.56, lz = -0.74;
+      for (k = 0; k < n; k++) {
+        x = p[k * 3] * 1e-4 - mid[0]; y = p[k * 3 + 1] * 1e-4 - mid[1]; z = p[k * 3 + 2] * 1e-4 - mid[2];
+        nx = m[k * 4] / 127; ny = m[k * 4 + 1] / 127; nz = m[k * 4 + 2] / 127;
+        if (flat) { q = x; x = z; z = y; y = q; q = nx; nx = nz; nz = ny; ny = q; }
+        x1 = x * cy - y * sy; y1 = x * sy + y * cy;
+        s3.sx[k] = ox + x1 * s; s3.sy[k] = oy + (z * cp + y1 * sp) * s;
+        vx = nx * cy - ny * sy; q = nx * sy + ny * cy;
+        vy = nz * cp + q * sp; vz = q * cp - nz * sp;
+        s3.sz[k] = vz;                          /* below zero: the point faces the viewer */
+        if (m[k * 4 + 3]) { siteBin.push(k); continue; }
+        if (vz > 0.1) { backBin.push(k); continue; }
+        lit = vx * lx + vy * ly + vz * lz;
+        b = 0.16 + 0.84 * (lit < 0 ? 0 : lit);
+        bins[Math.min(5, Math.floor(b * b * 5.4) + 1)].push(k);
+      }
+      g.fillStyle = 'rgba(112,142,210,0.17)';
+      for (i = 0; i < backBin.length; i++) { k = backBin[i]; g.fillRect(s3.sx[k] - 0.55, s3.sy[k] - 0.55, 1.1, 1.1); }
+      for (b = 1; b < 6; b++) {
+        g.fillStyle = RAMP[b]; sz = 1.2 + b * 0.16;
+        for (i = 0; i < bins[b].length; i++) { k = bins[b][i]; g.fillRect(s3.sx[k] - sz / 2, s3.sy[k] - sz / 2, sz, sz); }
+      }
+      /* working part: its points light up while the tool works */
       g.save();
-      if (hot) { g.shadowColor = 'rgba(234,182,90,' + (0.75 * hot * pulse).toFixed(3) + ')'; g.shadowBlur = 26; }
-      g.strokeStyle = hot ? C.gold : C.soft;
-      if (site.kind === 'plane') {
-        path([[a[0] - sx, a[1] - sy2, a[2]], [a[0] + sx, a[1] - sy2, a[2]], [a[0] + sx, a[1] + sy2, a[2]], [a[0] - sx, a[1] + sy2, a[2]]], true);
-        g.fillStyle = hot ? 'rgba(234,182,90,' + (0.16 + 0.26 * hot * pulse).toFixed(3) + ')' : 'rgba(120,172,255,0.15)';
-        g.fill(); g.lineWidth = 1.4; g.stroke();
-      } else if (site.kind === 'edge') {
-        var wob = hot ? 0.004 * Math.sin(this.t * (18 + 40 * hot)) : 0;
-        path([[a[0], a[1], a[2] - sx + wob], [a[0], a[1], a[2] + sx + wob]], false);
-        g.lineWidth = 2.6; g.stroke();
-      } else {
-        sp0 = P(a);
-        g.beginPath(); g.arc(sp0[0], sp0[1], 4, 0, 6.2832); g.fillStyle = hot ? C.gold : C.soft; g.fill();
+      if (hot) { g.shadowColor = 'rgba(234,182,90,' + (0.8 * hot * pulse).toFixed(3) + ')'; g.shadowBlur = 10; }
+      for (i = 0; i < siteBin.length; i++) {
+        k = siteBin[i];
+        g.fillStyle = hot ? (s3.sz[k] > 0.12 ? 'rgba(234,182,90,0.5)' : '#f6cf86') : (s3.sz[k] > 0.12 ? 'rgba(120,172,255,0.34)' : '#8fb9ff');
+        g.fillRect(s3.sx[k] - 0.85, s3.sy[k] - 0.85, 1.7, 1.7);
       }
       g.restore();
+      /* the newest points, while the shape is still arriving */
+      if (n < s3.n) {
+        g.fillStyle = '#ffffff';
+        for (k = Math.max(0, n - 40); k < n; k++) g.fillRect(s3.sx[k] - 1.1, s3.sy[k] - 1.1, 2.2, 2.2);
+      }
+    }
+
+    /* working part, when the tool is only a box */
+    if (site) {
+      var a = site.at, sx = (site.size && site.size[0] || 0.02) / 2, sy2 = (site.size && site.size[1] || 0.02) / 2;
       sp0 = P(a);
-      if (site.press) {
+      if (!s3) {
+        g.save();
+        if (hot) { g.shadowColor = 'rgba(234,182,90,' + (0.75 * hot * pulse).toFixed(3) + ')'; g.shadowBlur = 26; }
+        g.strokeStyle = hot ? C.gold : C.soft;
+        if (site.kind === 'plane') {
+          path([[a[0] - sx, a[1] - sy2, a[2]], [a[0] + sx, a[1] - sy2, a[2]], [a[0] + sx, a[1] + sy2, a[2]], [a[0] - sx, a[1] + sy2, a[2]]], true);
+          g.fillStyle = hot ? 'rgba(234,182,90,' + (0.16 + 0.26 * hot * pulse).toFixed(3) + ')' : 'rgba(120,172,255,0.15)';
+          g.fill(); g.lineWidth = 1.4; g.stroke();
+        } else if (site.kind === 'edge') {
+          path([[a[0], a[1], a[2] - sx], [a[0], a[1], a[2] + sx]], false);
+          g.lineWidth = 2.6; g.stroke();
+        } else {
+          g.beginPath(); g.arc(sp0[0], sp0[1], 4, 0, 6.2832); g.fillStyle = hot ? C.gold : C.soft; g.fill();
+        }
+        g.restore();
+      }
+      if (site.press && this.labels) {
         /* press direction: out of a face, across an edge */
-        var dir = site.kind === 'edge' ? [0, 1, 0] : [0, 0, 1], len = Math.max(0.03, R * 0.34);
+        var dir = site.kind === 'edge' ? [0, 1, 0] : [0, 0, 1], len = Math.max(0.03, R * 0.3);
+        var from = site.kind === 'edge' ? P([a[0], a[1] + 0.004, a[2]]) : sp0;
         var tip = P([a[0] + dir[0] * len, a[1] + dir[1] * len, a[2] + dir[2] * len]);
-        var ang = Math.atan2(tip[1] - sp0[1], tip[0] - sp0[0]);
+        var ang = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
         g.strokeStyle = hot ? C.gold : C.soft; g.fillStyle = g.strokeStyle; g.lineWidth = 1.3;
-        g.beginPath(); g.moveTo(sp0[0], sp0[1]); g.lineTo(tip[0], tip[1]); g.stroke();
+        g.beginPath(); g.moveTo(from[0], from[1]); g.lineTo(tip[0], tip[1]); g.stroke();
         g.beginPath(); g.moveTo(tip[0], tip[1]);
         g.lineTo(tip[0] - 9 * Math.cos(ang - 0.4), tip[1] - 9 * Math.sin(ang - 0.4));
         g.lineTo(tip[0] - 9 * Math.cos(ang + 0.4), tip[1] - 9 * Math.sin(ang + 0.4));
@@ -205,46 +318,83 @@
       }
     }
 
-    g.lineWidth = 1; g.strokeStyle = C.line; edges(false);
+    if (!s3) { g.lineWidth = 1; g.strokeStyle = C.line; edges(false); }
 
     /* centre of mass */
-    var cm = tool.com ? P(tool.com) : null;
+    var cm = tool.com && this.labels ? P(tool.com) : null;
     if (cm) {
+      g.lineWidth = 1;
       g.strokeStyle = 'rgba(234,182,90,0.5)';
       g.beginPath(); g.arc(cm[0], cm[1], 8.5, 0, 6.2832); g.stroke();
       g.beginPath(); g.moveTo(cm[0] - 13, cm[1]); g.lineTo(cm[0] + 13, cm[1]); g.moveTo(cm[0], cm[1] - 13); g.lineTo(cm[0], cm[1] + 13); g.stroke();
       g.beginPath(); g.arc(cm[0], cm[1], 3.2, 0, 6.2832); g.fillStyle = C.gold; g.fill();
     }
 
-    /* numbers: the three edges that meet at the nearest corner, mass, and the working part's name */
     g.font = '500 11px ' + MONO;
     g.textBaseline = 'middle';
-    function label(x, y, text, color, align) {
+    var taken = [];
+    function label(x, y, text, color, align, soft) {
+      var w = g.measureText(text).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, i, t;
+      if (x0 < 6) { x += 6 - x0; x0 = 6; }
+      if (x0 + w > W - 6) { x -= x0 + w - (W - 6); x0 = W - 6 - w; }
+      for (i = 0; i < taken.length; i++) {
+        t = taken[i];
+        if (x0 < t[0] + t[2] + 6 && x0 + w + 6 > t[0] && Math.abs(y - t[1]) < 15) { if (soft) return false; y = t[1] + (y < t[1] ? -15 : 15); }
+      }
+      taken.push([x0, y, w]);
       g.textAlign = align || 'center';
       g.lineWidth = 4; g.strokeStyle = '#010611'; g.strokeText(text, x, y);
       g.fillStyle = color; g.fillText(text, x, y);
+      return true;
     }
-    /* one size per axis, written beside the outermost edge that is not hidden */
-    [[1, dx], [2, dy], [4, dz]].forEach(function (k) {
-      if (!(k[1] > 0)) return;
-      var best = null, a2, b2, mx, my, dist, i2;
-      for (i2 = 0; i2 < 8; i2++) {
-        if (i2 & k[0]) continue;
-        if (i2 === far || (i2 | k[0]) === far) continue;
-        a2 = corners[i2]; b2 = corners[i2 | k[0]];
-        mx = (a2[0] + b2[0]) / 2; my = (a2[1] + b2[1]) / 2;
-        dist = (mx - ox) * (mx - ox) + (my - oy) * (my - oy);
-        if (!best || dist > best.d) best = { x: mx, y: my, d: dist };
+    if (this.labels) {
+      /* one size per axis, written beside the outermost edge that is not hidden */
+      [[1, dx], [2, dy], [4, dz]].forEach(function (k) {
+        if (!(k[1] > 0)) return;
+        var best = null, a2, b2, mx, my, dist, i2;
+        for (i2 = 0; i2 < 8; i2++) {
+          if (i2 & k[0]) continue;
+          if (i2 === far || (i2 | k[0]) === far) continue;
+          a2 = corners[i2]; b2 = corners[i2 | k[0]];
+          mx = (a2[0] + b2[0]) / 2; my = (a2[1] + b2[1]) / 2;
+          dist = (mx - ox) * (mx - ox) + (my - oy) * (my - oy);
+          if (!best || dist > best.d) best = { x: mx, y: my, d: dist };
+        }
+        if (!best) return;
+        var vx2 = best.x - ox, vy2 = best.y - oy, n2 = Math.sqrt(vx2 * vx2 + vy2 * vy2) || 1;
+        label(best.x + vx2 / n2 * 26, best.y + vy2 / n2 * 15, mm(k[1]) + ' mm', C.mist);
+      });
+      if (cm && tool.mass) label(cm[0] + 18, cm[1] - 15, tool.mass + ' kg', C.gold, 'left');
+      if (sp0 && site.name && !s3) label(sp0[0] - (site.kind === 'plane' ? 0 : 12), sp0[1] + (site.kind === 'plane' ? 18 : 0), site.name, hot ? C.gold : C.soft, site.kind === 'plane' ? 'center' : 'right');
+      if (press) label(press.x, press.y, press.text, hot ? C.gold : C.soft);
+      var tagb = null;
+      ring(rb, zb - 0.009).forEach(function (q0) { var q1 = P(q0); if (!tagb || q1[0] > tagb[0]) tagb = q1; });
+      if (flat) { tagb = P([0, -rb, zb - 0.009]); label(tagb[0], tagb[1] - 16, 'Basalt', C.dim, 'center', true); }
+      else label(tagb[0] + 12, tagb[1], 'Basalt', C.dim, 'left', true);
+    }
+
+    /* one point, with its coordinates: the one under the pointer, or one picked in turn */
+    if (s3 && this.tags) {
+      var ti = this.hot >= 0 ? this.hot : (this.tag.t > 0 ? this.tag.i : -1);
+      if (ti >= 0 && ti < Math.floor(this.shown)) {
+        var al = this.hot >= 0 ? 1 : Math.max(0, Math.min(1, this.tag.t / 0.35, (2.1 - this.tag.t) / 0.25));
+        var tx = s3.sx[ti], ty = s3.sy[ti], right = tx < W * 0.56, ex = tx + (right ? 26 : -26), ey = ty - 20;
+        var txt = 'x ' + (s3.p[ti * 3] / 10).toFixed(1) + '  y ' + (s3.p[ti * 3 + 1] / 10).toFixed(1) + '  z ' + (s3.p[ti * 3 + 2] / 10).toFixed(1) + ' mm';
+        g.globalAlpha = al;
+        g.strokeStyle = C.gold; g.lineWidth = 1;
+        g.beginPath(); g.arc(tx, ty, 4.5, 0, 6.2832); g.stroke();
+        g.fillStyle = '#fff'; g.fillRect(tx - 1.2, ty - 1.2, 2.4, 2.4);
+        if (this.labels) {
+          g.beginPath(); g.moveTo(tx + (right ? 3.4 : -3.4), ty - 3); g.lineTo(ex, ey); g.lineTo(ex + (right ? 8 : -8), ey); g.stroke();
+          label(ex + (right ? 12 : -12), ey, txt, C.fog, right ? 'left' : 'right');
+        } else {
+          /* a small drawing: the numbers stay in the corner, clear of the points */
+          g.beginPath(); g.moveTo(tx, ty - 5); g.lineTo(tx, 17); g.strokeStyle = 'rgba(234,182,90,0.45)'; g.stroke();
+          label(Math.max(8, Math.min(W - 8, tx)), 9, txt, C.fog, tx < W / 2 ? 'left' : 'right');
+        }
+        g.globalAlpha = 1;
       }
-      if (!best) return;
-      var vx = best.x - ox, vy = best.y - oy, n = Math.sqrt(vx * vx + vy * vy) || 1;
-      label(best.x + vx / n * 26, best.y + vy / n * 15, mm(k[1]) + ' mm', C.mist);
-    });
-    if (cm && tool.mass) label(cm[0] + 18, cm[1] - 15, tool.mass + ' kg', C.gold, 'left');
-    if (sp0 && site.name) label(sp0[0] - (site.kind === 'plane' ? 0 : 12), sp0[1] + (site.kind === 'plane' ? 18 : 0), site.name, hot ? C.gold : C.soft, site.kind === 'plane' ? 'center' : 'right');
-    if (press) label(press.x, press.y, press.text, hot ? C.gold : C.soft);
-    var tag = P([rb * Math.cos(-this.yaw), rb * Math.sin(-this.yaw), zb - 0.009]);
-    label(tag[0] + 12, tag[1], 'Basalt', C.dim, 'left');
+    }
   };
 
   /* ---------- panel: controls and readings built from the description ---------- */
@@ -331,9 +481,10 @@
     return { tick: tick, state: st };
   }
 
-  /* what was read, as a short list */
-  function readout(el, tool) {
-    var lo = tool.bbox[0], hi = tool.bbox[1], s = tool.site, rows = [];
+  /* what was read, as rows of [name, value] */
+  function facts(tool) {
+    var lo = tool.bbox[0], hi = tool.bbox[1], s = tool.site, sh = shapeOf(tool), rows = [];
+    rows.push([L.shape, sh ? num(sh.n) + ' ' + L.points : L.box]);
     rows.push([L.bounds, mm(hi[0] - lo[0]) + ' \u00d7 ' + mm(hi[1] - lo[1]) + ' \u00d7 ' + mm(hi[2] - lo[2]) + ' mm']);
     if (tool.mass) rows.push([L.mass, tool.mass + ' kg']);
     if (tool.com) rows.push([L.com, '(' + tool.com.map(mm).join(', ') + ') mm']);
@@ -343,10 +494,13 @@
       if (s.speed) rows.push([L.speed, '\u2264 ' + s.speed + ' m/s']);
       if (s.dwell) rows.push([L.dwell, '\u2264 ' + s.dwell + ' s']);
     }
-    el.innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+    return rows;
+  }
+  function readout(el, tool) {
+    el.innerHTML = facts(tool).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
   }
 
-  /* ---------- the block on the home and ToolIF pages ---------- */
+  /* ---------- the block on the ToolIF page ---------- */
   function mount(root) {
     var TOOLS = window.XL_TOOLS;
     var canvas = root.querySelector('canvas'), tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
@@ -354,28 +508,28 @@
     if (!TOOLS || !canvas || !pan) return;
     var view = new Viewer(canvas), live = null;
     view.onframe = function (dt) { if (live) view.act = live.tick(dt); };
-    function show(tab) {
+    function show(tab, reveal) {
       var tool = TOOLS[tab.getAttribute('data-tool')];
       if (!tool) return;
       tabs.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
       if (read) readout(read, tool);
       live = panel(pan, tool, { onchange: function () { view.kick(); } });
-      view.set(tool);
+      view.set(tool, reveal);
     }
     tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () { show(tab); });
+      tab.addEventListener('click', function () { show(tab, true); });
       tab.addEventListener('keydown', function (e) {
         var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (!d) return;
         var next = tabs[(i + d + tabs.length) % tabs.length];
         next.focus();
-        show(next);
+        show(next, true);
       });
     });
     root.classList.add('is-live');
-    if (tabs.length) show(tabs[0]);
+    if (tabs.length) show(tabs[0], true);
   }
 
-  window.XLLive = { Viewer: Viewer, panel: panel, readout: readout, human: human };
+  window.XLLive = { Viewer: Viewer, panel: panel, readout: readout, facts: facts, human: human, shapeOf: shapeOf };
   Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), mount);
 })();
