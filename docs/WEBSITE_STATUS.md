@@ -1,5 +1,18 @@
 # Xilume 官网维护状态
 
+## 2026-12-18 第二轮：首页舞台、点云外形、调试工具定位（正式上线已验证）
+
+- 用户看过当天上线的版本后提出第二轮要求，长期决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-18 第二轮”一节
+- 已修改：首页首屏改为可交互 3D 舞台（`stage/`、`vendor/three/`、`home.js`、`xl-pages.css`）；工具外形改用点云（`toolif/shapes.js`、`toolif/viewer.js`、`toolif/tools.js`、`scripts/sample-shapes.mjs`）；首页、Basalt、ToolIF、工具表格、集成、产品总览、公司页的中英文文案与版式（“哪边接什么”、Basalt 装在手腕上的图、ToolIF 1.0、工具表格新增选填的 3D 模型链接）；共享页头页脚（导航与页脚的“调试工具”，旧产品页页头下的一行说明，结算页除外）；Octant 与 Shop 中英文各一句引导语。型号参数、价格、Logo、Contact 表单未动
+- 工程：发布白名单加入 `stage`、`vendor`；CI 对 `_site` 中的 `.js` 与 `.mjs` 都做语法检查；共享资源版本升为 `20261218-stage1`
+- 本地测试：维护工具 10 项、语言导航 12 断言、联系 28 场景、Shop 26 检查、Stripe 离线 41 项通过；构建 314 文件 / 80 HTML / 63 可索引页 / 4669 引用；24 个产物脚本语法检查通过
+- 实际本地浏览器：78 个页面 × 1440×900 / 390×844 共 156 项，无脚本错误、失败请求或横向溢出。舞台按实时方式连续运行约 150 秒舞台时间：无人操作时自动轮流（熨斗、电动刀、再熨斗），工作途中点另一把工具、换工具途中点卸下、再点熨斗，均无脚本错误，舞台下方的工具卡步骤、控制量与读数和舞台一致。另查：没有 WebGL 时保留静态图且按钮仍显示工具卡与点云；系统“减少动态效果”时不自动演示、点按钮直接到位；中文首页；1024、1440、1920 桌面与 390 手机截图
+- 已合并：[PR #34](https://github.com/xilume/xilume.github.io/pull/34)，head `cc55576fe0f4be12a87fd25d10fe7d8e8026a983`，合并提交 `880aac4d2f9361260626772922425fdb690c8312`；[PR CI](https://github.com/xilume/xilume.github.io/actions/runs/50261904579) 与 [main CI](https://github.com/xilume/xilume.github.io/actions/runs/50262108392) 通过
+- 已部署：Cloudflare Pages 部署 `c0963611-6615-4cdf-ab6e-767c50d8ad6d` 于 `2026-12-18T09:03:13Z` 成功
+- 已线上验证（`xilume.co`，用户电脑上的内置浏览器）：20 个页面与 18 个脚本、样式、图片、sitemap 等资源共 38 项 HTTP 200 且 MIME 正确，`.mjs` 为 `application/javascript`；`/README.md`、`/AGENTS.md`、`/docs/WEBSITE_CONTEXT.md`、`/scripts/sync-site-chrome.py`、`/scripts/sample-shapes.mjs`、`/redesign/`、`/hero.js` 及一个不存在的路径共 8 项 404。首页舞台在该电脑的核显（WebGL2）上启动，自动演示装上熨斗后，下方显示工具卡、点云和读数；连续同步渲染 20 帧平均约 8.4 毫秒一帧。逐页核对：首页、Basalt、集成页不再出现“Rev A / May change”，Basalt 页有手腕图与“哪边接什么”，ToolIF 页有“Version 1.0”且无功能安全一行，工具表格含 3D 模型链接字段且仍发往 `https://formsubmit.co/contact@xilume.co`、验证码与自动回复开启，产品总览为“Debug tools”，Octant 页有说明行、价格仍为 US$199，首页与公司页四页的 robots 标记不变，公司页保留与加州大学无隶属关系的小字
+- 未验证：真实表单提交及 FormSubmit 对新字段的接收；Safari、Firefox 与真实手机；内置浏览器面板处于隐藏状态，浏览器限制了它的刷新频率，没有取得真实的连续帧率；线上逐页目视
+- 上线后的小修（随本记录一并提交）：页面被浏览器降频时，舞台不再把间隔很长的帧当成设备慢而降低画质
+
 ## 2026-12-18 官网改版：机器人通用工具底座为主（正式上线已验证）
 
 - 用户要求把官网主角改为机器人通用工具底座，旧的 CAN FD / 串口产品保留为第二条产品线，并于 2026-12-18 确认直接上线。长期决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-18 官网改版决定”。基线 main `01ec2ef`，分支 `redesign/readout` 与 `redesign/readout-followup`

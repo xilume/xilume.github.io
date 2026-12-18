@@ -121,7 +121,7 @@ class Stage {
       if (this.calm && (this.skip = (this.skip + 1) % 3)) return;
       const real = this.last ? (now - this.last) / 1000 : 0.016, dt = Math.min(0.12, real);
       this.last = now;
-      if (real < 1) this.pace(real);
+      if (real < 0.25) this.pace(real);          /* longer gaps mean the page was held back, not that drawing is slow */
       this.step(dt);
       this.render();
     };
