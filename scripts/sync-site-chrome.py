@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20261218-readout2'
+VERSION = '20261218-stage1'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [
@@ -18,10 +18,10 @@ NAVIGATION = [
     ('toolif', 'ToolIF', 'ToolIF'),
     ('toolif/describe', '接入工具', 'Add a tool'),
     ('integration', '集成', 'Integration'),
-    ('products', 'CAN 与串口', 'CAN &amp; serial'),
+    ('products', '调试工具', 'Debug tools'),
     ('about', '公司', 'Company'),
 ]
-# Older sections that belong to the CAN and serial line.
+# Older sections that belong to the debug tools line (CAN FD and serial hardware).
 HARDWARE_SECTIONS = ('shop', 'solutions', 'downloads', 'documentation', 'applications', 'chip-selector')
 
 
@@ -80,6 +80,18 @@ def header(zh, path):
   </header>'''
 
 
+def bridge(zh, path):
+    """One line under the header of the debug tools pages: whose bench these come from."""
+    p = '/zh-cn' if zh else ''
+    local = path[len(p):].strip('/')
+    first = local.split('/')[0]
+    if local.startswith('shop/checkout') or not (first in HARDWARE_SECTIONS or (first == 'products' and local not in ('products', 'products/basalt'))):
+        return ''
+    if zh:
+        return f'<p class="site-bridge">调试工具，我们用它们调试 Basalt 机械臂工具底座 <a href="{p}/products/basalt/">了解 Basalt</a></p>'
+    return f'<p class="site-bridge">Debug tools. We use them to bring up Basalt, our tool base for robot arms. <a href="{p}/products/basalt/">See Basalt</a></p>'
+
+
 def footer(zh, path):
     p = '/zh-cn' if zh else ''
     name = '熙联迈' if zh else 'Xilume'
@@ -91,8 +103,8 @@ def footer(zh, path):
     tool_base = column('工具底座' if zh else 'Tool base', '工具底座' if zh else 'Tool base', [
         ('products/basalt', 'Basalt'), ('toolif', 'ToolIF'),
         ('toolif/describe', '接入工具' if zh else 'Add a tool'), ('integration', '集成' if zh else 'Integration')])
-    hardware = column('CAN 与串口' if zh else 'CAN and serial', 'CAN 与串口' if zh else 'CAN &amp; serial', [
-        ('products', '全部产品' if zh else 'All products'), ('products/8hub', 'Octant'),
+    hardware = column('调试工具' if zh else 'Debug tools', '调试工具' if zh else 'Debug tools', [
+        ('products', '全部工具' if zh else 'All tools'), ('products/8hub', 'Octant'),
         ('products/interface-ics', '接口芯片' if zh else 'Interface ICs'), ('shop', '商店' if zh else 'Shop')])
     support = column('支持' if zh else 'Support', '支持' if zh else 'Support', [
         ('downloads', '软件与驱动' if zh else 'Software &amp; drivers'), ('documentation', '技术资料' if zh else 'Documentation'),
@@ -117,7 +129,7 @@ def footer(zh, path):
 
 
 FONT_PRELOAD = '<link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>'
-VERSIONED = r'site\.js|finder\.js|home\.js|tools\.js|viewer\.js|toolif\.js|describe\.js|basalt\.js|styles\.css|zh-cn\.css|xl\.css|xl-pages\.css|xl-legacy\.css|contact\.css'
+VERSIONED = r'shapes\.js|site\.js|finder\.js|home\.js|tools\.js|viewer\.js|toolif\.js|describe\.js|basalt\.js|styles\.css|zh-cn\.css|xl\.css|xl-pages\.css|xl-legacy\.css|contact\.css'
 
 changed = []
 for file in ROOT.rglob('*.html'):
@@ -130,7 +142,8 @@ for file in ROOT.rglob('*.html'):
     zh = rel.parts[0] == 'zh-cn'
     path = '/' + str(rel.parent).replace('\\', '/') + '/' if str(rel.parent) != '.' else '/'
     old = text
-    text = re.sub(r'<header\b[^>]*class="[^"]*site-header[^>]*>.*?</header>', lambda _: header(zh, path), text, count=1, flags=re.S)
+    text = re.sub(r'\s*<p class="site-bridge">.*?</p>', '', text, flags=re.S)
+    text = re.sub(r'<header\b[^>]*class="[^"]*site-header[^>]*>.*?</header>', lambda _: header(zh, path) + ('\n  ' + bridge(zh, path) if bridge(zh, path) else ''), text, count=1, flags=re.S)
     # Only the last footer belongs to the shared site shell.
     matches = list(re.finditer(r'<footer\b[^>]*>.*?</footer>', text, re.S))
     if matches:

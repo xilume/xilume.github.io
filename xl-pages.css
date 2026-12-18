@@ -2,19 +2,32 @@
    (home, Basalt, ToolIF, tool form, integration, products, company, contact, 404). */
 
 /* ---------- home, first screen ----------
-   Night stage: the base floats with its tool face toward you, a line drops from the contacts,
-   and the card a tool sends prints out below it. */
-.hero { position: relative; overflow: hidden; background: var(--night); }
-/* one cool studio light behind the base, the same blue as the rim light in the picture */
-.hero::before {
+   A stage: the arm with the base on its wrist, a rack of tools, a bench. Under it, what the tool just told the robot. */
+.hero { position: relative; background: var(--night); }
+.st {
+  --dock: 244px;
+  position: relative;
+  height: clamp(460px, calc(100svh - var(--head-h) - var(--dock)), 780px);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* one cool light behind the scene */
+.st::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(52% 64% at 72% 34%, rgba(10, 102, 255, 0.17), rgba(10, 102, 255, 0) 66%);
+  background: radial-gradient(46% 70% at 66% 40%, rgba(10, 102, 255, 0.2), rgba(10, 102, 255, 0) 68%);
   pointer-events: none;
 }
-/* film grain, so the glow never bands */
-.hero::after,
+/* the headline's side stays dark */
+.st::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--night) 28%, rgba(1, 6, 17, 0.88) 37%, rgba(1, 6, 17, 0) 51%), linear-gradient(0deg, rgba(1, 6, 17, 0.7), rgba(1, 6, 17, 0) 15%);
+  pointer-events: none;
+}
 .grain::after {
   content: "";
   position: absolute;
@@ -24,99 +37,154 @@
   mix-blend-mode: overlay;
   pointer-events: none;
 }
-.hero__in {
-  /* geometry of the picture: where it sits and where its contacts are */
-  --pw: clamp(600px, 57vw, 820px);          /* picture width */
-  --ph: calc(var(--pw) * 0.9176);           /* picture height (1700 x 1560) */
-  --fx: 0.43;                               /* contact cluster, share of picture width */
-  --fy: 0.47;                               /* contact cluster, share of picture height */
-  --lift: 44px;                             /* the picture's top is empty, so it is pulled up */
-  --leader: 172px;                          /* line from the contacts to the card */
-  --inset: 118px;                           /* where the line meets the card, from the card's left edge */
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-rows: 1fr auto;
-  grid-template-areas: "copy stage" "facts stage";
-  max-width: calc(var(--wrap) + 2 * var(--gutter));
-  min-height: max(calc(100svh - var(--head-h)), 720px);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+.st__poster, .st__gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.st__poster img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 50%; }
+.st__gl { display: block; opacity: 0; transition: opacity 0.8s var(--ease); outline: 0; }
+.st.is-live .st__gl { opacity: 1; }
+.st.is-live .st__poster { opacity: 0; transition: opacity 0.5s 0.6s; }
+.st__copy {
+  position: absolute;
+  z-index: 3;
+  left: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+  top: 46%;
+  width: min(520px, 38%);
+  transform: translateY(-50%);
 }
-.hero__copy { grid-area: copy; align-self: center; padding: 40px 0 28px; }
+.hero h1 { font-size: clamp(38px, 3.9vw, 58px); }
 .hero h1 span { display: block; white-space: nowrap; }
-.hero__lede { max-width: 24em; margin-top: 28px; color: var(--mist); text-wrap: balance; }
-.hero .actions { margin-top: 36px; }
-.hero__facts { grid-area: facts; margin: 0 40px 40px 0; padding-top: 22px; border-top: 1px solid var(--hair); }
-.hero__stage {
-  grid-area: stage;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  --pl: calc(100% - var(--pw) + 84px);                 /* picture left edge; it runs off the right side */
-  --cx: calc(var(--pl) + var(--pw) * var(--fx));       /* contact cluster x in the stage */
-  padding-bottom: 44px;
-}
-.puck { flex: none; width: var(--pw); margin: calc(-1 * var(--lift)) 0 0 var(--pl); }
-.puck img { width: 100%; height: auto; animation: float-in 1.2s var(--ease) both; }
-.contact-point {
+.hero__lede { max-width: 23em; margin-top: 22px; color: var(--mist); text-wrap: balance; }
+.hero .actions { margin-top: 30px; }
+
+/* notes on the picture: they follow what they point at */
+.st__notes { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.st__tag { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+.st__tag i { position: absolute; left: 0; top: 0; height: 1px; background: linear-gradient(90deg, rgba(234, 182, 90, 0.9), rgba(168, 190, 235, 0.5)); transform-origin: 0 50%; }
+.st__tag i::before { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--contact); box-shadow: 0 0 10px rgba(234, 182, 90, 0.7); }
+.st__tag p { position: absolute; left: 0; top: 0; margin: 0; padding: 6px 11px 7px; border-radius: 9px; background: rgba(4, 10, 22, 0.74); box-shadow: inset 0 0 0 1px var(--hair); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap; font: 500 11.5px/1.4 var(--mono); color: var(--mist); }
+.st__tag b { display: block; font: 600 13.5px/1.3 var(--sans); font-stretch: 106%; color: var(--fog); }
+.st__step {
   position: absolute;
-  left: var(--cx);
-  top: calc(var(--ph) * var(--fy) - var(--lift));
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  border-radius: 50%;
-  background: var(--contact);
-  box-shadow: 0 0 0 4px rgba(234, 182, 90, 0.16), 0 0 20px 3px rgba(234, 182, 90, 0.55);
-}
-.contact-point::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px solid var(--contact);
-  opacity: 0;
-  animation: ping 2.8s var(--ease) 0.3s infinite both;
-}
-.leader {
-  position: absolute;
-  left: var(--cx);
-  top: calc(var(--ph) * var(--fy) - var(--lift) + 10px);
-  width: 1px;
-  height: calc(var(--leader) - 10px);
-  background: linear-gradient(var(--contact), rgba(234, 182, 90, 0.3));
-  transform-origin: top;
-  animation: drop 0.5s var(--ease) 0.45s both;
-}
-/* data running down the line, from the contacts to the card */
-.leader::after {
-  content: "";
-  position: absolute;
-  left: -1.5px;
+  left: 0;
   top: 0;
-  width: 4px;
-  height: 14px;
-  border-radius: 4px;
-  background: linear-gradient(rgba(234, 182, 90, 0), #ffe1a3);
-  animation: run 2.8s cubic-bezier(0.5, 0, 0.6, 1) 1.2s infinite both;
+  margin: 0;
+  padding: 5px 12px 6px;
+  border-radius: 999px;
+  background: rgba(20, 16, 6, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(234, 182, 90, 0.55);
+  color: #ffe1a3;
+  font: 500 12.5px/1.3 var(--mono);
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
 }
-/* the card: it rises, then prints field by field */
-.hero .readout {
-  position: relative;
-  z-index: 2;
-  width: min(500px, calc(100% - var(--cx) + var(--inset) + 30px));
-  margin: calc(var(--ph) * (var(--fy) - 1) + var(--leader)) 0 0 calc(var(--cx) - var(--inset));
-  animation: rise 0.5s var(--ease) 0.6s both;
+
+/* choosing a tool */
+.st__bar {
+  position: absolute;
+  z-index: 3;
+  left: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+  right: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
 }
-.hero .card { --t0: 1s; min-height: 148px; }
-@keyframes ping { 0% { transform: scale(0.5); opacity: 0.9; } 50%, 100% { transform: scale(4.4); opacity: 0; } }
-@keyframes drop { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes run { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 48% { opacity: 1; } 56%, 100% { transform: translateY(calc(var(--leader) - 26px)); opacity: 0; } }
+.st__bar p { margin: 0 4px 0 0; font-size: 13px; color: var(--dim); }
+.picks { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(8, 16, 34, 0.72); box-shadow: inset 0 0 0 1px var(--hair); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.picks button, .picks a, .st__off {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--mist);
+  font: 500 14.5px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.picks button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--dim); transition: background-color 0.2s, box-shadow 0.2s; }
+.picks button:hover, .picks a:hover, .picks .is-hot, .st__off:hover { color: var(--fog); background: rgba(168, 190, 235, 0.08); }
+.picks button.is-next { color: var(--fog); }
+.picks button.is-next::before { box-shadow: inset 0 0 0 1.5px var(--contact); animation: wait 0.9s ease-in-out infinite alternate; }
+.picks button[aria-pressed="true"] { color: var(--night); background: var(--fog); }
+.picks button[aria-pressed="true"]::before { background: var(--contact); box-shadow: 0 0 0 1.5px rgba(1, 6, 17, 0.25); }
+.picks a::after { content: ""; width: 7px; height: 7px; margin-left: 1px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg) translateY(1px); opacity: 0.7; }
+.st__off { background: rgba(8, 16, 34, 0.72); box-shadow: inset 0 0 0 1px var(--hair); }
+.st__off[hidden] { display: none; }
+@keyframes wait { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* under the stage: what the tool told the robot */
+.dock { position: relative; z-index: 2; border-top: 1px solid var(--hair); background: linear-gradient(#050c1c, var(--night)); }
+.dock__in { max-width: calc(var(--wrap) + 2 * var(--gutter)); min-height: 244px; margin: 0 auto; padding: 0 var(--gutter); }
+.dock[data-state="idle"] .dock__tool, .dock[data-state="tool"] .dock__idle { display: none; }
+.dock__idle { display: flex; align-items: center; justify-content: space-between; gap: 28px 60px; flex-wrap: wrap; padding-block: 28px; }
+.dock__ask { margin: 0; font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; font-stretch: 108%; line-height: 1.2; color: var(--fog); }
+.dock__ask span { display: block; color: var(--dim); }
+.dock__tool { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.8fr); animation: rise 0.45s var(--ease) both; }
+.dock__col { min-width: 0; padding: 16px 30px 18px; border-left: 1px solid var(--hair); }
+.dock__col:first-child { padding-left: 0; border-left: 0; }
+.dock__col:last-child { padding-right: 0; }
+.dock h2 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--dim); }
+.dock h3 { margin: 12px 0 2px; font: 500 11.5px/1.4 var(--mono); color: var(--dim); }
+.dock h2 + h3 { margin-top: 0; }
+.card--dock { padding: 0; background: none; box-shadow: none; }
+.card--dock > div { grid-template-columns: 50px minmax(0, 1fr); padding: 5px 0; }
+.card--dock dd { animation: none; }
+.card--dock ol { margin: 0; padding: 0; list-style: none; counter-reset: use; }
+.card--dock li { position: relative; padding-left: 20px; counter-increment: use; color: var(--mist); transition: color 0.25s; }
+.card--dock li::before { content: counter(use); position: absolute; left: 0; color: var(--dim); transition: color 0.25s; }
+.card--dock li.is-now { color: #ffe1a3; }
+.card--dock li.is-now::before { content: "\25B8"; color: var(--contact); }
+.card--dock li.is-past { color: var(--fog); }
+.card--dock li.is-past::before { content: "\2713"; color: var(--signal-soft); }
+.card--dock .is-done dd { color: var(--fog); }
+.card--dock .is-done dt::after { content: " \2713"; color: var(--signal-soft); }
+.card--dock dd.is-quiet { color: var(--mist); }
+.dock__shape canvas { display: block; width: 100%; height: 172px; margin-top: -8px; cursor: grab; touch-action: pan-y; }
+.dock__shape canvas.is-held { cursor: grabbing; }
+.dock__facts { margin: 4px 0 0; font: 500 11.5px/1.5 var(--mono); color: var(--mist); }
+.dock__live dl { margin: 0; }
+.dock__live dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-top: 1px solid rgba(168, 190, 235, 0.09); font: 500 12.5px/1.5 var(--mono); }
+.dock__live dl > div:first-child { border-top: 0; }
+.dock__live dt { color: var(--mist); }
+.dock__live dd { margin: 0; color: var(--fog); font-variant-numeric: tabular-nums; }
+.dock__live dd.is-on { color: #ffe1a3; }
+.dock__live .is-new dd { animation: flash 0.9s var(--ease); }
+@keyframes flash { from { background: rgba(234, 182, 90, 0.4); box-shadow: 0 0 0 4px rgba(234, 182, 90, 0.4); } to { background: rgba(234, 182, 90, 0); box-shadow: 0 0 0 4px rgba(234, 182, 90, 0); } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes float-in { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* three gains, said plainly */
+.gains { padding-block: clamp(56px, 8vw, 96px); }
+.gains__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; margin: 0; padding: 0; list-style: none; }
+.gains__list li { padding-top: 20px; border-top: 1px solid var(--hair); }
+.gains__list h3 { color: var(--fog); }
+.gains__list p { max-width: 26em; margin: 10px 0 0; color: var(--mist); text-wrap: pretty; }
+
+/* arm, base, tool: who gives what to whom */
+.chain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; margin: 36px 0 0; padding: 0; list-style: none; }
+.chain > li { display: flex; flex-direction: column; justify-content: center; min-height: 132px; padding: 20px 22px; border-radius: var(--r-card); background: var(--paper); }
+.chain > li p { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+.chain .chain__base { background: var(--ink); color: #fff; }
+.chain .chain__base h3 { color: #fff; }
+.chain .chain__base p { color: #b9c4d8; }
+.chain .chain__wire { position: relative; align-items: center; gap: 4px; padding-inline: 14px; background: none; text-align: center; }
+.chain__wire b { font: 600 13.5px/1.35 var(--mono); color: var(--ink); }
+.chain__wire span { font-size: 13px; color: var(--ink-2); }
+.chain__wire::before { content: ""; position: absolute; left: 6px; right: 6px; top: 22px; height: 1px; background: linear-gradient(90deg, var(--rule), var(--signal-ink) 50%, var(--rule)); }
+.chain__wire::after { content: ""; position: absolute; right: 6px; top: 18.5px; width: 7px; height: 7px; border-top: 1.5px solid var(--signal-ink); border-right: 1.5px solid var(--signal-ink); transform: rotate(45deg); }
+.chain__foot { display: flex; align-items: center; gap: 14px 28px; flex-wrap: wrap; margin-top: 32px; }
+
+/* the base on a wrist, with a tool on it */
+.onarm { position: relative; overflow: hidden; }
+.onarm::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 60% at 52% 58%, rgba(10, 102, 255, 0.16), rgba(10, 102, 255, 0) 70%); pointer-events: none; }
+.onarm .wrap { position: relative; }
+.onarm__view { margin: 28px 0 0; border-radius: var(--r-card); overflow: hidden; box-shadow: inset 0 0 0 1px var(--hair); background: #030817; }
+.onarm__view img { display: block; width: 100%; height: auto; }
 
 /* ---------- what the robot reads: canvas, list and a panel built from the description ---------- */
 .live {
@@ -129,7 +197,7 @@
 .live__body { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
 .live__view {
   position: relative;
-  min-height: 500px;
+  min-height: 540px;
   border-right: 1px solid var(--hair);
   background: radial-gradient(58% 60% at 50% 46%, rgba(10, 102, 255, 0.13), rgba(10, 102, 255, 0) 72%);
 }
@@ -382,25 +450,40 @@
   .crossings p { text-wrap: wrap; }
 }
 @media (max-width: 900px) {
-  .hero__in {
-    --pw: min(112vw, 640px);
-    --lift: 6vw;
-    --leader: 150px;
-    --inset: 0px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas: "copy" "stage" "facts";
-    min-height: 0;
-  }
-  .hero::before { background: radial-gradient(90% 36% at 60% 46%, rgba(10, 102, 255, 0.17), rgba(10, 102, 255, 0) 70%); }
-  .hero__copy { padding: 28px 0 0; }
+  .hero { display: flex; flex-direction: column; }
+  .st { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .st::after { display: none; }
+  .st::before { background: radial-gradient(90% 46% at 60% 62%, rgba(10, 102, 255, 0.2), rgba(10, 102, 255, 0) 70%); }
+  .st__copy { position: relative; order: 1; left: auto; top: auto; width: auto; padding: 28px var(--gutter) 0; transform: none; }
   .hero h1 { font-size: clamp(38px, 10.6vw, 60px); font-stretch: 112%; }
   .hero h1 span { display: inline; white-space: normal; }
-  .hero__lede { margin-top: 20px; }
-  .hero .actions { margin-top: 28px; }
-  .hero__stage { --pl: calc(50% - var(--pw) * 0.5 + 4vw); padding-bottom: 8px; }
-  .hero .readout { width: 100%; margin-left: 0; }
-  .hero__facts { margin: 28px 0 36px; }
+  .hero__lede { margin-top: 18px; }
+  .hero .actions { margin-top: 24px; }
+  .st__poster, .st__gl, .st__notes { top: auto; bottom: 64px; height: min(104vw, 520px); }
+  .st__poster img { object-position: 50% 50%; }
+  /* too little room beside the wrist: the two wiring notes sit in the corner instead */
+  .st__tag[data-tag="arm"], .st__tag[data-tag="tool"] { left: auto; right: 10px; top: 10px; transform: none !important; }
+  .st__tag[data-tag="tool"] { top: 62px; }
+  .st__tag[data-tag="arm"] i, .st__tag[data-tag="tool"] i { display: none; }
+  .st__tag[data-tag="arm"] p, .st__tag[data-tag="tool"] p { position: static; transform: none !important; text-align: right; }
+  .st__bar { position: relative; order: 3; left: auto; right: auto; bottom: auto; justify-content: center; height: 64px; margin-top: min(104vw, 520px); padding: 0 var(--gutter); }
+  .st__bar p { display: none; }
+  .picks { max-width: 100%; }
+  .picks button, .picks a, .st__off { min-height: 40px; padding: 0 11px; font-size: 13.5px; white-space: nowrap; }
+  .st__off { position: absolute; right: var(--gutter); bottom: 76px; }
+  .dock__in { min-height: 0; }
+  .dock__idle { padding-block: 24px 28px; }
+  .dock__tool { grid-template-columns: minmax(0, 1fr); padding-block: 6px 10px; }
+  .dock__col, .dock__col:first-child, .dock__col:last-child { padding: 16px 0; border-left: 0; border-top: 1px solid var(--hair); }
+  .dock__col:first-child { border-top: 0; }
+  .dock__shape canvas { height: 190px; }
+  .onarm__view img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 44% 50%; }
+  .gains__list { grid-template-columns: minmax(0, 1fr); }
+  .chain { grid-template-columns: minmax(0, 1fr); }
+  .chain > li { min-height: 0; }
+  .chain .chain__wire { padding: 16px 14px 16px 34px; align-items: flex-start; text-align: left; }
+  .chain__wire::before { left: 14px; right: auto; top: 6px; bottom: 6px; width: 1px; height: auto; background: linear-gradient(var(--rule), var(--signal-ink) 50%, var(--rule)); }
+  .chain__wire::after { left: 10.5px; right: auto; top: auto; bottom: 6px; transform: rotate(135deg); }
   .turn, .ports, .cardwrap, .host, .duo { grid-template-columns: minmax(0, 1fr); }
   .proofs { grid-template-columns: minmax(0, 1fr); max-width: 460px; }
   .card--full > div { grid-template-columns: 58px minmax(0, 1fr); }

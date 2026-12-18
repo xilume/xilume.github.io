@@ -11,7 +11,7 @@ google9b5d5cd94eca340c.html
 
 SITE_DIRS = """
 products images media fonts contact about documentation downloads chip-selector
-applications solutions zh-cn shop toolif integration
+applications solutions zh-cn shop toolif integration stage vendor
 """.split()
 
 

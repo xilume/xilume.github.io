@@ -18,7 +18,7 @@
 
 - 保持静态 HTML/CSS/JavaScript 多页面结构，英文根路由、简体中文 `zh-cn/` 共享资源。维护现有工程；不另建官网或擅自引入新框架、平台、域名及 URL 结构。
 - 品牌为 Xilume / 熙联迈。设计以清晰、克制、真实工程产品和高质量素材为方向，逐批改善层级、排版、间距与移动端体验，不在每次维护时重做整站。
-- 2026-12 起官网主角是机器人通用工具底座（Basalt、ToolIF、工具表格、集成），CAN FD / 串口硬件为第二条产品线。新页面使用 `<body class="xl">` 与 `xl.css`、`xl-pages.css`；旧页面保留自身样式，由同步脚本追加 `xl.css` 与 `xl-legacy.css`。文案少字、少用完整句；不出现“草案 / draft”“演示”“测试”字样，不标注图片来源；协议写“开放”不写“免费”，“免费”只用于工具描述服务；只用底座外观图。完整决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-18 官网改版决定”。
+- 2026-12 起官网主角是机器人通用工具底座（Basalt、ToolIF、工具表格、集成），CAN FD / 串口硬件为第二条产品线。新页面使用 `<body class="xl">` 与 `xl.css`、`xl-pages.css`；旧页面保留自身样式，由同步脚本追加 `xl.css` 与 `xl-legacy.css`。文案少字、少用完整句；不写任何防御性、临时性的字（“草案 / draft”“演示”“测试”“Rev A 设计值”“可能调整”“开发中”等），可以写“ToolIF 1.0”；不标注图片来源；协议写“开放”不写“免费”，“免费”只用于工具描述服务；只用底座外观图。CAN FD / 串口产品线对外称“调试工具”，按调试机器人的工具来讲，型号参数和价格不动。首页首屏是 3D 舞台（`stage/`、`vendor/three/`、`toolif/shapes.js`、`home.js`），其中的机械臂、转盘和工具都是示意建模，不写任何品牌型号。完整决定见 `docs/WEBSITE_CONTEXT.md` 的两节“2026-12-18”。
 - 保留当前品牌素材。现行页头页脚使用 `images/xilume-official-wordmark.webp`，图标使用 `favicon.svg` 和 `xilume-icon-*.png`。交接中对部分旧 X/光环方案的否决不能直接套用于现行已在用素材；不自行重绘、替换 Logo 或复用旧版本。
 - 不编造或凭相似型号推导产品参数、价格、供货状态、认证、兼容性、支持系统、芯片能力或公司信息。网站和 datasheet 不一致时登记冲突，核对产品版本与正式证据。
 - Octant 为盒装 USB 工业通信扩展坞，XE826 为内置 USB 模块，二者不混用图片和资料；保持 Octant 的 `/products/8hub/` 路由。XL1326-A 的资料独立呈现。电池状态读取不等于充电、保护或大功率供电；不凭讨论方案宣称 PLC、EtherCAT 主站或功能安全能力。
@@ -29,7 +29,7 @@
 
 ## 实施与验证
 
-共享导航、页头、页脚、favicon 与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单及语言切换在 `site.js`。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261218-readout2`。先读脚本，再按获批任务运行和审查 diff。
+共享导航、页头、页脚、favicon 与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单及语言切换在 `site.js`。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261218-stage1`。先读脚本，再按获批任务运行和审查 diff。
 
 使用 Python 3.12+ 和 Node.js 24，在仓库根目录按影响运行：
 
@@ -57,7 +57,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 **2026-10-11 新授权：** 用户已明确同意迁移至 Cloudflare Pages Free，取代旧的仅用 GitHub Pages 约束。保留仓库、静态技术栈、正式域名和邮箱；先验证暂存站，再合并迁移改动、切换域名及正式发布链路。迁移实施见 `docs/WEBSITE_CLOUDFLARE.md`，是否已经切换以 `docs/WEBSITE_STATUS.md` 的实证为准。新站验证前不合并迁移改动或切换正式发布；不要将允许迁移误写为已经上线。
 
-常规流程为：独立任务分支 → 修改与测试 → 审查最终 diff / PR 检查 → 合并到 `main` → 发布到 `xilume.co` → 线上验证 → 更新状态。Cloudflare Pages 使用正确仓库的 Git 集成，正式分支 `main`、迁移预览分支 `codex/cloudflare-20261011`，Framework preset 为 None，Root directory 为仓库根目录。构建命令为 `python scripts/build-site.py && python scripts/check-site.py _site`，Build output directory 为 `_site`；只发布检查后的产物，不能发布整个仓库。白名单统一维护于 `scripts/site_files.py`；新增根 CSS/JS/图标必须进入名单，新增页面同时核对中英文和 sitemap。`scripts/check-site.py` 检查实际 artifact 并拒绝维护资料；保留根 `.nojekyll` 和 `404.html`。
+常规流程为：独立任务分支 → 修改与测试 → 审查最终 diff / PR 检查 → 合并到 `main` → 发布到 `xilume.co` → 线上验证 → 更新状态。Cloudflare Pages 使用正确仓库的 Git 集成，正式分支 `main`、迁移预览分支 `codex/cloudflare-20261011`，Framework preset 为 None，Root directory 为仓库根目录。构建命令为 `python scripts/build-site.py && python scripts/check-site.py _site`，Build output directory 为 `_site`；只发布检查后的产物，不能发布整个仓库。白名单统一维护于 `scripts/site_files.py`（2026-12-18 加入 `stage`、`vendor` 两个目录）；ES 模块用 `.mjs` 扩展名，CI 对 `_site` 里的 `.js` 与 `.mjs` 都做语法检查；新增根 CSS/JS/图标必须进入名单，新增页面同时核对中英文和 sitemap。`scripts/check-site.py` 检查实际 artifact 并拒绝维护资料；保留根 `.nojekyll` 和 `404.html`。
 
 `.github/workflows/pages.yml` 已改为仅检查，保留 Python 3.12、Node.js 24、维护工具、语言导航、联系表单、Shop、构建产物及 JavaScript 检查，不再上传或部署 GitHub Pages。Shop 合并前必须停用旧发布链路。`push.paths-ignore` 排除 `AGENTS.md`、`README.md`、`docs/**`，仅这些维护文档变化时跳过 GitHub CI，PR 仍运行检查；Cloudflare Git 构建由 Pages 项目另行控制。迁移预览必须核对实际部署 SHA、构建日志和响应头 `X-Robots-Tag: noindex`。已有长期授权覆盖常规维护合并与发布，不需要另设逐批人工批准步骤。
 
