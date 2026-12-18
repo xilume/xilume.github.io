@@ -2,3 +2,6 @@
 /Xilume_Website_Codex_Handoff/
 __pycache__/
 *.py[cod]
+
+# local handoff material for the 2026-12 redesign, never published
+redesign/
