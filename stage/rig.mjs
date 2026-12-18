@@ -1,12 +1,13 @@
 /* Everything that stands on the home stage: materials, light, the arm, the tool rack, the bench,
-   the cloth and the melon. Metres, y up. The arm works in one vertical plane that turns about its base. */
+   and what each tool works on (cloth, melon, screws, a tray of parts, a plate to glue). Metres, y up.
+   The arm works in one vertical plane that turns about its base. */
 import * as THREE from '../vendor/three/three.module.min.mjs';
-import { lathe, can, buildIron, buildKnife, buildBase, buildModule } from './geo.mjs';
+import { lathe, can, buildIron, buildKnife, buildDriver, buildTorch, buildGlue, buildBase, buildModule } from './geo.mjs';
 
-export const K = { S: 0.36, L1: 0.44, L2: 0.40, LW: 0.10, TB: 0.0315, DECK: 0.30, CARX: 0.80, RP: 0.13, RD: 0.262, BENCH: 0.30 };
+export const K = { S: 0.36, L1: 0.44, L2: 0.40, LW: 0.10, TB: 0.0315, DECK: 0.30, CARX: 0.82, RP: 0.15, RD: 0.292, BENCH: 0.30 };
 K.D = K.LW + K.TB;                    /* wrist joint to the face a tool mounts on */
 K.PICK = K.CARX - K.RP;               /* where the rack presents a tool to the arm */
-K.REST = { iron: 0.130, knife: 0.2055, yours: 0.112 };   /* height of a resting tool's mount face above the deck */
+K.REST = { iron: 0.130, knife: 0.2055, driver: 0.185, torch: 0.1525, glue: 0.158, yours: 0.112 };   /* height of a resting tool's mount face above the deck */
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const latheY = (p, seg) => { const g = lathe(p, seg); g.rotateX(-Math.PI / 2); return g; };
@@ -49,8 +50,11 @@ export function materials() {
     gold: std({ color: 0xe6b65a, roughness: 0.28, metalness: 1 }),
     steel: std({ color: 0xdde2e8, roughness: 0.3, metalness: 0.95 }),
     alu: std({ color: 0xa9b1bd, roughness: 0.32, metalness: 1 }),
+    ramp: std({ color: 0x939ca9, roughness: 0.5, metalness: 0.78 }),
     shell: new THREE.MeshPhysicalMaterial({ color: 0xdfe4ea, roughness: 0.36, clearcoat: 0.4, clearcoatRoughness: 0.3 }),
     led: std({ color: 0x33221a, roughness: 0.4, emissive: 0xff8a2a, emissiveIntensity: 0 }),
+    lens: std({ color: 0x1a202b, roughness: 0.18, emissive: 0xe6efff, emissiveIntensity: 0 }),
+    bead: std({ color: 0xfff3d6, roughness: 0.3, emissive: 0xffb45a, emissiveIntensity: 0.5 }),
     signal: std({ color: 0x0c1f44, roughness: 0.4, emissive: 0x3d86ff, emissiveIntensity: 1.4 }),
     deck: std({ color: 0x151c29, roughness: 0.46, metalness: 0.7, envMapIntensity: 0.7 }),
     slate: std({ color: 0x1a2231, roughness: 0.66, metalness: 0.15 }),
@@ -210,6 +214,8 @@ export class Arm {
     halo.position.set(LW + 0.0125, 0, 0);
     roll.add(halo);
     this.halo = halo;
+    /* the base can be clicked */
+    roll.add(hit([0.046, 0.082, 0.082], [LW + 0.014, 0, 0], 'base'));
 
     this.pose = { psi: 0, a1: 1.2, a2: -0.4, a3: -Math.PI / 2, roll: 0 };
     this.apply();
@@ -239,20 +245,21 @@ export class Arm {
   }
 }
 
-/* ---------- the rack: a turntable with three places ---------- */
+/* ---------- the rack: a turntable with six places ---------- */
 export class Rack {
   constructor(M) {
     const g = this.root = new THREE.Group();
     g.position.x = K.CARX;
     const { DECK, RP, RD } = K;
-    g.add(part(latheY([[0, 0], [0.125, 0], [0.125, 0.010], [0.118, 0.016], [0.078, 0.028], [0.066, 0.040], [0.062, 0.236], [0.088, 0.258], [0.088, 0.268], [0, 0.268]], 56), M.slate));
-    g.add(part(latheY(can(0.080, 0.266, 0.274, 0.001), 48), M.graphite, { cast: false }));
+    g.add(part(latheY([[0, 0], [0.14, 0], [0.14, 0.010], [0.132, 0.016], [0.084, 0.028], [0.07, 0.040], [0.066, 0.236], [0.094, 0.258], [0.094, 0.268], [0, 0.268]], 56), M.slate));
+    g.add(part(latheY(can(0.086, 0.266, 0.274, 0.001), 48), M.graphite, { cast: false }));
     const deck = this.deck = new THREE.Group();
     g.add(deck);
 
-    this.angles = { iron: 0, yours: 2 * Math.PI / 3, knife: 4 * Math.PI / 3 };
+    const sixth = Math.PI / 3;
+    this.angles = { iron: 0, driver: sixth, yours: 2 * sixth, glue: 3 * sixth, knife: 4 * sixth, torch: 5 * sixth };
     /* the plate: a disc with a slot at each place, open at the rim */
-    const w = 0.0095, rin = RP - 0.017, s = new THREE.Shape(), N = 3;
+    const w = 0.0095, rin = RP - 0.017, s = new THREE.Shape(), N = 6;
     const gam = Math.asin(w / RD);
     for (let k = 0; k < N; k++) {
       const b = Math.PI + k * 2 * Math.PI / N, nb = Math.PI + (k + 1) * 2 * Math.PI / N;
@@ -357,43 +364,150 @@ export function buildTools(M) {
   const glass = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.074, 0.088), new THREE.MeshBasicMaterial({ color: 0x5f97ff, transparent: true, opacity: 0.09, depthWrite: false }));
   glass.position.z = box.position.z;
   yours.add(glass);
-  const out = { iron, knife, yours };
+  const driver = buildDriver(M), torch = buildTorch(M), glue = buildGlue(M);
+  const out = { iron, knife, driver, torch, glue, yours };
   iron.add(hit([0.11, 0.25, 0.14], [0, 0, 0.066], 'iron'));
   knife.add(hit([0.075, 0.075, 0.45], [0, 0, 0.22], 'knife'));
+  driver.add(hit([0.07, 0.07, 0.24], [0, 0, 0.118], 'driver'));
+  torch.add(hit([0.075, 0.075, 0.16], [0, 0, 0.078], 'torch'));
+  glue.add(hit([0.07, 0.07, 0.205], [0, 0, 0.1], 'glue'));
   yours.add(hit([0.09, 0.09, 0.12], [0, 0, 0.056], 'yours'));
-  for (const key of ['iron', 'knife']) {
+  for (const key of ['iron', 'knife', 'driver', 'torch', 'glue']) {
     const c = cloud(key);
     if (c) { out[key].add(c); out[key].userData.cloud = c; }
   }
   iron.userData.led = led;
   knife.userData.blades = [knife.getObjectByName('bladeA'), knife.getObjectByName('bladeB')];
+  driver.userData.spin = driver.getObjectByName('spin');
+  const gled = glue.getObjectByName('led');
+  gled.material = M.led.clone();
+  glue.userData.led = gled;
+  /* the work light: its lens, the light it throws and the beam you can see */
+  const lens = torch.getObjectByName('lens');
+  lens.material = M.lens.clone();
+  const spot = new THREE.SpotLight(0xe9f1ff, 0, 1.4, 0.34, 0.55, 2);
+  spot.position.set(0, 0, 0.15);
+  spot.target.position.set(0, 0, 0.7);
+  torch.add(spot, spot.target);
+  const cg = new THREE.ConeGeometry(0.1, 0.3, 48, 1, true);
+  cg.translate(0, -0.15, 0);
+  cg.rotateX(-Math.PI / 2);
+  const cc = new Float32Array(cg.attributes.position.count * 3);
+  for (let i = 0; i < cg.attributes.position.count; i++) { const v = Math.pow(Math.max(0, 1 - cg.attributes.position.getZ(i) / 0.3), 1.5); cc[i * 3] = v; cc[i * 3 + 1] = v; cc[i * 3 + 2] = v; }
+  cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+  const beam = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: 0xbcd3ff, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  beam.position.z = 0.1515;
+  beam.visible = false;
+  torch.add(beam);
+  torch.userData.light = { lens, spot, beam };
   return out;
 }
 
 /* ---------- the bench ---------- */
-export const BENCH = { x0: -1.04, x1: -0.19, zh: 0.27, cloth: { x: -0.43, z: 0, w: 0.46, d: 0.225 }, board: { x: -0.845, z: 0.03, w: 0.31, d: 0.40, t: 0.045 } };
+export const BENCH = { x0: -1.06, x1: -0.19, zh: 0.27, cloth: { x: -0.43, z: 0, w: 0.46, d: 0.225 }, board: { x: -0.886, z: 0.03, w: 0.268, d: 0.42, t: 0.045 }, melon: { x: -0.845, z: -0.08 } };
 BENCH.board.top = K.BENCH + BENCH.board.t;
+
+/* a flat piece with rounded corners, standing on y = 0 */
+function slab(sx, sy, sz, r) {
+  const s = new THREE.Shape(), a = sx / 2, b = sz / 2;
+  s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2, false);
+  s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, 1.5 * Math.PI, false);
+  const e = new THREE.ExtrudeGeometry(s, { depth: sy - 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 8 });
+  e.rotateX(-Math.PI / 2);
+  e.translate(0, 0.002, 0);
+  return e;
+}
 
 export function buildBench(M) {
   const g = new THREE.Group();
   const w = BENCH.x1 - BENCH.x0, cx = (BENCH.x0 + BENCH.x1) / 2;
-  const slab = (sx, sy, sz, r) => {
-    const s = new THREE.Shape(), a = sx / 2, b = sz / 2;
-    s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0, false);
-    s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2, false);
-    s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI, false);
-    s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, 1.5 * Math.PI, false);
-    const e = new THREE.ExtrudeGeometry(s, { depth: sy - 0.004, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 8 });
-    e.rotateX(-Math.PI / 2);
-    e.translate(0, 0.002, 0);
-    return e;
-  };
   g.add(part(slab(w, 0.032, BENCH.zh * 2, 0.02), M.deck, { pos: [cx, K.BENCH - 0.032, 0] }));
   for (const x of [BENCH.x0 + 0.07, BENCH.x1 - 0.07]) g.add(part(slab(0.036, K.BENCH - 0.034, BENCH.zh * 2 - 0.1, 0.012), M.slate, { pos: [x, 0, 0] }));
   g.add(part(slab(w - 0.17, 0.03, 0.05, 0.01), M.slate, { pos: [cx, 0.1, 0] }));
-  const b = BENCH.board;
-  g.add(part(slab(b.w, b.t, b.d, 0.022), M.wood, { pos: [b.x, K.BENCH, b.z] }));
   return g;
+}
+
+/* ---------- what lies on the bench for each tool's job ---------- */
+export const JOB = { x: -0.5 };                    /* where the screws, the parts tray and the glue plate sit */
+export function buildJobs(M) {
+  const Y = K.BENCH, out = {};
+  /* the knife: a board for the melon */
+  const b = BENCH.board;
+  out.board = part(slab(b.w, b.t, b.d, 0.022), M.wood, { pos: [b.x, Y, b.z] });
+
+  /* the screwdriver: a block of wood with three screws standing proud */
+  const dg = new THREE.Group(), top = Y + 0.05;
+  dg.add(part(slab(0.24, 0.05, 0.11, 0.008), M.wood, { pos: [JOB.x, Y, 0] }));
+  const head = latheY([[0, -0.0042], [0.0019, -0.0042], [0.0054, -0.0007], [0.0054, 0], [0, 0]], 24);
+  const shank = latheY(can(0.0019, -0.03, -0.004, 0.0004, 2), 12);
+  const screws = [-0.07, 0, 0.07].map((dx) => {
+    const sc = new THREE.Group();
+    sc.add(part(head, M.steel, { cast: false }), part(shank, M.steel, { cast: false }));
+    for (const r of [0, Math.PI / 2]) { const slot = part(new THREE.BoxGeometry(0.0078, 0.0007, 0.0013), M.graphite, { pos: [0, 0.00012, 0], cast: false }); slot.rotation.y = r; sc.add(slot); }
+    sc.position.set(JOB.x + dx, top, 0);
+    dg.add(sc);
+    return sc;
+  });
+  out.driver = {
+    group: dg, top, proud: 0.009, xs: screws.map((sc) => sc.position.x),
+    /* how far screw i still stands out, and how far it has turned */
+    set(i, out_, turn) { screws[i].position.y = top + out_; screws[i].rotation.y = -turn; },
+    reset() { screws.forEach((sc, i) => this.set(i, this.proud, 0)); }
+  };
+  out.driver.reset();
+
+  /* the work light: a tray of small parts */
+  const tg = new THREE.Group(), tt = Y + 0.014;
+  tg.add(part(slab(0.32, 0.014, 0.18, 0.014), M.slate, { pos: [JOB.x, Y, 0] }));
+  const gear = (r, n, t) => {
+    const sh = new THREE.Shape(), rr = r * 0.8;
+    for (let k = 0; k < n; k++) {
+      const a = k / n * 2 * Math.PI, d = 2 * Math.PI / n;
+      const P = (rad, ang) => [Math.cos(ang) * rad, Math.sin(ang) * rad];
+      const q = [P(rr, a), P(r, a + d * 0.18), P(r, a + d * 0.42), P(rr, a + d * 0.6)];
+      if (k === 0) sh.moveTo(q[0][0], q[0][1]); else sh.lineTo(q[0][0], q[0][1]);
+      for (let j = 1; j < 4; j++) sh.lineTo(q[j][0], q[j][1]);
+    }
+    sh.closePath();
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, r * 0.26, 0, 2 * Math.PI, true);
+    sh.holes.push(hole);
+    const e = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 1, curveSegments: 10 });
+    e.rotateX(-Math.PI / 2);
+    return e;
+  };
+  const ring = (ro, ri, h) => latheY([[ri, 0], [ro - 0.001, 0], [ro, 0.001], [ro, h - 0.001], [ro - 0.001, h], [ri, h], [ri, 0]], 40);
+  const nut = () => { const n = latheY([[0.0045, 0], [0.0095, 0], [0.0095, 0.0075], [0.0045, 0.0075], [0.0045, 0]], 6).toNonIndexed(); n.computeVertexNormals(); return n; };
+  tg.add(part(gear(0.026, 14, 0.008), M.steel, { pos: [JOB.x - 0.085, tt + 0.0006, 0.022] }));
+  tg.add(part(gear(0.017, 10, 0.007), M.gold, { pos: [JOB.x - 0.03, tt + 0.0006, -0.036] }));
+  tg.add(part(ring(0.019, 0.011, 0.011), M.alu, { pos: [JOB.x + 0.035, tt, 0.03] }));
+  tg.add(part(ring(0.0125, 0.0105, 0.0112), M.steel, { pos: [JOB.x + 0.035, tt, 0.03], cast: false }));
+  tg.add(part(nut(), M.steel, { pos: [JOB.x + 0.095, tt, -0.03] }));
+  tg.add(part(nut(), M.gold, { pos: [JOB.x - 0.11, tt, -0.05] }));
+  tg.add(part(gear(0.012, 8, 0.006), M.steel, { pos: [JOB.x + 0.105, tt + 0.0006, 0.05] }));
+  out.torch = { group: tg, top: tt };
+
+  /* the glue gun: a cover plate, and the line of glue laid round its edge */
+  const gg = new THREE.Group(), gt = Y + 0.018;
+  gg.add(part(slab(0.32, 0.012, 0.19, 0.016), M.slate, { pos: [JOB.x, Y, 0] }));
+  gg.add(part(slab(0.27, 0.006, 0.145, 0.03), M.module, { pos: [JOB.x, Y + 0.012, 0] }));
+  const hw = 0.112, hd = 0.05, cr = 0.022, pts = [];
+  const corner = (cx, cz, a0) => { for (let k = 0; k <= 6; k++) { const a = a0 + k / 6 * Math.PI / 2; pts.push(V3(JOB.x + cx + Math.cos(a) * cr, gt + 0.0016, cz + Math.sin(a) * cr)); } };
+  corner(hw - cr, hd - cr, 0); corner(-hw + cr, hd - cr, Math.PI / 2); corner(-hw + cr, -hd + cr, Math.PI); corner(hw - cr, -hd + cr, 1.5 * Math.PI);
+  const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.2);
+  const SEG = 260, RAD = 8;
+  const bead = part(new THREE.TubeGeometry(curve, SEG, 0.0027, RAD, true), M.bead, { cast: false });
+  gg.add(bead);
+  out.glue = {
+    group: gg, top: gt, curve,
+    /* the line is laid as far as u, 0..1 round the plate */
+    draw(u) { bead.geometry.setDrawRange(0, Math.floor(Math.max(0, Math.min(1, u)) * SEG) * RAD * 6); },
+    reset() { this.draw(0); }
+  };
+  out.glue.reset();
+  return out;
 }
 
 /* ---------- the cloth: creased until the sole has passed over it ---------- */
@@ -464,7 +578,7 @@ export class Melon {
     const a = this.a = 0.098, b = this.b = 0.064;
     const g = this.root = new THREE.Group();
     const bd = BENCH.board;
-    g.position.set(bd.x, bd.top + b - 0.0015, bd.z - 0.085);
+    g.position.set(BENCH.melon.x, bd.top + b - 0.0015, BENCH.melon.z);
     const rindTex = texture(512, 128, (c, w, h) => {
       c.fillStyle = '#1d4f29'; c.fillRect(0, 0, w, h);
       for (let k = 0; k < 11; k++) {
@@ -533,9 +647,9 @@ export class Melon {
     }
     /* how each cut piece comes to rest: tipped toward the front by rx, cut face up, leaning on the one before */
     this.land = [
-      { rx: 1.50, slide: 0.050, lift: 0.000, rz: 0.10, x: 0.012 },
-      { rx: 1.22, slide: 0.035, lift: 0.004, rz: -0.07, x: -0.006 },
-      { rx: 1.02, slide: 0.020, lift: 0.006, rz: 0.05, x: 0.004 }
+      { rx: 1.50, slide: 0.111, lift: 0.000, rz: 0.06, x: 0.004 },
+      { rx: 1.187, slide: 0.061, lift: 0.0015, rz: -0.03, x: -0.003 },
+      { rx: 1.187, slide: 0.014, lift: 0.0015, rz: 0.02, x: 0.002 }
     ];
   }
   reset() { for (const p of this.pieces) { p.piv.position.set(0, 0, p.c); p.piv.rotation.set(0, 0, 0); p.cut = false; } }

@@ -1,4 +1,4 @@
-/* The two tools shown on the site, as a ToolIF host reads them.
+/* The example tools shown on the site, as a ToolIF host reads them.
    card: the tool's own card text, word for word. bbox, com and site: metres, origin on the mount face.
    shape: the key of the tool's point shape in shapes.js. view: starting yaw and pitch of the drawing.
    flat: drawn lying along the screen, as the tool is held when it works. */
@@ -49,6 +49,77 @@ window.XL_TOOLS = {
       { name: "speed_now", kind: "follow", of: "speed", unit: "%" },
       { name: "supply_v", kind: "fixed", value: 24, digits: 1, unit: "V" },
       { name: "on_time", kind: "timer", of: "speed", unit: "s", max: 60 }
+    ]
+  },
+  driver: {
+    label: { en: "Screwdriver", zh: "电动螺丝刀" },
+    level: 2,
+    card: {
+      what: "electric screwdriver",
+      does: "Turns a screw with a bit until the screw is tight.",
+      use: "Put the bit in the screw head. Set turn to 100. Follow the screw down until its head is flat with the surface.",
+      avoid: "Do not start turning before the bit is in the screw head. Do not press harder than 30 N.",
+      done: "The screw head is flat with the surface.",
+      fail: "The bit slips out of the head: set turn to 0, lift, and put the bit in again."
+    },
+    mass: 0.41,
+    com: [0, 0, 0.085],
+    bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.235]],
+    shape: "driver",
+    view: [-0.5, 0.2],
+    site: { name: "bit", kind: "point", at: [0, 0, 0.235], press: [2, 30] },
+    act: [{ name: "turn", kind: "level", unit: "%", min: 0, max: 100 }],
+    obs: [
+      { name: "turn_now", kind: "follow", of: "turn", unit: "%" },
+      { name: "supply_v", kind: "fixed", value: 24, digits: 1, unit: "V" },
+      { name: "on_time", kind: "timer", of: "turn", unit: "s", max: 60 }
+    ]
+  },
+  torch: {
+    label: { en: "Work light", zh: "工作灯" },
+    level: 2,
+    card: {
+      what: "work light",
+      does: "Lights the place it points at.",
+      use: "Point the lens at the place to light. Keep it 100 to 400 mm away. Set light to 80.",
+      avoid: "Do not point the lens at eyes or cameras. Do not cover the lens while the light is on.",
+      done: "The place is bright and its details can be seen.",
+      fail: "The light goes off after 300 s: set light to 0, wait 60 s, then set light again."
+    },
+    mass: 0.24,
+    com: [0, 0, 0.07],
+    bbox: [[-0.031, -0.031, 0], [0.031, 0.031, 0.152]],
+    shape: "torch",
+    view: [-0.6, 0.25],
+    site: { name: "lens", kind: "plane", at: [0, 0, 0.152], size: [0.052, 0.052] },
+    act: [{ name: "light", kind: "level", unit: "%", min: 0, max: 100 }],
+    obs: [
+      { name: "light_now", kind: "follow", of: "light", unit: "%" },
+      { name: "on_time", kind: "timer", of: "light", unit: "s", max: 300 }
+    ]
+  },
+  glue: {
+    label: { en: "Glue gun", zh: "热熔胶枪" },
+    level: 2,
+    card: {
+      what: "hot glue gun",
+      does: "Melts a glue stick and lays a line of glue.",
+      use: "Set heat to on and wait until ready is yes. Hold the tip 2 mm above the surface. Set feed to 50 and move along the line.",
+      avoid: "Do not touch the tip. Do not leave feed on while the tip stands still.",
+      done: "The line of glue has no gaps.",
+      fail: "No glue comes out: set feed to 0 and wait until ready is yes."
+    },
+    mass: 0.38,
+    com: [0, 0, 0.08],
+    bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.2]],
+    shape: "glue",
+    view: [-0.5, 0.2],
+    site: { name: "tip", kind: "point", at: [0, 0, 0.2], speed: 0.04 },
+    act: [{ name: "heat", kind: "switch", labels: ["off", "on"] }, { name: "feed", kind: "level", unit: "%", min: 0, max: 100 }],
+    obs: [
+      { name: "ready", kind: "state", of: "heat", labels: ["no", "yes"] },
+      { name: "feed_now", kind: "follow", of: "feed", unit: "%" },
+      { name: "on_time", kind: "timer", of: "heat", unit: "s", max: 600 }
     ]
   }
 };

@@ -1,4 +1,4 @@
-/* Shapes used on the home stage: the two tools, the tool-side module and the base.
+/* Shapes used on the home stage: the tools, the tool-side module and the base.
    Tool frame, as in a ToolIF description: metres, origin on the mount face, +z from the mount to the far end.
    The same shapes are sampled into the point clouds in /toolif/shapes.js (see scripts/sample-shapes.mjs). */
 import * as THREE from '../vendor/three/three.module.min.mjs';
@@ -185,32 +185,128 @@ export function buildKnife(mats) {
   return g;
 }
 
+/* ---------- electric screwdriver: 60 x 60 x 235 mm, bit tip at z = 0.235 ---------- */
+export function buildDriver(mats) {
+  const g = new THREE.Group();
+  g.name = 'driver';
+  g.add(mesh(lathe(can(0.018, 0.0195, 0.030, 0.001), 40), mats, 'graphite'));
+  g.add(mesh(lathe([[0, 0.026], [0.0205, 0.026], [0.0235, 0.0305], [0.0235, 0.118], [0.0212, 0.129], [0.0190, 0.149], [0.0156, 0.1595], [0, 0.1595]], 56), mats, 'shell'));
+  g.add(mesh(lathe([[0, 0.050], [0.0240, 0.050], [0.0252, 0.0535], [0.0252, 0.1025], [0.0240, 0.106], [0, 0.106]], 56), mats, 'graphite'));
+  for (let k = 0; k < 5; k++) g.add(mesh(new THREE.TorusGeometry(0.0253, 0.0006, 6, 56), mats, 'shell', { pos: [0, 0, 0.060 + k * 0.009], cast: false }));
+  g.add(mesh(lathe(can(0.0200, 0.1325, 0.1385, 0.0008), 48), mats, 'alu', { cast: false }));
+  /* the part that turns: chuck and bit */
+  const spin = new THREE.Group();
+  spin.name = 'spin';
+  spin.add(mesh(lathe([[0, 0.158], [0.0125, 0.158], [0.0125, 0.176], [0.0085, 0.188], [0, 0.188]], 36), mats, 'graphite'));
+  for (let k = 0; k < 3; k++) {
+    const a = k * 2.0944, flat = mesh(new THREE.BoxGeometry(0.0022, 0.0052, 0.012), mats, 'alu', { pos: [Math.cos(a) * 0.0119, Math.sin(a) * 0.0119, 0.167], cast: false });
+    flat.rotation.z = a;
+    spin.add(flat);
+  }
+  const bit = lathe([[0, 0.186], [0.0034, 0.186], [0.0034, 0.2255], [0.0023, 0.2328], [0.0007, 0.235], [0, 0.235]], 6).toNonIndexed();
+  bit.computeVertexNormals();
+  spin.add(mesh(bit, mats, 'steel'));
+  g.add(spin);
+  g.add(buildModule(mats));
+  return g;
+}
+
+/* ---------- work light: 60 x 60 x 152 mm, lens at z = 0.152 ---------- */
+export function buildTorch(mats) {
+  const g = new THREE.Group();
+  g.name = 'torch';
+  g.add(mesh(lathe(can(0.0165, 0.0195, 0.029, 0.001), 40), mats, 'graphite'));
+  g.add(mesh(lathe([[0, 0.026], [0.0160, 0.026], [0.0176, 0.0292], [0.0176, 0.104], [0.0206, 0.1125], [0.0284, 0.1262], [0.0296, 0.1292], [0.0296, 0.1472], [0.0282, 0.1502], [0, 0.1502]], 64), mats, 'anodized'));
+  g.add(mesh(lathe([[0, 0.044], [0.0180, 0.044], [0.0186, 0.0455], [0.0186, 0.0915], [0.0180, 0.093], [0, 0.093]], 48), mats, 'graphite'));
+  for (let k = 0; k < 8; k++) g.add(mesh(new THREE.TorusGeometry(0.0187, 0.0005, 6, 48), mats, 'anodized', { pos: [0, 0, 0.0485 + k * 0.0057], cast: false }));
+  g.add(mesh(new THREE.TorusGeometry(0.0272, 0.0011, 8, 64), mats, 'alu', { pos: [0, 0, 0.1502], cast: false }));
+  for (let k = 0; k < 10; k++) {
+    const a = k * 0.6283, fin = mesh(new THREE.BoxGeometry(0.0016, 0.004, 0.013), mats, 'graphite', { pos: [Math.cos(a) * 0.0289, Math.sin(a) * 0.0289, 0.1382], cast: false });
+    fin.rotation.z = a + Math.PI / 2;
+    g.add(fin);
+  }
+  const lens = mesh(new THREE.CircleGeometry(0.0263, 48), mats, 'lens', { pos: [0, 0, 0.1512], cast: false });
+  lens.name = 'lens';
+  g.add(lens);
+  g.add(buildModule(mats));
+  return g;
+}
+
+/* ---------- hot glue gun: 60 x 60 x 200 mm, tip at z = 0.2 ---------- */
+export function buildGlue(mats) {
+  const g = new THREE.Group();
+  g.name = 'glue';
+  g.add(mesh(lathe(can(0.018, 0.0195, 0.030, 0.001), 40), mats, 'graphite'));
+  g.add(mesh(lathe([[0, 0.026], [0.0215, 0.026], [0.0245, 0.0305], [0.0245, 0.1195], [0.0228, 0.1275], [0.0228, 0.1335], [0, 0.1335]], 56), mats, 'shell'));
+  g.add(mesh(lathe([[0, 0.060], [0.0250, 0.060], [0.0258, 0.0625], [0.0258, 0.0975], [0.0250, 0.100], [0, 0.100]], 56), mats, 'graphite'));
+  g.add(mesh(lathe([[0, 0.132], [0.0165, 0.132], [0.0165, 0.150], [0.0125, 0.158], [0, 0.158]], 40), mats, 'anodized'));
+  for (let k = 0; k < 3; k++) g.add(mesh(new THREE.TorusGeometry(0.0166, 0.0007, 6, 40), mats, 'graphite', { pos: [0, 0, 0.137 + k * 0.0048], cast: false }));
+  g.add(mesh(lathe([[0, 0.1565], [0.0085, 0.1565], [0.0085, 0.162], [0.0072, 0.167], [0.0027, 0.1935], [0.0016, 0.2], [0, 0.2]], 28), mats, 'gold'));
+  const led = mesh(new THREE.CapsuleGeometry(0.0021, 0.009, 4, 10), mats, 'led', { pos: [0, 0.0246, 0.044], cast: false });
+  led.rotation.x = Math.PI / 2;
+  led.name = 'led';
+  g.add(led);
+  g.add(buildModule(mats));
+  return g;
+}
+
 /* ---------- the base, outside only: a 70 mm disc, 31.5 mm tall, robot side at z = 0 ---------- */
+/* a flat piece of a ring: radii r0 to r1, from angle a0 round to a1 (anticlockwise from +x), from z0 up to z1 */
+function sector(r0, r1, a0, a1, z0, z1, edge = 0.00025) {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, r1 - edge, a0, a1, false);
+  s.absarc(0, 0, r0 + edge, a1, a0, true);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0 - 2 * edge, bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelSegments: 2, curveSegments: 30 });
+  g.translate(0, 0, z0 + edge);
+  return g;
+}
+
+/* ---------- the base: 70 mm across, 31.5 mm tall. Its outside only, drawn from simple solids:
+   a housing in stacked bands, two side ports, and the tool face with three locking ramps around ten spring contacts ---------- */
 export function buildBase(mats) {
   const g = new THREE.Group();
   g.name = 'basalt';
-  const R = 0.035, T = 0.0315;
-  const p = [[0, 0], [R - 0.0022, 0], [R, 0.0022], [R, 0.0108], [R - 0.0009, 0.0114], [R - 0.0009, 0.0136], [R, 0.0142], [R, T - 0.0024], [R - 0.0024, T], [0, T]];
-  g.add(mesh(lathe(p, 96), mats, 'anodized'));
-  const glow = mesh(new THREE.TorusGeometry(R - 0.0006, 0.00075, 8, 96), mats, 'signal', { pos: [0, 0, 0.0125], cast: false });
+  const R = 0.035, T = 0.0315, e = 0.0002;
+  const WELL = 0.0276, FLOOR = T - 0.0034, DISC = T - 0.0028;
+  /* housing and the outer ring of the face, down into the well */
+  g.add(mesh(lathe([[0, 0], [R - 0.0022, 0], [R, 0.0022], [R, 0.0100], [R - 0.0009, 0.0106], [R - 0.0009, 0.0144], [R, 0.0150],
+    [R, 0.0236], [R - 0.0007, 0.0239], [R - 0.0007, 0.0247], [R, 0.0250], [R, T - 0.0017], [R - 0.0005, T - 0.0008], [R - 0.0017, T],
+    [WELL + e, T], [WELL, T - e], [WELL, FLOOR - 0.0006], [0, FLOOR - 0.0006]], 112), mats, 'anodized'));
+  const glow = mesh(new THREE.TorusGeometry(R - 0.0006, 0.00075, 8, 112), mats, 'signal', { pos: [0, 0, 0.0125], cast: false });
   glow.name = 'ring';
   g.add(glow);
+  /* the floor of the well, with the raised middle that carries the contacts */
+  g.add(mesh(lathe([[0, DISC], [0.0160, DISC], [0.0162, DISC - e], [0.0162, FLOOR - 0.0003], [0.0197, FLOOR - 0.0003], [0.0197, FLOOR], [WELL - 0.0001, FLOOR], [WELL - 0.0001, FLOOR - 0.001], [0, FLOOR - 0.001]], 96), mats, 'graphite', { cast: false }));
+  /* three locking ramps, each with its lower lead-in */
+  const D = Math.PI / 180;
+  for (let k = 0; k < 3; k++) {
+    const c = (90 + k * 120) * D;
+    g.add(mesh(sector(0.0199, 0.0272, c - 43 * D, c + 43 * D, FLOOR, T - 0.0005), mats, 'ramp', { cast: false }));
+    g.add(mesh(sector(0.0199, 0.0272, c + 43 * D, c + 56 * D, FLOOR, T - 0.0021), mats, 'ramp', { cast: false }));
+  }
+  /* ten spring contacts, in the groups they are wired in */
+  const pins = [[0.1, 8.7], [8.9, 7.4], [11.2, 3.9], [-6.4, 2.4], [-9.6, 0.6], [-3.7, -4.5], [-0.9, -3.9], [8.4, -6.7], [11.6, -5.8], [8.0, -13.0]];
+  for (const q of pins) {
+    g.add(mesh(lathe(can(0.00105, DISC - 0.0002, DISC + 0.0012, 0.00045, 3), 14), mats, 'gold', { pos: [q[0] / 1000, q[1] / 1000, 0], cast: false }));
+    g.add(mesh(new THREE.TorusGeometry(0.00155, 0.00028, 6, 18), mats, 'rubber', { pos: [q[0] / 1000, q[1] / 1000, DISC + 0.00005], cast: false }));
+  }
+  /* on the outer ring: three locating studs and the screws beside them */
+  for (let k = 0; k < 3; k++) {
+    const a = (30 + k * 120) * D, b = a + 31 * D;
+    g.add(mesh(lathe(can(0.00135, T - 0.0004, T + 0.0029, 0.0009, 4), 16), mats, 'gold', { pos: [Math.cos(a) * 0.0318, Math.sin(a) * 0.0318, 0], cast: false }));
+    g.add(mesh(lathe(can(0.00195, T - 0.0006, T + 0.00035, 0.0004, 3), 16), mats, 'steel', { pos: [Math.cos(b) * 0.0316, Math.sin(b) * 0.0316, 0], cast: false }));
+    g.add(mesh(new THREE.CylinderGeometry(0.00085, 0.00085, 0.0003, 6).rotateX(Math.PI / 2), mats, 'rubber', { pos: [Math.cos(b) * 0.0316, Math.sin(b) * 0.0316, T + 0.00032], cast: false }));
+  }
   /* two side ports */
   for (const a of [-0.42, 0.42]) {
     const port = new THREE.Group();
-    port.add(mesh(new THREE.BoxGeometry(0.0155, 0.0036, 0.0098), mats, 'graphite', { cast: false }));
-    port.add(mesh(new THREE.BoxGeometry(0.0118, 0.0042, 0.0062), mats, 'gold', { cast: false }));
+    port.add(mesh(new THREE.BoxGeometry(0.0162, 0.0036, 0.0102), mats, 'graphite', { cast: false }));
+    port.add(mesh(new THREE.BoxGeometry(0.0128, 0.0040, 0.0070), mats, 'rubber', { cast: false }));
+    port.add(mesh(new THREE.BoxGeometry(0.0096, 0.0043, 0.0016), mats, 'gold', { pos: [0, 0, -0.0012], cast: false }));
     port.position.set(Math.sin(a) * (R - 0.0006), Math.cos(a) * (R - 0.0006), 0.0224);
     port.rotation.z = -a;
     g.add(port);
   }
-  /* tool face: three ramps and the spring contacts */
-  for (let k = 0; k < 3; k++) {
-    const arc = mesh(new THREE.TorusGeometry(0.0262, 0.0016, 8, 30, 1.25), mats, 'graphite', { pos: [0, 0, T], cast: false });
-    arc.rotation.z = k * 2.0944 + 0.4;
-    g.add(arc);
-  }
-  const pins = [[-0.0076, 0.0038], [-0.0038, 0.0038], [0, 0.0038], [0.0038, 0.0038], [0.0076, 0.0038], [-0.0076, -0.0038], [-0.0038, -0.0038], [0, -0.0038], [0.0038, -0.0038], [0.0076, -0.0038]];
-  for (const q of pins) g.add(mesh(lathe(can(0.0012, T - 0.0002, T + 0.0011, 0.0005, 3), 12), mats, 'gold', { pos: [q[0], q[1], 0], cast: false }));
   return g;
 }

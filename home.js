@@ -1,5 +1,7 @@
-/* Home, first screen. The tool buttons and the dock under the stage: what the tool says (its card, word for word
-   from toolif/tools.js), its shape as points, and what the robot sets and the tool reports.
+/* Home, first screen. The buttons under the stage and the dock below it.
+   With no tool on the arm the dock is about the base: pictures, connections, a few figures.
+   With a tool on, it shows what the tool says (its card, word for word from toolif/tools.js), its shape as points,
+   and what the robot sets and the tool reports.
    The stage (stage/stage.mjs) tells this script what is happening through 'xl-stage' events.
    Without WebGL the picture stays still and the buttons still show each tool's card and shape. */
 (function () {
@@ -10,7 +12,6 @@
   var me = document.currentScript && document.currentScript.src || '';
   var ver = (me.match(/[?&]v=([\w.-]+)/) || [])[1];
   var picks = Array.prototype.slice.call(root.querySelectorAll('[data-pick]'));
-  var off = root.querySelector('[data-detach]');
   var cardEl = document.getElementById('dock-card'), factsEl = document.getElementById('dock-facts');
   var setEl = document.getElementById('dock-set'), repEl = document.getElementById('dock-rep');
   var canvas = document.getElementById('dock-view');
@@ -31,13 +32,22 @@
     parent.appendChild(r);
     return r;
   }
+  /* which button is on: a tool, or the base when there is none. next: the one being changed to */
   function mark(key, next) {
     picks.forEach(function (b) {
-      var k = b.getAttribute('data-pick');
-      b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
-      b.classList.toggle('is-next', k === next && k !== key);
+      var k = b.getAttribute('data-pick'), on = k === (key || 'base');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-next', !on && next !== undefined && k === (next || 'base'));
+      if (on) reveal(b);
     });
-    if (off) off.hidden = !key;
+  }
+  /* on a narrow screen the row of buttons scrolls sideways: keep the one that is on in sight. Only the row moves, never the page */
+  function reveal(b) {
+    var row = b.parentNode;
+    if (!row || row.scrollWidth <= row.clientWidth + 2) return;
+    var to = Math.max(0, row.scrollLeft + b.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - b.offsetWidth) / 2);
+    if (Math.abs(to - row.scrollLeft) < 4) return;
+    if (row.scrollTo) row.scrollTo({ left: to, behavior: 'smooth' }); else row.scrollLeft = to;
   }
 
   /* ---------- the dock ---------- */
@@ -46,6 +56,7 @@
     if (!tool) return;
     cur = key;
     dock.setAttribute('data-state', 'tool');
+    dock.classList.remove('is-waiting');
     cardEl.textContent = '';
     row(cardEl, 'what', tool.card.what);
     var ol = el('ol');
@@ -68,14 +79,15 @@
     });
     (tool.obs || []).forEach(function (o) { sim.rep.push(row(repEl, o.name, '').lastChild); });
     paint(0);
-    mark(key, null);
+    mark(key);
     if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
   }
-  function idle() {
+  function base() {
     cur = null; sim = null; steps = []; doneRow = null;
-    dock.setAttribute('data-state', 'idle');
+    dock.setAttribute('data-state', 'base');
+    dock.classList.remove('is-waiting');
     if (view) view.set(null);
-    mark(null, null);
+    mark(null);
   }
   function step(i) {
     steps.forEach(function (li, k) {
@@ -139,23 +151,38 @@
   picks.forEach(function (b) {
     b.addEventListener('click', function () {
       var key = b.getAttribute('data-pick');
+      if (key === 'base') { if (stage) stage.showBase(); else base(); return; }
       if (stage) stage.pick(key);
-      else if (cur === key) idle(); else show(key, true);
+      else if (cur === key) base(); else show(key, true);
     });
   });
-  if (off) off.addEventListener('click', function () { if (stage) stage.detach(); else idle(); });
+
+  /* ---------- a picture of the base, enlarged ---------- */
+  var zoom = document.getElementById('zoom');
+  if (zoom && zoom.showModal) {
+    var big = zoom.querySelector('img');
+    Array.prototype.forEach.call(dock.querySelectorAll('[data-zoom]'), function (b) {
+      b.addEventListener('click', function () {
+        var small = b.querySelector('img');
+        big.src = b.getAttribute('data-zoom');
+        big.alt = small ? small.alt : '';
+        zoom.showModal();
+      });
+    });
+    zoom.addEventListener('click', function (e) { if (e.target === zoom || e.target === big) zoom.close(); });
+  }
 
   /* ---------- what the stage reports ---------- */
   document.addEventListener('xl-stage', function (e) {
     var d = e.detail || {};
-    if (d.type === 'target') mark(cur, d.tool);
+    if (d.type === 'target') { mark(cur, d.tool); if (d.tool) root.classList.remove('is-close'); if (d.tool && cur && d.tool !== cur) dock.classList.add('is-waiting'); }
     else if (d.type === 'attached') show(d.tool, true);
     else if (d.type === 'working') fresh();
     else if (d.type === 'step') step(d.index);
     else if (d.type === 'act') act(d.name, d.value);
     else if (d.type === 'done') { step(steps.length); if (doneRow) doneRow.classList.add('is-done'); }
-    else if (d.type === 'detached') idle();
-    else if (d.type === 'lost') { stage = null; idle(); }
+    else if (d.type === 'base') { base(); root.classList.toggle('is-close', !!d.inspect); }
+    else if (d.type === 'lost') { stage = null; base(); }
     else if (d.type === 'hover') picks.forEach(function (b) { b.classList.toggle('is-hot', b.getAttribute('data-pick') === d.tool); });
   });
 

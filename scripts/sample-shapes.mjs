@@ -5,11 +5,14 @@
    (1 = on the working part). Points are ordered from the mount face outward. */
 import { writeFileSync } from 'node:fs';
 import * as THREE from '../vendor/three/three.module.min.mjs';
-import { buildIron, buildKnife } from '../stage/geo.mjs';
+import { buildIron, buildKnife, buildDriver, buildTorch, buildGlue } from '../stage/geo.mjs';
 
 const TOOLS = {
   iron: { build: buildIron, n: 5200, site: (p) => p.z > 0.12355 },
-  knife: { build: buildKnife, n: 3400, site: (p) => Math.abs(p.x) < 0.002 && p.y > 0.0085 && p.z > 0.234 }
+  knife: { build: buildKnife, n: 3400, site: (p) => Math.abs(p.x) < 0.002 && p.y > 0.0085 && p.z > 0.234 },
+  driver: { build: buildDriver, n: 2600, site: (p) => p.z > 0.1885 },
+  torch: { build: buildTorch, n: 2400, site: (p) => p.z > 0.1498 },
+  glue: { build: buildGlue, n: 2600, site: (p) => p.z > 0.1675 }
 };
 let seed = 20261218;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
