@@ -1,5 +1,22 @@
 # Xilume 官网维护状态
 
+## 2026-12-18 官网改版：机器人通用工具底座为主（正式上线已验证）
+
+- 用户要求把官网主角改为机器人通用工具底座，旧的 CAN FD / 串口产品保留为第二条产品线，并于 2026-12-18 确认直接上线。长期决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-18 官网改版决定”。基线 main `01ec2ef`，分支 `redesign/readout` 与 `redesign/readout-followup`
+- 重建的中英文页面：首页、`/products/basalt/`、`/toolif/`、`/toolif/describe/`、`/integration/`、`/products/`、`/about/`、`/contact/`，以及 `404.html`。新增 8 个可索引 URL 并写入 sitemap；原有 URL 全部保留。首页与 About 四页保留 `index, follow, max-image-preview:none`
+- 新设计系统：`xl.css`（页头页脚与组件）、`xl-pages.css`（新页面版式）、自托管字体 `fonts/`；新页面带 `<body class="xl">`。其余 57 个旧页面内容不变，只换页头页脚并追加 `xl.css`、`xl-legacy.css`（夜色背景、统一字体、药丸形墨色按钮）。旧样式表中的旧页头页脚规则已删除，`hero.js` 已移除（只有旧首页使用）
+- 页头导航改为 Basalt / ToolIF / 接入工具 / 集成 / CAN 与串口 / 公司，1040px 以下折叠为全屏菜单；语言切换沿用原逻辑（保留查询与锚点、无中文对应页时回退）
+- 互动：首页工具卡标签；“机器人读到什么”画布（外形范围、质心、工作部位、压力方向）与由描述生成的控制/读数面板；工具表格的实时预览、512 字节计数、示例填充、保存副本与空白 PDF；Basalt 29 帧拖动转盘
+- 新增两个表单（工具表格、集成咨询）沿用 Contact 规则：发往 `contact@xilume.co`，FormSubmit 原生 POST，`_captcha=true` 与 `_autoresponse`，不用 AJAX。Contact 页面的表单标记与 `contact/contact.js` 未改，`contact/contact.css` 按新外观重写
+- 本地测试：维护工具 10 项、语言导航 12 断言、联系 28 场景、Shop 26 检查、Stripe 离线 41 项与全部产物 JS 语法检查通过；构建 304 文件 / 80 HTML / 63 可索引页 / 4614 引用通过
+- 实际本地浏览器：全部 78 个页面（重定向页除外）× 1440×900 / 390×844 共 156 项，无脚本错误、失败请求或横向溢出，页头页脚均在。逐项操作过：首页三个工具卡标签；画布在熨斗加热、电动刀调速时的读数变化；工具表格填写、等级切换、增加控制项、汇总文本；转盘滑块与拖动；ToolIF 六项工具卡切换；三种页面的手机菜单开合与 Escape；语言切换对查询参数和锚点的保留
+- 已合并：[PR #31](https://github.com/xilume/xilume.github.io/pull/31)，代码 head `a8249841fae6e4d8e855e37cd8bbb269d9cb9615`，合并提交 `c5baa4c9055d02ecd6949137cd3fad4740798678`；[PR CI](https://github.com/xilume/xilume.github.io/actions/runs/50236726314) 与 [main CI](https://github.com/xilume/xilume.github.io/actions/runs/50236864498) 通过。同日补充 [PR #32](https://github.com/xilume/xilume.github.io/pull/32)（旧产品页统一字体、页脚两行之间补空格、共享资源版本升为 `20261218-readout2`），head `fa1653ab9e1fe1497e0e41a7f860b649a7265310`，合并提交 `37c4d2addc704a022dba2206ac56a6f2bf08eed0`；[PR CI](https://github.com/xilume/xilume.github.io/actions/runs/50239684729) 与 [main CI](https://github.com/xilume/xilume.github.io/actions/runs/50239840714) 通过
+- 已正式部署：Cloudflare Pages `27536ed1-5add-4c9d-bc0d-a8bd6d01454b` 对 `c5baa4c` 于 2026-12-18 06:04:35 UTC 报告 Deploy successful，[固定部署](https://27536ed1.xilume.pages.dev/)；`53a36b50-d3d8-4065-893a-17a72893cd7c` 对 `37c4d2a` 于 2026-12-18 06:26:58 UTC 报告 Deploy successful，[固定部署](https://53a36b50.xilume.pages.dev/)
+- 已线上资源核验（`xilume.co`，首次部署后）：24 个页面、26 个样式/脚本/字体/图片/PDF/sitemap 资源共 50 项均 HTTP 200 且 MIME 正确；`/README.md`、`/AGENTS.md`、`/docs/WEBSITE_CONTEXT.md`、`/scripts/sync-site-chrome.py`、`/hero.js`、`/redesign/` 及一个不存在的路径共 7 项均 404。第二次部署后确认首页、Octant 中英文页引用 `20261218-readout2`，`xl-legacy.css` 含字体规则，Octant 页标题与正文计算字体为 Hubot Sans，价格仍为 US$199
+- 已实际线上浏览器抽查：英文首页 1440×900 首屏与画布（熨斗加热后读数变化）；工具表格示例填充后计数 342 / 512、面板生成、表单目标与验证码字段；Basalt 转盘 29 帧加载并可转动；375 宽中文首页菜单；Octant 桌面与手机宽度。上述抽查无横向溢出。旧版固定部署在同一宽度下的对照表明，Octant 首屏文字压到产品图左缘属于旧版式本身，非本轮引入
+- 未验证：三个表单的真实提交（会发信并需要验证码）；FormSubmit 对两个新表单页是否要求再次激活；线上只抽查了上列页面，其余页面依据本地全量浏览器检查与线上资源核验，没有逐页线上目视；未在 Safari、Firefox 或真机上检查
+- 本轮未改：字标与图标、旧产品的型号参数与价格、Shop 与 Stripe 配置、下载包、域名与邮箱电话
+
 ## 2026-10-29 芯片首屏与新卡 XL1326 小丝印（正式上线已验证）
 
 - 用户明确要求恢复芯片总览为首页默认第一屏，新品排在第 2–5 项；确认新卡使用 XL1326（无 A 后缀），并要求两张主图加入小号芯片丝印。基线 main `4b241d5`，分支 `codex/chip-first-xl1326-marking-20261029`
