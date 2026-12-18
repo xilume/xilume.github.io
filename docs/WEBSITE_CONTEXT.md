@@ -10,6 +10,21 @@
 
 本文件不包含完整历史聊天，也不声称已读取用户过去的 ChatGPT 对话。最新明确要求决定任务目标；交接包保留为有来源的历史资料；代码说明当前实现，不自动证明硬件宣传真实。未验证的产品参数、价格、认证、驱动兼容性和搜索结果保持待核实。
 
+## 2026-12-18 官网改版决定
+
+来源：用户 2026-12 的改版要求与 2026-12-18 的逐项答复。以下为长期决定，后续维护沿用。
+
+- 官网主角改为机器人通用工具底座：Basalt（底座）、ToolIF（开放协议）、工具表格、集成。CAN FD / 串口硬件保留为第二条产品线，原有 URL 全部保留，不删页面
+- 视觉方向为用户选定的“深色 Readout”：夜色背景（与官方字标底色一致）、浅色阅读面、药丸形按钮且不用蓝色填充；新页面带 `<body class="xl">`，旧页面由同步脚本追加换肤样式。字标、favicon 与图标不变
+- 文案尽量少字、少用完整句，不写得像模板；中文营销文案仍不以“。”结尾。官网不出现“草案 / draft”“演示”“测试”一类字样，也不标注图片来源
+- ToolIF 是开放协议的名字，不是公司名；页面写“开放协议”“由熙联迈发起”。协议不说“免费”；“免费”只用于工具描述服务：访客在 `/toolif/describe/` 在线填写或下载空白 PDF，提交后由熙联迈写好该工具的 ToolIF 描述并邮件发回，不收费
+- ToolIF 草案全文不放官网；官网只说明它是什么、带哪些内容、如何工作。ToolIF 不是功能安全协议，页面不得暗示安全保证
+- Basalt 规格只写已确定的设计值，并在规格表旁注明“Rev A 设计值，可能调整”；不写价格、供货、认证、客户或验证结论。不出现第三方 MCU 型号、被改装工具或合作机械臂的品牌型号、团队成员姓名
+- 底座图片只用外观视图（工具面、侧面接口）；不发布 PCB 图样、内部结构、剖面、爆炸图或锁紧过程动画，也不展示机器人侧背面
+- 公司页可写“来自 UC Santa Barbara 的工程团队”，同时保留“独立团队，与加州大学无隶属关系、未获其背书”的说明；不用校徽或校名标志
+- 工具卡示例文字（熨斗、电动刀）逐字取自工具自身的描述，改动须与工具描述同步；`toolif/tools.js` 与页面中的静态文字保持一致
+- 新增的两个表单（工具表格、集成咨询）沿用 Contact 规则：固定发往 `contact@xilume.co`，FormSubmit 原生 POST，开启验证码与自动回复，不用 AJAX，不凭跳转或 HTTP 200 声称送达；工具表格不承诺交付时间
+
 ## 2026-10-29 Mini PCIe 多接口扩展卡
 
 来源：用户本轮明确要求新卡完整融入官网并发布，单张定价 US$99；随后确认 USB 作为通信方式仅作小字说明，重点突出 Mini PCIe，且价格包含照片中的两条 DB9 转接线
@@ -70,9 +85,12 @@
 | `products/`、`solutions/`、`applications/` | 产品、连接方案、应用场景 |
 | `documentation/`、`downloads/` | 对访客的技术资料、软件与下载 |
 | `about/`、`contact/` | 公司与联系方式 |
-| `styles.css`、`site-refinement.css`、`zh-cn.css` | 基础、全站细化与中文样式 |
+| `xl.css`、`xl-pages.css`、`xl-legacy.css`、`fonts/` | 2026-12 起的设计系统与页头页脚、新页面版式、旧页面换肤、自托管字体 |
+| `toolif/`、`integration/`、`products/basalt/` | ToolIF 说明、工具表格（`toolif/describe/`）、集成咨询、Basalt 产品页 |
+| `styles.css`、`site-refinement.css`、`zh-cn.css` | 旧页面的基础、细化与中文样式 |
 | `company-applications.css`、`products/product-refinement.css`、`documentation/docs-support.css` | 页面类别样式 |
-| `site.js`、`hero.js`、`finder.js`、`chip-selector.js` | 导航/语言切换、首页轮播与选择工具 |
+| `site.js`、`home.js`、`finder.js`、`chip-selector.js` | 导航/语言切换/手机菜单、首页工具卡标签与选择工具 |
+| `toolif/tools.js`、`toolif/viewer.js`、`toolif/describe/describe.js`、`products/basalt/basalt.js` | 示例工具数据、“机器人读到什么”画布与面板、工具表格实时预览、Basalt 转盘 |
 | `scripts/sync-site-chrome.py` | 共享页头页脚、品牌引用及版本同步 |
 | `scripts/site_files.py`、`scripts/build-site.py` | 统一发布白名单及静态文件打包；不转换网页或素材 |
 | `scripts/check-site.py`、`scripts/test-site-tools.py` | artifact、引用/SEO 检查与维护工具回归 |

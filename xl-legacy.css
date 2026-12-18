@@ -1,0 +1,54 @@
+/* Older product pages inside the new shell (loaded last, only on pages that still use styles.css).
+   The pages keep their own layout and content. This file moves them onto the shared night
+   background, type, colours and controls so the site reads as one. */
+html { background: var(--night); }
+body:not(.xl) {
+  --muted: #4b566c;
+  --line: #cdd3dd;
+  --soft: #eceef2;
+  --blue: #0a56d8;
+  --blue-dark: #0b1326;
+  --blue-soft: #e8edf6;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-stretch: 100%;
+  letter-spacing: 0.004em;
+  -webkit-font-smoothing: antialiased;
+}
+/* the page content becomes one light sheet under the night header */
+body:not(.xl) main {
+  display: block;
+  background: #fff;
+  border-radius: var(--r-sheet);
+  overflow: clip;
+}
+body:not(.xl) :is(h1, h2, h3) { font-stretch: 112%; letter-spacing: -0.018em; }
+body:not(.xl) :is(h1, h2) { font-weight: 620; }
+html[lang="zh-CN"] body:not(.xl) :is(h1, h2, h3) { letter-spacing: 0; font-weight: 600; }
+body:not(.xl) :is(button, input, select, textarea) { font-family: inherit; }
+body:not(.xl) :focus-visible { outline-color: var(--signal-ink); }
+
+/* one button shape for the whole site: an ink pill. No blue fills. */
+body:not(.xl) :is(.primary-button, .catalog-button, .chip-product-cta, .datasheet-actions a:first-child, .download-action:not(.is-secondary),
+  .sl-card-actions a:first-child, .sl-contact .sl-shell > a, .ic-button-primary, .hub-button-primary, .hub-local-cta, .mpc-button, .mpc-local-buy,
+  .shop-button:not(.shop-button-secondary), .x8-button-primary, .x8-local-cta, .dcf-button-primary, .dcf-local-cta) {
+  border-color: transparent !important;
+  border-radius: 999px !important;
+  background: var(--ink) !important;
+  background-image: none !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(237, 241, 247, 0.2) !important;
+  font-stretch: 104%;
+  transition: background-color 0.2s, box-shadow 0.25s;
+}
+body:not(.xl) :is(.primary-button, .catalog-button, .chip-product-cta, .datasheet-actions a:first-child, .download-action:not(.is-secondary),
+  .sl-card-actions a:first-child, .sl-contact .sl-shell > a, .ic-button-primary, .hub-button-primary, .hub-local-cta, .mpc-button, .mpc-local-buy,
+  .shop-button:not(.shop-button-secondary), .x8-button-primary, .x8-local-cta, .dcf-button-primary, .dcf-local-cta):hover {
+  background: #000a1f !important;
+  box-shadow: inset 0 0 0 1px rgba(237, 241, 247, 0.2), 0 0 0 5px rgba(11, 19, 38, 0.1) !important;
+}
+body:not(.xl) :is(.secondary-button, .shop-button-secondary, .hub-button-secondary, .hub-button-light, .x8-button-secondary, .dcf-button-secondary, .dcf-button-light,
+  .product-ghost-button, .download-action.is-secondary, .ic-product-action, .ref-selection-action, .choice-button) { border-radius: 999px !important; }
+/* full-width bands that were painted blue become night */
+body:not(.xl) :is(.x8-cta, .silicon-final-section, .dcf-final-cta, .hub-final-cta, .product-final-cta) { background: var(--night) !important; background-image: none !important; }

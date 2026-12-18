@@ -4,20 +4,29 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Xilume Battery Display Module brings supported SBS smart-battery data to Windows and Linux systems through USB.">
   <title>Xilume Battery Display Module</title>
-  <link rel="icon" href="/favicon.svg?v=20261029-marking3" type="image/svg+xml"><link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261029-marking3" sizes="180x180"><link rel="stylesheet" href="../../styles.css?v=20261029-marking3"><script defer src="/site.js?v=20261029-marking3"></script>
+  <link rel="icon" href="/favicon.svg?v=20261218-readout1" type="image/svg+xml"><link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261218-readout1" sizes="180x180"><link rel="stylesheet" href="../../styles.css?v=20261218-readout1"><script defer src="/site.js?v=20261218-readout1"></script>
   <meta name="robots" content="index, follow"><link rel="canonical" href="https://xilume.co/products/usb-smbus/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/products/usb-smbus/">
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/products/usb-smbus/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/products/usb-smbus/"><meta property="og:site_name" content="Xilume"><meta property="og:type" content="product"><meta property="og:title" content="Xilume Battery Display Module"><meta property="og:description" content="Smart-battery status for Windows and Linux systems."><meta property="og:url" content="https://xilume.co/products/usb-smbus/"><meta property="og:image" content="https://xilume.co/images/smbus-application.webp">
+  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/products/product-refinement.css?v=20260907-1">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261029-marking3">
+  <link rel="stylesheet" href="/site-refinement.css?v=20261218-readout1">
+  <link rel="stylesheet" href="/xl.css?v=20261218-readout1">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261218-readout1">
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to content</a>
-  <header class="site-header corporate-header">
-    <div class="container header-inner">
-      <a class="brand brand-symbol" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
-      <nav aria-label="Primary navigation"><a href="/products/">Products</a><a href="/shop/">Shop</a><a href="/solutions/">Solutions</a><a href="/downloads/">Software &amp; Drivers</a><a href="/applications/">Applications</a><a href="/documentation/">Documentation</a><a href="/about/">Company</a><a class="nav-finder" href="/contact/">Contact</a></nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration</a><a href="/products/" aria-current="true">CAN &amp; serial</a><a href="/about/">Company</a></nav>
+      <a class="site-cta btn btn--line" href="/contact/">Contact</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+    </div>
+    <div class="menu" id="site-menu" hidden>
+      <nav aria-label="Primary navigation, small screens"><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration</a><a href="/products/" aria-current="true">CAN &amp; serial</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/usb-smbus/">简体中文</a></span><a class="btn btn--light" href="/integration/">Contact for integration</a></div>
     </div>
   </header>
   <nav class="product-local-nav" aria-label="Battery Display Module page navigation"><div class="container"><a class="product-local-name" href="#top">Battery Display Module</a><div><a href="#system">System</a><a href="#platforms">Platforms</a><a href="#data">Battery data</a><a href="#integration">Integration</a></div></div></nav>
@@ -30,13 +39,17 @@
 <section class="product-story-section product-story-section-soft" id="integration"><div class="container"><div class="product-section-heading"><p>SELECTION AND INTEGRATION</p><h2>Match the pack. Connect the host.</h2><span>Configure the interface around the actual battery protocol and host environment.</span></div><dl class="ref-technical-list"><div><dt>Battery side</dt><dd>SBS-capable smart battery, with data read over SMBus</dd></div><div><dt>Host side</dt><dd>USB data connection for Windows and Linux hosts</dd></div><div><dt>Reported fields</dt><dd>Charge, voltage, current, capacity, temperature, status, and pack-supported runtime and cycle data</dd></div><div><dt>Compatibility review</dt><dd>Battery model and SBS support, host OS version, required fields, and system presentation</dd></div><div><dt>Wiring information</dt><dd>Pinout matched to the battery and board revision; matching connectors can use different pin assignments</dd></div></dl><ol class="ref-installation-steps"><li><strong>Identify the battery</strong><p>Provide the pack model, connector pinout, and available SBS data.</p></li><li><strong>Match the connections</strong><p>Use the battery and board documentation to verify SMBus, the signal reference, and USB connections.</p></li><li><strong>Verify host reporting</strong><p>Check charge level, charge/discharge direction, and the fields required by the target system.</p></li></ol><div class="ref-integration-note"><strong>Send the battery and host details</strong><p>Include the battery interface documentation, host OS version, and required data fields so we can confirm wiring and configuration.</p><a href="/contact/">Discuss a battery-module configuration →</a></div></div></section>
     <section class="product-final-cta"><div class="container"><div><p>BATTERY DISPLAY MODULE</p><h2>Add SBS battery status to a Windows or Linux host.</h2></div><div><a class="primary-button" href="../../contact/">Request pricing</a><a class="product-ghost-button" href="/products/interface-ics/">View interface ICs</a></div></div></section>
   </main>
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-identity"><a class="brand footer-brand brand-symbol" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>Xilume<br>Industrial communication interfaces &amp; ICs</p><a href="/about/">About Xilume →</a></div>
-      <div><h3>Products</h3><a href="/shop/">Shop</a><a href="/products/embedded-communication/">Embedded communication</a><a href="/products/8hub/">Octant USB hub</a><a href="/products/interface-ics/">Interface ICs</a><a href="/products/mini-pcie-dual-can-fd/">Dual Mini PCIe CAN FD</a></div><div><h3>Support</h3><a href="/downloads/">Software &amp; Drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/contact/">Contact</a></div>
-      <div><h3>Sales &amp; technical inquiries</h3><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a></div>
+  <footer class="site-footer" id="site-foot">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard interface between robots and tools.</p></div>
+        <nav aria-label="Tool base"><h2>Tool base</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration</a></nav>
+        <nav aria-label="CAN and serial"><h2>CAN &amp; serial</h2><a href="/products/">All products</a><a href="/products/8hub/">Octant</a><a href="/products/interface-ics/">Interface ICs</a><a href="/shop/">Shop</a></nav>
+        <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/usb-smbus/">简体中文</a></nav>
+      </div>
+      <div class="footer-end"><span>© 2026 Xilume</span><span>ToolIF is an open protocol started by Xilume.</span></div>
     </div>
-    <div class="container footer-bottom"><span>© 2026 Xilume</span><span>CAN FD · RS-485 · RS-232 · USB</span></div>
   </footer>
 </body>
 </html>

@@ -3,281 +3,219 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="探索 Mini PCIe CAN FD 与 RS-485 扩展卡、USB 工业通信硬件和接口芯片，按接口组合与系统安装方式选型">
-  <title>CAN FD、RS-485 通信模块与 USB 接口芯片 | 熙联迈 Xilume</title>
-  <link rel="icon" href="/favicon.svg?v=20261029-marking3" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261029-marking3" sizes="180x180">
+  <meta name="description" content="Basalt 是机械臂的通用工具底座，ToolIF 是让工具向机器人自报用法的开放协议。另有 CAN FD 与串口通信硬件">
+  <title>熙联迈 Xilume | 机器人通用工具底座与开放工具协议</title>
+  <link rel="icon" href="/favicon.svg?v=20261218-readout1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261218-readout1" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="application-name" content="熙联迈">
-  <meta name="apple-mobile-web-app-title" content="熙联迈">
-  <meta name="theme-color" content="#020712">
-  <link rel="preload" as="image" href="/images/chip-family-hero-xl1326-v4.webp">
-  <link rel="stylesheet" href="/styles.css?v=20261029-marking3">
+  <meta name="application-name" content="Xilume">
+  <meta name="apple-mobile-web-app-title" content="Xilume">
+  <meta name="theme-color" content="#010611">
+  <link rel="preload" as="image" href="/images/basalt/basalt-float-night-1700.webp" media="(min-width: 901px)">
+  <link rel="preload" as="image" href="/images/basalt/basalt-float-night-900.webp" media="(max-width: 900px)">
+  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/xl.css?v=20261218-readout1">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261218-readout1">
   <meta name="robots" content="index, follow, max-image-preview:none">
   <link rel="canonical" href="https://xilume.co/zh-cn/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/">
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/">
-  <meta property="og:site_name" content="熙联迈">
+  <meta property="og:site_name" content="Xilume">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="CAN FD、RS-485 通信模块与 USB 接口芯片 | 熙联迈 Xilume">
-  <meta property="og:description" content="探索 Mini PCIe CAN FD 与 RS-485 扩展卡、USB 工业通信硬件和接口芯片，按接口组合与系统安装方式选型">
+  <meta property="og:title" content="熙联迈 Xilume | 机器人通用工具底座与开放工具协议">
+  <meta property="og:description" content="Basalt 是机械臂的通用工具底座，ToolIF 是让工具向机器人自报用法的开放协议。另有 CAN FD 与串口通信硬件">
   <meta property="og:url" content="https://xilume.co/zh-cn/">
-  <meta property="og:image" content="https://xilume.co/images/chip-family-hero-xl1326-v4.webp">
+  <meta property="og:image" content="https://xilume.co/images/basalt/basalt-og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://xilume.co/zh-cn/#organization",
-        "name": "熙联迈",
-        "alternateName": ["XILUME", "熙联迈"],
-        "url": "https://xilume.co/zh-cn/",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://xilume.co/xilume-icon-512.png",
-          "width": 512,
-          "height": 512
-        },
-        "image": "https://xilume.co/xilume-icon-512.png",
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "sales",
-          "email": "contact@xilume.co",
-          "telephone": "+1-657-345-9435"
-        }
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://xilume.co/zh-cn/#organization",
+      "name": "熙联迈",
+      "alternateName": [
+        "XILUME",
+        "熙联迈"
+      ],
+      "url": "https://xilume.co/zh-cn/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://xilume.co/xilume-icon-512.png",
+        "width": 512,
+        "height": 512
       },
-      {
-        "@type": "WebSite",
-        "@id": "https://xilume.co/zh-cn/#website",
-        "name": "熙联迈",
-        "alternateName": ["XILUME", "熙联迈", "xilume.co"],
-        "url": "https://xilume.co/zh-cn/",
-        "publisher": {"@id": "https://xilume.co/zh-cn/#organization"}
+      "image": "https://xilume.co/xilume-icon-512.png",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "sales",
+        "email": "contact@xilume.co",
+        "telephone": "+1-657-345-9435"
       }
-    ]
-  }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://xilume.co/zh-cn/#website",
+      "name": "熙联迈",
+      "alternateName": [
+        "XILUME",
+        "熙联迈",
+        "xilume.co"
+      ],
+      "url": "https://xilume.co/zh-cn/",
+      "publisher": {
+        "@id": "https://xilume.co/zh-cn/#organization"
+      }
+    }
+  ]
+}
   </script>
-  <script defer src="/site.js?v=20261029-marking3"></script>
-  <link rel="stylesheet" href="/zh-cn.css?v=20261029-marking3">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261029-marking3">
+  <script defer src="/site.js?v=20261218-readout1"></script>
+  <script defer src="/toolif/tools.js?v=20261218-readout1"></script>
+  <script defer src="/toolif/viewer.js?v=20261218-readout1"></script>
+  <script defer src="/home.js?v=20261218-readout1"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}}]},"eagerness":"moderate"}]}</script>
 </head>
-<body>
+<body class="xl">
   <a class="skip-link" href="#main-content">跳到正文</a>
-  <header class="site-header corporate-header">
-    <div class="container header-inner">
-      <a class="brand brand-symbol" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
-      <nav aria-label="主导航"><a href="/zh-cn/products/">产品</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/solutions/">解决方案</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/applications/">应用</a><a href="/zh-cn/documentation/">文档</a><a href="/zh-cn/about/">公司</a><a class="nav-finder" href="/zh-cn/contact/">联系我们</a></nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
+      <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a><a href="/zh-cn/products/">CAN 与串口</a><a href="/zh-cn/about/">公司</a></nav>
+      <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
+    </div>
+    <div class="menu" id="site-menu" hidden>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a><a href="/zh-cn/products/">CAN 与串口</a><a href="/zh-cn/about/">公司</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">联系集成</a></div>
     </div>
   </header>
-
   <main id="main-content">
-    <section class="product-hero-carousel" data-hero-carousel aria-label="熙联迈精选产品" aria-roledescription="轮播图">
-      <div class="product-hero-stage">
-        <article class="product-hero-slide product-hero-chip is-active" data-hero-slide role="tabpanel" aria-label="第 1 项，共 5 项：熙联迈通信模块与接口芯片">
-          <img class="chip-hero-backdrop" src="/images/chip-family-hero-xl1326-v4.webp" data-hero-src="/images/chip-family-hero-xl1326-v4.webp" width="1672" height="941" decoding="async" fetchpriority="high" alt="熙联迈 XL1326、XL1108 和 XL1326-A 接口芯片，其中 XL1326 与 XL1326-A 均为 48 脚 LQFP 封装">
-          <div class="chip-hero-shade" aria-hidden="true"></div>
-          <div class="container chip-hero-layout chip-hero-layout-simple">
-            <div class="chip-hero-copy">
-              <p class="product-hero-kicker">熙联迈 · 工业通信接口</p>
-              <h1>CAN FD 与串口<br><span>模块与接口芯片</span></h1>
-              <p>为 Windows、Linux 电脑扩展 USB 与 Mini PCIe 工业接口，或将 USB 控制器芯片集成到自己的 PCB</p>
-              <div class="home-commerce is-quote"><strong>模块采购 · OEM 设计</strong><span>驱动、数据手册与参考电路</span></div>
-              <div class="hero-actions">
-                <a class="primary-button" href="/zh-cn/products/interface-conversion/">选择通信模块</a>
-                <a class="hero-text-link" href="/zh-cn/products/interface-ics/">选择接口芯片 <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__in">
+        <div class="hero__copy">
+          <h1 id="hero-title" class="t-display">插上工具 <span>机器人就知道</span> <span>怎么用</span></h1>
+          <p class="hero__lede t-lede">Basalt，机械臂的通用工具底座，每把工具自带用法</p>
+          <div class="actions">
+            <a class="btn btn--light" href="/zh-cn/integration/">联系集成</a>
+            <a class="line-link" href="/zh-cn/toolif/">ToolIF 怎么工作</a>
           </div>
-        </article>
-
-        <article class="product-hero-slide product-hero-multibus" data-hero-slide role="tabpanel" aria-label="第 2 项，共 5 项：Mini PCIe CAN FD + RS-485 扩展卡" aria-hidden="true" inert>
-          <div class="container product-hero-layout home-multibus-layout">
-            <div class="product-hero-copy home-multibus-copy">
-              <p class="product-hero-kicker">新品 · 嵌入式通信</p>
-              <h2>Mini PCIe<span>2 CAN FD + 6 RS-485</span></h2>
-              <p>双路 CAN FD 与六路 RS-485，一张卡集成在主机内部</p>
-              <div class="home-commerce"><strong>US$99</strong><span>每张 · 含两条 DB9 转接线</span></div>
-              <div class="hero-actions"><a class="primary-button" href="/zh-cn/products/mini-pcie-canfd-rs485/">了解这张扩展卡</a><a class="hero-text-link" href="/zh-cn/products/embedded-communication/">嵌入式通信系列 <span aria-hidden="true">→</span></a></div>
-              <p class="home-multibus-note">Mini PCIe 板型与接口 · 通过 USB 通信</p>
-            </div>
-            <figure class="home-multibus-media"><img data-hero-src="/images/home-mini-pcie-canfd-rs485-xl1326-v2.webp" width="1586" height="992" decoding="async" fetchpriority="low" alt="熙联迈双路 CAN FD 与六路 RS-485 Mini PCIe 扩展卡"></figure>
-          </div>
-        </article>
-
-        <article class="product-hero-slide product-hero-8hub" data-hero-slide role="tabpanel" aria-label="第 3 项，共 5 项：熙联迈八通道 USB 工业通信扩展坞，型号 Octant" aria-hidden="true" inert>
-          <figure class="home-8hub-media">
-            <img class="home-8hub-backdrop" data-hero-src="/images/8hub-hero-studio.webp?v=20260904-1" width="1536" height="1024" decoding="async" fetchpriority="low" alt="熙联迈八通道 USB 工业通信扩展坞，型号 Octant，提供两路 CAN FD、四路 RS-485 与两路 RS-232">
-          </figure>
-          <div class="home-8hub-shade" aria-hidden="true"></div>
-          <div class="container product-hero-layout home-8hub-layout">
-            <div class="product-hero-copy home-8hub-copy">
-              <p class="product-hero-kicker">熙联迈 OCTANT · 八通道 USB 工业通信扩展坞</p>
-              <h2>一台电脑<br>连接八路工业接口</h2>
-              <p>2 × CAN FD · 4 × RS-485 · 2 × RS-232</p>
-              <div class="home-commerce"><strong>US$199</strong><span>单台标准配置 · 高校价格可申请</span></div>
-              <div class="hero-actions">
-                <a class="primary-button" href="/zh-cn/products/8hub/">查看 Octant</a>
-                <a class="hero-text-link" href="/zh-cn/products/8hub/#specifications">技术规格 <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="product-hero-slide product-hero-8hub-embedded" data-hero-slide role="tabpanel" aria-label="第 4 项，共 5 项：XE826 嵌入式通信模块" aria-hidden="true" inert>
-          <div class="home-embedded-shade" aria-hidden="true"></div>
-          <div class="container product-hero-layout home-embedded-layout">
-            <div class="product-hero-copy home-embedded-copy">
-              <p class="product-hero-kicker">熙联迈 XE826 · 8 通道嵌入式模块</p>
-              <h2>一个内部 USB<br><span>接入八路接口</span></h2>
-              <p>2 × CAN/CAN FD · 4 × RS-485 · 2 × RS-232</p>
-              <div class="home-embedded-proof" aria-label="XE826 关键规格"><span>8 Mbit/s</span><span>电气隔离</span><span>Windows + Linux</span></div>
-              <div class="home-commerce is-quote"><strong>获取报价</strong><span>工程样品与批量采购价格</span></div>
-              <div class="hero-actions">
-                <a class="primary-button" href="/zh-cn/products/8hub-embedded/">了解 XE826</a>
-                <a class="hero-text-link" href="/zh-cn/products/8hub-embedded/#hardware">查看硬件 <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
-            <figure class="home-embedded-media">
-              <img class="home-embedded-backdrop" data-hero-src="/images/8hub/8hub-home-hero-v5-1537.webp" data-hero-srcset="/images/8hub/8hub-home-hero-v5-800.webp 800w, /images/8hub/8hub-home-hero-v5-1280.webp 1280w, /images/8hub/8hub-home-hero-v5-1537.webp 1537w" sizes="(max-width: 600px) 94vw, (max-width: 850px) 451px, (min-width: 1520px) 760px, 50vw" width="1537" height="1023" decoding="async" fetchpriority="low" alt="XE826 嵌入式 8 通道工业通信模块">
-            </figure>
-          </div>
-        </article>
-
-        <article class="product-hero-slide product-hero-mini-pcie" data-hero-slide role="tabpanel" aria-label="第 5 项，共 5 项：双路 Mini PCIe CAN FD" aria-hidden="true" inert>
-          <div class="container product-hero-layout">
-            <div class="product-hero-copy">
-              <p class="product-hero-kicker">嵌入式 CAN FD 接口</p>
-              <h2>双路 Mini PCIe CAN FD</h2>
-              <p>两路独立 CAN/CAN FD 通道，数据相位最高 8 Mbit/s，支持信号隔离和 Windows、Linux 驱动</p>
-              <div class="home-commerce"><strong>US$69.99</strong><span>单个模块 · 批量采购可询价</span></div>
-              <div class="hero-actions">
-                <a class="primary-button" href="/zh-cn/products/mini-pcie-dual-can-fd/">查看 Mini PCIe 模块</a>
-                <a class="hero-text-link" href="/zh-cn/products/embedded-communication/">嵌入式模块 <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
-            <figure class="product-hero-media product-hero-media-real home-canfd-visual" data-image-slot="xilume-dual-mini-pcie-can-fd">
-              <picture class="product-hero-picture">
-                <img data-hero-src="/images/dual-mini-pcie-canfd-front-v4.webp" width="1600" height="900" decoding="async" fetchpriority="low" alt="双路 Mini PCIe CAN FD 模块">
-              </picture>
-            </figure>
-          </div>
-        </article>
-      </div>
-
-      <div class="product-hero-controls">
-        <button class="hero-arrow hero-arrow-previous" type="button" data-hero-previous aria-label="上一个精选产品"><span aria-hidden="true">‹</span></button>
-        <div class="container product-hero-selector" role="tablist" aria-label="选择精选产品">
-          <button class="hero-product-tab is-active" type="button" role="tab" data-hero-select="0" aria-selected="true"><small>01</small><span>模块与芯片</span><i aria-hidden="true"></i></button>
-          <button class="hero-product-tab" type="button" role="tab" data-hero-select="1" aria-selected="false" tabindex="-1"><small>02</small><span>CAN FD + RS-485</span><i aria-hidden="true"></i></button>
-          <button class="hero-product-tab" type="button" role="tab" data-hero-select="2" aria-selected="false" tabindex="-1"><small>03</small><span>Octant 扩展坞</span><i aria-hidden="true"></i></button>
-          <button class="hero-product-tab" type="button" role="tab" data-hero-select="3" aria-selected="false" tabindex="-1"><small>04</small><span>XE826 模块</span><i aria-hidden="true"></i></button>
-          <button class="hero-product-tab" type="button" role="tab" data-hero-select="4" aria-selected="false" tabindex="-1"><small>05</small><span>双路 CAN FD</span><i aria-hidden="true"></i></button>
         </div>
-        <button class="hero-autoplay-toggle" type="button" data-hero-autoplay aria-pressed="true" aria-label="继续产品自动轮播"><span aria-hidden="true" data-hero-autoplay-icon>▶</span><b data-hero-autoplay-label>播放</b></button>
-        <button class="hero-arrow hero-arrow-next" type="button" data-hero-next aria-label="下一个精选产品"><span aria-hidden="true">›</span></button>
-      </div>
-      <p class="sr-only" aria-live="polite" data-hero-status></p>
-    </section>
-
-    <section class="home-product-categories" id="product-categories" aria-labelledby="product-categories-title">
-      <div class="container">
-        <header class="home-flow-heading">
-          <div><p class="section-label">产品类别</p><h2 id="product-categories-title">工业通信与接口芯片</h2></div>
-          <div><p>按主机接口、CAN FD 与串口数量、安装方式选型</p><a href="/zh-cn/products/">查看全部产品 <span aria-hidden="true">→</span></a></div>
-        </header>
-
-        <div class="home-category-panels">
-          <a class="home-category-panel is-featured" href="/zh-cn/products/embedded-communication/">
-            <img src="/images/embedded-communication-family-real-v1.webp" width="1536" height="1024" loading="lazy" decoding="async" fetchpriority="low" data-deferred-image alt="熙联迈嵌入式通信模块系列">
-            <div class="home-category-copy"><span>01</span><small>设备内部接口模块</small><h3>嵌入式通信</h3><p>Mini PCIe 双路 CAN FD、多接口 CAN FD + RS-485 扩展卡，以及内置 USB 通信模块</p><b>查看嵌入式模块系列 <i aria-hidden="true">→</i></b></div>
-          </a>
-
-          <a class="home-category-panel" href="/zh-cn/products/test-diagnostic-interfaces/">
-            <img src="/images/8hub-hero-studio.webp" width="1536" height="1024" loading="lazy" decoding="async" fetchpriority="low" data-deferred-image alt="熙联迈八通道 USB 工业通信扩展坞，型号 Octant">
-            <div class="home-category-copy"><span>02</span><small>电脑接口扩展</small><h3>USB 工业通信</h3><p>通过一个 USB，让 Windows 或 Linux 电脑接入 CAN FD、RS-485 和 RS-232 设备</p><b>查看产品系列 <i aria-hidden="true">→</i></b></div>
-          </a>
-
-          <a class="home-category-panel" href="/zh-cn/products/interface-ics/">
-            <img src="/images/chip-family-hero-xl1326-v4.webp" width="1672" height="941" loading="lazy" decoding="async" fetchpriority="low" data-deferred-image alt="熙联迈 XL1326、XL1108 和 XL1326-A 接口芯片系列">
-            <div class="home-category-copy"><span>03</span><small>整机集成</small><h3>接口芯片</h3><p>用于在自有 PCB 上集成多路串行和 CAN FD 接口</p><b>查看产品系列 <i aria-hidden="true">→</i></b></div>
-          </a>
+        <div class="hero__stage">
+          <picture class="puck">
+            <source media="(max-width: 900px)" srcset="/images/basalt/basalt-float-night-900.webp">
+            <img src="/images/basalt/basalt-float-night-1700.webp" alt="Basalt 的工具面：深色圆形外壳，一圈锁紧斜面，中心是金色弹针" width="1700" height="1560" fetchpriority="high">
+          </picture>
+          <span class="contact-point" aria-hidden="true"></span>
+          <span class="leader" aria-hidden="true"></span>
+          <section class="readout" aria-labelledby="readout-title">
+            <h2 id="readout-title" class="visually-hidden">工具告诉机器人什么</h2>
+            <div class="tabs" role="tablist" aria-label="装上工具"><p aria-hidden="true">装上工具</p><button type="button" role="tab" id="tab-iron" aria-selected="true" aria-controls="card" data-tool="iron">熨斗</button><button type="button" role="tab" id="tab-knife" aria-selected="false" aria-controls="card" data-tool="knife" tabindex="-1">电动刀</button><button type="button" role="tab" id="tab-yours" aria-selected="false" aria-controls="card" data-tool="yours" tabindex="-1">你的工具</button></div>
+            <dl class="card" id="card" role="tabpanel" aria-labelledby="tab-iron" aria-live="polite" lang="en"><div><dt>what</dt><dd>electric clothes iron</dd></div><div><dt>use</dt><dd>Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt>avoid</dt><dd>Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div></dl>
+            <p class="readout__foot"><a id="card-more" href="/zh-cn/toolif/#card">看全部六项</a></p>
+          </section>
         </div>
+        <ul class="facts hero__facts" aria-label="Basalt 概览">
+          <li><b>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</b><span>法兰</span></li>
+          <li><b>24 V · 3 A</b><span>工具供电</span></li>
+          <li><b>CAN · RS&#8209;485</b><span>总线</span></li>
+        </ul>
       </div>
     </section>
 
-    <section class="home-solutions" id="solutions" aria-labelledby="home-solutions-title">
-      <div class="container">
-        <header class="home-flow-heading">
-          <div><p class="section-label">解决方案</p><h2 id="home-solutions-title">按系统需求选择</h2></div>
-          <div><p>根据主机接口、现场总线和安装方式选择</p><a href="/zh-cn/solutions/">查看全部解决方案 <span aria-hidden="true">→</span></a></div>
-        </header>
-
-        <div class="home-solution-grid">
-          <a class="home-solution-card" href="/zh-cn/solutions/#mini-pcie-multibus-expansion">
-            <figure><img src="/images/catalog-mini-pcie-canfd-rs485-xl1326-v2.webp" width="1584" height="993" loading="lazy" decoding="async" fetchpriority="low" data-deferred-image alt="Mini PCIe CAN FD + RS-485 扩展卡"></figure>
-            <div class="home-solution-copy"><small>MINI PCIE · 多总线扩展</small><h3>在主机内部扩展 CAN FD 与 RS-485</h3><p>一张 Mini PCIe 扩展卡集成双路 CAN FD 与六路 RS-485</p><div><strong>Mini PCIe CAN FD + RS-485</strong></div><b>查看方案 <i aria-hidden="true">→</i></b></div>
-          </a>
-          <a class="home-solution-card" href="/zh-cn/solutions/#embedded-can-fd-expansion">
-            <figure><img src="/images/catalog-dual-canfd-xl1326-a-263aa1-v2.webp" width="1600" height="900" loading="lazy" decoding="async" fetchpriority="low" data-deferred-image alt="双路 Mini PCIe CAN FD 模块"></figure>
-            <div class="home-solution-copy">
-              <small>MINI PCIE · CAN FD</small>
-              <span>嵌入式 CAN FD 扩展</span>
-              <h3>需要在嵌入式 PC 内部增加 CAN FD？</h3>
-              <p>通过兼容的 Mini PCIe 插槽增加两路带信号隔离的 CAN/CAN FD 通道，无需外接适配器</p>
-              <div><small>推荐硬件</small><strong>双路 Mini PCIe CAN FD</strong></div>
-              <b>查看解决方案 <i aria-hidden="true">→</i></b>
-            </div>
-          </a>
-
-          <a class="home-solution-card" href="/zh-cn/solutions/#can-fd-serial-expansion">
-            <figure><img src="/images/catalog-xe826-studio-v1.webp" width="1600" height="900" loading="lazy" decoding="async" fetchpriority="low" data-deferred-image alt="XE826 嵌入式 8 通道工业通信模块"></figure>
-            <div class="home-solution-copy">
-              <small>内部 USB · 多总线扩展</small>
-              <span>CAN FD + 串行端口扩展</span>
-              <h3>需要在同一台设备中集成 CAN FD 和串行端口？</h3>
-              <p>在机器人或工业设备中集成两路 CAN FD、四路 RS-485 和两路 RS-232 通道</p>
-              <div><small>推荐硬件</small><strong>XE826</strong></div>
-              <b>查看解决方案 <i aria-hidden="true">→</i></b>
-            </div>
-          </a>
+    <section class="band reads" aria-labelledby="reads-title">
+      <div class="wrap">
+        <div class="band__head">
+          <h2 id="reads-title" class="t-h2">机器人读到什么</h2>
+          <p>尺寸、质量、工作部位、控制量、读数</p>
         </div>
+        <div class="live" data-live>
+        <div class="tabs" role="tablist" aria-label="装上工具"><p aria-hidden="true">装上工具</p><button type="button" role="tab" id="live-iron" aria-selected="true" aria-controls="live-body" data-tool="iron">熨斗</button><button type="button" role="tab" id="live-knife" aria-selected="false" aria-controls="live-body" data-tool="knife" tabindex="-1">电动刀</button></div>
+        <div class="live__body" id="live-body" role="tabpanel">
+          <div class="live__view">
+            <canvas tabindex="0" role="img" aria-label="机器人读到的工具：外形范围、质心和工作部位，方向键可旋转"></canvas>
+            <noscript><img src="/images/toolif/host-iron.webp" alt="熨斗的主机面板：一个加热开关和两项读数" width="880" height="1022" loading="lazy" decoding="async"></noscript>
+            <p class="live__hint"><span>拖动旋转</span></p>
+          </div>
+          <div class="live__side">
+            <dl class="live__read"></dl>
+            <div class="live__panel"></div>
+          </div>
+        </div>
+      </div>
       </div>
     </section>
 
-    <section class="container engineering-section">
-      <div class="engineering-image">
-        <img src="/images/dual-mini-pcie-canfd-customer-installation-v1.webp" alt="安装于工业 PC 内部的熙联迈双路 CAN FD 模块" loading="lazy" decoding="async">
-      </div>
-      <div class="engineering-copy">
-        <p class="section-label">关于熙联迈</p>
-        <h2>芯片、硬件与软件支持</h2>
-        <p>熙联迈提供 CAN FD 与串口通信模块、USB 接口芯片及配套技术资料</p>
-        <p>从样品选型到系统集成，查阅引脚定义、参考电路、主机协议与驱动</p>
-        <div class="engineering-links">
-          <a href="/zh-cn/about/">关于熙联迈 →</a>
-          <a href="/zh-cn/documentation/">浏览文档 →</a>
+    <div class="sheet">
+      <section class="band" aria-labelledby="fit-title">
+        <div class="wrap split">
+          <div class="band__head">
+            <h2 id="fit-title" class="t-h2">Basalt 对机械臂的要求</h2>
+            <a class="btn btn--ink" href="/zh-cn/integration/">联系集成</a>
+          </div>
+          <div>
+            <table class="spec"><tbody><tr><th scope="row">法兰</th><td>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</td></tr><tr><th scope="row">供电</th><td>24 V 直流</td></tr><tr><th scope="row">总线</th><td>CAN 或 RS&#8209;485</td></tr><tr><th scope="row">换工具</th><td>按下，旋转 40&deg;，抬起</td></tr></tbody></table>
+            <p class="note spec-note">Rev A 设计值，可能调整 <a href="/zh-cn/products/basalt/#spec">完整规格</a></p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="container support-strip">
-      <a href="/zh-cn/products/"><small>产品目录</small><strong>浏览全部产品</strong><span>→</span></a>
-      <a href="/zh-cn/documentation/"><small>技术支持</small><strong>文档与文件</strong><span>→</span></a>
-      <a href="/zh-cn/contact/"><small>销售</small><strong>联系熙联迈</strong><span>→</span></a>
+      <section class="band" aria-labelledby="add-title">
+        <div class="wrap split">
+          <div class="band__head">
+            <h2 id="add-title" class="t-h2">给你的工具写一份 ToolIF 描述，免费</h2>
+            <a class="btn btn--ink" href="/zh-cn/toolif/describe/">填写工具信息</a>
+          </div>
+          <ol class="steps"><li><h3>填一张表</h3><p>在线填，或下载 PDF</p></li><li><h3>我们写好描述</h3><p>按 ToolIF 格式，为你的工具定制</p></li><li><h3>发到你的邮箱</h3><p>不收费</p></li></ol>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="open-title">
+        <div class="wrap split">
+          <div class="band__head">
+            <h2 id="open-title" class="t-h2">ToolIF 是开放协议</h2>
+            <a class="line-link" href="/zh-cn/toolif/">ToolIF 怎么工作</a>
+          </div>
+          <table class="spec"><tbody><tr><th scope="row">开放</th><td>协议与描述格式</td></tr><tr><th scope="row">不开放</th><td>Basalt 的设计、工具模块固件</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="gear-title">
+        <div class="wrap">
+          <div class="band__head">
+            <h2 id="gear-title" class="t-h2">CAN 与串口硬件</h2>
+            <p>调试机器人时用，电脑缺接口时也能补上</p>
+          </div>
+          <div class="tiles">
+          <a class="tile tile--photo" href="/zh-cn/products/8hub/"><img src="/images/tiles/octant.webp" alt="Octant：黑色 USB 扩展坞，两个 CAN 口和绿色接线端子" width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">Octant</h3><p>一根 USB 线，2 路 CAN FD、4 路 RS&#8209;485、2 路 RS&#8209;232</p></div></a>
+          <a class="tile tile--photo" href="/zh-cn/products/mini-pcie-dual-can-fd/"><img src="/images/tiles/dualcanfd.webp" alt="DualCANFD：半高 Mini PCIe 卡" width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">DualCANFD</h3><p>Mini PCIe，两路隔离 CAN FD</p></div></a>
+          <a class="tile tile--photo" href="/zh-cn/products/mini-pcie-canfd-rs485/"><img src="/images/tiles/mini-pcie-canfd-rs485.webp" alt="带 CAN FD 和 RS-485 的 Mini PCIe 卡" width="900" height="564" loading="lazy" decoding="async"><div><h3 class="t-h3">Mini PCIe CAN FD + RS&#8209;485</h3><p>一张卡，2 路 CAN FD、6 路 RS&#8209;485</p></div></a>
+        </div>
+          <p class="tiles__more"><a class="line-link" href="/zh-cn/products/">全部产品</a></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="band closing" aria-labelledby="close-title">
+      <div class="wrap">
+        <h2 id="close-title" class="t-h2">聊聊你的机械臂</h2>
+        <div class="actions"><a class="btn btn--light" href="/zh-cn/integration/">联系集成</a></div>
+      </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-identity"><a class="brand footer-brand brand-symbol" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>熙联迈<br>工业通信接口与芯片</p><a href="/zh-cn/about/">了解熙联迈 →</a></div>
-      <div><h3>产品</h3><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/products/embedded-communication/">嵌入式通信</a><a href="/zh-cn/products/8hub/">Octant 工业通信扩展坞</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/products/mini-pcie-dual-can-fd/">双路 Mini PCIe CAN FD</a></div><div><h3>支持</h3><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/contact/">联系我们</a></div>
-      <div><h3>销售与技术咨询</h3><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a></div>
+  <footer class="site-footer" id="site-foot">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机器人与工具之间的标准接口</p></div>
+        <nav aria-label="工具底座"><h2>工具底座</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolif/describe/">接入工具</a><a href="/zh-cn/integration/">集成</a></nav>
+        <nav aria-label="CAN 与串口"><h2>CAN 与串口</h2><a href="/zh-cn/products/">全部产品</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
+        <nav aria-label="支持"><h2>支持</h2><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/solutions/">解决方案</a></nav>
+        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">关于</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/">English</a></nav>
+      </div>
+      <div class="footer-end"><span>© 2026 熙联迈</span><span>ToolIF 是由熙联迈发起的开放协议</span></div>
     </div>
-    <div class="container footer-bottom"><span>© 2026 熙联迈</span><span>CAN FD · RS-485 · RS-232 · USB</span></div>
   </footer>
-  <script src="/hero.js?v=20261029-marking3"></script>
 </body>
 </html>
