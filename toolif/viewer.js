@@ -177,7 +177,7 @@
     var flat = !!tool.flat;                   /* drawn lying along the screen, as a knife is held, instead of hanging */
     var across = Math.sqrt(dx * dx + dy * dy);
     var fit = flat ? Math.min(W * (this.labels ? 0.74 : 0.9) / (dz + 0.02), H * 0.6 / Math.max(dx, dy))
-      : this.labels ? Math.min(W, H) * (s3 ? 0.5 : 0.44) / R
+      : this.labels ? Math.min(Math.min(W, H) * (s3 ? 0.5 : 0.44) / R, H * 0.76 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.03))          /* a tall thin tool still leaves room for its labels */
       : Math.min(W * 0.92 / across, H * 0.9 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.02));
     var s = fit;
     var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
