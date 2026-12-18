@@ -12,6 +12,7 @@
 - 已线上验证（`xilume.co`，用户电脑上的内置浏览器）：20 个页面与 18 个脚本、样式、图片、sitemap 等资源共 38 项 HTTP 200 且 MIME 正确，`.mjs` 为 `application/javascript`；`/README.md`、`/AGENTS.md`、`/docs/WEBSITE_CONTEXT.md`、`/scripts/sync-site-chrome.py`、`/scripts/sample-shapes.mjs`、`/redesign/`、`/hero.js` 及一个不存在的路径共 8 项 404。首页舞台在该电脑的核显（WebGL2）上启动，自动演示装上熨斗后，下方显示工具卡、点云和读数；连续同步渲染 20 帧平均约 8.4 毫秒一帧。逐页核对：首页、Basalt、集成页不再出现“Rev A / May change”，Basalt 页有手腕图与“哪边接什么”，ToolIF 页有“Version 1.0”且无功能安全一行，工具表格含 3D 模型链接字段且仍发往 `https://formsubmit.co/contact@xilume.co`、验证码与自动回复开启，产品总览为“Debug tools”，Octant 页有说明行、价格仍为 US$199，首页与公司页四页的 robots 标记不变，公司页保留与加州大学无隶属关系的小字
 - 未验证：真实表单提交及 FormSubmit 对新字段的接收；Safari、Firefox 与真实手机；内置浏览器面板处于隐藏状态，浏览器限制了它的刷新频率，没有取得真实的连续帧率；线上逐页目视
 - 上线后的小修（随本记录一并提交）：页面被浏览器降频时，舞台不再把间隔很长的帧当成设备慢而降低画质
+- 小修与本记录已合并：[PR #35](https://github.com/xilume/xilume.github.io/pull/35)，head `425bd074af2133d9fa2e73c96b054002d842ac51`，合并提交 `8d0d19a369a25cf88327e34e640b558a244fa4ad`；[PR CI](https://github.com/xilume/xilume.github.io/actions/runs/50262795086) 与 [main CI](https://github.com/xilume/xilume.github.io/actions/runs/50262969999) 通过；Cloudflare Pages 部署 `cbe17c22-553c-407d-b25b-3ff0804c529d` 于 `2026-12-18T09:08:20Z` 成功。线上确认 `/stage/stage.mjs` 已是新版本；在线上首页用舞台自带的时钟推进，电动刀从装上、切三刀到完成、再卸下回到空闲，事件顺序正确，无脚本错误
 
 ## 2026-12-18 官网改版：机器人通用工具底座为主（正式上线已验证）
 
