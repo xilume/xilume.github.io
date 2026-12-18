@@ -53,7 +53,9 @@ Read `AGENTS.md`, `docs/WEBSITE_CONTEXT.md` and `docs/WEBSITE_STATUS.md` before 
 
 On 2026-09-08, the owner explicitly authorized publishing this and future routine maintenance fixes to `xilume.co` after testing and review. Follow task branch → tests and review → merge → production deployment → live verification → status update, without requesting publication permission again for each routine fix. This does not authorize changes to the Logo, model specifications, prices, domain, large-scale page deletion, or unrelated configuration.
 
-`styles.css` supplies the base layout; `site-refinement.css` is loaded after page styles for shared refinements. Product refinements live in `products/product-refinement.css`, documentation styles in `documentation/docs-support.css`, and company/application styles in `company-applications.css`. Retain reciprocal language links and the correct canonical URL when adding translated pages. Add indexable pages to `sitemap.xml`; omit redirects, `noindex` pages, and temporary QA pages.
+Since 2026-12 the site has two layers. Pages rebuilt for the tool base (home, `products/basalt/`, `toolif/`, `toolif/describe/`, `integration/`, `products/` hub, `about/`, `contact/`, `404.html`) carry `<body class="xl">` and load `xl.css` (design system, header, footer) plus `xl-pages.css` (page layouts). Older CAN and serial pages keep their own stylesheets; the sync script appends `xl.css` and `xl-legacy.css` so they share the same header, footer, type and buttons. Fonts are self-hosted in `fonts/`.
+
+`styles.css` supplies the base layout of the older pages; `site-refinement.css` is loaded after page styles for shared refinements. Product refinements live in `products/product-refinement.css`, documentation styles in `documentation/docs-support.css`, and company/application styles in `company-applications.css`. Retain reciprocal language links and the correct canonical URL when adding translated pages. Add indexable pages to `sitemap.xml`; omit redirects, `noindex` pages, and temporary QA pages.
 
 ## Cloudflare Pages and CI
 

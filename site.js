@@ -1,207 +1,17 @@
+/* Shared behaviour for every page: the language switch and the small-screen menu.
+   No library. The header markup comes from scripts/sync-site-chrome.py. */
 (() => {
   const headers = document.querySelectorAll(".site-header");
-  const desktopNavigation = window.matchMedia("(min-width: 901px)");
+  const desktopNavigation = window.matchMedia("(min-width: 1041px)");
   const isSimplifiedChinese = document.documentElement.lang.toLowerCase().startsWith("zh");
-  const localePrefix = isSimplifiedChinese ? "/zh-cn" : "";
 
-  const productMenuMarkup = isSimplifiedChinese ? `
-    <div class="container product-mega-menu-inner">
-      <div class="product-mega-menu-intro">
-        <span>产品系列</span>
-        <strong>接口芯片与接口模块</strong>
-        <a href="/zh-cn/products/">查看全部产品 <b aria-hidden="true">→</b></a>
-      </div>
-      <div class="product-mega-menu-groups">
-        <section class="product-mega-group" aria-labelledby="product-family-embedded">
-          <div class="product-mega-group-heading">
-            <small>01</small>
-            <h2 id="product-family-embedded">嵌入式通信</h2>
-            <p>内置接口模块</p>
-          </div>
-          <div class="product-mega-links">
-            <a href="/zh-cn/products/mini-pcie-dual-can-fd/">
-              <span>CAN FD 模块</span>
-              <strong>双路 Mini PCIe CAN FD</strong>
-              <small>2 路带信号隔离的 CAN/CAN FD 通道</small>
-              <b aria-hidden="true">→</b>
-            </a>
-            <a href="/zh-cn/products/mini-pcie-canfd-rs485/"><span>Mini PCIe 内置扩展卡</span><strong>Mini PCIe CAN FD + RS-485</strong><small>2 路 CAN FD + 6 路 RS-485 · US$99</small><b aria-hidden="true">→</b></a>
-            <a href="/zh-cn/products/8hub-embedded/">
-              <span>嵌入式 8 通道通信模块</span>
-              <strong>XE826</strong>
-              <small>内置 USB 提供 2 路 CAN FD + 6 路串行接口</small>
-              <b aria-hidden="true">→</b>
-            </a>
-          </div>
-        </section>
-        <section class="product-mega-group" aria-labelledby="product-family-diagnostic">
-          <div class="product-mega-group-heading">
-            <small>02</small>
-            <h2 id="product-family-diagnostic">USB 工业通信</h2>
-            <p>电脑端工业接口扩展</p>
-          </div>
-          <div class="product-mega-links">
-            <a href="/zh-cn/products/8hub/">
-              <span>八通道 USB 工业通信扩展坞</span>
-              <strong>型号 Octant</strong>
-              <small>让 Windows 或 Linux 电脑接入 CAN FD、RS-485 和 RS-232</small>
-              <b aria-hidden="true">→</b>
-            </a>
-          </div>
-        </section>
-        <section class="product-mega-group" aria-labelledby="product-family-ics">
-          <div class="product-mega-group-heading">
-            <small>03</small>
-            <h2 id="product-family-ics"><a href="/zh-cn/products/interface-ics/">接口芯片</a></h2>
-            <p>XL 系列器件与接口产品</p>
-          </div>
-          <div class="product-mega-links">
-            <a href="/zh-cn/products/interface-ics/xl1326/">
-              <span>串行接口 + CAN FD</span>
-              <strong>XL1326 · 串口 + CAN FD</strong>
-              <small>6 路串行 + 2 路 CAN FD</small>
-              <b aria-hidden="true">→</b>
-            </a>
-            <a href="/zh-cn/products/interface-ics/#family-serial">
-              <span>多通道串行接口</span>
-              <strong>串行接口芯片</strong>
-              <small>8 路串行通道</small>
-              <b aria-hidden="true">→</b>
-            </a>
-            <a href="/zh-cn/products/interface-ics/xl1326-a/">
-              <span>CAN FD</span>
-              <strong>XL1326-A · 双路 CAN FD</strong>
-              <small>2 路 CAN FD 通道</small>
-              <b aria-hidden="true">→</b>
-            </a>
-          </div>
-        </section>
-      </div>
-    </div>` : `
-    <div class="container product-mega-menu-inner">
-      <div class="product-mega-menu-intro">
-        <span>PRODUCT FAMILIES</span>
-        <strong>Industrial interface hardware and ICs.</strong>
-        <a href="/products/">View all products <b aria-hidden="true">→</b></a>
-      </div>
-      <div class="product-mega-menu-groups">
-        <section class="product-mega-group" aria-labelledby="product-family-embedded">
-          <div class="product-mega-group-heading">
-            <small>01</small>
-            <h2 id="product-family-embedded">Embedded Communication</h2>
-            <p>Internal interface modules</p>
-          </div>
-          <div class="product-mega-links">
-            <a href="/products/mini-pcie-dual-can-fd/">
-              <span>CAN FD Modules</span>
-              <strong>Dual Mini PCIe CAN FD</strong>
-              <small>Two isolated internal CAN FD channels</small>
-              <b aria-hidden="true">→</b>
-            </a>
-            <a href="/products/mini-pcie-canfd-rs485/"><span>Mini PCIe expansion card</span><strong>Mini PCIe CAN FD + RS-485</strong><small>2 CAN FD + 6 RS-485 · US$99</small><b aria-hidden="true">→</b></a>
-            <a href="/products/8hub-embedded/">
-              <span>Embedded 8-Channel Communication Module</span>
-              <strong>Xilume XE826</strong>
-              <small>2 CAN FD + 6 serial ports via internal USB</small>
-              <b aria-hidden="true">→</b>
-            </a>
-          </div>
-        </section>
-        <section class="product-mega-group" aria-labelledby="product-family-diagnostic">
-          <div class="product-mega-group-heading">
-            <small>02</small>
-            <h2 id="product-family-diagnostic">USB Industrial Communication</h2>
-            <p>Host interface expansion</p>
-          </div>
-          <div class="product-mega-links">
-            <a href="/products/8hub/">
-              <span>8-Channel USB Industrial Communication Hub</span>
-              <strong>Model Octant</strong>
-              <small>Connect Windows or Linux hosts to CAN FD, RS-485, and RS-232</small>
-              <b aria-hidden="true">→</b>
-            </a>
-          </div>
-        </section>
-        <section class="product-mega-group" aria-labelledby="product-family-ics">
-          <div class="product-mega-group-heading">
-            <small>03</small>
-            <h2 id="product-family-ics"><a href="/products/interface-ics/">Interface ICs</a></h2>
-            <p>XL devices by interface mix</p>
-          </div>
-          <div class="product-mega-links">
-            <a href="/products/interface-ics/xl1326/">
-              <span>Serial + CAN FD</span>
-              <strong>XL1326 · Serial + CAN FD</strong>
-              <small>6 serial + 2 CAN FD controller channels</small>
-              <b aria-hidden="true">→</b>
-            </a>
-            <a href="/products/interface-ics/#family-serial">
-              <span>Multi-channel serial</span>
-              <strong>Serial interface ICs</strong>
-              <small>8 serial controller channels</small>
-              <b aria-hidden="true">→</b>
-            </a>
-            <a href="/products/interface-ics/xl1326-a/">
-              <span>CAN FD</span>
-              <strong>XL1326-A · Dual CAN FD</strong>
-              <small>2 CAN FD controller channels</small>
-              <b aria-hidden="true">→</b>
-            </a>
-          </div>
-        </section>
-      </div>
-    </div>`;
-
-  const solutionsMenuMarkup = isSimplifiedChinese ? `
-    <div class="container solutions-mega-menu-inner">
-      <div class="product-mega-menu-intro"><span>解决方案</span><strong>找到你的集成路径</strong><a href="/zh-cn/solutions/">查看全部解决方案 <b aria-hidden="true">→</b></a></div>
-      <div class="solutions-mega-content">
-        <div class="solutions-mega-heading"><h2>按安装方式与接口需求选择</h2><p>主机内置、外接调试或自有 PCB 设计</p></div>
-        <div class="solutions-mega-links">
-          <a href="/zh-cn/solutions/#mini-pcie-multibus-expansion"><span>Mini PCIe 多接口扩展</span><strong>在工控机内接入 CAN FD 与六路 RS-485</strong><small>2 CAN FD + 6 RS-485 · US$99 含两条 DB9 转接线</small><em>Mini PCIe CAN FD + RS-485</em><b aria-hidden="true">→</b></a>
-          <a href="/zh-cn/solutions/#embedded-can-fd-expansion"><span>工控机接口扩展</span><strong>在主机内部扩展双路隔离 CAN FD</strong><small>Mini PCIe · 2 路 CAN/CAN FD</small><em>双路 Mini PCIe CAN FD</em><b aria-hidden="true">→</b></a>
-          <a href="/zh-cn/solutions/#can-fd-serial-expansion"><span>机器人与自动化设备</span><strong>在设备内部集中扩展 CAN FD 与串口</strong><small>内置 USB · 2 CAN FD + 4 RS-485 + 2 RS-232</small><em>XE826</em><b aria-hidden="true">→</b></a>
-          <a href="/zh-cn/solutions/#external-usb-expansion"><span>现场调试与汽车电子测试</span><strong>为移动调试电脑增加工业接口</strong><small>外接 USB · CAN FD + RS-485 + RS-232</small><em>Octant</em><b aria-hidden="true">→</b></a>
-          <a href="/zh-cn/solutions/#interface-ic-integration"><span>自研控制器与电路板</span><strong>把通信接口集成到自己的 PCB 中</strong><small>XL 接口芯片 · 串行、CAN FD 或两者</small><em>XL 接口芯片</em><b aria-hidden="true">→</b></a>
-        </div>
-      </div>
-    </div>` : `
-    <div class="container solutions-mega-menu-inner">
-      <div class="product-mega-menu-intro"><span>SOLUTIONS</span><strong>Find your integration path.</strong><a href="/solutions/">View all solutions <b aria-hidden="true">→</b></a></div>
-      <div class="solutions-mega-content">
-        <div class="solutions-mega-heading"><h2>Choose by installation and interfaces.</h2><p>Internal expansion, portable testing or your own PCB.</p></div>
-        <div class="solutions-mega-links">
-          <a href="/solutions/#mini-pcie-multibus-expansion"><span>Mini PCIe multibus expansion</span><strong>CAN FD and six RS-485 channels inside a PC.</strong><small>2 CAN FD + 6 RS-485 · US$99 including two DB9 cables</small><em>Mini PCIe CAN FD + RS-485</em><b aria-hidden="true">→</b></a>
-          <a href="/solutions/#embedded-can-fd-expansion"><span>Industrial PC upgrades</span><strong>Add two isolated CAN FD networks inside the host.</strong><small>Mini PCIe · 2 CAN/CAN FD channels</small><em>Dual Mini PCIe CAN FD</em><b aria-hidden="true">→</b></a>
-          <a href="/solutions/#can-fd-serial-expansion"><span>Robotics and automation</span><strong>Bring CAN FD and serial ports into one machine.</strong><small>Internal USB · 2 CAN FD + 4 RS-485 + 2 RS-232</small><em>XE826</em><b aria-hidden="true">→</b></a>
-          <a href="/solutions/#external-usb-expansion"><span>Field commissioning and automotive tests</span><strong>Add industrial ports to a portable test computer.</strong><small>External USB · CAN FD + RS-485 + RS-232</small><em>Octant</em><b aria-hidden="true">→</b></a>
-          <a href="/solutions/#interface-ic-integration"><span>Custom controllers and PCBs</span><strong>Design communication interfaces into your own board.</strong><small>XL controller ICs · serial, CAN FD or both</small><em>XL Interface ICs</em><b aria-hidden="true">→</b></a>
-        </div>
-      </div>
-    </div>`;
-
-  const menuDefinitions = [
-    { key: "products", path: `${localePrefix}/products`, label: isSimplifiedChinese ? "产品菜单" : "Product menu", markup: productMenuMarkup },
-    { key: "solutions", path: `${localePrefix}/solutions`, label: isSimplifiedChinese ? "解决方案菜单" : "Solutions menu", markup: solutionsMenuMarkup },
-  ];
-
-  headers.forEach((header, index) => {
+  headers.forEach((header) => {
     const inner = header.querySelector(".header-inner");
     const navigation = inner?.querySelector(":scope > nav");
     if (!inner || !navigation) return;
 
-    const navigationId = navigation.id || `primary-navigation-${index + 1}`;
-    navigation.id = navigationId;
-
-    const button = document.createElement("button");
-    button.className = "site-menu-toggle";
-    button.type = "button";
-    button.setAttribute("aria-controls", navigationId);
-    button.setAttribute("aria-expanded", "false");
-    button.setAttribute("aria-label", isSimplifiedChinese ? "打开导航菜单" : "Open navigation menu");
-    button.innerHTML = `<span aria-hidden="true"><i></i><i></i><i></i></span><b>${isSimplifiedChinese ? "菜单" : "Menu"}</b>`;
-    inner.insertBefore(button, navigation);
-
+    /* Language switch. Targets come from the page's hreflang links; pages without a Chinese
+       version fall back to the Chinese downloads overview or home, without query or anchor. */
     const alternatePath = (language) => {
       const link = document.querySelector(`link[rel="alternate"][hreflang="${language}"]`);
       return link ? new URL(link.href, window.location.href).pathname : null;
@@ -217,189 +27,57 @@
     languageSwitch.className = "site-language-switch";
     languageSwitch.setAttribute("aria-label", isSimplifiedChinese ? "语言选择" : "Language selector");
     languageSwitch.innerHTML = `<a lang="zh-CN" hreflang="zh-CN" href="${chinesePath}"${isSimplifiedChinese ? ' aria-current="page"' : ""}>简体中文</a><span aria-hidden="true">/</span><a lang="en" hreflang="en" href="${englishPath}"${isSimplifiedChinese ? "" : ' aria-current="page"'}>English</a>`;
+    const otherLanguageLinks = document.querySelectorAll("[data-language-link]");
     const updateLanguageLinks = () => {
       const locationSuffix = hasChineseAlternate ? `${window.location.search}${window.location.hash}` : "";
       languageSwitch.querySelector('[hreflang="zh-CN"]').setAttribute("href", `${chinesePath}${locationSuffix}`);
       languageSwitch.querySelector('[hreflang="en"]').setAttribute("href", `${englishPath}${locationSuffix}`);
+      otherLanguageLinks.forEach((link) => {
+        link.setAttribute("href", `${isSimplifiedChinese ? englishPath : chinesePath}${locationSuffix}`);
+      });
     };
     updateLanguageLinks();
     window.addEventListener("hashchange", updateLanguageLinks);
     window.addEventListener("popstate", updateLanguageLinks);
     inner.appendChild(languageSwitch);
 
-    const entries = menuDefinitions.flatMap((definition) => {
-      const trigger = Array.from(navigation.querySelectorAll(":scope > a")).find((link) => {
-        const path = new URL(link.href, window.location.href).pathname.replace(/\/+$/, "");
-        return path === definition.path;
-      });
-      if (!trigger) return [];
-
-      const panelId = `${definition.key}-mega-menu-${index + 1}`;
-      const panel = document.createElement("nav");
-      panel.className = `site-mega-menu site-mega-menu-${definition.key}`;
-      panel.id = panelId;
-      panel.setAttribute("aria-label", definition.label);
-      panel.setAttribute("aria-hidden", "true");
-      panel.inert = true;
-      panel.innerHTML = definition.markup;
-      header.appendChild(panel);
-
-      trigger.classList.add("mega-menu-trigger");
-      trigger.setAttribute("aria-expanded", "false");
-      trigger.setAttribute("aria-controls", panelId);
-
-      return [{ ...definition, trigger, panel }];
-    });
-
-    let activeEntry = null;
-    let closeMegaMenuTimer;
-    let megaMenuScrim;
-    let restoringMegaMenuFocus = false;
-
-    const closeMegaMenu = ({ restoreFocus = false } = {}) => {
-      window.clearTimeout(closeMegaMenuTimer);
-      const entryToClose = activeEntry;
-      activeEntry = null;
-      header.classList.remove("is-mega-menu-open");
-      entries.forEach((entry) => {
-        entry.trigger.setAttribute("aria-expanded", "false");
-        entry.panel.setAttribute("aria-hidden", "true");
-        entry.panel.inert = true;
-      });
-      megaMenuScrim?.setAttribute("aria-hidden", "true");
-      if (restoreFocus && entryToClose) {
-        restoringMegaMenuFocus = true;
-        entryToClose.trigger.focus({ preventScroll: true });
-        restoringMegaMenuFocus = false;
-      }
-    };
-
-    const openMegaMenu = (entry) => {
-      if (!desktopNavigation.matches || !entry) return;
-      window.clearTimeout(closeMegaMenuTimer);
-      entries.forEach((option) => {
-        const open = option === entry;
-        option.trigger.setAttribute("aria-expanded", String(open));
-        option.panel.setAttribute("aria-hidden", String(!open));
-        option.panel.inert = !open;
-      });
-      activeEntry = entry;
-      header.classList.add("is-mega-menu-open");
-      megaMenuScrim?.setAttribute("aria-hidden", "false");
-    };
-
-    const queueMegaMenuClose = () => {
-      window.clearTimeout(closeMegaMenuTimer);
-      closeMegaMenuTimer = window.setTimeout(() => {
-        const focusInside = activeEntry && (
-          document.activeElement === activeEntry.trigger || activeEntry.panel.contains(document.activeElement)
-        );
-        if (!focusInside) closeMegaMenu();
-      }, 180);
-    };
-
-    if (entries.length) {
-      megaMenuScrim = document.createElement("button");
-      megaMenuScrim.className = "site-mega-scrim";
-      megaMenuScrim.type = "button";
-      megaMenuScrim.tabIndex = -1;
-      megaMenuScrim.setAttribute("aria-label", isSimplifiedChinese ? "关闭导航菜单" : "Close navigation menu");
-      megaMenuScrim.setAttribute("aria-hidden", "true");
-      megaMenuScrim.addEventListener("click", () => closeMegaMenu({ restoreFocus: true }));
-      megaMenuScrim.addEventListener("mouseenter", queueMegaMenuClose);
-      header.insertBefore(megaMenuScrim, entries[0].panel);
-
-      entries.forEach((entry) => {
-        entry.trigger.addEventListener("mouseenter", () => openMegaMenu(entry));
-        entry.trigger.addEventListener("mouseleave", queueMegaMenuClose);
-        entry.panel.addEventListener("mouseenter", () => openMegaMenu(entry));
-        entry.panel.addEventListener("mouseleave", queueMegaMenuClose);
-        entry.panel.addEventListener("click", (event) => {
-          if (event.target.closest("a[href]")) closeMegaMenu();
-        });
-        entry.trigger.addEventListener("focus", () => {
-          if (!restoringMegaMenuFocus) openMegaMenu(entry);
-        });
-        entry.panel.addEventListener("focusin", () => openMegaMenu(entry));
-        entry.trigger.addEventListener("keydown", (event) => {
-          if (event.key !== "ArrowDown") return;
-          event.preventDefault();
-          openMegaMenu(entry);
-          const firstContentLink = entry.panel.querySelector(".product-mega-links a, .solutions-mega-links a");
-          (firstContentLink || entry.panel.querySelector("a"))?.focus();
-        });
-      });
-
-      header.addEventListener("focusin", (event) => {
-        if (!activeEntry) return;
-        if (event.target !== activeEntry.trigger && !activeEntry.panel.contains(event.target)) {
-          closeMegaMenu();
-        }
-      });
-    }
-
-    const closeMenu = () => {
-      header.classList.remove("is-menu-open");
-      button.setAttribute("aria-expanded", "false");
-      button.setAttribute("aria-label", isSimplifiedChinese ? "打开导航菜单" : "Open navigation menu");
-    };
-
-    button.addEventListener("click", () => {
-      const open = !header.classList.contains("is-menu-open");
-      header.classList.toggle("is-menu-open", open);
+    /* Small-screen menu. The control is a link to the footer, so it still leads to every page
+       when this script does not run. */
+    const button = inner.querySelector(".site-menu");
+    const menu = header.querySelector(".menu");
+    if (!button || !menu) return;
+    const labels = isSimplifiedChinese ? ["菜单", "关闭"] : ["Menu", "Close"];
+    const setMenu = (open) => {
+      menu.hidden = !open;
       button.setAttribute("aria-expanded", String(open));
-      button.setAttribute("aria-label", isSimplifiedChinese ? (open ? "关闭导航菜单" : "打开导航菜单") : (open ? "Close navigation menu" : "Open navigation menu"));
-    });
-
-    navigation.addEventListener("click", (event) => {
-      if (event.target.closest("a")) closeMenu();
-    });
-
-    document.addEventListener("click", (event) => {
-      if (!header.contains(event.target)) {
-        closeMenu();
-        closeMegaMenu();
-      }
-    });
-
-    document.addEventListener("focusin", (event) => {
-      if (activeEntry && !header.contains(event.target)) closeMegaMenu();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && activeEntry) {
-        closeMegaMenu({ restoreFocus: true });
-        return;
-      }
-      if (event.key === "Escape" && header.classList.contains("is-menu-open")) {
-        closeMenu();
-        button.focus();
-      }
-    });
-
-    const handleViewport = () => {
-      if (desktopNavigation.matches) {
-        entries.forEach((entry) => {
-          entry.trigger.setAttribute("aria-expanded", "false");
-          entry.trigger.setAttribute("aria-controls", entry.panel.id);
-        });
-        closeMenu();
-      } else {
-        closeMegaMenu();
-        entries.forEach((entry) => {
-          entry.trigger.removeAttribute("aria-expanded");
-          entry.trigger.removeAttribute("aria-controls");
-        });
-      }
+      button.textContent = labels[open ? 1 : 0];
+      document.documentElement.classList.toggle("menu-open", open);
+      document.querySelectorAll("main, .site-footer").forEach((element) => { element.inert = open; });
+      if (open) window.scrollTo(0, 0);
     };
-
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      setMenu(menu.hidden);
+    });
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== " ") return;
+      event.preventDefault();
+      setMenu(menu.hidden);
+    });
+    menu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) setMenu(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || menu.hidden) return;
+      setMenu(false);
+      button.focus();
+    });
+    const handleViewport = () => { if (desktopNavigation.matches && !menu.hidden) setMenu(false); };
     if (typeof desktopNavigation.addEventListener === "function") {
       desktopNavigation.addEventListener("change", handleViewport);
     } else {
       desktopNavigation.addListener(handleViewport);
     }
-
-    handleViewport();
   });
 })();
 

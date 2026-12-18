@@ -18,6 +18,7 @@
 
 - 保持静态 HTML/CSS/JavaScript 多页面结构，英文根路由、简体中文 `zh-cn/` 共享资源。维护现有工程；不另建官网或擅自引入新框架、平台、域名及 URL 结构。
 - 品牌为 Xilume / 熙联迈。设计以清晰、克制、真实工程产品和高质量素材为方向，逐批改善层级、排版、间距与移动端体验，不在每次维护时重做整站。
+- 2026-12 起官网主角是机器人通用工具底座（Basalt、ToolIF、工具表格、集成），CAN FD / 串口硬件为第二条产品线。新页面使用 `<body class="xl">` 与 `xl.css`、`xl-pages.css`；旧页面保留自身样式，由同步脚本追加 `xl.css` 与 `xl-legacy.css`。文案少字、少用完整句；不出现“草案 / draft”“演示”“测试”字样，不标注图片来源；协议写“开放”不写“免费”，“免费”只用于工具描述服务；只用底座外观图。完整决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-18 官网改版决定”。
 - 保留当前品牌素材。现行页头页脚使用 `images/xilume-official-wordmark.webp`，图标使用 `favicon.svg` 和 `xilume-icon-*.png`。交接中对部分旧 X/光环方案的否决不能直接套用于现行已在用素材；不自行重绘、替换 Logo 或复用旧版本。
 - 不编造或凭相似型号推导产品参数、价格、供货状态、认证、兼容性、支持系统、芯片能力或公司信息。网站和 datasheet 不一致时登记冲突，核对产品版本与正式证据。
 - Octant 为盒装 USB 工业通信扩展坞，XE826 为内置 USB 模块，二者不混用图片和资料；保持 Octant 的 `/products/8hub/` 路由。XL1326-A 的资料独立呈现。电池状态读取不等于充电、保护或大功率供电；不凭讨论方案宣称 PLC、EtherCAT 主站或功能安全能力。
@@ -28,7 +29,7 @@
 
 ## 实施与验证
 
-共享导航、页头、页脚、favicon 与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单及语言切换在 `site.js`。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20260908-maintenance1`。先读脚本，再按获批任务运行和审查 diff。
+共享导航、页头、页脚、favicon 与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单及语言切换在 `site.js`。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261218-readout1`。先读脚本，再按获批任务运行和审查 diff。
 
 使用 Python 3.12+ 和 Node.js 24，在仓库根目录按影响运行：
 
@@ -67,6 +68,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory _site
 所有仓库文件按公开资料处理，不写密码、Token、私人聊天全文、未公开客户信息或商业资料。原始交接文件夹只作本地参考，不整体提交。
 
 ## 每轮收尾
+
+工具表格（`/toolif/describe/`）与集成咨询（`/integration/`）表单遵守同一套 Contact 规则：固定发往 `contact@xilume.co`、原生 POST、验证码与自动回复、不用 AJAX；工具表格的实时预览在 `toolif/describe/describe.js`，不得改成由脚本提交。
 
 Contact 表单维护：中英文页面共用 `contact/contact.js` 和 `contact/contact.css`，收件人固定为公开业务邮箱 `contact@xilume.co`，不改为私人邮箱。用户于 2026-09-08 授权“一个工作日内回复”的承诺；邮箱与问题必填、姓名选填，保持低门槛，不无故增加必填公司、电话或采购规模。自 2026-09-25 起采用 FormSubmit 原生 POST、启用 reCAPTCHA 和 `_autoresponse`；供应商自动回复不支持 AJAX，不得恢复 AJAX 提交或关闭验证码；收件人激活、接口接受、实际收件和线上提交须分别记录。禁止仅凭 HTTP 200、字符串真假值或激活提示声称发送成功；失败保留内容，不自动重试，不记录访客输入或 URL 查询。维护细节与供应商限制见 `docs/WEBSITE_CONTACT.md`。
 

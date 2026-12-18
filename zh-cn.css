@@ -104,17 +104,6 @@ html[lang="zh-CN"] :where(
   line-height:1.4;
 }
 
-html[lang="zh-CN"] .site-header .header-inner > nav:not(.site-language-switch) a,
-html[lang="zh-CN"] .site-header .mega-menu-trigger {
-  font-size:13px;
-  font-weight:400;
-}
-
-html[lang="zh-CN"] .site-header .site-language-switch a {
-  font-weight:500;
-  letter-spacing:normal;
-}
-
 html[lang="zh-CN"] :where(
   .product-local-nav a,
   .hub-local-nav a,
@@ -122,21 +111,6 @@ html[lang="zh-CN"] :where(
   .dcf-local-nav a
 ) {
   font-weight:500;
-  letter-spacing:normal;
-}
-
-html[lang="zh-CN"] :where(
-  .primary-button,
-  .secondary-button,
-  .nav-finder,
-  .hero-text-link,
-  .product-ghost-button,
-  .hub-button,
-  .x8-button,
-  .dcf-button,
-  .ic-button-primary
-) {
-  font-weight:600;
   letter-spacing:normal;
 }
 
@@ -181,5 +155,4 @@ html[lang="zh-CN"] :where(
 
   html[lang="zh-CN"] h3 {
     line-height:1.22;
-  }
-}
+  }}
