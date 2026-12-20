@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it back, free of charge.">
-  <title>Add your tool to ToolIF, free | Xilume</title>
+  <meta name="description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it back (first one free).">
+  <title>Add your tool to ToolIF | Xilume</title>
   <link rel="icon" href="/favicon.svg?v=20261219-stage2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261219-stage2" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
@@ -21,8 +21,8 @@
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/toolif/describe/">
   <meta property="og:site_name" content="Xilume">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Add your tool to ToolIF, free | Xilume">
-  <meta property="og:description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it back, free of charge.">
+  <meta property="og:title" content="Add your tool to ToolIF | Xilume">
+  <meta property="og:description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it back (first one free).">
   <meta property="og:url" content="https://xilume.co/toolif/describe/">
   <meta property="og:image" content="https://xilume.co/images/basalt/basalt-og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -79,7 +79,7 @@
     <section class="top" aria-labelledby="top-title">
       <div class="wrap">
         <h1 id="top-title" class="t-display">Add your tool</h1>
-        <p class="t-lede">Fill in the form. We write your tool's ToolIF description and email it back. Free.</p>
+        <p class="t-lede">Fill in this form. We will write a ToolIF description for your tool and send it to you by email (first one free).</p>
         <div class="actions"><a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">Blank form, PDF</a></div>
       </div>
     </section>
@@ -104,7 +104,7 @@
             </div>
 
             <div class="group">
-              <h2>How to use it<small>Short, plain sentences. English preferred.</small></h2>
+              <h2>How to use it<small>Use short sentences. English preferred.</small></h2>
               <div class="field"><label for="f-use">How to use it</label><textarea id="f-use" name="card_use" rows="3" maxlength="300" data-k="use" placeholder="Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes."></textarea></div>
               <div class="field"><label for="f-avoid">What to avoid</label><textarea id="f-avoid" name="card_avoid" rows="3" maxlength="300" data-k="avoid" placeholder="Do not touch skin or plastic with the sole."></textarea></div>
               <div class="form__row">
@@ -121,11 +121,11 @@
                 <div class="field"><label for="f-y">Depth, mm</label><input id="f-y" name="size_y_mm" type="number" placeholder="236" step="any" min="0" inputmode="decimal"></div>
                 <div class="field"><label for="f-z">Length, mm</label><input id="f-z" name="size_z_mm" type="number" placeholder="124" step="any" min="0" inputmode="decimal"></div>
               </div>
-              <p class="field__hint">Length runs out from the mount face.</p>
-              <div class="field"><label for="f-model">3D model, link<small>Optional</small></label><input id="f-model" name="model_link" type="url" placeholder="https://" maxlength="300" inputmode="url"><p class="field__hint">STEP or STL. We turn it into the shape the robot reads, point by point. Without one, the size above makes a box.</p></div>
+              <p class="field__hint">Length is measured from the mounting face.</p>
+              <div class="field"><label for="f-model">3D model, link<small>Optional</small></label><input id="f-model" name="model_link" type="url" placeholder="https://" maxlength="300" inputmode="url"><p class="field__hint">STEP or STL. We convert it into a point cloud for the description. Without a model, the dimensions above are used as a bounding box.</p></div>
               <div class="form__row">
-                <div class="field"><label for="f-site">Working part</label><input id="f-site" name="working_part" type="text" placeholder="sole" maxlength="40"><p class="field__hint">The part that touches the work.</p></div>
-                <fieldset class="field"><legend>Its shape</legend><div class="chips"><label><input type="radio" name="working_part_kind" value="plane" checked><span>Flat face</span></label><label><input type="radio" name="working_part_kind" value="edge"><span>Edge</span></label><label><input type="radio" name="working_part_kind" value="point"><span>Point</span></label></div></fieldset>
+                <div class="field"><label for="f-site">Working part</label><input id="f-site" name="working_part" type="text" placeholder="sole" maxlength="40"><p class="field__hint">The part that contacts the workpiece.</p></div>
+                <fieldset class="field"><legend>Contact shape</legend><div class="chips"><label><input type="radio" name="working_part_kind" value="plane" checked><span>Flat face</span></label><label><input type="radio" name="working_part_kind" value="edge"><span>Edge</span></label><label><input type="radio" name="working_part_kind" value="point"><span>Point</span></label></div></fieldset>
               </div>
             </div>
 
@@ -193,12 +193,12 @@
             </div>
 
             <div class="group">
-              <h2>Where to send it</h2>
+              <h2>Contact details</h2>
               <div class="form__row">
                 <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" placeholder="you@company.com" autocomplete="email" inputmode="email" maxlength="254" required></div>
                 <div class="field"><label for="f-name">Name or company<small>Optional</small></label><input id="f-name" name="name" type="text" placeholder="" autocomplete="name" maxlength="100"></div>
               </div>
-              <div class="field"><label for="f-notes">Anything else<small>Optional</small></label><textarea id="f-notes" name="notes" rows="3" maxlength="3000"></textarea></div>
+              <div class="field"><label for="f-notes">Notes<small>Optional</small></label><textarea id="f-notes" name="notes" rows="3" maxlength="3000"></textarea></div>
               <textarea name="description" hidden aria-hidden="true" tabindex="-1" data-compiled></textarea>
               <div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
               <div class="send">
@@ -206,7 +206,7 @@
                 <button class="btn btn--line" type="button" data-save hidden>Save a copy</button>
                 <a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">Blank form, PDF</a>
               </div>
-              <p class="form__status">Sending opens FormSubmit. Complete the check there to finish. Or email the form to <a href="mailto:contact@xilume.co">contact@xilume.co</a></p>
+              <p class="form__status">Submitting opens FormSubmit, where you complete a verification step. You can also email the form to <a href="mailto:contact@xilume.co">contact@xilume.co</a></p>
               <p class="note">Used only to write your description. Sent via <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a>.</p>
             </div>
           </form>
@@ -215,7 +215,7 @@
             <h2 id="pv-title">What the robot will read</h2>
             <dl class="card" lang="en" data-pv-card><div><dt>what</dt><dd data-k="what" data-hint="What it is"></dd></div><div><dt>does</dt><dd data-k="does" data-hint="What it does"></dd></div><div><dt>use</dt><dd data-k="use" data-hint="How to use it"></dd></div><div><dt>avoid</dt><dd data-k="avoid" data-hint="What to avoid"></dd></div><div><dt>done</dt><dd data-k="done" data-hint="Done when"></dd></div><div><dt>fail</dt><dd data-k="fail" data-hint="If it fails"></dd></div></dl>
             <div class="meter" data-pv-meter><i></i><span>0 / 512 bytes</span></div>
-            <div class="preview__view"><canvas tabindex="0" role="img" aria-label="The bounds of your tool, drawn from the size you enter."></canvas><p data-pv-empty>Enter the size to draw it</p></div>
+            <div class="preview__view"><canvas tabindex="0" role="img" aria-label="The bounds of your tool, drawn from the size you enter."></canvas><p data-pv-empty>Enter dimensions to show the outline</p></div>
             <div class="live__panel" data-pv-panel><p class="live__none">Controls and readings appear here</p></div>
           </aside>
         </div>
@@ -231,7 +231,7 @@
         <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolif/describe/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol started by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

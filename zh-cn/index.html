@@ -104,23 +104,23 @@
         </picture>
         <canvas class="st__gl" aria-hidden="true"></canvas>
         <div class="st__notes" aria-hidden="true">
-          <div class="st__tag" data-tag="arm"><i></i><p><b>来自机械臂</b><span>24 V + CAN 或 RS&#8209;485</span></p></div>
+          <div class="st__tag" data-tag="arm"><i></i><p><b>机械臂侧</b><span>24 V + CAN 或 RS&#8209;485</span></p></div>
           <div class="st__tag" data-tag="base"><i></i><p><b>Basalt</b></p></div>
-          <div class="st__tag" data-tag="tool"><i></i><p><b>送到工具</b><span>24 V · 5 V · CAN</span></p></div>
-          <p class="st__step" data-steps="[&quot;按下&quot;, &quot;旋转 40°&quot;, &quot;抬起&quot;, &quot;读到工具&quot;, &quot;松开&quot;]"></p>
+          <div class="st__tag" data-tag="tool"><i></i><p><b>工具侧</b><span>24 V · 5 V · CAN</span></p></div>
+          <p class="st__step" data-steps="[&quot;按下&quot;, &quot;旋转 40°&quot;, &quot;抬起&quot;, &quot;识别工具&quot;, &quot;松开&quot;]"></p>
         </div>
         <div class="st__flash" data-flash aria-hidden="true"></div>
-        <p class="st__hint" aria-hidden="true">拖动环绕查看</p>
+        <p class="st__hint" aria-hidden="true">拖动旋转视角</p>
         <div class="st__copy">
-          <h1 id="hero-title" class="t-display">插上工具 <span>机器人就知道</span> <span>怎么用</span></h1>
-          <p class="hero__lede t-lede">Basalt 装在机械臂手腕上，转 40° 换一把工具，每把工具自带用法</p>
+          <h1 id="hero-title" class="t-display" style="word-break:keep-all">机械臂 <span>通用工具接口</span></h1>
+          <p class="hero__lede t-lede">Basalt 安装在机械臂法兰上，为工具接通电源和 CAN 总线。每把工具内存有一份 ToolIF 描述，装上后由机器人读取，无需为每把工具单独编写代码</p>
           <div class="actions">
-            <a class="btn btn--light" href="/zh-cn/integration/">联系集成</a>
-            <a class="line-link" href="/zh-cn/toolif/">ToolIF 怎么工作</a>
+            <a class="btn btn--light" href="/zh-cn/integration/">咨询集成</a>
+            <a class="line-link" href="/zh-cn/toolif/">ToolIF 工作原理</a>
           </div>
         </div>
         <div class="st__bar">
-          <p id="pick-label">装在臂上</p>
+          <p id="pick-label">当前工具</p>
           <div class="picks" role="group" aria-labelledby="pick-label">
             <button type="button" class="picks__base" data-pick="base" aria-pressed="true">Basalt</button>
             <button type="button" data-pick="iron" aria-pressed="false">熨斗</button>
@@ -128,7 +128,7 @@
             <button type="button" data-pick="driver" aria-pressed="false">电动螺丝刀</button>
             <button type="button" data-pick="torch" aria-pressed="false">工作灯</button>
             <button type="button" data-pick="glue" aria-pressed="false">热熔胶枪</button>
-            <a data-form href="/zh-cn/toolif/describe/">你的工具</a>
+            <a data-form href="/zh-cn/toolif/describe/">接入工具</a>
           </div>
         </div>
       </div>
@@ -137,7 +137,7 @@
         <div class="dock__in dock__base">
           <section class="dock__col" aria-labelledby="base-h1">
             <h2 id="base-h1">Basalt</h2>
-            <p class="dock__lead">装在手腕上的工具底座 <span>点它拉近，再拖动绕着看</span></p>
+            <p class="dock__lead">安装在机械臂法兰上的工具底座 <span>点击放大，拖动旋转</span></p>
             <dl class="dock__spec">
               <div><dt>法兰</dt><dd>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</dd></div>
               <div><dt>尺寸</dt><dd>Ø70 × 31.5 mm</dd></div>
@@ -146,36 +146,36 @@
             <a class="line-link" href="/zh-cn/products/basalt/">完整规格</a>
           </section>
           <section class="dock__col dock__photos" aria-labelledby="base-h2">
-            <h2 id="base-h2">近看</h2>
+            <h2 id="base-h2">实物照片</h2>
             <div class="shots">
               <button type="button" data-zoom="/images/basalt/basalt-face-night-1700.webp"><img src="/images/basalt/basalt-face-night-900.webp" alt="Basalt 的工具面：三段锁紧斜面围着十个镀金弹针触点" width="900" height="900" loading="lazy" decoding="async"><span>工具面</span></button>
               <button type="button" data-zoom="/images/basalt/basalt-ports-night-1700.webp"><img src="/images/basalt/basalt-ports-night-900.webp" alt="Basalt 侧面的两个接口" width="900" height="635" loading="lazy" decoding="async"><span>侧面接口</span></button>
-              <button type="button" data-zoom="/images/basalt/basalt-float-night-1700.webp"><img src="/images/basalt/basalt-float-night-900.webp" alt="从斜上方看 Basalt" width="900" height="826" loading="lazy" decoding="async"><span>整体</span></button>
+              <button type="button" data-zoom="/images/basalt/basalt-float-night-1700.webp"><img src="/images/basalt/basalt-float-night-900.webp" alt="从斜上方看 Basalt" width="900" height="826" loading="lazy" decoding="async"><span>整体外观</span></button>
             </div>
           </section>
           <section class="dock__col dock__ports" aria-labelledby="base-h3">
             <h2 id="base-h3">接口</h2>
             <dl>
-              <div><dt>机械臂一侧</dt><dd>24 V + CAN 或 RS&#8209;485<span>走法兰内部，或接侧面接口</span></dd></div>
-              <div><dt>工具一侧</dt><dd>24 V · 5 V · CAN<span>十个弹针触点，最大 3 A</span></dd></div>
+              <div><dt>机械臂侧</dt><dd>24 V + CAN 或 RS&#8209;485<span>经法兰内部走线或侧面接口</span></dd></div>
+              <div><dt>工具侧</dt><dd>24 V · 5 V · CAN<span>10 个弹针触点，最大 3 A</span></dd></div>
             </dl>
           </section>
         </div>
         <div class="dock__in dock__tool">
           <section class="dock__col" aria-labelledby="dock-h1">
-            <h2 id="dock-h1">工具自己说</h2>
+            <h2 id="dock-h1">工具描述</h2>
             <dl class="card card--dock" id="dock-card" lang="en" aria-live="polite"></dl>
           </section>
           <section class="dock__col dock__shape" aria-labelledby="dock-h2">
-            <h2 id="dock-h2">它的外形，逐点给出</h2>
+            <h2 id="dock-h2">工具外形（点云）</h2>
             <canvas id="dock-view" role="img" aria-label="工具的点云外形"></canvas>
             <p class="dock__facts" id="dock-facts"></p>
           </section>
           <section class="dock__col dock__live" aria-labelledby="dock-h3">
-            <h2 id="dock-h3">此刻</h2>
-            <h3>机器人下发</h3>
+            <h2 id="dock-h3">实时数据</h2>
+            <h3>控制指令</h3>
             <dl id="dock-set"></dl>
-            <h3>工具上报</h3>
+            <h3>工具读数</h3>
             <dl id="dock-rep"></dl>
           </section>
         </div>
@@ -185,11 +185,11 @@
 
     <section class="band gains" aria-labelledby="gains-title">
       <div class="wrap">
-        <h2 id="gains-title" class="visually-hidden">带来什么</h2>
+        <h2 id="gains-title" class="visually-hidden">主要特点</h2>
         <ul class="gains__list">
-          <li><h3 class="t-h3">转一下，换一把工具</h3><p>按下，旋转 40°，抬起，十个触点接通电源和数据</p></li>
-          <li><h3 class="t-h3">换工具不用写代码</h3><p>工具自己说明是什么、怎么用，机器人读完就开工</p></li>
-          <li><h3 class="t-h3">按正确的方式用</h3><p>力度、速度、时间的限制，由工具自己给出</p></li>
+          <li><h3 class="t-h3">快速换装</h3><p>按下、旋转 40°、抬起即可完成换装，10 个触点同时接通电源和数据</p></li>
+          <li><h3 class="t-h3">无需为每把工具编程</h3><p>每把工具自带 ToolIF 描述，机器人读取后即可使用</p></li>
+          <li><h3 class="t-h3">使用限制由工具定义</h3><p>力、速度和时间限制存储在每把工具的描述中</p></li>
         </ul>
       </div>
     </section>
@@ -198,18 +198,18 @@
       <section class="band" aria-labelledby="fit-title">
         <div class="wrap">
           <div class="band__head">
-            <h2 id="fit-title" class="t-h2">哪边接什么</h2>
-            <p>机械臂只出 24 V 和一路总线，工具要的其余部分由 Basalt 给</p>
+            <h2 id="fit-title" class="t-h2">连接方式</h2>
+            <p>机械臂只需提供 24 V 和一路总线，Basalt 为工具提供 24 V、5 V 和 CAN</p>
           </div>
           <ol class="chain">
-            <li><h3 class="t-h3">你的机械臂</h3><p>法兰 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
-            <li class="chain__wire"><b>24 V + CAN 或 RS&#8209;485</b><span>走法兰内部，或接侧面接口</span></li>
-            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>装在手腕上，Ø70 × 31.5 mm</p></li>
-            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>十个弹针触点，最大 3 A</span></li>
-            <li><h3 class="t-h3">任何 ToolIF 工具</h3><p>工具上装我们的模块</p></li>
+            <li><h3 class="t-h3">机械臂</h3><p>法兰 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
+            <li class="chain__wire"><b>24 V + CAN 或 RS&#8209;485</b><span>经法兰内部走线或侧面接口</span></li>
+            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>安装于法兰，Ø70 × 31.5 mm</p></li>
+            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>10 个弹针触点，最大 3 A</span></li>
+            <li><h3 class="t-h3">任何 ToolIF 工具</h3><p>工具内装熙联迈工具模块</p></li>
           </ol>
           <div class="chain__foot">
-            <a class="btn btn--ink" href="/zh-cn/integration/">联系集成</a>
+            <a class="btn btn--ink" href="/zh-cn/integration/">咨询集成</a>
             <a class="line-link" href="/zh-cn/products/basalt/#spec">完整规格</a>
           </div>
         </div>
@@ -218,10 +218,10 @@
       <section class="band" aria-labelledby="add-title">
         <div class="wrap split">
           <div class="band__head">
-            <h2 id="add-title" class="t-h2">给你的工具写一份 ToolIF 描述，免费</h2>
+            <h2 id="add-title" class="t-h2">为你的工具编写 ToolIF 描述</h2>
             <a class="btn btn--ink" href="/zh-cn/toolif/describe/">填写工具信息</a>
           </div>
-          <ol class="steps"><li><h3>填一张表</h3><p>在线填，或下载 PDF</p></li><li><h3>我们写好描述</h3><p>按 ToolIF 格式，为你的工具定制</p></li><li><h3>发到你的邮箱</h3><p>不收费</p></li></ol>
+          <ol class="steps"><li><h3>提交表格</h3><p>在线填写或下载 PDF</p></li><li><h3>编写描述</h3><p>按 ToolIF 1.0 格式编写</p></li><li><h3>邮件发送</h3><p>（初次免费）</p></li></ol>
         </div>
       </section>
 
@@ -229,22 +229,22 @@
         <div class="wrap split">
           <div class="band__head">
             <h2 id="open-title" class="t-h2">ToolIF 1.0 是开放协议</h2>
-            <a class="line-link" href="/zh-cn/toolif/">ToolIF 怎么工作</a>
+            <a class="line-link" href="/zh-cn/toolif/">ToolIF 工作原理</a>
           </div>
-          <table class="spec"><tbody><tr><th scope="row">开放</th><td>协议与描述格式</td></tr><tr><th scope="row">不开放</th><td>Basalt 的设计、工具模块固件</td></tr></tbody></table>
+          <table class="spec"><tbody><tr><th scope="row">开放</th><td>协议与描述格式</td></tr><tr><th scope="row">不公开</th><td>Basalt 的设计、工具模块固件</td></tr></tbody></table>
         </div>
       </section>
 
       <section class="band" aria-labelledby="gear-title">
         <div class="wrap">
           <div class="band__head">
-            <h2 id="gear-title" class="t-h2">在调试机器人？</h2>
-            <p>这些 CAN FD 和串口工具，我们自己调试时也在用</p>
+            <h2 id="gear-title" class="t-h2">调试工具</h2>
+            <p>用于机器人开发调试的 CAN FD 与串口适配器，我们的实验室也在使用</p>
           </div>
           <div class="tiles">
-          <a class="tile tile--photo" href="/zh-cn/products/8hub/"><img src="/images/tiles/octant.webp" alt="Octant：黑色 USB 扩展坞，两个 CAN 口和绿色接线端子" width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">Octant</h3><p>一根 USB 线，2 路 CAN FD、4 路 RS&#8209;485、2 路 RS&#8209;232</p></div></a>
-          <a class="tile tile--photo" href="/zh-cn/products/mini-pcie-dual-can-fd/"><img src="/images/tiles/dualcanfd.webp" alt="DualCANFD：半高 Mini PCIe 卡" width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">DualCANFD</h3><p>Mini PCIe，两路隔离 CAN FD</p></div></a>
-          <a class="tile tile--photo" href="/zh-cn/products/mini-pcie-canfd-rs485/"><img src="/images/tiles/mini-pcie-canfd-rs485.webp" alt="带 CAN FD 和 RS-485 的 Mini PCIe 卡" width="900" height="564" loading="lazy" decoding="async"><div><h3 class="t-h3">Mini PCIe CAN FD + RS&#8209;485</h3><p>一张卡，2 路 CAN FD、6 路 RS&#8209;485</p></div></a>
+          <a class="tile tile--photo" href="/zh-cn/products/8hub/"><img src="/images/tiles/octant.webp" alt="Octant：黑色 USB 扩展坞，两个 CAN 口和绿色接线端子" width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">Octant</h3><p>USB 扩展坞，2 路 CAN FD、4 路 RS&#8209;485、2 路 RS&#8209;232</p></div></a>
+          <a class="tile tile--photo" href="/zh-cn/products/mini-pcie-dual-can-fd/"><img src="/images/tiles/dualcanfd.webp" alt="DualCANFD：半高 Mini PCIe 卡" width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">DualCANFD</h3><p>Mini PCIe 卡，2 路隔离 CAN FD</p></div></a>
+          <a class="tile tile--photo" href="/zh-cn/products/mini-pcie-canfd-rs485/"><img src="/images/tiles/mini-pcie-canfd-rs485.webp" alt="带 CAN FD 和 RS-485 的 Mini PCIe 卡" width="900" height="564" loading="lazy" decoding="async"><div><h3 class="t-h3">Mini PCIe CAN FD + RS&#8209;485</h3><p>Mini PCIe 卡，2 路 CAN FD、6 路 RS&#8209;485</p></div></a>
         </div>
           <p class="tiles__more"><a class="line-link" href="/zh-cn/products/">全部调试工具</a></p>
         </div>
@@ -253,8 +253,8 @@
 
     <section class="band closing" aria-labelledby="close-title">
       <div class="wrap">
-        <h2 id="close-title" class="t-h2">聊聊你的机械臂</h2>
-        <div class="actions"><a class="btn btn--light" href="/zh-cn/integration/">联系集成</a></div>
+        <h2 id="close-title" class="t-h2">咨询 Basalt 集成</h2>
+        <div class="actions"><a class="btn btn--light" href="/zh-cn/integration/">咨询集成</a></div>
       </div>
     </section>
   </main>

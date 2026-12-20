@@ -1,5 +1,13 @@
 # Xilume 官网维护状态
 
+## 2026-12-19 文案去 AI 味（本地已测试，未推送、未部署）
+
+- 范围：首页、Basalt、ToolIF、接入工具、集成、公司、产品总览、联系（中英）全面改写；调试工具线（Octant、XE826、DualCANFD、Mini PCIe CAN FD + RS-485、接口芯片、USB SMBus、方案、应用、下载、TraceBox）改写口号式标题与套话；页脚与调试工具横幅（`scripts/sync-site-chrome.py`）同步
+- 中文首页标题加 `word-break:keep-all`，避免手机端单字换行
+- 已运行：sync-site-chrome、test-site-tools、语言导航、联系表单、Shop、build-site、check-site、`node --check site.js`；Chromium 1440px 与 390px 抽查首页中英、公司、Basalt 中文、Octant、Mini PCIe CAN FD + RS-485 中文，无 JS 报错
+- 未完成：推送、合并、发布到 xilume.co 与线上验证；本会话没有仓库写权限
+
+
 ## 2026-12-19 第三轮：换工具更快、五把示例工具、点进底座看（正式上线已验证）
 
 - 用户看过第二轮上线版本后提出第三轮要求（换工具太慢，要一次白闪直接到下一把；多做几把工具；电动刀穿模；动作整体加快；没有工具时能点进底座看详情、照片、接口）。长期决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-19 第三轮”一节。基线 main `0868778`，分支 `redesign/stage-2`

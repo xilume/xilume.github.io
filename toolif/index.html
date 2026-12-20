@@ -75,7 +75,7 @@
     <section class="top" aria-labelledby="top-title">
       <div class="wrap">
         <h1 id="top-title" class="t-display">ToolIF</h1>
-        <p class="t-lede">Open protocol, version 1.0. A tool tells the robot what it is and how to use it.</p>
+        <p class="t-lede">Open protocol, version 1.0. Each tool stores a description of what it is and how to use it. The robot reads it when the tool is attached.</p>
         <div class="actions">
           <a class="btn btn--light" href="/toolif/describe/">Add your tool</a>
           <a class="line-link" href="/contact/">Contact</a>
@@ -86,12 +86,12 @@
     <section class="band band--tight" id="card" aria-labelledby="card-title">
       <div class="wrap cardwrap">
         <div class="band__head">
-          <h2 id="card-title" class="t-h2">The card</h2>
-          <p>What the tool says about itself, in plain words.</p>
-          <ul class="facts"><li><b>6</b><span>Fields</span></li><li><b>512</b><span>Bytes at most</span></li></ul>
+          <h2 id="card-title" class="t-h2">Tool card</h2>
+          <p>A short plain-language summary stored in the tool.</p>
+          <ul class="facts"><li><b>6</b><span>Fields</span></li><li><b>512</b><span>Bytes max.</span></li></ul>
         </div>
         <section class="readout" data-cards aria-label="Tool card">
-          <div class="tabs" role="tablist" aria-label="Attach a tool"><p aria-hidden="true">Attach a tool</p><button type="button" role="tab" id="ct-iron" aria-selected="true" aria-controls="card-full" data-tool="iron">Clothes iron</button><button type="button" role="tab" id="ct-knife" aria-selected="false" aria-controls="card-full" data-tool="knife" tabindex="-1">Carving knife</button><button type="button" role="tab" id="ct-driver" aria-selected="false" aria-controls="card-full" data-tool="driver" tabindex="-1">Screwdriver</button><button type="button" role="tab" id="ct-torch" aria-selected="false" aria-controls="card-full" data-tool="torch" tabindex="-1">Work light</button><button type="button" role="tab" id="ct-glue" aria-selected="false" aria-controls="card-full" data-tool="glue" tabindex="-1">Glue gun</button></div>
+          <div class="tabs" role="tablist" aria-label="Select a tool"><p aria-hidden="true">Select a tool</p><button type="button" role="tab" id="ct-iron" aria-selected="true" aria-controls="card-full" data-tool="iron">Clothes iron</button><button type="button" role="tab" id="ct-knife" aria-selected="false" aria-controls="card-full" data-tool="knife" tabindex="-1">Carving knife</button><button type="button" role="tab" id="ct-driver" aria-selected="false" aria-controls="card-full" data-tool="driver" tabindex="-1">Screwdriver</button><button type="button" role="tab" id="ct-torch" aria-selected="false" aria-controls="card-full" data-tool="torch" tabindex="-1">Work light</button><button type="button" role="tab" id="ct-glue" aria-selected="false" aria-controls="card-full" data-tool="glue" tabindex="-1">Glue gun</button></div>
           <dl class="card card--full" id="card-full" role="tabpanel" aria-labelledby="ct-iron" aria-live="polite" lang="en" data-say="What it is|What it does|How to use it|What to avoid|Done when|If it fails" data-say-lang="en"><div><dt>what</dt><span class="card__say" lang="en">What it is</span><dd>electric clothes iron</dd></div><div><dt>does</dt><span class="card__say" lang="en">What it does</span><dd>Flattens fabric with a heated flat plate.</dd></div><div><dt>use</dt><span class="card__say" lang="en">How to use it</span><dd>Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt>avoid</dt><span class="card__say" lang="en">What to avoid</span><dd>Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div><div><dt>done</dt><span class="card__say" lang="en">Done when</span><dd>The fabric is flat and has no wrinkles.</dd></div><div><dt>fail</dt><span class="card__say" lang="en">If it fails</span><dd>Heat goes off after 60 s: set heat to off, then set heat to on.</dd></div></dl>
         </section>
       </div>
@@ -100,7 +100,7 @@
     <section class="band" aria-labelledby="flow-title">
       <div class="wrap">
         <div class="band__head"><h2 id="flow-title" class="t-h2">How it works</h2></div>
-        <ol class="steps steps--night steps--flow"><li><h3>Attach</h3><p>Power and bus connect.</p></li><li><h3>Describe</h3><p>The tool sends its description.</p></li><li><h3>Build</h3><p>The host builds controls and readings.</p></li><li><h3>Run</h3><p>Commands and readings share one tick.</p></li></ol>
+        <ol class="steps steps--night steps--flow"><li><h3>Attach</h3><p>Power and bus connect.</p></li><li><h3>Describe</h3><p>The tool sends its description.</p></li><li><h3>Build</h3><p>The host creates controls and readings from the description.</p></li><li><h3>Run</h3><p>Commands and readings run on one shared cycle.</p></li></ol>
       </div>
     </section>
 
@@ -108,15 +108,15 @@
       <div class="wrap">
         <div class="band__head">
           <h2 id="reads-title" class="t-h2">What the robot reads</h2>
-          <p>Shape: a box, or point by point. Mass. Working part. Controls. Readings.</p>
+          <p>Geometry (bounding box or point cloud), mass, working part, controls and readings.</p>
         </div>
         <div class="live" data-live>
-        <div class="tabs" role="tablist" aria-label="Attach a tool"><p aria-hidden="true">Attach a tool</p><button type="button" role="tab" id="live-iron" aria-selected="true" aria-controls="live-body" data-tool="iron">Clothes iron</button><button type="button" role="tab" id="live-knife" aria-selected="false" aria-controls="live-body" data-tool="knife" tabindex="-1">Carving knife</button><button type="button" role="tab" id="live-driver" aria-selected="false" aria-controls="live-body" data-tool="driver" tabindex="-1">Screwdriver</button><button type="button" role="tab" id="live-torch" aria-selected="false" aria-controls="live-body" data-tool="torch" tabindex="-1">Work light</button><button type="button" role="tab" id="live-glue" aria-selected="false" aria-controls="live-body" data-tool="glue" tabindex="-1">Glue gun</button></div>
+        <div class="tabs" role="tablist" aria-label="Select a tool"><p aria-hidden="true">Select a tool</p><button type="button" role="tab" id="live-iron" aria-selected="true" aria-controls="live-body" data-tool="iron">Clothes iron</button><button type="button" role="tab" id="live-knife" aria-selected="false" aria-controls="live-body" data-tool="knife" tabindex="-1">Carving knife</button><button type="button" role="tab" id="live-driver" aria-selected="false" aria-controls="live-body" data-tool="driver" tabindex="-1">Screwdriver</button><button type="button" role="tab" id="live-torch" aria-selected="false" aria-controls="live-body" data-tool="torch" tabindex="-1">Work light</button><button type="button" role="tab" id="live-glue" aria-selected="false" aria-controls="live-body" data-tool="glue" tabindex="-1">Glue gun</button></div>
         <div class="live__body" id="live-body" role="tabpanel">
           <div class="live__view">
             <canvas tabindex="0" role="img" aria-label="The tool as the robot reads it: its shape as points, centre of mass and working part. Arrow keys turn it."></canvas>
             <noscript><img src="/images/toolif/host-iron.webp" alt="Host panel for the iron: a heat switch and two readings." width="880" height="1022" loading="lazy" decoding="async"></noscript>
-            <p class="live__hint"><span>Drag to turn</span></p>
+            <p class="live__hint"><span>Drag to rotate</span></p>
           </div>
           <div class="live__side">
             <dl class="live__read"></dl>
@@ -131,14 +131,14 @@
       <section class="band" aria-labelledby="carries-title">
         <div class="wrap">
           <div class="band__head"><h2 id="carries-title" class="t-h2">What a tool carries</h2></div>
-          <div class="grid grid--3"><div><h3 class="t-h3">Identity</h3><p>Maker, model, version</p></div><div><h3 class="t-h3">Level</h3><p>Passive, sensing or actuating</p></div><div><h3 class="t-h3">Body</h3><p>Mass, centre of mass, and its shape: a box, or every point</p></div><div><h3 class="t-h3">Working parts</h3><p>Where it touches the work, and the limits there</p></div><div><h3 class="t-h3">Controls</h3><p>Name, unit, range, safe value</p></div><div><h3 class="t-h3">Readings</h3><p>Name, unit, range</p></div><div><h3 class="t-h3">Events</h3><p>What it reports when something goes wrong</p></div><div><h3 class="t-h3">Power</h3><p>Voltage range, current</p></div><div><h3 class="t-h3">Card</h3><p>Six fields in plain words</p></div></div>
+          <div class="grid grid--3"><div><h3 class="t-h3">Identity</h3><p>Maker, model, version</p></div><div><h3 class="t-h3">Level</h3><p>Passive, sensing or actuating</p></div><div><h3 class="t-h3">Body</h3><p>Mass, centre of mass and geometry (bounding box or point cloud)</p></div><div><h3 class="t-h3">Working parts</h3><p>Contact area with the workpiece and its limits</p></div><div><h3 class="t-h3">Controls</h3><p>Name, unit, range, safe value</p></div><div><h3 class="t-h3">Readings</h3><p>Name, unit, range</p></div><div><h3 class="t-h3">Events</h3><p>Faults the tool reports</p></div><div><h3 class="t-h3">Power</h3><p>Voltage range, current</p></div><div><h3 class="t-h3">Card</h3><p>Six short text fields</p></div></div>
         </div>
       </section>
 
       <section class="band" aria-labelledby="levels-title">
         <div class="wrap split">
           <div class="band__head"><h2 id="levels-title" class="t-h2">Three levels</h2></div>
-          <table class="spec"><tbody><tr><th scope="row">0 &nbsp;Passive</th><td>Identifies itself. Nothing to control.</td></tr><tr><th scope="row">1 &nbsp;Sensing</th><td>Reports readings.</td></tr><tr><th scope="row">2 &nbsp;Actuating</th><td>Takes commands.</td></tr></tbody></table>
+          <table class="spec"><tbody><tr><th scope="row">0 &nbsp;Passive</th><td>Identification only. No controls.</td></tr><tr><th scope="row">1 &nbsp;Sensing</th><td>Reports readings.</td></tr><tr><th scope="row">2 &nbsp;Actuating</th><td>Accepts commands.</td></tr></tbody></table>
         </div>
       </section>
 
@@ -150,23 +150,23 @@
           </div>
           <div class="band__head">
             <h2 id="host-title" class="t-h2">One host program</h2>
-            <p>No code per tool. Each panel is built from what the tool sends.</p>
+            <p>One host program works with every tool. Its control panel is generated from each tool's description.</p>
           </div>
         </div>
       </section>
 
       <section class="band" aria-labelledby="scope-title">
         <div class="wrap split">
-          <div class="band__head"><h2 id="scope-title" class="t-h2">Open</h2></div>
-          <table class="spec"><tbody><tr><th scope="row">Open</th><td>Protocol and description format</td></tr><tr><th scope="row">Not open</th><td>Basalt design, tool module firmware</td></tr><tr><th scope="row">Version</th><td>1.0</td></tr><tr><th scope="row">Started by</th><td>Xilume</td></tr></tbody></table>
+          <div class="band__head"><h2 id="scope-title" class="t-h2">Scope</h2></div>
+          <table class="spec"><tbody><tr><th scope="row">Open</th><td>Protocol and description format</td></tr><tr><th scope="row">Proprietary</th><td>Basalt design, tool module firmware</td></tr><tr><th scope="row">Version</th><td>1.0</td></tr><tr><th scope="row">Initiated by</th><td>Xilume</td></tr></tbody></table>
         </div>
       </section>
     </div>
 
     <section class="band closing" aria-labelledby="close-title">
       <div class="wrap">
-        <h2 id="close-title" class="t-h2">Add your tool. Free.</h2>
-        <div class="actions"><a class="btn btn--light" href="/toolif/describe/">Describe your tool</a></div>
+        <h2 id="close-title" class="t-h2">Add your tool to ToolIF</h2>
+        <div class="actions"><a class="btn btn--light" href="/toolif/describe/">Submit tool details</a></div>
       </div>
     </section>
   </main>
@@ -179,7 +179,7 @@
         <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolif/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol started by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

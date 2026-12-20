@@ -71,15 +71,15 @@
     <section class="top" aria-labelledby="top-title">
       <div class="wrap">
         <h1 id="top-title" class="t-display">Integration</h1>
-        <p class="t-lede">Basalt on your arm.</p>
-        <div class="actions"><a class="btn btn--light" href="#start">Start here</a><a class="line-link" href="/products/basalt/">Basalt</a></div>
+        <p class="t-lede">What Basalt needs from your arm, and how integration works.</p>
+        <div class="actions"><a class="btn btn--light" href="#start">Send arm details</a><a class="line-link" href="/products/basalt/">Basalt</a></div>
       </div>
     </section>
 
     <div class="sheet">
       <section class="band" aria-labelledby="need-title">
         <div class="wrap split">
-          <div class="band__head"><h2 id="need-title" class="t-h2">From your arm</h2></div>
+          <div class="band__head"><h2 id="need-title" class="t-h2">Requirements</h2></div>
           <div>
             <table class="spec"><tbody><tr><th scope="row">Flange</th><td>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</td></tr><tr><th scope="row">Supply</th><td>24 V DC</td></tr><tr><th scope="row">Bus</th><td>CAN or RS&#8209;485</td></tr></tbody></table>
             <p class="note spec-note"><a href="/products/basalt/#spec">Full specification</a></p>
@@ -89,28 +89,28 @@
 
       <section class="band" aria-labelledby="wires-title">
         <div class="wrap">
-          <div class="band__head"><h2 id="wires-title" class="t-h2">What plugs in where</h2></div>
+          <div class="band__head"><h2 id="wires-title" class="t-h2">Connections</h2></div>
           <ol class="chain">
-            <li><h3 class="t-h3">Your arm</h3><p>Flange ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
-            <li class="chain__wire"><b>24 V + CAN or RS&#8209;485</b><span>Through the flange, or a side port</span></li>
-            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>On the wrist. Ø70 × 31.5 mm</p></li>
-            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>Ten spring contacts. Up to 3 A</span></li>
-            <li><h3 class="t-h3">Any ToolIF tool</h3><p>Our module on the tool</p></li>
+            <li><h3 class="t-h3">Robot arm</h3><p>Flange ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
+            <li class="chain__wire"><b>24 V + CAN or RS&#8209;485</b><span>Via the flange or a side port</span></li>
+            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>Mounted on the flange. Ø70 × 31.5 mm</p></li>
+            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>10 spring contacts, max. 3 A</span></li>
+            <li><h3 class="t-h3">Any ToolIF tool</h3><p>Fitted with a Xilume tool module</p></li>
           </ol>
         </div>
       </section>
 
       <section class="band" aria-labelledby="how-title">
         <div class="wrap split">
-          <div class="band__head"><h2 id="how-title" class="t-h2">How it goes</h2></div>
-          <ol class="steps"><li><h3>Send the basics</h3><p>Flange, supply, bus.</p></li><li><h3>Fit check</h3><p>Mounting, power and bus, together.</p></li><li><h3>Bring-up</h3><p>Basalt on your arm, tools attached.</p></li></ol>
+          <div class="band__head"><h2 id="how-title" class="t-h2">Process</h2></div>
+          <ol class="steps"><li><h3>Send arm details</h3><p>Flange type, supply voltage and bus.</p></li><li><h3>Compatibility review</h3><p>We review mounting, power and bus with you.</p></li><li><h3>Bring-up</h3><p>Install Basalt on the arm and test it with tools attached.</p></li></ol>
         </div>
       </section>
 
       <section class="band" id="start" aria-labelledby="start-title">
         <div class="wrap split">
           <div class="band__head">
-            <h2 id="start-title" class="t-h2">Start here</h2>
+            <h2 id="start-title" class="t-h2">Send your arm details</h2>
             <div class="channels" style="margin-top:28px"><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a></div>
           </div>
           <form class="form" method="post" action="https://formsubmit.co/contact@xilume.co">
@@ -129,10 +129,10 @@
               <fieldset class="field"><legend>Supply at the flange</legend><div class="chips"><label><input type="radio" name="supply" value="24 V" checked><span>24 V</span></label><label><input type="radio" name="supply" value="48 V"><span>48 V</span></label><label><input type="radio" name="supply" value="other"><span>Other</span></label></div></fieldset>
               <fieldset class="field"><legend>Bus at the flange</legend><div class="chips"><label><input type="radio" name="bus" value="CAN" checked><span>CAN</span></label><label><input type="radio" name="bus" value="RS-485"><span>RS&#8209;485</span></label><label><input type="radio" name="bus" value="other"><span>Other</span></label></div></fieldset>
             </div>
-            <div class="field"><label for="i-msg">What you want to do</label><textarea id="i-msg" name="message" rows="5" maxlength="5000" required placeholder="Tools, tasks, timeline. Whatever you know."></textarea></div>
+            <div class="field"><label for="i-msg">Project description</label><textarea id="i-msg" name="message" rows="5" maxlength="5000" required placeholder="Tools, tasks and timeline, as far as known."></textarea></div>
             <div class="honey" aria-hidden="true"><label for="i-web">Leave this field empty</label><input id="i-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             <button class="btn btn--ink" type="submit">Send</button>
-            <p class="form__status">Sending opens FormSubmit. Complete the check there to finish.</p>
+            <p class="form__status">Submitting opens FormSubmit, where you complete a verification step.</p>
             <p class="note">Used only to reply to you. Sent via <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a>.</p>
           </form>
         </div>
@@ -148,7 +148,7 @@
         <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/integration/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol started by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

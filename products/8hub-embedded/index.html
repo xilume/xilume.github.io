@@ -74,7 +74,7 @@
       <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/8hub-embedded/">简体中文</a></span><a class="btn btn--light" href="/integration/">Contact for integration</a></div>
     </div>
   </header>
-  <p class="site-bridge">Debug tools. We use them to bring up Basalt, our tool base for robot arms. <a href="/products/basalt/">See Basalt</a></p>
+  <p class="site-bridge">We also use these debug tools to develop Basalt, our robot tool base. <a href="/products/basalt/">About Basalt</a></p>
 
   <nav class="x8-local-nav" aria-label="Xilume XE826 page navigation">
     <div class="x8-wide x8-local-inner">
@@ -151,8 +151,8 @@
         </figure>
         <div class="x8-hardware-copy">
           <p class="x8-eyebrow">Interface architecture</p>
-          <h2>Two CAN FD and<br>six serial channels.</h2>
-          <p>Replace a collection of external adapters with one internally mounted communication hub and one host connection.</p>
+          <h2>Two CAN FD and six serial channels</h2>
+          <p>One internal module and one host connection replace several external adapters.</p>
           <dl class="x8-interface-list">
             <div><dt>CAN 01–02</dt><dd><strong>2 × CAN / CAN FD</strong><span>Data phase up to 8 Mbit/s</span></dd></div>
             <div><dt>SERIAL 01–04</dt><dd><strong>4 × RS-485</strong><span>Differential field serial</span></dd></div>
@@ -169,10 +169,10 @@
         <header class="x8-installation-heading">
           <div>
             <p class="x8-eyebrow">Installation example</p>
-            <h2 id="x8-installation-title">Internal module with<br><span>panel-accessible connections.</span></h2>
+            <h2 id="x8-installation-title">Internal mounting with panel connectors</h2>
           </div>
           <div class="x8-installation-intro">
-            <p>Xilume XE826 mounts directly inside the industrial PC. One internal USB link adds two panel-accessible CAN FD channels and six field serial channels without a stack of external adapters.</p>
+            <p>Xilume XE826 mounts directly inside the industrial PC. One internal USB link adds two panel-accessible CAN FD channels and six field serial channels.</p>
             <div class="x8-installation-outcomes" role="list" aria-label="Installed interface results">
               <div role="listitem"><strong>1×</strong><span>Internal USB host link</span></div>
               <div role="listitem"><strong>2×</strong><span>CAN FD via standard DB9</span></div>
@@ -239,8 +239,8 @@
         </figure>
         <div class="x8-capabilities">
           <div>
-            <p class="x8-eyebrow">Designed for internal integration</p>
-            <h2 id="x8-isolation-title">Internal USB host connection<br>with isolated field interfaces.</h2>
+            <p class="x8-eyebrow">Internal integration</p>
+            <h2 id="x8-isolation-title">Internal USB connection and isolated field interfaces</h2>
           </div>
           <div class="x8-capability-list">
             <article><strong>01</strong><div><h3>Electrical isolation</h3><p>Electrical isolation is built into the communication interfaces for integration around field wiring.</p></div></article>
@@ -256,7 +256,7 @@
       <div class="x8-wide x8-performance-layout">
         <div class="x8-performance-copy">
           <p class="x8-eyebrow">CAN FD performance</p>
-          <h2>CAN FD Control Center<br>configuration example</h2>
+          <h2>CAN FD Control Center configuration example</h2>
           <p>The Xilume control software shows a 500 kbit/s nominal phase and an 8 Mbit/s CAN FD data phase, with error counters at zero in this captured configuration.</p>
           <dl class="x8-speed-facts">
             <div><dt>Nominal rate</dt><dd>500 kbit/s</dd></div>
@@ -265,7 +265,7 @@
           </dl>
         </div>
         <figure class="x8-timing-window">
-          <div class="x8-window-label"><span>ACTUAL SOFTWARE VIEW</span><strong>Xilume CAN FD timing</strong></div>
+          <div class="x8-window-label"><span>Screenshot</span><strong>Xilume CAN FD timing</strong></div>
           <img src="/images/8hub/evidence/canfd-timing-8m-en-v3.png" width="1618" height="655" loading="lazy" decoding="async" alt="English Xilume CAN FD timing screen showing 500K nominal rate and 8M data rate">
         </figure>
       </div>
@@ -280,13 +280,13 @@
 
         <div class="x8-software-proof">
           <figure class="x8-control-window">
-            <div class="x8-window-label"><span>OFFICIAL SOFTWARE</span><strong>Xilume CAN FD Control Center</strong></div>
+            <div class="x8-window-label"><span>Host software</span><strong>Xilume CAN FD Control Center</strong></div>
             <img src="/images/8hub/evidence/xilume-control-center-en-v3.png" width="1648" height="940" loading="lazy" decoding="async" alt="English Xilume CAN FD Control Center showing configuration and live CAN FD traffic">
             <figcaption>Configuration, transmit and receive testing, live traffic, and diagnostics</figcaption>
           </figure>
 
           <figure class="x8-device-manager-shot">
-            <div class="x8-window-label"><span>ACTUAL WINDOWS VIEW</span><strong>Eight named interfaces</strong></div>
+            <div class="x8-window-label"><span>Screenshot</span><strong>Eight named interfaces</strong></div>
             <img src="/images/8hub/evidence/device-manager-en-v3.png" width="1340" height="980" loading="lazy" decoding="async" alt="English Windows Device Manager showing Xilume CAN FD 1 and 2 plus Xilume Serial 1 through 6 with COM port numbers">
             <figcaption>Captured Windows enumeration with Xilume driver support</figcaption>
           </figure>
@@ -325,7 +325,7 @@
 
     <section class="x8-specifications" id="selection" aria-labelledby="x8-selection-title">
       <div class="x8-wide x8-spec-layout">
-        <div class="x8-spec-heading"><p class="x8-eyebrow">Integration questions</p><h2 id="x8-selection-title">Plan the module into your machine.</h2></div>
+        <div class="x8-spec-heading"><p class="x8-eyebrow">Integration questions</p><h2 id="x8-selection-title">Integration FAQ</h2></div>
         <div>
         <dl class="ref-technical-list">
           <div><dt>What does the host need?</dt><dd>An internal USB host connection, suitable power and mounting space, and a wiring plan for the field interfaces. Confirm the outline, hole spacing, connector pinout and isolation ratings for the board revision in your project. Start with the <a href="/documentation/octant-xe826/#connection">installation guide</a>.</dd></div>
@@ -354,7 +354,7 @@
         <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/8hub-embedded/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol started by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>
