@@ -71,8 +71,8 @@
     <section class="top" aria-labelledby="top-title">
       <div class="wrap">
         <h1 id="top-title" class="t-display">集成</h1>
-        <p class="t-lede">把 Basalt 装上你的机械臂</p>
-        <div class="actions"><a class="btn btn--light" href="#start">从这里开始</a><a class="line-link" href="/zh-cn/products/basalt/">Basalt</a></div>
+        <p class="t-lede">Basalt 对机械臂的要求与集成流程</p>
+        <div class="actions"><a class="btn btn--light" href="#start">提交机械臂信息</a><a class="line-link" href="/zh-cn/products/basalt/">Basalt</a></div>
       </div>
     </section>
 
@@ -89,28 +89,28 @@
 
       <section class="band" aria-labelledby="wires-title">
         <div class="wrap">
-          <div class="band__head"><h2 id="wires-title" class="t-h2">哪边接什么</h2></div>
+          <div class="band__head"><h2 id="wires-title" class="t-h2">连接方式</h2></div>
           <ol class="chain">
-            <li><h3 class="t-h3">你的机械臂</h3><p>法兰 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
-            <li class="chain__wire"><b>24 V + CAN 或 RS&#8209;485</b><span>走法兰内部，或接侧面接口</span></li>
-            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>装在手腕上，Ø70 × 31.5 mm</p></li>
-            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>十个弹针触点，最大 3 A</span></li>
-            <li><h3 class="t-h3">任何 ToolIF 工具</h3><p>工具上装我们的模块</p></li>
+            <li><h3 class="t-h3">机械臂</h3><p>法兰 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
+            <li class="chain__wire"><b>24 V + CAN 或 RS&#8209;485</b><span>经法兰内部走线或侧面接口</span></li>
+            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>安装于法兰，Ø70 × 31.5 mm</p></li>
+            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>10 个弹针触点，最大 3 A</span></li>
+            <li><h3 class="t-h3">任何 ToolIF 工具</h3><p>工具内装熙联迈工具模块</p></li>
           </ol>
         </div>
       </section>
 
       <section class="band" aria-labelledby="how-title">
         <div class="wrap split">
-          <div class="band__head"><h2 id="how-title" class="t-h2">怎么进行</h2></div>
-          <ol class="steps"><li><h3>发来基本信息</h3><p>法兰、供电、总线</p></li><li><h3>核对匹配</h3><p>一起过一遍安装、供电和总线</p></li><li><h3>上机调试</h3><p>Basalt 装上机械臂，接上工具</p></li></ol>
+          <div class="band__head"><h2 id="how-title" class="t-h2">集成流程</h2></div>
+          <ol class="steps"><li><h3>提交信息</h3><p>法兰型号、供电电压和总线</p></li><li><h3>兼容性确认</h3><p>与你确认安装、供电和总线</p></li><li><h3>上机调试</h3><p>将 Basalt 装上机械臂，接入工具测试</p></li></ol>
         </div>
       </section>
 
       <section class="band" id="start" aria-labelledby="start-title">
         <div class="wrap split">
           <div class="band__head">
-            <h2 id="start-title" class="t-h2">从这里开始</h2>
+            <h2 id="start-title" class="t-h2">提交机械臂信息</h2>
             <div class="channels" style="margin-top:28px"><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a></div>
           </div>
           <form class="form" method="post" action="https://formsubmit.co/contact@xilume.co">
@@ -129,10 +129,10 @@
               <fieldset class="field"><legend>法兰处供电</legend><div class="chips"><label><input type="radio" name="supply" value="24 V" checked><span>24 V</span></label><label><input type="radio" name="supply" value="48 V"><span>48 V</span></label><label><input type="radio" name="supply" value="other"><span>其他</span></label></div></fieldset>
               <fieldset class="field"><legend>法兰处总线</legend><div class="chips"><label><input type="radio" name="bus" value="CAN" checked><span>CAN</span></label><label><input type="radio" name="bus" value="RS-485"><span>RS&#8209;485</span></label><label><input type="radio" name="bus" value="other"><span>其他</span></label></div></fieldset>
             </div>
-            <div class="field"><label for="i-msg">你想做什么</label><textarea id="i-msg" name="message" rows="5" maxlength="5000" required placeholder="工具、任务、时间，知道多少写多少"></textarea></div>
+            <div class="field"><label for="i-msg">项目需求</label><textarea id="i-msg" name="message" rows="5" maxlength="5000" required placeholder="工具、任务和时间安排等，填写已知信息即可"></textarea></div>
             <div class="honey" aria-hidden="true"><label for="i-web">Leave this field empty</label><input id="i-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             <button class="btn btn--ink" type="submit">提交</button>
-            <p class="form__status">提交后会打开 FormSubmit，在那里完成验证即可</p>
+            <p class="form__status">提交后将打开 FormSubmit 页面完成验证</p>
             <p class="note">仅用于回复你，通过 <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a> 发送</p>
           </form>
         </div>

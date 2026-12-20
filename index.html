@@ -101,23 +101,23 @@
         </picture>
         <canvas class="st__gl" aria-hidden="true"></canvas>
         <div class="st__notes" aria-hidden="true">
-          <div class="st__tag" data-tag="arm"><i></i><p><b>From the arm</b><span>24 V + CAN or RS&#8209;485</span></p></div>
+          <div class="st__tag" data-tag="arm"><i></i><p><b>Arm side</b><span>24 V + CAN or RS&#8209;485</span></p></div>
           <div class="st__tag" data-tag="base"><i></i><p><b>Basalt</b></p></div>
-          <div class="st__tag" data-tag="tool"><i></i><p><b>To the tool</b><span>24 V · 5 V · CAN</span></p></div>
-          <p class="st__step" data-steps="[&quot;Press&quot;, &quot;Twist 40°&quot;, &quot;Lift&quot;, &quot;Tool read&quot;, &quot;Release&quot;]"></p>
+          <div class="st__tag" data-tag="tool"><i></i><p><b>Tool side</b><span>24 V · 5 V · CAN</span></p></div>
+          <p class="st__step" data-steps="[&quot;Press&quot;, &quot;Twist 40°&quot;, &quot;Lift&quot;, &quot;Tool identified&quot;, &quot;Release&quot;]"></p>
         </div>
         <div class="st__flash" data-flash aria-hidden="true"></div>
-        <p class="st__hint" aria-hidden="true">Drag to look round it</p>
+        <p class="st__hint" aria-hidden="true">Drag to rotate</p>
         <div class="st__copy">
-          <h1 id="hero-title" class="t-display">Plug in a tool. <span>The robot knows</span> <span>how to use it.</span></h1>
-          <p class="hero__lede t-lede">Basalt sits on the wrist. Tools change with a 40° twist, and each one brings its own instructions.</p>
+          <h1 id="hero-title" class="t-display">Standard tool interface <span>for robot arms</span></h1>
+          <p class="hero__lede t-lede">Basalt mounts on the arm flange and connects power and CAN to the tool. Each tool stores a ToolIF description. The robot reads it when the tool is attached, so no tool-specific code is needed.</p>
           <div class="actions">
             <a class="btn btn--light" href="/integration/">Contact for integration</a>
             <a class="line-link" href="/toolif/">How ToolIF works</a>
           </div>
         </div>
         <div class="st__bar">
-          <p id="pick-label">On the arm</p>
+          <p id="pick-label">Current tool</p>
           <div class="picks" role="group" aria-labelledby="pick-label">
             <button type="button" class="picks__base" data-pick="base" aria-pressed="true">Basalt</button>
             <button type="button" data-pick="iron" aria-pressed="false">Clothes iron</button>
@@ -125,7 +125,7 @@
             <button type="button" data-pick="driver" aria-pressed="false">Screwdriver</button>
             <button type="button" data-pick="torch" aria-pressed="false">Work light</button>
             <button type="button" data-pick="glue" aria-pressed="false">Glue gun</button>
-            <a data-form href="/toolif/describe/">Your tool</a>
+            <a data-form href="/toolif/describe/">Add your tool</a>
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@
         <div class="dock__in dock__base">
           <section class="dock__col" aria-labelledby="base-h1">
             <h2 id="base-h1">Basalt</h2>
-            <p class="dock__lead">The tool base on the wrist. <span>Press it to come closer, then drag to look round it.</span></p>
+            <p class="dock__lead">Tool base mounted on the arm flange. <span>Click to zoom in, drag to rotate.</span></p>
             <dl class="dock__spec">
               <div><dt>Flange</dt><dd>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</dd></div>
               <div><dt>Size</dt><dd>Ø70 × 31.5 mm</dd></div>
@@ -143,36 +143,36 @@
             <a class="line-link" href="/products/basalt/">Full specification</a>
           </section>
           <section class="dock__col dock__photos" aria-labelledby="base-h2">
-            <h2 id="base-h2">Up close</h2>
+            <h2 id="base-h2">Photos</h2>
             <div class="shots">
               <button type="button" data-zoom="/images/basalt/basalt-face-night-1700.webp"><img src="/images/basalt/basalt-face-night-900.webp" alt="The tool side of Basalt: three locking ramps around a block of ten gold spring contacts." width="900" height="900" loading="lazy" decoding="async"><span>Tool side</span></button>
               <button type="button" data-zoom="/images/basalt/basalt-ports-night-1700.webp"><img src="/images/basalt/basalt-ports-night-900.webp" alt="The side of Basalt with its two ports." width="900" height="635" loading="lazy" decoding="async"><span>Side ports</span></button>
-              <button type="button" data-zoom="/images/basalt/basalt-float-night-1700.webp"><img src="/images/basalt/basalt-float-night-900.webp" alt="Basalt seen from above and to one side." width="900" height="826" loading="lazy" decoding="async"><span>All round</span></button>
+              <button type="button" data-zoom="/images/basalt/basalt-float-night-1700.webp"><img src="/images/basalt/basalt-float-night-900.webp" alt="Basalt seen from above and to one side." width="900" height="826" loading="lazy" decoding="async"><span>Overview</span></button>
             </div>
           </section>
           <section class="dock__col dock__ports" aria-labelledby="base-h3">
-            <h2 id="base-h3">What plugs in</h2>
+            <h2 id="base-h3">Interfaces</h2>
             <dl>
-              <div><dt>From the arm</dt><dd>24 V + CAN or RS&#8209;485<span>Through the flange, or a side port</span></dd></div>
-              <div><dt>To the tool</dt><dd>24 V · 5 V · CAN<span>Ten spring contacts, up to 3 A</span></dd></div>
+              <div><dt>Arm side</dt><dd>24 V + CAN or RS&#8209;485<span>Via the flange or a side port</span></dd></div>
+              <div><dt>Tool side</dt><dd>24 V · 5 V · CAN<span>10 spring contacts, max. 3 A</span></dd></div>
             </dl>
           </section>
         </div>
         <div class="dock__in dock__tool">
           <section class="dock__col" aria-labelledby="dock-h1">
-            <h2 id="dock-h1">The tool says</h2>
+            <h2 id="dock-h1">Tool description</h2>
             <dl class="card card--dock" id="dock-card" lang="en" aria-live="polite"></dl>
           </section>
           <section class="dock__col dock__shape" aria-labelledby="dock-h2">
-            <h2 id="dock-h2">Its shape, point by point</h2>
+            <h2 id="dock-h2">Geometry (point cloud)</h2>
             <canvas id="dock-view" role="img" aria-label="The tool as a cloud of points."></canvas>
             <p class="dock__facts" id="dock-facts"></p>
           </section>
           <section class="dock__col dock__live" aria-labelledby="dock-h3">
-            <h2 id="dock-h3">Right now</h2>
-            <h3>Robot sets</h3>
+            <h2 id="dock-h3">Live data</h2>
+            <h3>Commands</h3>
             <dl id="dock-set"></dl>
-            <h3>Tool reports</h3>
+            <h3>Readings</h3>
             <dl id="dock-rep"></dl>
           </section>
         </div>
@@ -182,11 +182,11 @@
 
     <section class="band gains" aria-labelledby="gains-title">
       <div class="wrap">
-        <h2 id="gains-title" class="visually-hidden">What changes</h2>
+        <h2 id="gains-title" class="visually-hidden">Key features</h2>
         <ul class="gains__list">
-          <li><h3 class="t-h3">Change tools with one twist</h3><p>Press, twist 40°, lift. Ten contacts carry power and data.</p></li>
-          <li><h3 class="t-h3">No code per tool</h3><p>The tool says what it is and how to use it. The robot reads that and starts.</p></li>
-          <li><h3 class="t-h3">Used the way it should be</h3><p>Force, speed and time limits come from the tool itself.</p></li>
+          <li><h3 class="t-h3">Fast tool change</h3><p>Press, twist 40° and lift. Ten contacts carry power and data.</p></li>
+          <li><h3 class="t-h3">No tool-specific code</h3><p>Each tool provides its own ToolIF description. The robot uses it directly.</p></li>
+          <li><h3 class="t-h3">Limits defined by the tool</h3><p>Force, speed and time limits are stored in each tool's description.</p></li>
         </ul>
       </div>
     </section>
@@ -195,15 +195,15 @@
       <section class="band" aria-labelledby="fit-title">
         <div class="wrap">
           <div class="band__head">
-            <h2 id="fit-title" class="t-h2">What plugs in where</h2>
-            <p>Your arm gives 24 V and one bus. The tool gets the rest from Basalt.</p>
+            <h2 id="fit-title" class="t-h2">Connections</h2>
+            <p>The arm supplies 24 V and one bus. Basalt supplies 24 V, 5 V and CAN to the tool.</p>
           </div>
           <ol class="chain">
-            <li><h3 class="t-h3">Your arm</h3><p>Flange ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
-            <li class="chain__wire"><b>24 V + CAN or RS&#8209;485</b><span>Through the flange, or a side port</span></li>
-            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>On the wrist. Ø70 × 31.5 mm</p></li>
-            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>Ten spring contacts. Up to 3 A</span></li>
-            <li><h3 class="t-h3">Any ToolIF tool</h3><p>Our module on the tool</p></li>
+            <li><h3 class="t-h3">Robot arm</h3><p>Flange ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
+            <li class="chain__wire"><b>24 V + CAN or RS&#8209;485</b><span>Via the flange or a side port</span></li>
+            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>Mounted on the flange. Ø70 × 31.5 mm</p></li>
+            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>10 spring contacts, max. 3 A</span></li>
+            <li><h3 class="t-h3">Any ToolIF tool</h3><p>Fitted with a Xilume tool module</p></li>
           </ol>
           <div class="chain__foot">
             <a class="btn btn--ink" href="/integration/">Contact for integration</a>
@@ -215,33 +215,33 @@
       <section class="band" aria-labelledby="add-title">
         <div class="wrap split">
           <div class="band__head">
-            <h2 id="add-title" class="t-h2">Your tool on ToolIF. Free.</h2>
-            <a class="btn btn--ink" href="/toolif/describe/">Describe your tool</a>
+            <h2 id="add-title" class="t-h2">ToolIF descriptions for your tools</h2>
+            <a class="btn btn--ink" href="/toolif/describe/">Submit tool details</a>
           </div>
-          <ol class="steps"><li><h3>Fill in the form</h3><p>Online, or as a PDF.</p></li><li><h3>We write the description</h3><p>In ToolIF, for your tool.</p></li><li><h3>You get it by email</h3><p>No charge.</p></li></ol>
+          <ol class="steps"><li><h3>Submit the form</h3><p>Online or as a PDF.</p></li><li><h3>We write the description</h3><p>In ToolIF 1.0 format.</p></li><li><h3>Delivered by email</h3><p>Free of charge.</p></li></ol>
         </div>
       </section>
 
       <section class="band" aria-labelledby="open-title">
         <div class="wrap split">
           <div class="band__head">
-            <h2 id="open-title" class="t-h2">ToolIF 1.0 is open.</h2>
+            <h2 id="open-title" class="t-h2">ToolIF 1.0 is an open protocol</h2>
             <a class="line-link" href="/toolif/">How ToolIF works</a>
           </div>
-          <table class="spec"><tbody><tr><th scope="row">Open</th><td>Protocol and description format</td></tr><tr><th scope="row">Not open</th><td>Basalt design, tool module firmware</td></tr></tbody></table>
+          <table class="spec"><tbody><tr><th scope="row">Open</th><td>Protocol and description format</td></tr><tr><th scope="row">Proprietary</th><td>Basalt design, tool module firmware</td></tr></tbody></table>
         </div>
       </section>
 
       <section class="band" aria-labelledby="gear-title">
         <div class="wrap">
           <div class="band__head">
-            <h2 id="gear-title" class="t-h2">Debugging a robot?</h2>
-            <p>The CAN FD and serial adapters we use on our own bench.</p>
+            <h2 id="gear-title" class="t-h2">Debug tools</h2>
+            <p>CAN FD and serial adapters for robot development. We use the same hardware in our own lab.</p>
           </div>
           <div class="tiles">
-          <a class="tile tile--photo" href="/products/8hub/"><img src="/images/tiles/octant.webp" alt="Octant, a black USB hub with two CAN ports and a green terminal block." width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">Octant</h3><p>2 CAN FD, 4 RS&#8209;485, 2 RS&#8209;232. One USB cable.</p></div></a>
-          <a class="tile tile--photo" href="/products/mini-pcie-dual-can-fd/"><img src="/images/tiles/dualcanfd.webp" alt="DualCANFD, a half-size Mini PCIe card." width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">DualCANFD</h3><p>Two isolated CAN FD channels. Mini PCIe.</p></div></a>
-          <a class="tile tile--photo" href="/products/mini-pcie-canfd-rs485/"><img src="/images/tiles/mini-pcie-canfd-rs485.webp" alt="Mini PCIe card with CAN FD and RS-485." width="900" height="564" loading="lazy" decoding="async"><div><h3 class="t-h3">Mini PCIe CAN FD + RS&#8209;485</h3><p>2 CAN FD and 6 RS&#8209;485. One card.</p></div></a>
+          <a class="tile tile--photo" href="/products/8hub/"><img src="/images/tiles/octant.webp" alt="Octant, a black USB hub with two CAN ports and a green terminal block." width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">Octant</h3><p>USB hub with 2 × CAN FD, 4 × RS&#8209;485 and 2 × RS&#8209;232.</p></div></a>
+          <a class="tile tile--photo" href="/products/mini-pcie-dual-can-fd/"><img src="/images/tiles/dualcanfd.webp" alt="DualCANFD, a half-size Mini PCIe card." width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">DualCANFD</h3><p>Mini PCIe card with 2 isolated CAN FD channels.</p></div></a>
+          <a class="tile tile--photo" href="/products/mini-pcie-canfd-rs485/"><img src="/images/tiles/mini-pcie-canfd-rs485.webp" alt="Mini PCIe card with CAN FD and RS-485." width="900" height="564" loading="lazy" decoding="async"><div><h3 class="t-h3">Mini PCIe CAN FD + RS&#8209;485</h3><p>Mini PCIe card with 2 × CAN FD and 6 × RS&#8209;485.</p></div></a>
         </div>
           <p class="tiles__more"><a class="line-link" href="/products/">All debug tools</a></p>
         </div>
@@ -250,7 +250,7 @@
 
     <section class="band closing" aria-labelledby="close-title">
       <div class="wrap">
-        <h2 id="close-title" class="t-h2">Tell us about your robot.</h2>
+        <h2 id="close-title" class="t-h2">Discuss your integration</h2>
         <div class="actions"><a class="btn btn--light" href="/integration/">Contact for integration</a></div>
       </div>
     </section>
@@ -264,7 +264,7 @@
         <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol started by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

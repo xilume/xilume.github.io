@@ -79,9 +79,9 @@
     <section class="phero" aria-labelledby="phero-title">
       <div class="wrap">
         <h1 id="phero-title" class="t-display">Basalt</h1>
-        <p class="phero__lede t-lede">机械臂通用工具底座，四样东西从这个面经过</p>
+        <p class="phero__lede t-lede">机械臂通用工具底座，在机械臂与工具之间传递供电、数据、工具描述和时序</p>
         <div class="actions">
-          <a class="btn btn--light" href="/zh-cn/integration/">联系集成</a>
+          <a class="btn btn--light" href="/zh-cn/integration/">咨询集成</a>
           <a class="line-link" href="#spec">规格</a>
         </div>
         <figure class="face">
@@ -94,7 +94,7 @@
             <path class="l4" d="M826.5 358 L1068 324 L1082 324" pathLength="1"/>
           </svg>
           <ul class="crossings">
-            <li class="c1"><h2 class="t-h3">供电</h2><p>24 V 送到工具，最大 3 A</p></li><li class="c2"><h2 class="t-h3">指令与读数</h2><p>CAN 直连，底座另有 RS&#8209;485 口</p></li><li class="c3"><h2 class="t-h3">描述</h2><p>工具自报是什么、怎么用</p></li><li class="c4"><h2 class="t-h3">时序</h2><p>全系统共用一个节拍</p></li>
+            <li class="c1"><h2 class="t-h3">供电</h2><p>向工具提供 24 V，最大 3 A</p></li><li class="c2"><h2 class="t-h3">指令与读数</h2><p>CAN 直连工具，底座另设 RS&#8209;485 接口</p></li><li class="c3"><h2 class="t-h3">描述</h2><p>每把工具存储自身信息和使用方法</p></li><li class="c4"><h2 class="t-h3">时序</h2><p>指令与读数使用统一的控制周期</p></li>
           </ul>
         </figure>
       </div>
@@ -127,8 +127,8 @@
     <section class="band onarm" aria-labelledby="onarm-title">
       <div class="wrap">
         <div class="band__head">
-          <h2 id="onarm-title" class="t-h2">装在手腕上</h2>
-          <p>在机械臂和它要用的每一把工具之间</p>
+          <h2 id="onarm-title" class="t-h2">安装位置</h2>
+          <p>Basalt 安装在机械臂法兰与工具之间</p>
         </div>
         <figure class="onarm__view"><img src="/images/stage/wrist-1700.webp" alt="机械臂手腕：法兰上装着 Basalt，Basalt 上锁着一把熨斗，一根短线从机械臂接到 Basalt 侧面的接口" width="1700" height="780" loading="lazy" decoding="async"></figure>
       </div>
@@ -137,13 +137,13 @@
     <div class="sheet">
       <section class="band" aria-labelledby="wires-title">
         <div class="wrap">
-          <div class="band__head"><h2 id="wires-title" class="t-h2">哪边接什么</h2></div>
+          <div class="band__head"><h2 id="wires-title" class="t-h2">连接方式</h2></div>
           <ol class="chain">
-            <li><h3 class="t-h3">你的机械臂</h3><p>法兰 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
-            <li class="chain__wire"><b>24 V + CAN 或 RS&#8209;485</b><span>走法兰内部，或接侧面接口</span></li>
-            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>装在手腕上，Ø70 × 31.5 mm</p></li>
-            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>十个弹针触点，最大 3 A</span></li>
-            <li><h3 class="t-h3">任何 ToolIF 工具</h3><p>工具上装我们的模块</p></li>
+            <li><h3 class="t-h3">机械臂</h3><p>法兰 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
+            <li class="chain__wire"><b>24 V + CAN 或 RS&#8209;485</b><span>经法兰内部走线或侧面接口</span></li>
+            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>安装于法兰，Ø70 × 31.5 mm</p></li>
+            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>10 个弹针触点，最大 3 A</span></li>
+            <li><h3 class="t-h3">任何 ToolIF 工具</h3><p>工具内装熙联迈工具模块</p></li>
           </ol>
         </div>
       </section>
@@ -161,9 +161,9 @@
         <div class="wrap">
           <div class="band__head"><h2 id="system-title" class="t-h2">系统组成</h2></div>
           <div class="grid grid--3">
-            <div><h3 class="t-h3">Basalt</h3><p>装在机械臂上：供电、总线、锁紧</p></div>
-            <div><h3 class="t-h3">工具模块</h3><p>装在每把工具里，存着工具的描述，所有工具共用一套固件</p></div>
-            <div><h3 class="t-h3">Lumi</h3><p>给无源小工具用的插接底座，比如铅笔、印章</p><span class="tile__tag">下一款</span></div>
+            <div><h3 class="t-h3">Basalt</h3><p>安装在机械臂上，提供供电、总线和机械锁紧</p></div>
+            <div><h3 class="t-h3">工具模块</h3><p>装在每把工具内，存储该工具的描述，所有工具使用同一固件</p></div>
+            <div><h3 class="t-h3">Lumi</h3><p>用于无源工具（如铅笔、印章）的插接底座</p><span class="tile__tag">下一款</span></div>
           </div>
         </div>
       </section>
@@ -182,7 +182,7 @@
     <section class="band closing" aria-labelledby="close-title">
       <div class="wrap">
         <h2 id="close-title" class="t-h2">把 Basalt 装上你的机械臂</h2>
-        <div class="actions"><a class="btn btn--light" href="/zh-cn/integration/">联系集成</a></div>
+        <div class="actions"><a class="btn btn--light" href="/zh-cn/integration/">咨询集成</a></div>
       </div>
     </section>
   </main>

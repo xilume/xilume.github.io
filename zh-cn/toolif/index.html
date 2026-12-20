@@ -75,7 +75,7 @@
     <section class="top" aria-labelledby="top-title">
       <div class="wrap">
         <h1 id="top-title" class="t-display">ToolIF</h1>
-        <p class="t-lede">开放协议，1.0 版，工具自己告诉机器人：是什么、怎么用</p>
+        <p class="t-lede">开放协议，1.0 版。每把工具存储一份描述，说明它是什么、怎么用，装上后由机器人读取</p>
         <div class="actions">
           <a class="btn btn--light" href="/zh-cn/toolif/describe/">接入你的工具</a>
           <a class="line-link" href="/zh-cn/contact/">联系</a>
@@ -87,11 +87,11 @@
       <div class="wrap cardwrap">
         <div class="band__head">
           <h2 id="card-title" class="t-h2">工具卡</h2>
-          <p>工具用大白话介绍自己</p>
+          <p>存储在工具中的简短文字说明</p>
           <ul class="facts"><li><b>6</b><span>项</span></li><li><b>512</b><span>字节以内</span></li></ul>
         </div>
         <section class="readout" data-cards aria-label="工具卡">
-          <div class="tabs" role="tablist" aria-label="装上工具"><p aria-hidden="true">装上工具</p><button type="button" role="tab" id="ct-iron" aria-selected="true" aria-controls="card-full" data-tool="iron">熨斗</button><button type="button" role="tab" id="ct-knife" aria-selected="false" aria-controls="card-full" data-tool="knife" tabindex="-1">电动刀</button><button type="button" role="tab" id="ct-driver" aria-selected="false" aria-controls="card-full" data-tool="driver" tabindex="-1">电动螺丝刀</button><button type="button" role="tab" id="ct-torch" aria-selected="false" aria-controls="card-full" data-tool="torch" tabindex="-1">工作灯</button><button type="button" role="tab" id="ct-glue" aria-selected="false" aria-controls="card-full" data-tool="glue" tabindex="-1">热熔胶枪</button></div>
+          <div class="tabs" role="tablist" aria-label="选择工具"><p aria-hidden="true">选择工具</p><button type="button" role="tab" id="ct-iron" aria-selected="true" aria-controls="card-full" data-tool="iron">熨斗</button><button type="button" role="tab" id="ct-knife" aria-selected="false" aria-controls="card-full" data-tool="knife" tabindex="-1">电动刀</button><button type="button" role="tab" id="ct-driver" aria-selected="false" aria-controls="card-full" data-tool="driver" tabindex="-1">电动螺丝刀</button><button type="button" role="tab" id="ct-torch" aria-selected="false" aria-controls="card-full" data-tool="torch" tabindex="-1">工作灯</button><button type="button" role="tab" id="ct-glue" aria-selected="false" aria-controls="card-full" data-tool="glue" tabindex="-1">热熔胶枪</button></div>
           <dl class="card card--full" id="card-full" role="tabpanel" aria-labelledby="ct-iron" aria-live="polite" lang="en" data-say="是什么|做什么|怎么用|不能做什么|怎样算完成|出问题时" data-say-lang="zh-CN"><div><dt>what</dt><span class="card__say" lang="zh-CN">是什么</span><dd>electric clothes iron</dd></div><div><dt>does</dt><span class="card__say" lang="zh-CN">做什么</span><dd>Flattens fabric with a heated flat plate.</dd></div><div><dt>use</dt><span class="card__say" lang="zh-CN">怎么用</span><dd>Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt>avoid</dt><span class="card__say" lang="zh-CN">不能做什么</span><dd>Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div><div><dt>done</dt><span class="card__say" lang="zh-CN">怎样算完成</span><dd>The fabric is flat and has no wrinkles.</dd></div><div><dt>fail</dt><span class="card__say" lang="zh-CN">出问题时</span><dd>Heat goes off after 60 s: set heat to off, then set heat to on.</dd></div></dl>
         </section>
       </div>
@@ -100,7 +100,7 @@
     <section class="band" aria-labelledby="flow-title">
       <div class="wrap">
         <div class="band__head"><h2 id="flow-title" class="t-h2">工作过程</h2></div>
-        <ol class="steps steps--night steps--flow"><li><h3>装上</h3><p>供电和总线接通</p></li><li><h3>自报</h3><p>工具发出自己的描述</p></li><li><h3>生成</h3><p>主机据此生成控制项和读数</p></li><li><h3>运行</h3><p>指令与读数走同一个节拍</p></li></ol>
+        <ol class="steps steps--night steps--flow"><li><h3>装上</h3><p>供电和总线接通</p></li><li><h3>发送描述</h3><p>工具发出自己的描述</p></li><li><h3>生成</h3><p>主机根据描述生成控制项和读数</p></li><li><h3>运行</h3><p>指令与读数使用统一的控制周期</p></li></ol>
       </div>
     </section>
 
@@ -108,10 +108,10 @@
       <div class="wrap">
         <div class="band__head">
           <h2 id="reads-title" class="t-h2">机器人读到什么</h2>
-          <p>外形：一个盒子，或逐点给出；质量、工作部位、控制量、读数</p>
+          <p>外形（包围盒或点云）、质量、工作部位、控制量和读数</p>
         </div>
         <div class="live" data-live>
-        <div class="tabs" role="tablist" aria-label="装上工具"><p aria-hidden="true">装上工具</p><button type="button" role="tab" id="live-iron" aria-selected="true" aria-controls="live-body" data-tool="iron">熨斗</button><button type="button" role="tab" id="live-knife" aria-selected="false" aria-controls="live-body" data-tool="knife" tabindex="-1">电动刀</button><button type="button" role="tab" id="live-driver" aria-selected="false" aria-controls="live-body" data-tool="driver" tabindex="-1">电动螺丝刀</button><button type="button" role="tab" id="live-torch" aria-selected="false" aria-controls="live-body" data-tool="torch" tabindex="-1">工作灯</button><button type="button" role="tab" id="live-glue" aria-selected="false" aria-controls="live-body" data-tool="glue" tabindex="-1">热熔胶枪</button></div>
+        <div class="tabs" role="tablist" aria-label="选择工具"><p aria-hidden="true">选择工具</p><button type="button" role="tab" id="live-iron" aria-selected="true" aria-controls="live-body" data-tool="iron">熨斗</button><button type="button" role="tab" id="live-knife" aria-selected="false" aria-controls="live-body" data-tool="knife" tabindex="-1">电动刀</button><button type="button" role="tab" id="live-driver" aria-selected="false" aria-controls="live-body" data-tool="driver" tabindex="-1">电动螺丝刀</button><button type="button" role="tab" id="live-torch" aria-selected="false" aria-controls="live-body" data-tool="torch" tabindex="-1">工作灯</button><button type="button" role="tab" id="live-glue" aria-selected="false" aria-controls="live-body" data-tool="glue" tabindex="-1">热熔胶枪</button></div>
         <div class="live__body" id="live-body" role="tabpanel">
           <div class="live__view">
             <canvas tabindex="0" role="img" aria-label="机器人读到的工具：点云外形、质心和工作部位，方向键可旋转"></canvas>
@@ -131,14 +131,14 @@
       <section class="band" aria-labelledby="carries-title">
         <div class="wrap">
           <div class="band__head"><h2 id="carries-title" class="t-h2">工具带着什么</h2></div>
-          <div class="grid grid--3"><div><h3 class="t-h3">身份</h3><p>厂商、型号、版本</p></div><div><h3 class="t-h3">等级</h3><p>无源、传感或带驱动</p></div><div><h3 class="t-h3">外形</h3><p>质量、质心，以及外形：一个盒子，或每一个点</p></div><div><h3 class="t-h3">工作部位</h3><p>接触工件的位置，以及那里的限制</p></div><div><h3 class="t-h3">控制</h3><p>名称、单位、范围、安全值</p></div><div><h3 class="t-h3">读数</h3><p>名称、单位、范围</p></div><div><h3 class="t-h3">事件</h3><p>出问题时上报什么</p></div><div><h3 class="t-h3">供电</h3><p>电压范围、电流</p></div><div><h3 class="t-h3">工具卡</h3><p>六项大白话</p></div></div>
+          <div class="grid grid--3"><div><h3 class="t-h3">身份</h3><p>厂商、型号、版本</p></div><div><h3 class="t-h3">等级</h3><p>无源、传感或带驱动</p></div><div><h3 class="t-h3">外形</h3><p>质量、质心和外形（包围盒或点云）</p></div><div><h3 class="t-h3">工作部位</h3><p>与工件的接触部位及其限制</p></div><div><h3 class="t-h3">控制</h3><p>名称、单位、范围、安全值</p></div><div><h3 class="t-h3">读数</h3><p>名称、单位、范围</p></div><div><h3 class="t-h3">事件</h3><p>工具上报的故障</p></div><div><h3 class="t-h3">供电</h3><p>电压范围、电流</p></div><div><h3 class="t-h3">工具卡</h3><p>六项简短文字说明</p></div></div>
         </div>
       </section>
 
       <section class="band" aria-labelledby="levels-title">
         <div class="wrap split">
           <div class="band__head"><h2 id="levels-title" class="t-h2">三个等级</h2></div>
-          <table class="spec"><tbody><tr><th scope="row">0 &nbsp;无源</th><td>只报身份，无需控制</td></tr><tr><th scope="row">1 &nbsp;传感</th><td>回传读数</td></tr><tr><th scope="row">2 &nbsp;带驱动</th><td>接收指令</td></tr></tbody></table>
+          <table class="spec"><tbody><tr><th scope="row">0 &nbsp;无源</th><td>仅提供身份信息，无控制量</td></tr><tr><th scope="row">1 &nbsp;传感</th><td>回传读数</td></tr><tr><th scope="row">2 &nbsp;带驱动</th><td>接收指令</td></tr></tbody></table>
         </div>
       </section>
 
@@ -150,7 +150,7 @@
           </div>
           <div class="band__head">
             <h2 id="host-title" class="t-h2">一个主机程序</h2>
-            <p>不用为每把工具写代码，面板由工具发来的描述生成</p>
+            <p>一个主机程序适用于所有工具，控制面板根据工具描述自动生成</p>
           </div>
         </div>
       </section>
@@ -158,14 +158,14 @@
       <section class="band" aria-labelledby="scope-title">
         <div class="wrap split">
           <div class="band__head"><h2 id="scope-title" class="t-h2">开放范围</h2></div>
-          <table class="spec"><tbody><tr><th scope="row">开放</th><td>协议与描述格式</td></tr><tr><th scope="row">不开放</th><td>Basalt 的设计、工具模块固件</td></tr><tr><th scope="row">版本</th><td>1.0</td></tr><tr><th scope="row">发起方</th><td>Xilume</td></tr></tbody></table>
+          <table class="spec"><tbody><tr><th scope="row">开放</th><td>协议与描述格式</td></tr><tr><th scope="row">不公开</th><td>Basalt 的设计、工具模块固件</td></tr><tr><th scope="row">版本</th><td>1.0</td></tr><tr><th scope="row">发起方</th><td>Xilume</td></tr></tbody></table>
         </div>
       </section>
     </div>
 
     <section class="band closing" aria-labelledby="close-title">
       <div class="wrap">
-        <h2 id="close-title" class="t-h2">接入你的工具，免费</h2>
+        <h2 id="close-title" class="t-h2">把你的工具接入 ToolIF</h2>
         <div class="actions"><a class="btn btn--light" href="/zh-cn/toolif/describe/">填写工具信息</a></div>
       </div>
     </section>

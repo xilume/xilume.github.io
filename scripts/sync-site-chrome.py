@@ -88,8 +88,8 @@ def bridge(zh, path):
     if local.startswith('shop/checkout') or not (first in HARDWARE_SECTIONS or (first == 'products' and local not in ('products', 'products/basalt'))):
         return ''
     if zh:
-        return f'<p class="site-bridge">调试工具，我们用它们调试 Basalt 机械臂工具底座 <a href="{p}/products/basalt/">了解 Basalt</a></p>'
-    return f'<p class="site-bridge">Debug tools. We use them to bring up Basalt, our tool base for robot arms. <a href="{p}/products/basalt/">See Basalt</a></p>'
+        return f'<p class="site-bridge">这些调试工具也用于 Basalt 的开发 <a href="{p}/products/basalt/">了解 Basalt</a></p>'
+    return f'<p class="site-bridge">We also use these debug tools to develop Basalt, our robot tool base. <a href="{p}/products/basalt/">About Basalt</a></p>'
 
 
 def footer(zh, path):
@@ -123,7 +123,7 @@ def footer(zh, path):
         {support}
         {company}
       </div>
-      <div class="footer-end"><span>© 2026 {name}</span> <span>{'ToolIF 是由熙联迈发起的开放协议' if zh else 'ToolIF is an open protocol started by Xilume.'}</span></div>
+      <div class="footer-end"><span>© 2026 {name}</span> <span>{'ToolIF 是由熙联迈发起的开放协议' if zh else 'ToolIF is an open protocol initiated by Xilume.'}</span></div>
     </div>
   </footer>'''
 

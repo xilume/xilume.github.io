@@ -47,7 +47,7 @@
       <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/products/interface-ics/xl1326/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">联系集成</a></div>
     </div>
   </header>
-  <p class="site-bridge">调试工具，我们用它们调试 Basalt 机械臂工具底座 <a href="/zh-cn/products/basalt/">了解 Basalt</a></p>
+  <p class="site-bridge">这些调试工具也用于 Basalt 的开发 <a href="/zh-cn/products/basalt/">了解 Basalt</a></p>
   <main id="main-content">
     <section class="pd-category-hero" aria-labelledby="device-title">
       <div class="pd-shell">
@@ -93,7 +93,7 @@
     </section>
     <section class="pd-lineup-section" id="software" aria-labelledby="software-title">
       <div class="pd-shell">
-        <div class="pd-section-heading"><div><p class="pd-kicker">软件与验证</p><h2 id="software-title">确认驱动，再验证实际工作负载</h2></div><p>按目标操作系统和应用程序选择对应接口</p></div>
+        <div class="pd-section-heading"><div><p class="pd-kicker">软件与验证</p><h2 id="software-title">驱动与验证</h2></div><p>按目标操作系统和应用程序选择对应接口</p></div>
         <div class="docs-guide-grid docs-guide-grid-two"><a class="docs-guide-card" href="/zh-cn/documentation/interface-ics/#host-interfaces"><small>Windows</small><h3>串行与 CAN FD 分别使用</h3><p>六个串行 COM 端口可由标准串口应用使用；两个 CAN FD COM 端点需要熙联迈 CAN 命令协议，不能当作普通串口通信</p><span>查看主机接口 →</span></a>
 <a class="docs-guide-card" href="/zh-cn/downloads/#xl1326-driver"><small>Linux</small><h3>配套 SocketCAN 与串行接口</h3><p>安装 XL1326 对应驱动包后，使用两路 SocketCAN 与六路 TTY 接口；请提供系统发行版与内核版本以核对环境</p><span>查看驱动下载 →</span></a></div>
         <section class="docs-section" id="protocol"><h3>主机协议与验证要求</h3><p>当前主机协议支持经典 CAN、CAN FD 数据帧与 BRS；不表示 RTR 远程帧，数值不高于 0x7FF 的扩展帧无法与标准帧区分，接收格式不编码 ESI，请先核对应用需求</p><a href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_CN.pdf#page=19">XL1326 · 协议说明 · p19 ↗</a></section>

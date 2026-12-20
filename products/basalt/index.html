@@ -79,7 +79,7 @@
     <section class="phero" aria-labelledby="phero-title">
       <div class="wrap">
         <h1 id="phero-title" class="t-display">Basalt</h1>
-        <p class="phero__lede t-lede">Tool base for robot arms. Four things cross this face.</p>
+        <p class="phero__lede t-lede">Tool base for robot arms. It carries power, data, the tool description and timing between the arm and the tool.</p>
         <div class="actions">
           <a class="btn btn--light" href="/integration/">Contact for integration</a>
           <a class="line-link" href="#spec">Specification</a>
@@ -94,7 +94,7 @@
             <path class="l4" d="M826.5 358 L1068 324 L1082 324" pathLength="1"/>
           </svg>
           <ul class="crossings">
-            <li class="c1"><h2 class="t-h3">Power</h2><p>24 V to the tool. Up to 3 A.</p></li><li class="c2"><h2 class="t-h3">Commands and readings</h2><p>CAN, direct. RS&#8209;485 port on the base.</p></li><li class="c3"><h2 class="t-h3">Description</h2><p>The tool says what it is and how to use it.</p></li><li class="c4"><h2 class="t-h3">Timing</h2><p>One shared tick.</p></li>
+            <li class="c1"><h2 class="t-h3">Power</h2><p>24 V to the tool, max. 3 A.</p></li><li class="c2"><h2 class="t-h3">Commands and readings</h2><p>CAN connects directly to the tool. RS&#8209;485 port on the base.</p></li><li class="c3"><h2 class="t-h3">Description</h2><p>Each tool stores what it is and how to use it.</p></li><li class="c4"><h2 class="t-h3">Timing</h2><p>Commands and readings run on one shared cycle.</p></li>
           </ul>
         </figure>
       </div>
@@ -116,7 +116,7 @@
             <canvas width="636" height="631" aria-hidden="true"></canvas>
           </div>
           <div class="turn__bar ctl">
-            <span>Drag to turn</span>
+            <span>Drag to rotate</span>
             <input type="range" min="0" max="28" step="1" value="14" aria-label="Turn Basalt">
             <output>0&deg;</output>
           </div>
@@ -127,8 +127,8 @@
     <section class="band onarm" aria-labelledby="onarm-title">
       <div class="wrap">
         <div class="band__head">
-          <h2 id="onarm-title" class="t-h2">On the wrist</h2>
-          <p>Between the arm and every tool it will ever hold.</p>
+          <h2 id="onarm-title" class="t-h2">Mounting</h2>
+          <p>Basalt mounts between the arm flange and the tool.</p>
         </div>
         <figure class="onarm__view"><img src="/images/stage/wrist-1700.webp" alt="A robot wrist with Basalt mounted on its flange and a clothes iron locked onto Basalt. A short cable runs from the arm to a port on the side of Basalt." width="1700" height="780" loading="lazy" decoding="async"></figure>
       </div>
@@ -137,13 +137,13 @@
     <div class="sheet">
       <section class="band" aria-labelledby="wires-title">
         <div class="wrap">
-          <div class="band__head"><h2 id="wires-title" class="t-h2">What plugs in where</h2></div>
+          <div class="band__head"><h2 id="wires-title" class="t-h2">Connections</h2></div>
           <ol class="chain">
-            <li><h3 class="t-h3">Your arm</h3><p>Flange ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
-            <li class="chain__wire"><b>24 V + CAN or RS&#8209;485</b><span>Through the flange, or a side port</span></li>
-            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>On the wrist. Ø70 × 31.5 mm</p></li>
-            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>Ten spring contacts. Up to 3 A</span></li>
-            <li><h3 class="t-h3">Any ToolIF tool</h3><p>Our module on the tool</p></li>
+            <li><h3 class="t-h3">Robot arm</h3><p>Flange ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p></li>
+            <li class="chain__wire"><b>24 V + CAN or RS&#8209;485</b><span>Via the flange or a side port</span></li>
+            <li class="chain__base"><h3 class="t-h3">Basalt</h3><p>Mounted on the flange. Ø70 × 31.5 mm</p></li>
+            <li class="chain__wire"><b>24 V · 5 V · CAN</b><span>10 spring contacts, max. 3 A</span></li>
+            <li><h3 class="t-h3">Any ToolIF tool</h3><p>Fitted with a Xilume tool module</p></li>
           </ol>
         </div>
       </section>
@@ -161,9 +161,9 @@
         <div class="wrap">
           <div class="band__head"><h2 id="system-title" class="t-h2">The system</h2></div>
           <div class="grid grid--3">
-            <div><h3 class="t-h3">Basalt</h3><p>On the arm. Power, bus, lock.</p></div>
-            <div><h3 class="t-h3">Tool module</h3><p>In every tool. Holds its description. One firmware for all tools.</p></div>
-            <div><h3 class="t-h3">Lumi</h3><p>A plug-in base for passive tools: a pencil, a stamp.</p><span class="tile__tag">Coming next</span></div>
+            <div><h3 class="t-h3">Basalt</h3><p>Mounts on the arm. Provides power, bus and the mechanical lock.</p></div>
+            <div><h3 class="t-h3">Tool module</h3><p>Fitted in each tool. Stores the tool's description. All tools use the same firmware.</p></div>
+            <div><h3 class="t-h3">Lumi</h3><p>Plug-in base for passive tools such as pencils and stamps.</p><span class="tile__tag">Coming next</span></div>
           </div>
         </div>
       </section>
@@ -181,7 +181,7 @@
 
     <section class="band closing" aria-labelledby="close-title">
       <div class="wrap">
-        <h2 id="close-title" class="t-h2">Basalt on your arm.</h2>
+        <h2 id="close-title" class="t-h2">Integrate Basalt with your arm</h2>
         <div class="actions"><a class="btn btn--light" href="/integration/">Contact for integration</a></div>
       </div>
     </section>
@@ -195,7 +195,7 @@
         <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/basalt/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol started by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>
