@@ -3,6 +3,7 @@
 ## 2026-12-19 文案去 AI 味（本地已测试，未推送、未部署）
 
 - 范围：首页、Basalt、ToolIF、接入工具、集成、公司、产品总览、联系（中英）全面改写；调试工具线（Octant、XE826、DualCANFD、Mini PCIe CAN FD + RS-485、接口芯片、USB SMBus、方案、应用、下载、TraceBox）改写口号式标题与套话；页脚与调试工具横幅（`scripts/sync-site-chrome.py`）同步
+- 用户预览后追加：ToolIF 描述服务写作“（初次免费）/ (first one free)”；全站“咨询集成 / 联系集成 / Contact for integration”按钮改为“咨询方案 / Discuss a solution”；顶部导航“集成 / Integration”改为“集成方案 / Integration solutions”
 - 中文首页标题加 `word-break:keep-all`，避免手机端单字换行
 - 已运行：sync-site-chrome、test-site-tools、语言导航、联系表单、Shop、build-site、check-site、`node --check site.js`；Chromium 1440px 与 390px 抽查首页中英、公司、Basalt 中文、Octant、Mini PCIe CAN FD + RS-485 中文，无 JS 报错
 - 未完成：推送、合并、发布到 xilume.co 与线上验证；本会话没有仓库写权限

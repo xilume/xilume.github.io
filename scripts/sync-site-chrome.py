@@ -17,7 +17,7 @@ NAVIGATION = [
     ('products/basalt', 'Basalt', 'Basalt'),
     ('toolif', 'ToolIF', 'ToolIF'),
     ('toolif/describe', '接入工具', 'Add a tool'),
-    ('integration', '集成', 'Integration'),
+    ('integration', '集成方案', 'Integration solutions'),
     ('products', '调试工具', 'Debug tools'),
     ('about', '公司', 'Company'),
 ]
@@ -75,7 +75,7 @@ def header(zh, path):
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="{'主导航，小屏' if zh else 'Primary navigation, small screens'}">{nav}</nav>
-      <div class="menu__end"><span class="menu__links"><a href="{p}/contact/">{'联系' if zh else 'Contact'}</a>{other_language(zh, path)}</span><a class="btn btn--light" href="{p}/integration/">{'联系集成' if zh else 'Contact for integration'}</a></div>
+      <div class="menu__end"><span class="menu__links"><a href="{p}/contact/">{'联系' if zh else 'Contact'}</a>{other_language(zh, path)}</span><a class="btn btn--light" href="{p}/integration/">{'咨询方案' if zh else 'Discuss a solution'}</a></div>
     </div>
   </header>'''
 
