@@ -16,7 +16,7 @@
 
 - 不写口号式、对仗式碎片句和金句（如“Before intelligence enters the real world…”“Four things cross this face”“The computer runs the application. Octant provides the interfaces.”）；标题直接说明是什么
 - 不用拟人化、口语化或不够专业的说法：不写“The tool says / 工具自己说 / 自报 / 大白话 / 聊聊 / 开工 / 知道多少写多少”这类，改为“工具描述 / 发送描述 / 咨询”等正式说法
-- 标题与按钮里不写“免费 / Free”；ToolIF 描述服务不收费这一事实只在步骤或说明正文里写一次
+- 标题与按钮里不写“免费 / Free”；ToolIF 描述服务写作“（初次免费）/ (first one free)”，只在步骤或说明正文里出现（用户 2026-12-19 预览后决定）
 - 句式简单，用完整的短句讲清关键逻辑（例如：Basalt 装在法兰上接通电源和 CAN → 工具内存 ToolIF 描述 → 机器人读取，无需逐个编程），不追求字数最少
 - 型号参数、价格、联系方式和品牌素材不因文案调整而改动
 
