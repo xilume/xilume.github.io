@@ -21,7 +21,7 @@ function triangles(group) {
   group.updateMatrixWorld(true);
   const out = [];
   group.traverse((m) => {
-    if (!m.isMesh || m.name === 'led') return;
+    if (!m.isMesh || m.name === 'led' || m.name === 'mate' || m.name === 'index') return;          /* not the lamp, not the face that goes into the base, not the index marks */
     const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
     const src = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
