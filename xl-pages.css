@@ -8,7 +8,8 @@
   --dock: 244px;
   --edge: 40.4%;          /* where the headline's side ends; the stage script sets it in pixels */
   position: relative;
-  height: clamp(460px, calc(100svh - var(--head-h) - var(--dock)), 780px);
+  display: grid;          /* the text sets the least height, so it never meets the header or the row of tools */
+  min-height: clamp(460px, calc(100svh - var(--head-h) - var(--dock)), 780px);
   overflow: hidden;
   isolation: isolate;
 }
@@ -51,16 +52,17 @@
 .st.is-live .st__gl { opacity: 1; }
 .st.is-live .st__poster { opacity: 0; transition: opacity 0.5s 0.6s; }
 .st__copy {
-  position: absolute;
+  position: relative;
   z-index: 3;
-  left: max(var(--gutter), calc((100% - var(--wrap)) / 2));
-  top: 46%;
+  align-self: center;
   width: min(520px, 38%);
-  transform: translateY(-50%);
+  margin-left: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+  padding: 34px 0 84px;          /* clear of the header above and of the row of tools below */
 }
 .hero h1 { font-size: clamp(38px, 3.9vw, 58px); }
+.hero h1 { font-size: min(clamp(38px, 3.9vw, 58px), max(40px, 7svh)); }          /* a low window gets a smaller headline */
 .hero h1 span { display: block; white-space: nowrap; }
-.hero__lede { max-width: 23em; margin-top: 22px; color: var(--mist); text-wrap: balance; }
+.hero__lede { max-width: 27em; margin-top: 22px; color: var(--mist); text-wrap: balance; }
 .hero .actions { margin-top: 30px; }
 
 /* notes on the picture: they follow what they point at */
@@ -498,10 +500,10 @@
 }
 @media (max-width: 900px) {
   .hero { display: flex; flex-direction: column; }
-  .st { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .st { display: flex; flex-direction: column; min-height: 0; overflow: visible; }
   .st::after { display: none; }
   .st::before { background: radial-gradient(90% 46% at 60% 62%, rgba(10, 102, 255, 0.2), rgba(10, 102, 255, 0) 70%); }
-  .st__copy { position: relative; order: 1; left: auto; top: auto; width: auto; padding: 28px var(--gutter) 0; transform: none; }
+  .st__copy { order: 1; align-self: stretch; width: auto; margin-left: 0; padding: 28px var(--gutter) 0; }
   .hero h1 { font-size: clamp(38px, 10.6vw, 60px); font-stretch: 112%; }
   .hero h1 span { display: inline; white-space: normal; }
   .hero__lede { margin-top: 18px; }

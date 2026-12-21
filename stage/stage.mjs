@@ -1,7 +1,8 @@
 /* The home stage: an arm with the base on its wrist, a rack of tools, and a bench to work at.
    With no tool on, the arm holds the base out to the viewer: it can be clicked for a close look and walked round by dragging.
-   Pick a tool from there: the base seats on it, twists 40 degrees to lock, reads it, and the arm goes to work with it.
-   From one tool to the next there is no walk back to the rack: a flash, and the next tool is on the arm, over its work.
+   Pick a tool: the base comes down on it, twists 40 degrees to lock, reads it, and the arm goes to work with it.
+   That change is the point of the show, so it is always played. From one tool to the next only the walk back to the rack
+   is left out: a flash, and the base is already over the next tool, about to come down.
    The page hears about each step through 'xl-stage' events on document (see home.js). */
 import * as THREE from '../vendor/three/three.module.min.mjs';
 import { K, BENCH, JOB, materials, studio, lights, floor, Arm, Rack, rest, buildTools, buildBench, buildJobs, Cloth, Melon } from './rig.mjs';
@@ -11,6 +12,7 @@ const DOWN = -Math.PI / 2;
 const PACE = 1.5;                                    /* the show runs faster than an arm would really move */
 const ORDER = ['iron', 'knife', 'driver', 'torch', 'glue'];
 const CARRY = { r: 0.30, y: 0.86 };                  /* where a long tool is held while the base turns */
+const HOVER = 0.06;                                  /* how far over a tool the base waits before it comes down: both faces can be seen */
 const SHOW = { r: 0.74, y: 0.5, phi: 0.3, psi: -0.66, roll: 0.35 };       /* the base alone: held out beside the rack, its face to the viewer */
 const io = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const out = (t) => 1 - Math.pow(1 - t, 3);
@@ -39,7 +41,10 @@ function damp(cur, vel, target, smooth, dt) {
 const SHOTS = {
   idle: { t: [0.675, 0.42, 0.08], w: 0.76, h: 0.46, az: 0.44, el: 0.2, n: { t: [0.53, 0.43, 0.11], w: 0.5, h: 0.5 } },
   base: { t: [0, 0, 0], w: 0.2, h: 0.16, az: 0.66, el: 0.2, n: { w: 0.17, h: 0.2 } },          /* its point follows the base */
-  pick: { t: [0.67, 0.5, 0], w: 0.46, h: 0.4, az: -0.3, el: 0.2, n: { w: 0.42, h: 0.46 } },          /* from the arm's side: the tools next along the rack do not stand in the way */
+  /* the tool change, from the arm's side so the tools next along the rack do not stand in the way:
+     first from above, looking onto the face of the tool that the base is about to meet, then from the side for the twist */
+  mate: { t: [0.67, 0.5, 0], w: 0.32, h: 0.27, az: -0.3, el: 0.7, n: { w: 0.3, h: 0.32 } },
+  pick: { t: [0.67, 0.5, 0], w: 0.38, h: 0.32, az: -0.3, el: 0.2, n: { w: 0.36, h: 0.4 } },
   /* at the bench the camera comes in on the work: the tool, the wrist that carries it and what it is working on */
   iron: { t: [-0.43, 0.41, 0], w: 0.8, h: 0.5, az: -0.3, el: 0.3, n: { w: 0.62, h: 0.6 } },
   knife: { t: [-0.78, 0.41, 0], w: 0.8, h: 0.5, az: -0.55, el: 0.34, n: { t: [-0.8, 0.42, 0], w: 0.62, h: 0.6 } },
@@ -47,7 +52,6 @@ const SHOTS = {
   torch: { t: [-0.47, 0.5, 0], w: 0.66, h: 0.56, az: -0.4, el: 0.3, n: { w: 0.5, h: 0.58 } },
   glue: { t: [-0.5, 0.47, 0], w: 0.52, h: 0.5, az: -0.3, el: 0.42, n: { w: 0.44, h: 0.52 } }
 };
-const TAGS = { arm: [-112, -74], base: [-92, -8], tool: [-100, 52] };          /* during a tool change: the notes stand left of the wrist */
 
 class Stage {
   constructor(root) {
@@ -96,6 +100,7 @@ class Stage {
     this.inspect = false;      /* the viewer asked for a close look at the base */
     this.script = null;
     this.atomic = false;       /* a tool change in progress: it runs to its end */
+    this.ride = null;          /* set while the camera goes with the tool to the bench: where the job begins, and how far that was */
     this.todo = null;
     this.done = false;
     this.bg = [];
@@ -219,6 +224,7 @@ class Stage {
     if (w === this.W && h === this.H) return;
     this.W = w; this.H = h;
     if (this.tags) for (const t of this.tags) t.w = 0;
+    this.stepW = 0;
     this.narrow = window.matchMedia('(max-width: 900px)').matches;       /* the same line the page layout turns on */
     const copy = this.el.querySelector('.st__copy');
     this.edge = copy && !this.narrow ? copy.getBoundingClientRect().right - b.left + 14 : 6;      /* where the headline's side ends */
@@ -255,13 +261,24 @@ class Stage {
   }
   frame() {
     const s = SHOTS[this.shotName], n = this.narrow && s.n || {}, t = (n.t || s.t).slice();
-    if (this.shotName === 'pick') t[1] = this.shotY + 0.035;
+    if (this.shotName === 'pick' || this.shotName === 'mate') t[1] = this.shotY + 0.02;
     if (this.shotName === 'base') { const p = this.arm.base.localToWorld(new THREE.Vector3(0, 0, K.TB * 0.5)); t[0] = p.x; t[1] = p.y - 0.012; t[2] = p.z; }
+    if (this.ride) {          /* on the way to the bench the joint stays in the middle of the picture; the view settles on the work as the arm arrives */
+      const p = this.face(), c = this.ride, u = clamp((1 - Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) / c.far - 0.45) / 0.55, 0, 1), e = soft(u);
+      t[0] = mix(p.x, t[0], e); t[1] = mix(p.y, t[1], e); t[2] = mix(p.z, t[2], e);
+    }
     return { x: t[0], y: t[1], z: t[2], w: n.w || s.w, h: n.h || s.h, az: s.az, el: s.el };
   }
+  /* the camera goes with the tool from the rack to where its job begins */
+  follow(key) {
+    const q = this.startOf(key), p = this.face(), c = { x: q.r * Math.cos(q.psi), y: q.y, z: -q.r * Math.sin(q.psi) };
+    c.far = Math.max(0.05, Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z));
+    this.ride = c;
+    this.shot(key);
+  }
   aim(dt) {
-    const to = this.frame(), c = this.cam, slow = 0.5;
-    for (const k of Object.keys(to)) { const o = damp(c[k], this.vel[k] || 0, to[k], slow, dt); c[k] = o[0]; this.vel[k] = o[1]; }
+    const to = this.frame(), c = this.cam, slow = 0.5, keep = this.ride ? 0.08 : slow;          /* a point that moves is followed closely */
+    for (const k of Object.keys(to)) { const o = damp(c[k], this.vel[k] || 0, to[k], k === 'x' || k === 'y' || k === 'z' ? keep : slow, dt); c[k] = o[0]; this.vel[k] = o[1]; }
     const L = this.look;
     L.x += (L.tx - L.x) * Math.min(1, dt * 3); L.y += (L.ty - L.y) * Math.min(1, dt * 3);
     const cam = this.camera, f = Math.tan(cam.fov * Math.PI / 360), a = this.W * (1 - 2 * this.shift) / this.H;
@@ -333,7 +350,7 @@ class Stage {
     yield* tween(dur, (u) => this.setW(mix(p.x, x, u), mix(p.z, z, u), mix(y0, y, u)), ease);
   }
 
-  say(i) { this.stepText = i; if (this.stepEl && i >= 0) this.stepEl.textContent = this.steps[i] || ''; }
+  say(i) { this.stepText = i; if (this.stepEl && i >= 0) { this.stepEl.textContent = this.steps[i] || ''; this.stepW = 0; } }
   act(name, value) {
     if (name === null) { for (const k of Object.keys(this.ctl)) if (this.ctl[k]) this.act(k, 0); return; }
     this.ctl[name] = value;
@@ -374,10 +391,10 @@ class Stage {
       yield* this.moveJ({ psi: q.psi, roll: Math.PI }, 1.7, soft);                  /* turn to the bench */
       yield* this.moveJ({ phi: 0 }, 0.7);                                           /* lay the blade level */
       yield* this.moveL(q, 0.7);                                                    /* and bring it over the food */
-    } else yield* this.moveJ(q, clamp(0.55 + turn * 0.52, 0.6, 2.1), soft);
+    } else yield* this.moveJ(q, clamp(0.55 + turn * 0.4, 0.6, 1.8), soft);
   }
 
-  /* put everything where it is when the base stands alone (key null), is seated on a tool in the rack and about to lock,
+  /* put everything where it is when the base stands alone (key null), waits just over a tool in the rack before coming down on it,
      or (bench) already carries the tool and holds it over its work */
   place(key, bench) {
     const A = this.arm;
@@ -385,6 +402,7 @@ class Stage {
     this.pressing = false;
     this.bg = [];
     this.todo = null;
+    this.ride = null;
     this.say(-1);
     for (const k of ORDER) { const c = this.tools[k].userData.cloud; if (c) { c.visible = false; c.material.opacity = 0; } }
     if (this.held) { const was = this.held; rest(this.tools[was], was, this.rack.place[was]); this.held = null; this.emit('detached', { tool: was }); }
@@ -397,8 +415,8 @@ class Stage {
       this.shot(key, 0, true);
     } else if (key) {
       const yk = K.DECK + K.REST[key];
-      this.pose({ r: K.PICK, y: yk, phi: DOWN, psi: 0, roll: -TW });
-      this.shot('pick', yk, true);
+      this.pose({ r: K.PICK, y: yk + HOVER, phi: DOWN, psi: 0, roll: -TW });
+      this.shot('mate', yk, true);
     } else {
       this.turn.sway = 0;
       this.turn.rest = 9;
@@ -413,62 +431,69 @@ class Stage {
     if (this.flashEl) this.flashEl.classList.add('is-on');
     yield* wait(0.1 * PACE);
     fn();
-    yield* wait(0.07 * PACE);
-    if (this.flashEl) this.flashEl.classList.remove('is-on');
+    if (this.flashEl) this.flashEl.classList.remove('is-on');          /* it fades over the new scene */
   }
 
-  *scan(key, dur) {
+  /* the tool is read: its shape appears point by point, stays a moment and fades. Runs beside the script */
+  *read(key, dur) {
     const c = this.tools[key].userData.cloud;
-    if (!c) { yield* wait(dur); return; }
+    if (!c) return;
     c.visible = true;
     c.material.opacity = 1;
     yield* tween(dur, (u) => c.geometry.setDrawRange(0, Math.floor(c.userData.n * u)), soft);
-    this.bg.push((function* () { yield* wait(1.2); yield* tween(0.8, (u) => { c.material.opacity = 1 - u; }, lin); c.visible = false; })());
+    yield* wait(1.2);
+    yield* tween(0.8, (u) => { c.material.opacity = 1 - u; }, lin);
+    c.visible = false;
   }
 
-  /* from the base alone: go to the tool in the rack, press onto it, twist to lock, read it, lift it out */
-  *attach(key) {
-    const A = this.arm, yk = K.DECK + K.REST[key], rack = this.rack;
-    this.atomic = true;
-    this.doing = key;
-    for (const k of ORDER) for (const o of this.props[k]) o.visible = k === key;
+  *hush(d) { yield* wait(d); this.say(-1); }
+
+  /* the tool change itself. The base waits over the tool: come down on it, twist to lock, read it, lift it out.
+     quick: after a flash the reading goes on while the tool is already on its way */
+  *seat(key, quick) {
+    const A = this.arm, yk = K.DECK + K.REST[key], k = quick ? 0.8 : 1;
     this.shot('pick', yk);
-    const t0 = rack.turn, t1 = rack.turnFor(key);
-    yield* par(
-      tween(0.35 + Math.abs(t1 - t0) * 0.22, (u) => { rack.turn = mix(t0, t1, u); }),
-      this.moveJ({ r: K.PICK, y: Math.max(yk + 0.07, K.DECK + 0.275), phi: DOWN, psi: 0, roll: -TW }, 1.05)          /* over the tops of the other tools */
-    );
     this.say(0);
-    yield* this.moveL({ y: yk }, 0.5, out);
+    yield* this.moveL({ y: yk }, 0.44 * k, out);
     this.say(1);
-    yield* tween(0.45, (u) => { A.pose.roll = -TW * (1 - u); A.apply(); });
+    yield* tween(0.45 * k, (u) => { A.pose.roll = -TW * (1 - u); A.apply(); });
     this.lock(key);
     if (this.want === key) this.want = undefined;
     this.emit('attached', { tool: key });
     this.say(3);
-    yield* this.scan(key, 0.7);
-    yield* wait(0.3);
-    this.say(2);
-    yield* this.moveL({ y: yk + 0.035 }, 0.3);
-    this.shot(key);
-    yield* this.moveL({ r: K.PICK - 0.17 }, 0.4);
-    this.say(-1);
+    this.bg.push(this.read(key, quick ? 0.75 : 0.7));
+    if (quick) yield* wait(0.16);          /* the reading goes on while the tool is lifted out and carried off */
+    else { yield* wait(1.0); this.say(2); }
+    yield* this.moveL({ y: yk + 0.035 }, 0.3 * k);
+    this.follow(key);
+    yield* this.moveL({ r: K.PICK - 0.17 }, 0.4 * k);
+    this.bg.push(this.hush(0.45));          /* the name of the last step goes along for the first part of the way */
     this.atomic = false;
     this.todo = 'work';
   }
-  /* from another tool: a flash, and the next tool is on the arm, over its work, being read */
+  /* from the base alone: go to the tool in the rack and change onto it */
+  *attach(key) {
+    const yk = K.DECK + K.REST[key], rack = this.rack;
+    this.atomic = true;
+    this.doing = key;
+    for (const k of ORDER) for (const o of this.props[k]) o.visible = k === key;
+    this.shot('mate', yk);
+    const t0 = rack.turn, t1 = rack.turnFor(key);
+    yield* par(
+      tween(0.35 + Math.abs(t1 - t0) * 0.22, (u) => { rack.turn = mix(t0, t1, u); }),
+      this.moveJ({ r: K.PICK, y: Math.max(yk + HOVER, K.DECK + 0.275), phi: DOWN, psi: 0, roll: -TW }, 1.05)          /* over the tops of the other tools */
+    );
+    yield* this.moveL({ y: yk + HOVER }, 0.3, out);
+    yield* wait(0.2);
+    yield* this.seat(key, false);
+  }
+  /* from another tool: a flash, and the base is over the next tool. Then the same change, a little faster */
   *swap(key) {
     this.atomic = true;
     this.doing = key;
-    yield* this.cut(() => this.place(key, true));
-    if (this.want === key) this.want = undefined;
-    this.emit('attached', { tool: key });
-    this.say(3);
-    yield* this.scan(key, 0.6);
-    yield* wait(0.25);
-    this.say(-1);
-    this.atomic = false;
-    this.todo = 'work';
+    yield* this.cut(() => this.place(key));
+    yield* wait(0.66);          /* the flash clears: the base over the tool, the two faces about to meet */
+    yield* this.seat(key, true);
   }
   /* back to the base alone */
   *toBase() {
@@ -574,6 +599,7 @@ class Stage {
     this.done = false;
     this.shot(key);
     yield* this.reach(key);
+    this.ride = null;
     this.emit('working', { tool: key });
     yield* this[key]();
     this.done = true;
@@ -657,15 +683,18 @@ class Stage {
     const A = this.arm, W = this.W, cam = this.camera, v = new THREE.Vector3(), k = Math.min(1, (dt || 1) * 6);
     const px = (p) => { p.project(cam); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * this.H]; };
     const side = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-    const alone = !this.held && !this.script, near = this.shotName === 'idle' || this.shotName === 'base' || this.shotName === 'pick';
+    const atRack = this.shotName === 'pick' || this.shotName === 'mate';
+    const alone = !this.held && !this.script, near = atRack || this.shotName === 'idle' || this.shotName === 'base';
     const mid = () => A.base.localToWorld(v.set(0, 0, K.TB * 0.5));
     const left = () => mid().addScaledVector(side, -0.0345);
-    /* during a change the wrist is seen from the side, and each note touches its part's left edge.
+    /* during a change the wrist is seen from the side: one wiring note touches the arm's flange above the base,
+       the other the tool's own module below it, on whichever side the notes stand.
        with the base alone its face is turned to the viewer: one note at the housing, one at the contacts, one at the plug */
+    const hand = () => (this.flip ? 1 : -1);
     const where = [{
-      arm: () => A.plug.localToWorld(v.set(0, 0, 0.044)),
+      arm: () => A.base.localToWorld(v.set(0, 0, -0.004)).addScaledVector(side, hand() * 0.0315),
       base: left,
-      tool: () => A.mount.localToWorld(v.set(0, 0, 0.0098)).addScaledVector(side, -0.0295)
+      tool: () => ((this.doing && this.tools[this.doing]) || A.mount).localToWorld(v.set(0, 0, 0.0098)).addScaledVector(side, hand() * 0.0295)
     }, {
       arm: () => A.plug.localToWorld(v.set(0, 0, 0.044)),
       base: () => {          /* the point of the rim that is up and to the right as the viewer sees it (down and to the right where the corner holds notes) */
@@ -679,11 +708,17 @@ class Stage {
     }];
     const s = this.narrow ? 0.6 : 1, mode = alone ? 1 : 0;
     const facing = new THREE.Vector3().setFromMatrixColumn(A.base.matrixWorld, 2).dot(cam.position.clone().sub(mid())) > 0.02;
-    /* where each note would sit; if one would run into the headline, they all go to the other side,
-       and stay there until there is clear room again */
-    let least = 1e9, most = -1e9;
+    /* during a change the notes stand in a column beside the wrist, above and below the name of the step.
+       If the column would run into the headline it goes to the other side, and stays there until there is clear room again */
+    let wideSide = 0;
+    for (const t of this.tags) { if (!t.w) t.w = t.box.offsetWidth; if (t.key !== 'base') wideSide = Math.max(wideSide, t.w); }
+    if (this.stepEl && !this.stepW) this.stepW = this.stepEl.offsetWidth;
+    if (this.tight) wideSide = this.stepW || 0;          /* where room is short only the name of the step stands beside the wrist */
+    const bl = px(left()), br = px(mid().addScaledVector(side, 0.0345)), off = 22 * s;
+    const least = bl[0] - off - wideSide, most = br[0] + off + wideSide;
+    if (this.flip) { if (least > this.edge + 56 || most > W - 6) this.flip = false; } else if (least < this.edge && most < W - 6) this.flip = true;
     for (const t of this.tags) {
-      let on = near && (alone || (t.key === 'base' ? this.stepText < 0 && this.shotName === 'pick' : this.atomic && this.stepText >= 0));
+      let on = near && (alone || (t.key !== 'base' && this.atomic && this.stepText >= 0 && !this.tight));          /* during a change the two wiring notes show where there is room for them; the step is named where the base's name would be */
       if (alone && t.key === 'tool' && !facing) on = false;          /* the contacts are on the far side just now */
       if (t.mode === undefined) t.mode = mode;
       if (t.mode !== mode) { if (t.a < 0.03) t.mode = mode; else on = false; }          /* a note changes its place only while it is out of sight */
@@ -691,14 +726,8 @@ class Stage {
       t.el.style.opacity = t.a.toFixed(3);
       t.p = null;
       if (t.a < 0.01 || (this.tight && t.key !== 'base')) continue;          /* where room is short the two wiring notes sit in a corner (see the stylesheet) */
-      if (!t.w) t.w = t.box.offsetWidth;
       t.p = px(where[t.mode][t.key]());
-      if (t.mode) continue;
-      const reach = Math.abs(TAGS[t.key][0]) * s + t.w;
-      least = Math.min(least, t.p[0] - reach);
-      most = Math.max(most, t.p[0] + reach);
     }
-    if (this.flip) { if (least > this.edge + 56 || most > W - 6) this.flip = false; } else if (least < this.edge && most < W - 6) this.flip = true;
     /* the column beside the base: to its right, or to its left where the right has no room */
     const c = px(mid()), rad = Math.abs(px(mid().addScaledVector(side, 0.0345))[0] - c[0]);
     /* with the base alone: its name and what goes to the tool stand on the tool side, what comes from the arm under the wrist */
@@ -708,8 +737,8 @@ class Stage {
     const toLeft = c[0] + rad + gap + wide > W - 8;
     for (const t of this.tags) {
       if (!t.p) continue;
-      const p = t.p, o = TAGS[t.key];
-      let dx = (this.flip ? -o[0] : o[0]) * s, dy = o[1] * s, back = dx < 0;
+      const p = t.p;
+      let dx = (this.flip ? br[0] + off : bl[0] - off) - p[0], dy = bl[1] + (t.key === 'arm' ? -1 : 1) * (36 * s + 22) - p[1], back = !this.flip;
       if (t.mode) {
         back = toLeft && t.key !== 'arm';
         if (t.key === 'arm') { dx = c[0] - rad * 0.9 - p[0]; dy = c[1] + rad * 1.36 + 34 * s - p[1]; }
@@ -724,9 +753,8 @@ class Stage {
       this.stepA += ((this.stepText >= 0 ? 1 : 0) - this.stepA) * k;
       this.stepEl.style.opacity = this.stepA.toFixed(3);
       if (this.stepA > 0.01) {
-        const p = px(left()), flip = this.flip;
-        if (flip) p[0] = px(mid().addScaledVector(side, 0.0345))[0];
-        this.stepEl.style.transform = 'translate(' + (p[0] + (flip ? 22 : -22) * s).toFixed(1) + 'px,' + p[1].toFixed(1) + 'px) translate(' + (flip ? '0' : '-100%') + ',-50%)';
+        const flip = this.flip, sw = this.stepW || 0;          /* kept inside the picture */
+        this.stepEl.style.transform = 'translate(' + (flip ? Math.min(br[0] + off, W - 8 - sw) : Math.max(bl[0] - off, (this.narrow ? 8 : this.edge) + sw)).toFixed(1) + 'px,' + bl[1].toFixed(1) + 'px) translate(' + (flip ? '0' : '-100%') + ',-50%)';
       }
     }
   }

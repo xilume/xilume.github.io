@@ -51,6 +51,7 @@ export function materials() {
     steel: std({ color: 0xdde2e8, roughness: 0.3, metalness: 0.95 }),
     alu: std({ color: 0xa9b1bd, roughness: 0.32, metalness: 1 }),
     ramp: std({ color: 0x939ca9, roughness: 0.5, metalness: 0.78 }),
+    index: std({ color: 0xf3e6c8, roughness: 0.5, emissive: 0xf0c878, emissiveIntensity: 0.4 }),          /* the index marks: filled engraving, readable from any side */
     shell: new THREE.MeshPhysicalMaterial({ color: 0xdfe4ea, roughness: 0.36, clearcoat: 0.4, clearcoatRoughness: 0.3 }),
     led: std({ color: 0x33221a, roughness: 0.4, emissive: 0xff8a2a, emissiveIntensity: 0 }),
     lens: std({ color: 0x1a202b, roughness: 0.18, emissive: 0xe6efff, emissiveIntensity: 0 }),

@@ -45,14 +45,55 @@ function mesh(geo, mats, name, opt = {}) {
   return m;
 }
 
+/* a flat piece of a ring: radii r0 to r1, from angle a0 round to a1 (anticlockwise from +x), from z0 up to z1 */
+function sector(r0, r1, a0, a1, z0, z1, edge = 0.00025) {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, r1 - edge, a0, a1, false);
+  s.absarc(0, 0, r0 + edge, a1, a0, true);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0 - 2 * edge, bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelSegments: 2, curveSegments: 30 });
+  g.translate(0, 0, z0 + edge);
+  return g;
+}
+
+/* ---------- the two faces that meet. The base's face has a well with three locking ramps round ten spring contacts.
+   The tool's face has a collar with three lugs, and ten pads set inside the collar. The lugs drop through the gaps between the ramps,
+   and a 40 degree twist carries them under the ramps while each pad comes to rest on its contact.
+   Millimetres, in the base's own frame; the tool's frame is the same turned a quarter turn about z. ---------- */
+const DEG = Math.PI / 180;
+const PINS = [[0.1, 8.7], [8.9, 7.4], [11.2, 3.9], [-6.4, 2.4], [-9.6, 0.6], [-3.7, -4.5], [-0.9, -3.9], [8.4, -6.7], [11.6, -5.8], [7.4, -12.2]];
+const RAMP = { r0: 0.0199, r1: 0.0272, at: [90, 210, 330], half: 43, lead: 13 };          /* each ramp, then its lower lead-in, then a gap */
+const TWIST = 40;
+const INDEX = 134;          /* where the base carries its index mark. Chosen so the mark faces the viewer while a tool is changed at the rack */
+
 /* ---------- tool-side module: the round part every tool carries ---------- */
 export function buildModule(mats) {
   const g = new THREE.Group();
   g.add(mesh(lathe(can(0.030, 0, 0.0195, 0.0016)), mats, 'module'));
-  const ring = new THREE.TorusGeometry(0.0287, 0.0009, 10, 72);
-  g.add(mesh(ring, mats, 'gold', { pos: [0, 0, 0.0052], cast: false }));
-  const mark = mesh(new THREE.BoxGeometry(0.0016, 0.0024, 0.006), mats, 'gold', { pos: [0, 0.0288, 0.012], cast: false });
-  g.add(mark);                                       /* index mark: shows the 40 degree twist */
+  /* index marks on the side: a dot where the base's line stands when the base is pressed on,
+     and a line that the base's line comes round to as the twist locks. They are markings, so they are left out of the sampled shape */
+  const ia = (INDEX + 90) * DEG, io = ia - TWIST * DEG;
+  const line = mesh(new THREE.BoxGeometry(0.0006, 0.0022, 0.0050), mats, 'index', { pos: [Math.cos(ia) * 0.03, Math.sin(ia) * 0.03, 0.0043], cast: false });
+  line.rotation.z = ia;
+  const dot = mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 0.0006, 18).rotateZ(Math.PI / 2), mats, 'index', { pos: [Math.cos(io) * 0.03, Math.sin(io) * 0.03, 0.0034], cast: false });
+  dot.rotation.z = io;
+  for (const m of [line, dot]) { m.name = 'index'; g.add(m); }
+  /* the face that meets the base. It stands proud of the mount plane (z below 0) and goes into the base's well,
+     so it is left out of the tool's sampled shape */
+  const mate = (m) => { m.name = 'mate'; g.add(m); };
+  const gap = RAMP.half + RAMP.lead + (120 - 2 * RAMP.half - RAMP.lead) / 2;          /* from a ramp's middle to the middle of the gap after it */
+  /* one machined piece: a collar that goes into the channel round the base's contacts, with the three lugs standing out from it */
+  mate(mesh(lathe([[0.0166, 0.0003], [0.0166, -0.0026], [0.0169, -0.0029], [0.0192, -0.0029], [0.0195, -0.0026], [0.0195, 0.0003]], 72), mats, 'alu', { cast: false }));
+  for (const c of RAMP.at) {
+    const a = (c + gap + 90 - TWIST) * DEG;                                           /* where the lug ends up once locked */
+    mate(mesh(sector(0.0190, RAMP.r1 - 0.0004, a - 7.5 * DEG, a + 7.5 * DEG, -0.0029, 0.0003, 0.0003), mats, 'alu', { cast: false }));
+  }
+  /* inside the collar, lower than its rim: the pad carrier */
+  mate(mesh(lathe([[0, -0.0015], [0.0167, -0.0015], [0.0167, 0.0003], [0, 0.0003]], 72), mats, 'graphite', { cast: false }));
+  for (const q of PINS) {
+    const pad = new THREE.CylinderGeometry(0.0013, 0.0013, 0.00014, 20).rotateX(Math.PI / 2);
+    mate(mesh(pad, mats, 'gold', { pos: [-q[1] / 1000, q[0] / 1000, -0.00155], cast: false }));
+  }
   return g;
 }
 
@@ -251,17 +292,6 @@ export function buildGlue(mats) {
 }
 
 /* ---------- the base, outside only: a 70 mm disc, 31.5 mm tall, robot side at z = 0 ---------- */
-/* a flat piece of a ring: radii r0 to r1, from angle a0 round to a1 (anticlockwise from +x), from z0 up to z1 */
-function sector(r0, r1, a0, a1, z0, z1, edge = 0.00025) {
-  const s = new THREE.Shape();
-  s.absarc(0, 0, r1 - edge, a0, a1, false);
-  s.absarc(0, 0, r0 + edge, a1, a0, true);
-  s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0 - 2 * edge, bevelEnabled: true, bevelThickness: edge, bevelSize: edge, bevelSegments: 2, curveSegments: 30 });
-  g.translate(0, 0, z0 + edge);
-  return g;
-}
-
 /* ---------- the base: 70 mm across, 31.5 mm tall. Its outside only, drawn from simple solids:
    a housing in stacked bands, two side ports, and the tool face with three locking ramps around ten spring contacts ---------- */
 export function buildBase(mats) {
@@ -279,15 +309,19 @@ export function buildBase(mats) {
   /* the floor of the well, with the raised middle that carries the contacts */
   g.add(mesh(lathe([[0, DISC], [0.0160, DISC], [0.0162, DISC - e], [0.0162, FLOOR - 0.0003], [0.0197, FLOOR - 0.0003], [0.0197, FLOOR], [WELL - 0.0001, FLOOR], [WELL - 0.0001, FLOOR - 0.001], [0, FLOOR - 0.001]], 96), mats, 'graphite', { cast: false }));
   /* three locking ramps, each with its lower lead-in */
-  const D = Math.PI / 180;
-  for (let k = 0; k < 3; k++) {
-    const c = (90 + k * 120) * D;
-    g.add(mesh(sector(0.0199, 0.0272, c - 43 * D, c + 43 * D, FLOOR, T - 0.0005), mats, 'ramp', { cast: false }));
-    g.add(mesh(sector(0.0199, 0.0272, c + 43 * D, c + 56 * D, FLOOR, T - 0.0021), mats, 'ramp', { cast: false }));
+  const D = DEG;
+  for (const at of RAMP.at) {
+    const c = at * D, h = RAMP.half * D;
+    g.add(mesh(sector(RAMP.r0, RAMP.r1, c - h, c + h, FLOOR, T - 0.0005), mats, 'ramp', { cast: false }));
+    g.add(mesh(sector(RAMP.r0, RAMP.r1, c + h, c + h + RAMP.lead * D, FLOOR, T - 0.0021), mats, 'ramp', { cast: false }));
   }
+  /* index line on the side: it starts over the tool's dot and comes round to the tool's line as the twist locks */
+  const tick = mesh(new THREE.BoxGeometry(0.0006, 0.0022, 0.0044), mats, 'index', { pos: [Math.cos(INDEX * D) * R, Math.sin(INDEX * D) * R, 0.0275], cast: false });
+  tick.rotation.z = INDEX * D;
+  tick.name = 'index';
+  g.add(tick);
   /* ten spring contacts, in the groups they are wired in */
-  const pins = [[0.1, 8.7], [8.9, 7.4], [11.2, 3.9], [-6.4, 2.4], [-9.6, 0.6], [-3.7, -4.5], [-0.9, -3.9], [8.4, -6.7], [11.6, -5.8], [8.0, -13.0]];
-  for (const q of pins) {
+  for (const q of PINS) {
     g.add(mesh(lathe(can(0.00105, DISC - 0.0002, DISC + 0.0012, 0.00045, 3), 14), mats, 'gold', { pos: [q[0] / 1000, q[1] / 1000, 0], cast: false }));
     g.add(mesh(new THREE.TorusGeometry(0.00155, 0.00028, 6, 18), mats, 'rubber', { pos: [q[0] / 1000, q[1] / 1000, DISC + 0.00005], cast: false }));
   }
