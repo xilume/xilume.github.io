@@ -1,12 +1,25 @@
 # Xilume 官网维护状态
 
-## 2026-12-19 文案去 AI 味（本地已测试，未推送、未部署）
+## 2026-12-21 第四轮：保留底座换上工具的过程、工具侧接口细节（正式上线已验证）
+
+- 用户看过第三轮上线版本后提出两条要求：换工具的动画要保留底座换上去的部分（重点是底座的快换，不是工具）；工具上的接口面目前是平的，要加上对应的接口细节。长期决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-21 第四轮”一节。基线 main `17b93c9`，分支 `stage/quick-change`
+- 已修改：`stage/stage.mjs`（第一把工具与工具互换共用一段换装过程：悬停、按下、旋转 40°、锁定、读取、提起；白闪只省掉走回转盘；换装先俯视两个接口面再转到侧面；提起后镜头跟着工具到工作台；标注改为手腕一侧的一列，空间不够时只显示步骤名称并保持在画面内）；`stage/geo.mjs`（工具侧接口面：带三个凸耳的环与环内十个焊盘；底座与工具侧面的对位标记；去掉模块里一圈已经看不见的环）；`stage/rig.mjs`（标记的材质）；`scripts/sample-shapes.mjs` 与 `toolif/shapes.js`（接口面和标记不计入点云，重新采样）；`xl-pages.css`（首屏文字决定舞台最小高度，矮窗口标题随高度缩小，说明段落行宽 27em）；三张舞台静态图重新截取；`scripts/sync-site-chrome.py` 版本升为 `20261221-stage3` 并同步 66 个页面（只改了版本号）；`AGENTS.md`、`docs/WEBSITE_CONTEXT.md`
+- 修改前发现的线上问题：12-19 文案改长后，首屏在常见笔记本窗口下文字与工具按钮重叠（本地量得 1366×657 重叠 16 px、1536×730 重叠 27 px、1280×600 重叠 7 px，标题顶到导航下沿）。本轮已修正，同样尺寸下间距为 18 / 18 / 24 px，1100×760、1440×900、1920×960 为 22 / 59 / 86 px；中文首页与 390×844、820×1100 无重叠
+- 本地测试：维护工具 10 项、语言导航 12 断言、联系 28 场景、Shop 26 检查、Stripe 离线 41 项通过；构建 314 文件 / 80 HTML / 63 可索引页 / 4677 引用；24 个产物脚本语法检查通过
+- 实际本地浏览器：78 个页面 × 1440×900 / 390×844 共 156 项，无脚本错误、失败请求或横向溢出（在最终构建上重跑）。换装过程逐步截图：1440×900、1366×768、1100×760、390×844，覆盖从只有底座装第一把（熨斗、电动刀）与工具互换（电动刀、电动螺丝刀、工作灯、热熔胶枪），以及提起后镜头跟到工作台。舞台按实时方式运行两次（各约 190 秒舞台时间）：自动演示一轮，再在换装途中点别的工具、点 Basalt、连点三把工具、点画面里的底座并拖动，事件顺序正确，无脚本错误。无 WebGL、减少动态效果、中文首页、ToolIF 页点云查看器（新采样的外形）、真实指针的悬停 / 点击 / 拖动 / 图片对话框均通过
+- 已合并：[PR #40](https://github.com/xilume/xilume.github.io/pull/40)，head `5a04da9632b048ad97738375a712c9d72d544404`，合并提交 `aa200d5a0a0253747e2c95fb46c1b1a43e0953bf`；[PR CI](https://github.com/xilume/xilume.github.io/actions/runs/50738202771) 与 [main CI](https://github.com/xilume/xilume.github.io/actions/runs/50738884374) 通过
+- 已部署：Cloudflare Pages 部署 `c557a3a3-ce6f-487d-b4a5-f025234a20ef` 于 `2026-12-21T05:57:22Z`（北京时间 13:57）成功
+- 已线上验证（`xilume.co`，用户电脑上的内置浏览器）：13 个页面与 18 个脚本、样式、图片、sitemap 资源共 31 项 HTTP 200 且 MIME 正确；`stage.mjs`、`geo.mjs`、`shapes.js`、`xl-pages.css` 与三张舞台静态图的字节数和本次提交一致；页面引用的版本为 `20261221-stage3`；`/README.md`、`/AGENTS.md`、`/docs/WEBSITE_CONTEXT.md`、`/docs/WEBSITE_STATUS.md`、`/scripts/sync-site-chrome.py`、`/scripts/sample-shapes.mjs`、`/scripts/build-site.py`、`/.github/workflows/pages.yml` 均为 404。线上舞台在 WebGL 2 下逐步推进：装熨斗、换电动刀、换电动螺丝刀、回到底座，中文首页装工作灯、换热熔胶枪，事件顺序正确、无脚本错误，中文首页读到的步骤名称为“按下、旋转 40°、识别工具、抬起”；同步推进时每帧约 4.9 ms（画布 1009×468）。把窗口模拟成 1366×657 后首屏文字与工具按钮间距 18 px，截图目视正常
+- 未验证：真实表单提交；Safari、Firefox 与真实手机；内置浏览器面板处于隐藏状态时刷新受限，没有取得真实的连续帧率，新的换装过程没有在线上用肉眼连续观看
+
+## 2026-12-19 文案去 AI 味（已合并并部署）
 
 - 范围：首页、Basalt、ToolIF、接入工具、集成、公司、产品总览、联系（中英）全面改写；调试工具线（Octant、XE826、DualCANFD、Mini PCIe CAN FD + RS-485、接口芯片、USB SMBus、方案、应用、下载、TraceBox）改写口号式标题与套话；页脚与调试工具横幅（`scripts/sync-site-chrome.py`）同步
 - 用户预览后追加：ToolIF 描述服务写作“（初次免费）/ (first one free)”；全站“咨询集成 / 联系集成 / Contact for integration”按钮改为“咨询方案 / Discuss a solution”；顶部导航“集成 / Integration”改为“集成方案 / Integration solutions”
 - 中文首页标题加 `word-break:keep-all`，避免手机端单字换行
 - 已运行：sync-site-chrome、test-site-tools、语言导航、联系表单、Shop、build-site、check-site、`node --check site.js`；Chromium 1440px 与 390px 抽查首页中英、公司、Basalt 中文、Octant、Mini PCIe CAN FD + RS-485 中文，无 JS 报错
 - 未完成：推送、合并、发布到 xilume.co 与线上验证；本会话没有仓库写权限
+- 2026-12-21 核对补记：上面一行是该会话结束时的状态。此后已由 [PR #39](https://github.com/xilume/xilume.github.io/pull/39)（`2026-12-20T03:32:31Z` 合并，合并提交 `889beb8`）及其后的 `367fd5a`、`17b93c9` 进入 main；[main CI](https://github.com/xilume/xilume.github.io/actions/runs/50583436940) 通过，Cloudflare Pages 部署 `b6bd687e-fdce-4c90-a962-2c656c739a2c` 于 `2026-12-20T05:00:23Z` 成功。2026-12-21 在 `xilume.co` 上看到改写后的首页标题、导航“Integration solutions”与按钮“Discuss a solution”；其余页面的线上文案没有逐页核对
 
 
 ## 2026-12-19 第三轮：换工具更快、五把示例工具、点进底座看（正式上线已验证）
