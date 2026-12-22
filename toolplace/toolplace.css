@@ -44,7 +44,7 @@ a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 .wc__mm { position: absolute; left: 14px; top: calc(var(--at) * var(--k)); padding-right: 6px; background: var(--paper); font: 400 10.5px/1 var(--mono); font-stretch: 80%; color: #7b8598; transform: translateY(-50%); }
 .wc__text { position: relative; display: grid; gap: 5px; padding: 18px 22px 20px; background: linear-gradient(to bottom, rgba(248, 249, 251, 0), var(--paper) 14px); }
 .wc__text p { font-size: 15px; line-height: 1.42; color: var(--ink-2); }
-.wc__nums { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 4px; font-size: 14px; font-weight: 520; font-variant-numeric: tabular-nums; }
+.wc__nums { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 4px; font-size: 14px; font-weight: 520; }
 .wc[data-tool="iron"] { --side: 130; --len: 124; }
 .wc[data-tool="torch"] { --side: 44; --len: 152; }
 .wc[data-tool="glue"] { --side: 44; --len: 200; }
@@ -65,7 +65,7 @@ a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 .ask__in b, .asked { display: inline-flex; align-items: center; gap: 9px; font-weight: 580; }
 .ask__in b::before, .asked::before { content: ""; flex: none; width: 11px; height: 6px; margin-top: -3px; border: solid var(--contact); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 .sheet :is(.ask__in b, .asked)::before { border-color: #c98a1b; }
-.ask__in i { font-style: normal; font-variant-numeric: tabular-nums; }
+.ask__in i { font-style: normal; }
 .ask__in button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .asked { font-size: 14px; }
 .asked[hidden] { display: none; }

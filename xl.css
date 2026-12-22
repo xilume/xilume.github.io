@@ -11,7 +11,8 @@
   font-display: swap;
 }
 /* Hubot's zero is slashed, which reads as a gimmick in prose and tables. The digit zero alone comes
-   from this 2 KB file (the plain zero of Mona Sans, Hubot's sibling). Keep both blocks. */
+   from this 2 KB file (the plain zero of Mona Sans, Hubot's sibling). Keep both blocks.
+   The figures of font-variant-numeric: tabular-nums bring the slashed zero back, so that setting is only for values that run. */
 @font-face {
   font-family: "Hubot Sans";
   src: url("/fonts/xl-zero.woff2") format("woff2");
@@ -101,7 +102,6 @@ body.xl {
 .t-lede { font-size: clamp(17px, 1.32vw, 19px); }
 .t-small { font-size: 13px; }
 .mono { font-family: var(--mono); font-stretch: 87.5%; font-size: 0.74em; letter-spacing: 0; }
-.num { font-variant-numeric: tabular-nums; }
 /* Chinese: the system face has no width axis, so weight and spacing do the work */
 :lang(zh) :is(.t-display, .t-h2, .t-h3) { letter-spacing: 0; font-weight: 600; }
 :lang(zh) .t-display { line-height: 1.12; }
@@ -157,7 +157,7 @@ body.xl {
 .subnav__links { display: flex; flex: 1; align-items: center; gap: 28px; min-width: 0; }
 .subnav a.btn { height: 36px; padding: 0 17px; font-size: 14px; font-weight: 560; color: var(--night); }
 /* how many tools are in the visitor's request; site.js fills it in */
-[data-count] { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 6px; border-radius: 10px; background: var(--night); color: var(--fog); font-size: 12px; font-weight: 620; font-variant-numeric: tabular-nums; }
+[data-count] { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 8px; padding: 0 6px; border-radius: 10px; background: var(--night); color: var(--fog); font-size: 12px; font-weight: 620; }
 [data-count][hidden] { display: none; }
 ::view-transition-group(sub-nav) { animation-duration: 0s; }
 
@@ -301,7 +301,6 @@ body.xl {
 .kv > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 2px 24px; align-items: baseline; min-height: 56px; padding: 15px 0; border-top: 1px solid var(--hair); }
 .kv > div:last-child { border-bottom: 1px solid var(--hair); }
 .kv dt { font-size: 15px; font-weight: 520; font-stretch: 94%; color: var(--mist); }
-.kv dd { font-variant-numeric: tabular-nums; }
 .sheet .kv > div { border-color: var(--rule); }
 .sheet .kv dt { color: var(--ink-2); }
 
@@ -310,7 +309,7 @@ body.xl {
 .rowlink:last-of-type { border-bottom: 1px solid var(--hair); }
 .rowlink b { font-size: 18px; font-weight: 600; font-stretch: 106%; }
 .rowlink span { font-size: 16px; color: var(--mist); }
-.rowlink small { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--mist); }
+.rowlink small { font-size: 14px; color: var(--mist); }
 .rowlink img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 .rowlink::after { content: ""; grid-column: -2; width: 9px; height: 9px; border: solid currentColor; border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); transition: translate 0.25s var(--ease); }
 .rowlink[download]::after { transform: rotate(135deg); }
@@ -320,10 +319,10 @@ body.xl {
 .sheet .rowlink :is(span, small) { color: var(--ink-2); }
 
 /* ---------- copy to the clipboard: site.js ---------- */
-.copy { height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px var(--hair-strong); color: var(--fog); font: 520 15px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: box-shadow 0.2s, color 0.2s; }
-.copy:hover { box-shadow: inset 0 0 0 1px var(--fog); }
-.sheet .copy { box-shadow: inset 0 0 0 1px rgba(11, 19, 38, 0.28); color: var(--ink); }
-.sheet .copy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.copybtn { height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px var(--hair-strong); color: var(--fog); font: 520 15px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: box-shadow 0.2s, color 0.2s; }
+.copybtn:hover { box-shadow: inset 0 0 0 1px var(--fog); }
+.sheet .copybtn { box-shadow: inset 0 0 0 1px rgba(11, 19, 38, 0.28); color: var(--ink); }
+.sheet .copybtn:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
 /* ---------- how far something is: finished parts in contact amber ---------- */
 .statusline { display: grid; gap: 10px; }
@@ -375,7 +374,7 @@ body.xl {
 .chips input:focus-visible + span { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 /* a number with its unit inside the field */
 .field--unit { position: relative; }
-.field--unit input { padding-right: 52px !important; font-variant-numeric: tabular-nums; }
+.field--unit input { padding-right: 52px !important; }
 .field--unit > i { position: absolute; right: 15px; bottom: 13px; font-style: normal; font-size: 15px; line-height: 1.4; color: var(--ink-2); pointer-events: none; }
 .form__status { font-size: 14px; color: var(--ink-2); }
 .form__status[data-state="error"] { color: var(--alert); }

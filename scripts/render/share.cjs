@@ -13,6 +13,8 @@ const ART = {
   lineup: () => Object.entries(LINE).map(([k, [x, side]]) => `<div class="ht" style="--x:${x};--side:${side}"><img class="tool" src="${T(k + '-night')}"><img class="base" src="${T('basalt-night')}"><img class="wrist" src="${T('wrist-night')}"></div>`).join(''),
   /* one tool on the arm */
   poster: (a) => `<img class="poster" src="${T(a.key + '-poster')}" style="height:${a.h}px;right:${a.right}px;top:${a.top}px">`,
+  /* one tool under the mount, half of it as the points a robot reads */
+  points: (a) => `<div class="ht big" style="--x:0;--side:${a.side}"><img class="tool" src="${T(a.key + '-night')}"><img class="tool cloud" src="${T(a.key + '-points-night')}"><img class="base" src="${T('basalt-night')}"><img class="wrist" src="${T('wrist-night')}"></div>`,
   /* any other picture, placed by hand */
   image: (a) => `<img class="image" src="${a.src}" style="${a.style}">`
 };
@@ -32,6 +34,9 @@ const page = (p, lang) => `<!doctype html><html lang="${lang === 'zh' ? 'zh-CN' 
   .ht .base, .ht .wrist { position: absolute; left: 50%; width: calc(88 * var(--k)); max-width: none; transform: translateX(-50%); }
   .ht .base { top: calc(-34.5 * var(--k)); }
   .ht .wrist { top: calc(-109.5 * var(--k)); -webkit-mask-image: linear-gradient(to bottom, transparent 26%, #000 92%); }
+  .big { --k: 2.12px; left: 912px; top: 116px; }
+  .big .tool { display: block; -webkit-mask-image: linear-gradient(to bottom, #000 46%, transparent 47%); }
+  .big .cloud { position: absolute; top: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 46%, #000 47%); }
   .poster { position: absolute; z-index: -1; width: auto; max-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%); }
   .image { position: absolute; z-index: -1; max-width: none; }
 </style></head><body class="xl"><div class="glow"></div>${ART[p.art.kind](p.art)}

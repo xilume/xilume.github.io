@@ -133,7 +133,7 @@
   };
 })();
 
-/* <button class="copy" data-copy="text"> or data-copy-from="#id": copies the text and says so for two seconds */
+/* <button class="copybtn" data-copy="text"> or data-copy-from="#id": copies the text and says so for two seconds */
 (() => {
   const chinese = document.documentElement.lang.toLowerCase().startsWith("zh");
   document.querySelectorAll("[data-copy], [data-copy-from]").forEach((button) => {
