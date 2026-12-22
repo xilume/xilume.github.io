@@ -119,7 +119,7 @@
       </div>
       <div class="dcf-wide dcf-key-facts" role="group" aria-label="Key product specifications">
         <div><strong>2</strong><span>Independent channels</span></div>
-        <div><strong>8 Mbit/s</strong><span>CAN FD data phase</span></div>
+        <div><strong><span class="dt-name">8 Mbit/s</span></strong><span>CAN FD data phase</span></div>
         <div><strong>Signal isolation</strong><span>CAN bus paths</span></div>
         <div><strong>Windows + Linux</strong><span>COM + SocketCAN drivers</span></div>
       </div>
@@ -155,7 +155,7 @@
         </div>
         <div class="dcf-capability-list">
           <article><div><h3>Independent channels</h3><p>Keep two CAN networks separate.</p></div></article>
-          <article><div><h3>CAN and CAN&nbsp;FD</h3><p>Data phase up to 8&nbsp;Mbit/s.</p></div></article>
+          <article><div><h3>CAN and CAN&nbsp;FD</h3><p>Data phase up to <span class="dt-name">8&nbsp;Mbit/s</span>.</p></div></article>
           <article><div><h3>Internal integration</h3><p>No external USB adapter box.</p></div></article>
           <article><div><h3>Signal isolation</h3><p>Electrical isolation separates the <span class="dt-name">host-side</span> interface from the CAN bus signals.</p></div></article>
         </div>
@@ -170,7 +170,7 @@
           <dl class="dcf-installation-points">
             <div><dt>Mini&nbsp;PCIe</dt><dd>Internal host integration</dd></div>
             <div><dt>2&nbsp;×&nbsp;CAN&nbsp;/&nbsp;CAN&nbsp;FD</dt><dd>Independent channels</dd></div>
-            <div><dt>Up to 8 Mbit/s</dt><dd>CAN FD data phase</dd></div>
+            <div><dt>Up to <span class="dt-name">8 Mbit/s</span></dt><dd>CAN FD data phase</dd></div>
           </dl>
         </div>
 
@@ -237,7 +237,7 @@
         </div>
         <dl class="dcf-spec-list">
           <div><dt>CAN interfaces</dt><dd>2 independent CAN&nbsp;/&nbsp;CAN&nbsp;FD channels</dd></div>
-          <div><dt>Maximum data bitrate</dt><dd><strong>8 Mbit/s</strong> CAN FD data phase</dd></div>
+          <div><dt>Maximum data bitrate</dt><dd><strong><span class="dt-name">8 Mbit/s</span></strong> CAN FD data phase</dd></div>
           <div><dt>Signal isolation</dt><dd>Isolated CAN signal paths</dd></div>
           <div><dt>Host data interface</dt><dd>USB&nbsp;2.0 through Mini&nbsp;PCIe</dd></div>
           <div><dt>Windows interface</dt><dd>Two named COM endpoints for Xilume CAN&nbsp;FD transport</dd></div>
@@ -279,7 +279,7 @@
         <dl class="ref-technical-list">
           <div><dt>Does it work in any Mini&nbsp;PCIe slot?</dt><dd>The slot must route USB&nbsp;2.0 signals. This module uses the Mini&nbsp;PCIe form factor with a USB data path; a <span class="dt-name">PCIe-only</span> slot cannot connect it. Check power, mounting and the host pinout in the <a href="/documentation/dual-canfd/#connection">installation guide</a>.</dd></div>
           <div><dt>Can I use Windows or Linux software?</dt><dd>Windows exposes two named CAN&nbsp;FD COM endpoints for Xilume software and protocol, rather than <span class="dt-name">general-purpose</span> serial ports. Linux provides two SocketCAN interfaces after driver installation and requires DKMS, a compiler toolchain and matching kernel headers. See <a href="/documentation/dual-canfd/#linux">Linux setup</a>.</dd></div>
-          <div><dt>Which CAN frame requirements need review?</dt><dd>The current CAN text protocol does not represent RTR remote frames or distinguish extended frames whose numeric IDs are at or below 0x7FF from standard frames. The 8 Mbit/s rating is for the CAN FD data phase. Review <a href="/documentation/dual-canfd/#compatibility">interface compatibility</a> against your application.</dd></div>
+          <div><dt>Which CAN frame requirements need review?</dt><dd>The current CAN text protocol does not represent RTR remote frames or distinguish extended frames whose numeric IDs are at or below 0x7FF from standard frames. The <span class="dt-name">8 Mbit/s</span> rating is for the CAN FD data phase. Review <a href="/documentation/dual-canfd/#compatibility">interface compatibility</a> against your application.</dd></div>
         </dl>
         <div class="ref-integration-note"><strong>Check your integration and request volume pricing</strong><p>Share your host model, operating system or Linux kernel, required CAN frame types, quantity and delivery country. The <a href="/documentation/dual-canfd/#support-package">support-materials guide</a> lists the manual, SDK, drivers and <span class="dt-name">getting-started</span> README.</p><a href="/contact/?product=dualcanfd&amp;intent=integration">Discuss DualCANFD</a></div>
         </div>

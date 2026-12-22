@@ -168,7 +168,7 @@
             <div class="hub-interface-detail" aria-live="polite">
               <small data-hub-port-kicker>CAN 1 + CAN 2</small>
               <h3 data-hub-port-title>两路独立 CAN&nbsp;FD 通道</h3>
-              <p data-hub-port-copy>支持经典 CAN 与 CAN FD，数据相位最高 8 Mbit/s</p>
+              <p data-hub-port-copy>支持经典 CAN 与 CAN FD，数据相位最高 <span class="dt-name">8 Mbit/s</span></p>
               <div data-hub-port-meta><span>2&nbsp;×&nbsp;DE9</span><span>独立通道</span></div>
             </div>
           </div>
@@ -241,7 +241,7 @@
           </figure>
           <figure class="hub-software-card">
             <img src="/images/8hub/evidence/canfd-timing-8m-en-v3.png" width="1618" height="655" loading="lazy" decoding="async" alt="熙联迈 CAN FD 位时序界面显示 500 kbit/s 标称速率与 8 Mbit/s 数据速率">
-            <figcaption><strong>数据相位最高 8 Mbit/s</strong><span>画面显示 500 kbit/s 标称速率 · 8 Mbit/s 数据速率</span></figcaption>
+            <figcaption><strong>数据相位最高 <span class="dt-name">8 Mbit/s</span></strong><span>画面显示 <span class="dt-name">500 kbit/s</span> 标称速率 · <span class="dt-name">8 Mbit/s</span> 数据速率</span></figcaption>
           </figure>
         </div>
         <div class="hub-platform-list hub-platform-list-inline">
@@ -269,7 +269,7 @@
           <div><dt>产品角色</dt><dd>USB 主机接口扩展，由电脑<wbr>运行应用程序</dd></div>
           <div><dt>主机</dt><dd>USB&nbsp;2.0 全速</dd></div>
           <div><dt>CAN</dt><dd>2&nbsp;路独立<wbr> CAN&nbsp;/&nbsp;CAN&nbsp;FD&nbsp;通道</dd></div>
-          <div><dt>最高数据比特率</dt><dd>CAN FD 数据相位 <strong>8 Mbit/s</strong></dd></div>
+          <div><dt>最高数据比特率</dt><dd>CAN FD 数据相位 <strong><span class="dt-name">8 Mbit/s</span></strong></dd></div>
           <div><dt>标准串行配置</dt><dd>4&nbsp;×&nbsp;<span class="dt-name">RS-485</span> + 2&nbsp;×&nbsp;<span class="dt-name">RS-232</span></dd></div>
           <div><dt>现场接口</dt><dd>2 × DE9 + 2×9 / 3.5 mm 插拔式接线端子</dd></div>
           <div><dt>Windows 主机接口</dt><dd>6&nbsp;个串行 COM 口 + <wbr>2&nbsp;个&nbsp;CAN&nbsp;FD COM 端点</dd></div>
@@ -297,7 +297,7 @@
         <dl class="ref-technical-list">
           <div><dt>选 Octant 还是内置模块？</dt><dd>Octant 适合笔记本<wbr>或测试电脑的<wbr>外置 USB 连接；需要固定安装于<wbr>设备内部时，可对比 <a href="/zh-cn/products/8hub-embedded/">XE826 内置 USB 模块</a><wbr>或 <a href="/zh-cn/products/mini-pcie-dual-can-fd/">DualCANFD Mini&nbsp;PCIe 模块</a>，应用与控制逻辑<wbr>继续由主机运行</dd></div>
           <div><dt>自己的软件如何访问各通道？</dt><dd>Windows 提供六个标准串口 COM 和两个使用<wbr>熙联迈软件<wbr>或协议的 CAN&nbsp;FD COM 端点；Linux 提供两个 SocketCAN 接口<wbr>和六个<wbr>串行设备，驱动要求 <span class="dt-name">x86-64</span> 或 aarch64 平台的 Linux 5.4 及以上、DKMS、编译工具<wbr>及匹配内核的<wbr>头文件，详见<a href="/zh-cn/documentation/octant-xe826/#linux">驱动安装条件</a></dd></div>
-          <div><dt>CAN 测试前需要核对什么？</dt><dd>接线、终端电阻和总线速率须与目标设备匹配，8 Mbit/s 指 CAN FD 数据相位；当前 CAN 文本协议不表示 RTR 远程帧，也不区分数值 ID 不大于 0x7FF 的扩展帧与标准帧，请核对<a href="/zh-cn/documentation/octant-xe826/#compatibility">接口兼容范围</a></dd></div>
+          <div><dt>CAN 测试前需要核对什么？</dt><dd>接线、终端电阻和总线速率须与目标设备匹配，<span class="dt-name">8 Mbit/s</span> 指 CAN FD 数据相位；当前 CAN 文本协议不表示 RTR 远程帧，也不区分数值 ID 不大于 0x7FF 的扩展帧与标准帧，请核对<a href="/zh-cn/documentation/octant-xe826/#compatibility">接口兼容范围</a></dd></div>
         </dl>
         <div class="ref-integration-note"><strong>咨询台架连接与批量采购</strong><p>可提供<wbr>需要连接的设备、通道数量、操作系统、采购数量<wbr>与收货国家，选型前<wbr>可先查看<a href="/zh-cn/documentation/octant-xe826/"><wbr>安装指南</a><wbr>与<a href="/zh-cn/downloads/#octant-xe826-driver">驱动包</a></p><a href="/zh-cn/contact/?product=octant&amp;intent=integration">咨询 Octant 连接方案</a></div>
         </div>

@@ -48,7 +48,7 @@ def stage(t):
             <h2 data-title data-brief-title="{t('This is the place for your {n}', '这里留给你的{n}')}">{t('See your tool on a robot arm', '看看你的工具装在机械臂上的样子')}</h2>
             <p class="dropstage__line" data-line data-brief-line="{t('If you already have a model, choose the file.', '已经有模型的话，可以选择文件')}" data-coarse-line="{t('STL, OBJ or 3MF', 'STL、OBJ 或 3MF')}">{t('Drop an STL, OBJ or 3MF file here, or choose one.', '把 STL、OBJ 或 3MF 文件拖到这里，或者选择文件')}</p>
             <p class="dropstage__go"><button type="button" class="btn btn--light" data-choose>{t('Choose a file', '选择文件')}</button><button type="button" class="line-link" data-try>{t('Try it with the screwdriver', '先用电动螺丝刀试一下')}</button></p>
-            <p class="dropstage__private">{t('Your file stays on your computer. It is opened in this browser tab and is not uploaded.', '文件只在你的电脑上打开，不会上传')}</p>
+            <p class="dropstage__private">{t('Your file stays on this device. It is opened in this browser tab and is not uploaded.', '文件只在这台设备上打开，不会上传')}</p>
           </div>
           <div class="dropstage__busy" data-busy hidden><i></i><span data-busy-text></span><button type="button" class="line-link" data-stop>{t('Stop', '停止')}</button></div>
           <p class="dropstage__over" aria-hidden="true">{t('Release to read the file', '松开即可读取')}</p>

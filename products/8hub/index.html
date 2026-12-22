@@ -168,7 +168,7 @@
             <div class="hub-interface-detail" aria-live="polite">
               <small data-hub-port-kicker>CAN 1 + CAN 2</small>
               <h3 data-hub-port-title>Two independent CAN&nbsp;FD channels</h3>
-              <p data-hub-port-copy>Classical CAN and CAN FD, with data rates up to 8 Mbit/s.</p>
+              <p data-hub-port-copy>Classical CAN and CAN FD, with data rates up to <span class="dt-name">8 Mbit/s</span>.</p>
               <div data-hub-port-meta><span>2&nbsp;×&nbsp;DE9</span><span>Independent channels</span></div>
             </div>
           </div>
@@ -241,7 +241,7 @@
           </figure>
           <figure class="hub-software-card">
             <img src="/images/8hub/evidence/canfd-timing-8m-en-v3.png" width="1618" height="655" loading="lazy" decoding="async" alt="Xilume CAN FD timing screen showing 500 kbit per second nominal rate and 8 Mbit per second data rate">
-            <figcaption><strong>Up to 8 Mbit/s data phase</strong><span>500 kbit/s nominal · 8 Mbit/s data shown</span></figcaption>
+            <figcaption><strong>Up to <span class="dt-name">8 Mbit/s</span> data phase</strong><span><span class="dt-name">500 kbit/s</span> nominal · <span class="dt-name">8 Mbit/s</span> data shown</span></figcaption>
           </figure>
         </div>
         <div class="hub-platform-list hub-platform-list-inline">
@@ -269,7 +269,7 @@
           <div><dt>Product role</dt><dd>USB host interface expansion; the computer runs the application</dd></div>
           <div><dt>Host</dt><dd>USB&nbsp;2.0 Full-Speed</dd></div>
           <div><dt>CAN</dt><dd>2 independent CAN&nbsp;/&nbsp;CAN&nbsp;FD channels</dd></div>
-          <div><dt>Maximum data bitrate</dt><dd><strong>8 Mbit/s</strong> CAN FD data phase</dd></div>
+          <div><dt>Maximum data bitrate</dt><dd><strong><span class="dt-name">8 Mbit/s</span></strong> CAN FD data phase</dd></div>
           <div><dt>Standard serial configuration</dt><dd>4&nbsp;×&nbsp;<span class="dt-name">RS-485</span> + 2&nbsp;×&nbsp;<span class="dt-name">RS-232</span></dd></div>
           <div><dt>Field connectors</dt><dd>2 × DE9 + 2×9 / 3.5 mm Phoenix terminal</dd></div>
           <div><dt>Windows host interfaces</dt><dd>6&nbsp;serial COM ports + 2&nbsp;CAN&nbsp;FD COM endpoints</dd></div>
@@ -297,7 +297,7 @@
         <dl class="ref-technical-list">
           <div><dt>Octant or an internal module?</dt><dd>Choose Octant for an external USB connection to a laptop or test computer. For permanent installation inside a machine, compare <a href="/products/8hub-embedded/">XE826 internal USB</a> or <a href="/products/mini-pcie-dual-can-fd/">DualCANFD Mini&nbsp;PCIe</a>. The host continues to run the application and control logic.</dd></div>
           <div><dt>How does my application access the channels?</dt><dd>Windows provides six standard serial COM ports and two CAN&nbsp;FD COM endpoints using Xilume software or protocol. Linux provides two SocketCAN interfaces and six serial devices; the driver requires Linux 5.4 or later on <span class="dt-name">x86-64</span> or aarch64, DKMS, a compiler and matching kernel headers. See <a href="/documentation/octant-xe826/#linux">driver setup</a>.</dd></div>
-          <div><dt>What should I check before a CAN test?</dt><dd>Match wiring, termination and bus rates to the target device. The 8 Mbit/s rating is the CAN FD data phase. The current CAN text protocol does not represent RTR remote frames or distinguish extended frames whose numeric IDs are at or below 0x7FF from standard frames. Check <a href="/documentation/octant-xe826/#compatibility">interface compatibility</a>.</dd></div>
+          <div><dt>What should I check before a CAN test?</dt><dd>Match wiring, termination and bus rates to the target device. The <span class="dt-name">8 Mbit/s</span> rating is the CAN FD data phase. The current CAN text protocol does not represent RTR remote frames or distinguish extended frames whose numeric IDs are at or below 0x7FF from standard frames. Check <a href="/documentation/octant-xe826/#compatibility">interface compatibility</a>.</dd></div>
         </dl>
         <div class="ref-integration-note"><strong>Discuss a test bench or volume order</strong><p>Share the equipment to connect, required channel count, operating system, quantity and delivery country. Review the <a href="/documentation/octant-xe826/">installation guide</a> and <a href="/downloads/#octant-xe826-driver">driver package</a> before selecting your configuration.</p><a href="/contact/?product=octant&amp;intent=integration">Discuss Octant</a></div>
         </div>
