@@ -14,7 +14,7 @@ import sys
 
 from toolplace.core import TOOLS, Lang
 
-PAGES = {'home': 'wall', 'tool': 'tool', 'briefs': 'briefs', 'arms': 'arms', 'publish': 'publish', 'request': 'request', 'manual': 'manual', 'policy': 'policy'}
+PAGES = {'home': 'wall', 'tool': 'tool', 'briefs': 'briefs', 'arms': 'arms', 'publish': 'publish', 'publish_sent': 'publish_sent', 'request': 'request', 'request_sent': 'request_sent', 'manual': 'manual', 'policy': 'policy'}
 
 wanted = sys.argv[1:] or list(PAGES)
 unknown = [name for name in wanted if name not in PAGES]

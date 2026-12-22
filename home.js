@@ -190,10 +190,14 @@
   function can3d() {
     try { var c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (err) { return false; }
   }
-  if (can3d()) {
+  function begin() {
+    if (!can3d()) return;
     import('/stage/stage.mjs' + (ver ? '?v=' + ver : '')).then(function (m) { stage = m.start(root); }).catch(function (err) {
       stage = null;
       if (window.console) console.warn('Stage not started:', err && err.message);
     });
   }
+  /* a page the browser has loaded ahead of a click stays still until somebody looks at it */
+  if (document.prerendering) document.addEventListener('prerenderingchange', begin, { once: true });
+  else begin();
 })();

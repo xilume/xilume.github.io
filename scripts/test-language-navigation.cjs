@@ -11,7 +11,7 @@ const source = fs.readFileSync(path.join(root, 'site.js'), 'utf8');
 let checks = 0;
 
 // Execute the full site.js with only the DOM surface needed for the language
-// switch. Real page language and alternate URLs are read from repository HTML.
+// links. Page language, alternate URLs and the links themselves are read from repository HTML.
 // This tests URL/event behavior, not browser layout, navigation or rendering.
 class Element extends EventTarget {
   constructor(tag) {
@@ -55,7 +55,14 @@ function page(relativeFile, initialUrl) {
   const document = new EventTarget();
   document.documentElement = { lang: html.match(/<html lang="([^"]+)"/)[1] };
   document.querySelector = selector => alternates.get(selector.match(/hreflang="([^"]+)"/)?.[1]) ?? null;
-  document.querySelectorAll = selector => selector === '.site-header' ? [header] : [];
+  const links = Array.from(html.matchAll(/<a\b([^>]*\bdata-language-link\b[^>]*)>/g), ([, attributes]) => {
+    const link = new Element('a');
+    for (const [, name, value] of attributes.matchAll(/([\w-]+)="([^"]*)"/g)) link.setAttribute(name, value);
+    return link;
+  });
+  assert.ok(/<div class="header-inner">[\s\S]*?<a class="site-lang" data-language-link/.test(html), `${relativeFile}: the header holds the language link without JavaScript`);
+  assert.ok(links.length >= 2, `${relativeFile}: header and menu both hold a language link`);
+  document.querySelectorAll = selector => selector === '.site-header' ? [header] : selector === '[data-language-link]' ? links : [];
   document.createElement = tag => new Element(tag);
   const window = new EventTarget();
   window.location = new URL(initialUrl);
@@ -63,16 +70,16 @@ function page(relativeFile, initialUrl) {
   window.clearTimeout = clearTimeout;
   window.setTimeout = setTimeout;
   vm.runInNewContext(source, { document, window, URL }, { filename: 'site.js' });
-  const languageSwitch = header.inner.children.find(child => child.className === 'site-language-switch');
-  assert.ok(languageSwitch, 'site.js creates the language switch');
   return {
     navigate(url, eventType) {
       window.location = new URL(url, window.location);
       window.dispatchEvent(new Event(eventType));
     },
     expect(language, expected, label) {
-      const actual = languageSwitch.querySelector(`[hreflang="${language}"]`).getAttribute('href');
-      assert.equal(actual, expected, label);
+      for (const link of links) {
+        assert.equal(link.getAttribute('hreflang'), language, label);
+        assert.equal(link.getAttribute('href'), expected, label);
+      }
       checks++;
       console.log(`PASS ${label}`);
     },
@@ -83,7 +90,8 @@ const en = page('solutions/index.html', 'https://xilume.co/solutions/?src=email&
 en.expect('zh-CN', '/zh-cn/solutions/?src=email&filter=a%26b#embedded-can-fd-expansion', 'initial English page preserves encoded query and hash');
 en.navigate('#external-usb-expansion', 'hashchange');
 en.expect('zh-CN', '/zh-cn/solutions/?src=email&filter=a%26b#external-usb-expansion', 'in-page anchor change updates the Chinese target');
-en.expect('en', '/solutions/?src=email&filter=a%26b#external-usb-expansion', 'current-language link also follows the new anchor');
+en.navigate('#embedded-can-fd-expansion', 'hashchange');
+en.expect('zh-CN', '/zh-cn/solutions/?src=email&filter=a%26b#embedded-can-fd-expansion', 'a second anchor change is followed as well');
 en.navigate('/solutions/?src=history#can-fd-serial-expansion', 'popstate');
 en.expect('zh-CN', '/zh-cn/solutions/?src=history#can-fd-serial-expansion', 'back/forward popstate reads the current query and hash');
 en.navigate('/solutions/?src=query-only', 'popstate');

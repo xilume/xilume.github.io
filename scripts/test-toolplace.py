@@ -137,8 +137,8 @@ class Numbers(unittest.TestCase):
                     self.assertIn(' × '.join(str(v) for v in size(tool)) + ' mm', text)
 
     def test_home_counts_match_the_catalogue(self):
-        for path, words in ((ROOT / 'index.html', ((rf'\b{len(TOOLS)} tools\b', r'\b\d+ tools\b'), (rf'\b{len(BRIEFS)} open briefs\b', r'\b\d+ open briefs\b'))),
-                            (ROOT / 'zh-cn/index.html', ((rf'{len(TOOLS)} 把工具', r'\d+ 把工具'), (rf'{len(BRIEFS)} 项公开征集', r'\d+ 项公开征集')))):
+        for path, words in ((ROOT / 'index.html', ((rf'\b{len(TOOLS)} tools from Xilume\b', r'\b\d+ tools from Xilume\b'), (rf'\b{len(BRIEFS)} open briefs\b', r'\b\d+ open briefs\b'))),
+                            (ROOT / 'zh-cn/index.html', ((rf'熙联迈的 ?{len(TOOLS)} 把工具', r'熙联迈的 ?\d+ 把工具'), (rf'{len(BRIEFS)} 项公开征集', r'\d+ 项公开征集')))):
             text = ' '.join(Page(path).text)
             for right, any_number in words:
                 for found in re.findall(any_number, text):
@@ -146,13 +146,64 @@ class Numbers(unittest.TestCase):
                         self.assertRegex(found, right)
 
     def test_every_arm_has_a_source(self):
+        """The arm list: every row has a source, a choice in the check is one the check offers, and nothing is guessed."""
+        choices = {'flange_key': {'31.5', '40', '50', '63', '80', 'other'}, 'supply_key': {'24', 'other', 'none'}, 'bus_key': {'can', 'rs485', 'other', 'none'}}
+        text = lambda v: v is None or (isinstance(v, str) and v) or (isinstance(v, dict) and set(v) == {'en', 'zh'} and all(v.values()))
+        listed = json.loads((ROOT / 'scripts/toolplace/arms.json').read_text(encoding='utf-8'))
+        if ARMS:
+            self.assertRegex(listed['checked'], r'^20\d\d-(0[1-9]|1[0-2])$')
         for arm in ARMS:
             with self.subTest(arm=arm.get('id')):
                 self.assertRegex(arm['id'], r'^[a-z0-9-]+$')
                 self.assertRegex(arm['source'], r'^https://')
-                self.assertRegex(arm['checked'], r'^20\d\d-\d\d-\d\d$')
                 self.assertGreater(arm['payload_kg'], 0)
+                self.assertGreater(arm['reach_mm'], 0)
+                for key in ('flange', 'supply', 'bus'):
+                    self.assertTrue(text(arm[key]), key)
+                    self.assertIn(arm[f'{key}_key'], choices[f'{key}_key'] | {None})
+                    if arm[key] is None:          # what the maker does not state is never chosen for the visitor
+                        self.assertIsNone(arm[f'{key}_key'])
+                self.assertTrue(arm['supply_a'] is None or 0 < arm['supply_a'] <= 10)
         self.assertEqual(len({a['id'] for a in ARMS}), len(ARMS))
+        self.assertEqual(ARMS, sorted(ARMS, key=lambda a: (a['maker'].lower(), a['payload_kg'])), 'sorted by maker, then payload')
+
+    def test_arm_table_and_files_are_the_arm_list(self):
+        """The table on both pages, arms.csv and arms.json hold the same arms and numbers as scripts/toolplace/arms.json."""
+        folder = ROOT / 'toolplace/arms'
+        for prefix in ('', 'zh-cn/'):
+            html = (ROOT / f'{prefix}toolplace/arms/index.html').read_text(encoding='utf-8')
+            with self.subTest(page=f'/{prefix}toolplace/arms/'):
+                self.assertEqual(re.findall(r'<tr role="row" id="([a-z0-9-]+)" data-name', html), [a['id'] for a in ARMS])
+                self.assertEqual([float(v) for v in re.findall(r'<tr role="row" id="[a-z0-9-]+" data-name="[^"]*" data-kg="([\d.]+)"', html)], [a['payload_kg'] for a in ARMS])
+                self.assertEqual('id="arms"' in html, bool(ARMS), 'no table band while the list is empty')
+                for arm in ARMS:
+                    self.assertIn(f'href="{arm["source"].replace("&", "&amp;")}" rel="noopener"', html)
+        if not ARMS:
+            self.assertFalse((folder / 'arms.csv').exists() or (folder / 'arms.json').exists())
+            return
+        raw = (folder / 'arms.csv').read_bytes()
+        self.assertTrue(raw.startswith(b'\xef\xbb\xbf'), 'a spreadsheet program needs the UTF-8 mark')
+        lines = raw[3:].decode('utf-8').replace('\r\n', '\n').strip().split('\n')
+        self.assertEqual(len(lines), len(ARMS) + 1)
+        self.assertEqual([line.split(',')[0] for line in lines[1:]], [a['id'] for a in ARMS])
+        public = json.loads((folder / 'arms.json').read_text(encoding='utf-8'))
+        self.assertEqual(public['format'], 'toolplace-arms/1')
+        self.assertEqual(public['arms'], ARMS)
+
+    def test_arm_pages_claim_nothing_about_a_named_arm(self):
+        """The check, the request form and its sent page never say that something fits, works with or is compatible."""
+        never = [r'\bfit\b', r'\bfits\b', r'\bworks? with\b', r'\bcompatib', '适配', '兼容', '能装']
+        for prefix in ('', 'zh-cn/'):
+            for path in ('arms', 'request', 'request/sent'):
+                page = Page(ROOT / f'{prefix}toolplace/{path}/index.html')
+                main = '\n'.join(page.text)
+                main = main.replace('适配器', '')          # the adapters of the debug tools, in the footer
+                for script in ('arm.js', 'arms.js', 'request.js'):
+                    main += '\n' + (ROOT / 'toolplace' / script).read_text(encoding='utf-8')
+                for rule in never:
+                    with self.subTest(page=name(page.path), rule=rule):
+                        hit = re.search(rule, main, re.I)
+                        self.assertIsNone(hit, main[max(0, hit.start() - 60):hit.end() + 60] if hit else '')
 
 
 class Forms(unittest.TestCase):
@@ -226,6 +277,39 @@ class Words(unittest.TestCase):
             for line in page.short:
                 with self.subTest(page=name(page.path), line=line):
                     self.assertFalse(line.endswith('。'))
+
+
+class Decisions(unittest.TestCase):
+    """Decisions of 2026-12-22 that are easy to undo by accident. docs/WEBSITE_CONTEXT.md gives the reasons."""
+
+    def absent(self, paths, rules):
+        for page in pages(paths):
+            text = ' '.join(' '.join(page.text).split())
+            for rule, why in rules:
+                with self.subTest(page=name(page.path), rule=rule):
+                    hit = re.search(rule, text, re.I)
+                    self.assertIsNone(hit, why + ': ' + text[max(0, hit.start() - 50):hit.end() + 50] if hit else '')
+
+    def test_nothing_is_counted_as_zero(self):
+        self.absent(PLACE + STORY, [(r'\b0\s+(?:other\s+)?designs?\b', 'an empty shelf is not advertised'), (r'(?<![\d.])0\s*个(?:其他)?(?:设计|作品)', 'an empty shelf is not advertised')])
+
+    def test_renders_are_not_called_photos(self):
+        self.absent([p for p in STORY if p.parent.name in ('basalt', 'zh-cn') or p.parent == ROOT], [(r'\bphotos?\b', 'the pictures of Basalt are renders'), ('照片', 'the pictures of Basalt are renders')])
+
+    def test_a_force_is_not_shown_as_a_mass(self):
+        self.absent(PLACE + STORY, [(r'\blike \d+(?:\.\d+)? kg\b', 'pressing down unloads the wrist'), (r'相当于\s*\d+(?:\.\d+)?\s*kg', 'pressing down unloads the wrist')])
+
+    def test_every_form_has_a_way_out(self):
+        """The verification step needs a service that some networks do not reach: each form lets the visitor copy the answers for an email."""
+        found = 0
+        for page in pages(PLACE + STORY):
+            for form in re.findall(r'<form\b[^>]*formsubmit\.co.*?</form>', page.html, re.S):
+                found += 1
+                with self.subTest(page=name(page.path)):
+                    self.assertIn('data-copy-form', form)
+                    self.assertIn('href="mailto:contact@xilume.co"', form)
+                    self.assertIn('https://formsubmit.co/privacy.pdf', form)
+        self.assertEqual(found, 8)
 
 
 class Twins(unittest.TestCase):

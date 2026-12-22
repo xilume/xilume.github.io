@@ -1,58 +1,110 @@
-"""/toolplace/: the first screen, the wall of tools, open briefs, how it works and the two sides."""
+"""/toolplace/: the first screen, the finder, the wall of tools, the place for makers, open briefs, how it works and the two sides."""
 from html import escape
 
-from .core import BRIEFS, BY, CATALOG, TOOLS, arm_select, card, img, kg, page, rail, twin
+from .core import BRIEFS, BY, CATALOG, SITE, TOOLS, arm_line, ask, card, img, kg, marks, need, page, rail, twin
+
+# Words people type that the catalogue's own lists do not hold. They are search words only and are never shown.
+ALSO = {
+    'iron': 'steam|linen|sewing|tailor|crease|熨衣|烫|烫衣|压平|布|面料|缝纫',
+    'torch': 'led|lights|worklight|flash light|spotlight|shine|vision|照|照亮一处|灯光|光源|视觉|补光灯',
+    'knife': 'knives|blade|blades|cutter|chop|chopping|slicer|刀具|刀片|切东西|切开|切面包|裁',
+    'glue': 'gluegun|hot melt|hotmelt|glue stick|sealant|胶水|热熔胶|上胶|粘东西|胶棒',
+    'driver': 'driver|screw driver|screwdriving|drive screws|bit|unscrew|螺钉|上螺丝|打螺钉|起子|电批|螺丝批|批头',
+    'gripper': 'grippers|jaw|jaws|finger|fingers|two finger|pick and place|handling|machine tending|tending|夹持|夹具|抓手|手爪|机械手|电爪|气爪|取放|上下料|二指',
+    'suction': 'vacuum gripper|suction gripper|sucker|palletizing|palletising|pallet|真空吸盘|吸附|码垛|拆垛|搬箱',
+    'soldering': 'solder iron|soldering station|tin|烙铁头|锡|焊锡丝|电子焊接',
+    'pipette': 'pipetting|pipettor|liquid handling|aspirate|reagent|试剂|加样|分液|吸液|液体处理',
+    'turner': 'flipper|wok|stir|stir fry|炒|翻|煎|铲子|炒锅',
+    'brush': 'broom|scrub|dusting|painting|刷漆|涂刷|除尘|清理|扫地',
+}
+# Words that mean "a tool for a robot arm" and nothing more: a search for them shows everything.
+ANY = ('end of arm tooling|end of arm tool|end of arm|end effectors|end effector|endeffector|eoat|tool changer|tool change|quick changer|quick change|'
+       'attachments|attachment|tooling|everything|all|末端执行器|末端工具|末端快换|工具快换|快换装置|换末端|换工具|机械臂工具|执行器|末端|快换|工具|全部|所有')
+
+ORDER = ['iron', 'torch', 'glue', 'driver', 'knife']          # the first screen, short to long
+
+
+def focus(t, tool):
+    """What stands beside a tool when it is the only one a search finds: its own card text and the request control."""
+    s = tool['spec']
+    used = sum(len(v.encode()) for v in s['card'].values())
+    rows = ''.join(f'<div><dt>{k}</dt><dd>{escape(s["card"][k])}</dd></div>' for k in ('what', 'does', 'use', 'avoid', 'done', 'fail'))
+    return f'''<div class="wf" data-for="{tool['key']}" hidden>
+              <div class="wf__head"><h3 class="t-h3">{t('What the robot reads', '机器人读到的内容')}</h3><p>{t(f'Six lines stored in the tool, {used} of 512 bytes.', f'存在工具里的六行文字，按协议用英文书写，{used} / 512 字节')}</p></div>
+              <dl class="wf__card" lang="en">{rows}</dl>
+              <div class="actions">{ask(t, tool, 'btn btn--ink')}<a class="line-link" href="{t.tool(tool)}">{t('Size, limits and files', '尺寸、限值和文件')}</a></div>
+            </div>'''
+
+
+def close_brief(t, b):
+    """One open brief inside the panel that stands in for the wall when no finished tool matches."""
+    return f'''<li data-brief="{b['key']}" hidden>{img(f"mini-{b['key']}-day", 220, 220, '', ' loading="lazy"')}<div><h4><a href="{t.tool(b)}">{t.of(b['name'])}</a></h4><p>{t.of(b['does'])}</p></div><div class="actions">{ask(t, b, 'btn btn--ink')}<a class="line-link" href="{t.url('publish/')}?brief={b['slug']}">{t.say('design')}</a></div></li>'''
+
 
 def home(t):
-    order = ['iron', 'torch', 'glue', 'driver', 'knife']
     hero = ''.join(f'''
-      <a class="ht" data-tool="{k}" href="{t.tool(BY[k])}">{twin(BY[k], 'night', '', True)}{img('basalt-night', 282, 131, '', ' class="ht__base"')}{img('wrist-night', 282, 259, '', ' class="ht__wrist"')}<span class="ht__name"><b>{t.of(BY[k]['name'])}</b><span>{kg(BY[k]['spec']['mass'])} kg</span></span></a>''' for k in order)
+        <a class="ht" data-tool="{k}" href="{t.tool(BY[k])}">{twin(BY[k], 'night', '', True)}{img('basalt-night', 282, 131, '', ' class="ht__base"')}{img('wrist-night', 282, 259, '', ' class="ht__wrist"')}<span class="ht__name"><b>{t.of(BY[k]['name'])}</b><span>{kg(BY[k]['spec']['mass'])} kg</span></span></a>''' for k in ORDER)
     jobs = ''.join(f'<button type="button" data-job="{j}" aria-pressed="false">{j}</button>' for j in CATALOG['jobs'][t.key])
-    cards = '\n            '.join(card(t, tool, i < 2) for i, tool in enumerate(TOOLS))
+    cards = '\n            '.join(card(t, tool, False, ALSO[tool['key']]) for tool in TOOLS)
+    panels = '\n            '.join(focus(t, tool) for tool in TOOLS)
+    close = ''.join(close_brief(t, b) for b in BRIEFS)
     path = [
-        ('driver-line-night', t('Design', '设计'), t('A maker shares the files and picks a licence.', '作者公开文件，并选定许可证')),
-        ('driver-points-night', t('Description', '描述'), t('Xilume writes the ToolIF description: shape, limits and controls.', '熙联迈写好 ToolIF 描述，包括外形、限制和控制项')),
-        ('driver-night', t('Build', '制作'), t('The maker, a workshop or your own team builds it.', '由作者、加工厂或你自己的团队做出来')),
-        ('driver-night', t('Mount', '装上'), t('Press, twist 40° and lift. The robot reads the description and uses the tool.', '按下、旋转 40°、抬起，机器人读到描述后就能使用')),
+        ('driver-line-night', t('Design', '设计'), t('A maker shares the files and picks a licence.', '设计者公开文件，并选好许可')),
+        ('driver-points-night', t('Description', '描述'), t('Xilume writes the ToolIF description with the maker: shape, limits and controls.', '熙联迈和设计者一起写 ToolIF 描述，包括外形、限制和控制项')),
+        ('driver-night', t('Build', '制作'), t('The maker, a workshop or the buyer\'s own team builds it.', '由设计者、加工厂或买方自己的团队制作')),
+        ('driver-night', t('Mount', '安装'), t('Press, twist 40° and lift. The robot reads the description and uses the tool.', '按下，旋转 40°，抬起。机器人读取描述后就能使用这把工具')),
     ]
     states = ''.join(f'''
           <li><div class="path__art">{img(name, 282, 810, '', ' class="path__tool" loading="lazy"')}{(img('basalt-night', 282, 131, '', ' class="path__base" loading="lazy"') + img('wrist-night', 282, 259, '', ' class="path__wrist" loading="lazy"')) if i == 3 else ''}</div><h3>{h}</h3><p>{p}</p></li>''' for i, (name, h, p) in enumerate(path))
-    terms = [
-        ('0%', t('Commission on sales', '销售佣金')),
-        (t('$0', '0 元'), t('Listing fee', '上架费')),
-        (t('Yours', '归你'), t('All rights to your design stay with you', '设计的全部权利都归你')),
-        (t('No account', '不用注册'), t('A link, a licence and an email are enough', '一个链接、一份许可证、一个邮箱就够')),
-    ]
+    q = t('What should the arm do?', '机械臂要做什么？')
     body = f'''
-    <section class="th" aria-labelledby="tp-title">{hero}
+    <section class="th" aria-labelledby="tp-title">
+      <div class="th__row">{hero}
+      </div>
       <div class="th__copy">
         <div class="wrap">
           <h1 id="tp-title">ToolPlace</h1>
-          <p>{t('Open tool designs for robot arms. Every tool uses the same mount.', '机械臂工具的开放目录，每把工具都用同一个接口')}</p>
-          <div class="actions"><a class="btn btn--light" href="#tools">{t('Find a tool', '找工具')}</a><a class="line-link" href="{t.url('publish/')}">{t('Publish a design', '发布设计')}</a></div>
+          <p>{t('Open tool designs for robot arms, all on one mount. Find an end effector for your arm, or publish your own design.', '机械臂末端工具（末端执行器）的开放目录，所有工具用同一个接口。可以为你的机械臂找工具，也可以发布自己的设计')}</p>
+          <div class="actions"><a class="btn btn--light" href="#find" data-find>{t.say('find')}</a><a class="line-link" href="{t.url('publish/')}">{t.say('publish')}</a></div>
         </div>
       </div>
     </section>
 
     <div class="sheet">
-      <section class="band" id="tools" aria-labelledby="tools-title">
+      <section class="band band--find" id="tools" aria-labelledby="tools-title">
         <div class="wrap">
           <h2 id="tools-title" class="visually-hidden">{t('Tools', '工具')}</h2>
-          <form class="find" role="search">
-            <div class="find__q"><label class="visually-hidden" for="q">{t('What should the arm do?', '想让机械臂做什么？')}</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg><input id="q" type="search" placeholder="{t('What should the arm do?', '想让机械臂做什么？')}" autocomplete="off" enterkeyhint="search" data-q></div>
-            <div class="pickarm"><label class="visually-hidden" for="arm">{t('Your arm', '你的机械臂')}</label>{arm_select(t, 'arm')}</div>
-            <div class="flip" role="group" aria-label="{t('View', '视图')}"><button type="button" data-see="product" aria-pressed="true">{t('Product', '实物')}</button><button type="button" data-see="robot" aria-pressed="false">{t('Robot view', '机器人视角')}</button></div>
+          <form class="find" id="find" role="search" action="{t.url()}">
+            <div class="find__q"><label class="visually-hidden" for="q">{q}</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg><input id="q" name="q" type="search" placeholder="{q}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" data-q data-any="{escape(ANY, quote=True)}"><button type="button" class="find__clear" data-clear hidden>{t('Clear search', '清除搜索')}</button></div>
+            {arm_line(t, 'find__arm')}
+            <fieldset class="flip"><legend class="visually-hidden">{t('View', '视图')}</legend><label><input type="radio" name="view" value="look" checked><span>{t.say('look')}</span></label><label><input type="radio" name="view" value="robot"><span>{t.say('robot')}</span></label></fieldset>
           </form>
           <div class="jobs" role="group" aria-label="{t('Common jobs', '常见任务')}">{jobs}</div>
-          <div class="found"><p data-found aria-live="polite">{t('The first five tools are from Xilume and are coming next. Each one already has its full description.', '头五把来自熙联迈，即将推出，每把的完整描述现在就能看')}</p><p>{t('All drawn at one scale. One line is 50 mm.', '所有工具同一比例，一格 50 mm')}</p></div>
+          <div class="found"><p data-found role="status" tabindex="-1">{t.say('five')}</p><p>{t('All tools are drawn at one scale. Lines are 50 mm apart.', '所有工具按同一比例绘制，刻度线间隔 50 mm')}</p></div>
           <div class="wall" data-wall>
             {cards}
-            <div class="nothing" data-none hidden>
-              <h3 class="t-h2" data-none-title></h3>
-              <p>{t('Tell us what the tool should do and we reply within one working day.', '告诉我们这把工具要做什么，我们一个工作日内回复')}</p>
-              <p data-none-brief>{t('One of the open briefs below is close to it.', '下面的公开征集里有相近的工具')}</p>
-              <a class="btn btn--ink" href="{t.url('request/')}">{t('Describe the job', '描述这个任务')}</a>
-            </div>
+            {panels}
+          </div>
+          <div class="nothing" data-none hidden>
+            <h3 class="t-h2" data-none-title></h3>
+            <ul class="nothing__briefs" data-none-briefs>{close}</ul>
+            <div class="nothing__ask" data-none-ask><p>{t(f'Tell us what the arm should do. {t.say("reply")}', f'告诉我们机械臂要做什么，{t.say("reply")}')}</p><a class="btn btn--ink" href="{t.url('request/')}#job">{t.say('describe')}</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="makers" aria-labelledby="makers-title">
+        <div class="wrap makers">
+          <div class="makers__text">
+            <h2 id="makers-title" class="t-h2">{t('From makers', '来自设计者')}</h2>
+            <p class="makers__lead">{t('No maker\'s design is listed yet. Yours can be the first.', '目前还没有其他设计者的作品上架，你的可以是第一个')}</p>
+            <p>{t.say('terms')}</p>
+            <p>{t.say('earns')}</p>
+            <a class="line-link" href="{t.url('policy/')}">{t('ToolPlace rules', 'ToolPlace 规则')}</a>
+          </div>
+          <div class="yours">
+            <div class="yours__board" aria-hidden="true"><div>{marks(250)}</div>{img('driver-day', 282, 810, '', ' loading="lazy"')}<i></i></div>
+            <div class="yours__text"><h3>{t('Your tool', '你的工具')}</h3><p>{t('Drop an STL file and see it on the arm before you decide.', '拖入 STL 文件，先看它装在机械臂上的样子，再决定是否发布')}</p><a class="btn btn--ink" href="{t.url('publish/')}">{t.say('publish')}</a></div>
           </div>
         </div>
       </section>
@@ -60,17 +112,18 @@ def home(t):
       <section class="band" id="briefs" aria-labelledby="briefs-title">
         <div class="wrap">
           <div class="headrow">
-            <div class="band__head"><h2 id="briefs-title" class="t-h2">{t('Open briefs', '公开征集')}</h2><p>{t('Tools that arms need next. Design one, or tell us you need it.', '机械臂接下来需要的工具，你可以来设计，也可以告诉我们你需要它')}</p></div>
+            <div class="band__head"><h2 id="briefs-title" class="t-h2">{t('Open briefs', '公开征集')}</h2><p>{t('Six tools that robot arms need next. None is built yet, so each design is open.', '机械臂接下来需要的六把工具，都还没有做出来，设计可以由你来做')}</p></div>
             <a class="line-link" href="{t.url('briefs/')}">{t('All briefs', '全部征集')}</a>
           </div>
-          {rail(t)}
+          {rail(t, ALSO)}
+          <p class="rail__note">{t('Line drawings at one scale, 70% of the scale of the tools above.', '线稿按同一比例绘制，是上方工具比例的 70%')}</p>
         </div>
       </section>
     </div>
 
     <section class="band" aria-labelledby="path-title">
       <div class="wrap">
-        <h2 id="path-title" class="t-h2">{t('From a design to a working tool', '一份设计怎么变成能用的工具')}</h2>
+        <h2 id="path-title" class="t-h2">{t('From a design to a working tool', '从设计到装上机械臂')}</h2>
         <ol class="path">{states}
         </ol>
       </div>
@@ -78,30 +131,28 @@ def home(t):
 
     <section class="band band--join" aria-labelledby="sides-title">
       <div class="wrap">
-        <h2 id="sides-title" class="visually-hidden">{t('Who it is for', '给谁用')}</h2>
+        <h2 id="sides-title" class="visually-hidden">{t('Who it is for', '适合谁')}</h2>
         <div class="sides">
-          <div class="side side--robot">
-            <h3>{t('You build robot arms', '你做机械臂')}</h3>
-            <ul><li>{t('Fit Basalt to the flange once.', '法兰上装一次 Basalt')}</li><li>{t('After that, any tool here mounts the same way.', '之后这里的工具都用同一种方式装上')}</li></ul>
-            <a class="btn btn--light" href="{t.url('request/')}">{t('Request tools', '提交需求')}</a>
+          <div class="side">
+            <div><h3>{t('You have a robot arm', '你有机械臂')}</h3>
+            <p>{t('Fit Basalt to the flange once. After that, every tool on ToolPlace goes on with the same twist.', '在法兰上装一次 Basalt。之后 ToolPlace 上的工具都用同一个动作装上')}</p>
+            <a class="btn btn--light" href="{t.url('arms/')}">{t.say('check')}</a></div>
             {img('arm-cobot-night', 540, 1065, '', ' loading="lazy"')}
           </div>
-          <div class="side side--maker">
-            <h3>{t('You design tools', '你做工具设计')}</h3>
-            <ul><li>{t('Paste a link, pick a licence, leave your email.', '贴上链接，选好许可证，留下邮箱')}</li><li>{t('Your name stays on the page.', '工具页上一直写着你的名字')}</li></ul>
-            <a class="btn btn--light" href="{t.url('publish/')}">{t('Publish a design', '发布设计')}</a>
+          <div class="side">
+            <div><h3>{t('You design tools', '你设计工具')}</h3>
+            <p>{t('Keep your files where they are. ToolPlace adds a page, a description that robots can read, and requests from people with arms.', '文件留在原处。ToolPlace 为你的设计加上页面、机器人能读的描述，以及来自机械臂用户的需求')}</p>
+            <a class="btn btn--light" href="{t.url('publish/')}">{t.say('publish')}</a></div>
             {img('gripper-night', 384, 538, '', ' loading="lazy"')}
           </div>
         </div>
-        <ul class="terms">{''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in terms)}</ul>
-        <p class="terms__more"><a class="line-link" href="{t.url('policy/')}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
+        <a class="rowlink" href="{t.p}/products/"><img src="/images/tiles/octant.webp" width="900" height="563" alt="" loading="lazy" decoding="async"><b>{t('Debug tools', '调试工具')}</b><span>{t('CAN FD and serial adapters for robot development.', '机器人开发调试用的 CAN FD 与串口适配器')}</span></a>
       </div>
     </section>
-
-    <aside class="band band--join" aria-label="{t('Debug tools', '调试工具')}">
-      <div class="wrap"><a class="corner" href="{t.p}/shop/"><img src="/images/tiles/octant.webp" width="900" height="563" alt="" loading="lazy" decoding="async"><span><b>{t('Debug tools', '调试工具')}</b><span>{t('CAN FD and serial adapters for robot development', '机器人开发用的 CAN FD 与串口适配器')}</span></span></a></div>
-    </aside>'''
-    page(t, '', t('ToolPlace: open tool designs for robot arms | Xilume', 'ToolPlace：机械臂工具的开放目录 | 熙联迈'),
-         t('Browse open tool designs for robot arms, request the tools you need, or publish your own design. Every tool uses the same mount and the same description format.',
-           '浏览机械臂工具的开放设计，提交你需要的工具，或发布你自己的设计。每把工具都用同一个接口和同一种描述格式'),
-         body, 'home', ('/toolplace/toolplace.js', '/toolplace/wall.js'), ('wall',), kind='CollectionPage')
+{need(t)}'''
+    listing = {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t.of(tool['name']), 'url': f'{SITE}{t.tool(tool)}'} for i, tool in enumerate(TOOLS)]}
+    page(t, '', t('ToolPlace: open end effector designs for robot arms | Xilume', 'ToolPlace：机械臂末端工具开放设计目录 | 熙联迈'),
+         t('Open tool designs for the end of a robot arm. Every tool uses the same mount and stores its own description. Find a tool, request it, or publish yours.',
+           '机械臂末端工具（末端执行器）的开放设计目录。每把工具用同一个接口，并存有自己的描述。可以找工具、提交需求，或发布你的设计'),
+         body, 'home', ('/toolplace/toolplace.js', '/toolplace/wall.js'), ('wall',), kind='CollectionPage', extra={'mainEntity': listing},
+         head='\n  <link rel="alternate" type="application/json" href="/toolplace/catalog.json" title="ToolPlace catalogue">')

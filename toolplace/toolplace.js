@@ -11,11 +11,11 @@
   /* ---------- a tool in two views ---------- */
   var twins = $$('.twin');
   function load(t) { var b = $('.twin__b[data-src]', t); if (b) { b.src = b.getAttribute('data-src'); b.removeAttribute('data-src'); } return $('.twin__b', t); }
-  function moving(t) { t.classList.add('is-moving'); clearTimeout(t.xl); t.xl = setTimeout(function () { t.classList.remove('is-moving'); }, 980); }
+  function moving(t) { t.classList.add('is-moving'); clearTimeout(t.xl); t.xl = setTimeout(function () { t.classList.remove('is-moving'); }, 640); }
   twins.forEach(function (t) {
     var host = t.closest('.ht, .wc');
     if (!host) return;
-    ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach(function (n) { host.addEventListener(n, function (e) { if (e.pointerType === 'touch') return; load(t); moving(t); }); });
+    ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach(function (n) { host.addEventListener(n, function (e) { if (e.pointerType === 'touch' || t.classList.contains('is-robot')) return; load(t); moving(t); }); });
   });
   /* the first screen shows it once by itself: a line passes over the tools from left to right, and back */
   var first = $$('.ht .twin'), wide = window.matchMedia && matchMedia('(min-width: 701px)').matches;
@@ -24,8 +24,8 @@
     first.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
     Promise.all(first.map(function (t) { var b = load(t); return b && b.decode ? b.decode().catch(function () {}) : null; })).then(function () {
       first.forEach(function (t, i) {
-        setTimeout(function () { t.classList.add('is-robot'); moving(t); }, 500 + i * 170);
-        setTimeout(function () { t.classList.remove('is-robot'); moving(t); }, 2700 + i * 170);
+        setTimeout(function () { t.classList.add('is-robot'); moving(t); }, 400 + i * 90);
+        setTimeout(function () { t.classList.remove('is-robot'); moving(t); }, 2000 + i * 90);
       });
     });
   }
@@ -65,6 +65,7 @@
       var mass = +l.getAttribute('data-mass');
       l.hidden = !pay;
       if (!pay) return;
+      l.classList.toggle('is-over', mass > pay);
       $('i', l).style.setProperty('--v', Math.min(100, mass / pay * 100) + '%');
       $('span', l).textContent = mass > pay ? (zh ? '超过你填写的负载' : 'Heavier than the payload you entered') : zh ? kg(mass) + ' kg / ' + kg(pay) + ' kg 负载' : kg(mass) + ' kg of ' + kg(pay) + ' kg payload';
     });

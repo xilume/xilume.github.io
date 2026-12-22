@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Browse open tool designs for robot arms, request the tools you need, or publish your own design. Every tool uses the same mount and the same description format.">
-  <title>ToolPlace: open tool designs for robot arms | Xilume</title>
+  <meta name="description" content="Open tool designs for the end of a robot arm. Every tool uses the same mount and stores its own description. Find a tool, request it, or publish yours.">
+  <title>ToolPlace: open end effector designs for robot arms | Xilume</title>
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
@@ -24,14 +24,15 @@
   <meta property="og:site_name" content="Xilume">
   <meta property="og:locale" content="en_GB">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ToolPlace: open tool designs for robot arms | Xilume">
-  <meta property="og:description" content="Browse open tool designs for robot arms, request the tools you need, or publish your own design. Every tool uses the same mount and the same description format.">
+  <meta property="og:title" content="ToolPlace: open end effector designs for robot arms | Xilume">
+  <meta property="og:description" content="Open tool designs for the end of a robot arm. Every tool uses the same mount and stores its own description. Find a tool, request it, or publish yours.">
   <meta property="og:url" content="https://xilume.co/toolplace/">
   <meta property="og:image" content="https://xilume.co/images/toolplace/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Five tools for robot arms drawn at one scale.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/json" href="/toolplace/catalog.json" title="ToolPlace catalogue">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -55,10 +56,45 @@
     },
     {
       "@type": "CollectionPage",
-      "name": "ToolPlace: open tool designs for robot arms | Xilume",
-      "description": "Browse open tool designs for robot arms, request the tools you need, or publish your own design. Every tool uses the same mount and the same description format.",
+      "name": "ToolPlace: open end effector designs for robot arms | Xilume",
+      "description": "Open tool designs for the end of a robot arm. Every tool uses the same mount and stores its own description. Find a tool, request it, or publish yours.",
       "url": "https://xilume.co/toolplace/",
-      "inLanguage": "en"
+      "inLanguage": "en",
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Clothes iron",
+            "url": "https://xilume.co/toolplace/clothes-iron/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Work light",
+            "url": "https://xilume.co/toolplace/work-light/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Carving knife",
+            "url": "https://xilume.co/toolplace/carving-knife/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "Glue gun",
+            "url": "https://xilume.co/toolplace/glue-gun/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "Screwdriver",
+            "url": "https://xilume.co/toolplace/screwdriver/"
+          }
+        ]
+      }
     }
   ]
 }
@@ -66,7 +102,7 @@
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/toolplace.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/wall.js?v=20261222-toolplace"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.ply"}}]},"eagerness":"moderate"}]}</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -74,6 +110,7 @@
     <div class="header-inner">
       <a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/" aria-current="page">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
     </div>
@@ -97,58 +134,100 @@
     </nav>
 
     <section class="th" aria-labelledby="tp-title">
-      <a class="ht" data-tool="iron" href="/toolplace/clothes-iron/"><span class="twin"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Clothes iron</b><span>0.76 kg</span></span></a>
-      <a class="ht" data-tool="torch" href="/toolplace/work-light/"><span class="twin"><img src="/images/toolplace/torch-night.webp" width="282" height="544" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-night.webp" width="282" height="544" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Work light</b><span>0.24 kg</span></span></a>
-      <a class="ht" data-tool="glue" href="/toolplace/glue-gun/"><span class="twin"><img src="/images/toolplace/glue-night.webp" width="282" height="698" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/glue-points-night.webp" width="282" height="698" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Glue gun</b><span>0.38 kg</span></span></a>
-      <a class="ht" data-tool="driver" href="/toolplace/screwdriver/"><span class="twin"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Screwdriver</b><span>0.41 kg</span></span></a>
-      <a class="ht" data-tool="knife" href="/toolplace/carving-knife/"><span class="twin"><img src="/images/toolplace/knife-night.webp" width="282" height="1466" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/knife-points-night.webp" width="282" height="1466" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Carving knife</b><span>0.62 kg</span></span></a>
+      <div class="th__row">
+        <a class="ht" data-tool="iron" href="/toolplace/clothes-iron/"><span class="twin"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Clothes iron</b><span>0.76 kg</span></span></a>
+        <a class="ht" data-tool="torch" href="/toolplace/work-light/"><span class="twin"><img src="/images/toolplace/torch-night.webp" width="282" height="544" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-night.webp" width="282" height="544" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Work light</b><span>0.24 kg</span></span></a>
+        <a class="ht" data-tool="glue" href="/toolplace/glue-gun/"><span class="twin"><img src="/images/toolplace/glue-night.webp" width="282" height="698" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/glue-points-night.webp" width="282" height="698" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Glue gun</b><span>0.38 kg</span></span></a>
+        <a class="ht" data-tool="driver" href="/toolplace/screwdriver/"><span class="twin"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Screwdriver</b><span>0.41 kg</span></span></a>
+        <a class="ht" data-tool="knife" href="/toolplace/carving-knife/"><span class="twin"><img src="/images/toolplace/knife-night.webp" width="282" height="1466" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/knife-points-night.webp" width="282" height="1466" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>Carving knife</b><span>0.62 kg</span></span></a>
+      </div>
       <div class="th__copy">
         <div class="wrap">
           <h1 id="tp-title">ToolPlace</h1>
-          <p>Open tool designs for robot arms. Every tool uses the same mount.</p>
-          <div class="actions"><a class="btn btn--light" href="#tools">Find a tool</a><a class="line-link" href="/toolplace/publish/">Publish a design</a></div>
+          <p>Open tool designs for robot arms, all on one mount. Find an end effector for your arm, or publish your own design.</p>
+          <div class="actions"><a class="btn btn--light" href="#find" data-find>Find a tool</a><a class="line-link" href="/toolplace/publish/">Publish a design</a></div>
         </div>
       </div>
     </section>
 
     <div class="sheet">
-      <section class="band" id="tools" aria-labelledby="tools-title">
+      <section class="band band--find" id="tools" aria-labelledby="tools-title">
         <div class="wrap">
           <h2 id="tools-title" class="visually-hidden">Tools</h2>
-          <form class="find" role="search">
-            <div class="find__q"><label class="visually-hidden" for="q">What should the arm do?</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg><input id="q" type="search" placeholder="What should the arm do?" autocomplete="off" enterkeyhint="search" data-q></div>
-            <div class="pickarm"><label class="visually-hidden" for="arm">Your arm</label><select id="arm" data-arm><option value="">Choose an arm</option></select></div>
-            <div class="flip" role="group" aria-label="View"><button type="button" data-see="product" aria-pressed="true">Product</button><button type="button" data-see="robot" aria-pressed="false">Robot view</button></div>
+          <form class="find" id="find" role="search" action="/toolplace/">
+            <div class="find__q"><label class="visually-hidden" for="q">What should the arm do?</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg><input id="q" name="q" type="search" placeholder="What should the arm do?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" data-q data-any="end of arm tooling|end of arm tool|end of arm|end effectors|end effector|endeffector|eoat|tool changer|tool change|quick changer|quick change|attachments|attachment|tooling|everything|all|末端执行器|末端工具|末端快换|工具快换|快换装置|换末端|换工具|机械臂工具|执行器|末端|快换|工具|全部|所有"><button type="button" class="find__clear" data-clear hidden>Clear search</button></div>
+            <a class="find__arm" href="/toolplace/arms/" data-arm-line>Check your arm</a>
+            <fieldset class="flip"><legend class="visually-hidden">View</legend><label><input type="radio" name="view" value="look" checked><span>Appearance</span></label><label><input type="radio" name="view" value="robot"><span>Robot view</span></label></fieldset>
           </form>
           <div class="jobs" role="group" aria-label="Common jobs"><button type="button" data-job="Press fabric" aria-pressed="false">Press fabric</button><button type="button" data-job="Cut food" aria-pressed="false">Cut food</button><button type="button" data-job="Drive screws" aria-pressed="false">Drive screws</button><button type="button" data-job="Glue parts" aria-pressed="false">Glue parts</button><button type="button" data-job="Light a spot" aria-pressed="false">Light a spot</button><button type="button" data-job="Pick up parts" aria-pressed="false">Pick up parts</button><button type="button" data-job="Solder" aria-pressed="false">Solder</button><button type="button" data-job="Move liquid" aria-pressed="false">Move liquid</button></div>
-          <div class="found"><p data-found aria-live="polite">The first five tools are from Xilume and are coming next. Each one already has its full description.</p><p>All drawn at one scale. One line is 50 mm.</p></div>
+          <div class="found"><p data-found role="status" tabindex="-1">These five tools are by Xilume and are coming next. Their descriptions and shapes are public.</p><p>All tools are drawn at one scale. Lines are 50 mm apart.</p></div>
           <div class="wall" data-wall>
-            <a class="wc" data-tool="iron" data-words="iron|clothes iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|flatten|heat|熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|衣服|衬衫|布料|织物|服装|洗衣|褶皱|加热" href="/toolplace/clothes-iron/">
-              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="A white clothes iron with a dark handle. The mount sits on the handle and the steel sole points down." class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-day.webp" width="832" height="454" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">Clothes iron</h3><p>Presses fabric flat with a heated plate.</p><p class="wc__nums"><span>0.76 kg</span><span>124 mm</span></p><div class="load" data-mass="0.76" hidden><i></i><span></span></div></div>
+            <a class="wc" data-tool="iron" data-words="iron|clothes iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|flatten|heat|熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|衣服|衬衫|布料|织物|服装|洗衣|褶皱|加热|steam|linen|sewing|tailor|crease|熨衣|烫|烫衣|压平|布|面料|缝纫" href="/toolplace/clothes-iron/">
+              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="A white clothes iron with a dark handle. The mount sits on the handle and the steel sole points down." class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-day.webp" width="832" height="454" alt="" decoding="async"></span></div>
+              <div class="wc__text"><h3 class="t-h3">Clothes iron</h3><p>Presses fabric flat with a heated plate.</p><p class="wc__nums"><span>0.76 kg</span><span>124 mm<i> below the mount</i></span></p><div class="load" data-mass="0.76" hidden><i></i><span></span></div><small class="asked" data-asked="clothes-iron" hidden>In your request</small></div>
             </a>
-            <a class="wc" data-tool="torch" data-words="light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|see|camera|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|拍照|相机|暗处" href="/toolplace/work-light/">
-              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="A slim work light. The mount is on top and the round lens points down." class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-day.webp" width="282" height="544" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">Work light</h3><p>Lights the spot the arm is working on.</p><p class="wc__nums"><span>0.24 kg</span><span>152 mm</span></p><div class="load" data-mass="0.24" hidden><i></i><span></span></div></div>
+            <a class="wc" data-tool="torch" data-words="light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|see|camera|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|拍照|相机|暗处|led|lights|worklight|flash light|spotlight|shine|vision|照|照亮一处|灯光|光源|视觉|补光灯" href="/toolplace/work-light/">
+              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="A slim work light. The mount is on top and the round lens points down." class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-day.webp" width="282" height="544" alt="" decoding="async"></span></div>
+              <div class="wc__text"><h3 class="t-h3">Work light</h3><p>Lights the spot the arm is working on.</p><p class="wc__nums"><span>0.24 kg</span><span>152 mm<i> below the mount</i></span></p><div class="load" data-mass="0.24" hidden><i></i><span></span></div><small class="asked" data-asked="work-light" hidden>In your request</small></div>
             </a>
-            <a class="wc wc--tall" data-tool="knife" data-words="knife|carving knife|cut|cutting|slice|slicing|carve|food|meat|bread|melon|fruit|vegetable|kitchen|cook|cooking|foam|电动刀|刀|切|切割|切食物|切菜|切肉|切片|食物|面包|水果|西瓜|蔬菜|厨房|做菜|烹饪|泡沫" href="/toolplace/carving-knife/">
+            <a class="wc wc--tall" data-tool="knife" data-words="knife|carving knife|cut|cutting|slice|slicing|carve|food|meat|bread|melon|fruit|vegetable|kitchen|cook|cooking|foam|电动刀|刀|切|切割|切食物|切菜|切肉|切片|食物|面包|水果|西瓜|蔬菜|厨房|做菜|烹饪|泡沫|knives|blade|blades|cutter|chop|chopping|slicer|刀具|刀片|切东西|切开|切面包|裁" href="/toolplace/carving-knife/">
               <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span><span class="wc__mm" style="--at:350">350</span><span class="wc__mm" style="--at:400">400</span><span class="wc__mm" style="--at:450">450</span><span class="wc__mm" style="--at:500">500</span><span class="wc__mm" style="--at:550">550</span><span class="wc__mm" style="--at:600">600</span></div><span class="twin"><img src="/images/toolplace/knife-day.webp" width="282" height="1466" alt="An electric carving knife. The mount is on top and two long serrated blades point down." class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/knife-points-day.webp" width="282" height="1466" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">Carving knife</h3><p>Slices food with two blades that slide past each other.</p><p class="wc__nums"><span>0.62 kg</span><span>440 mm</span></p><div class="load" data-mass="0.62" hidden><i></i><span></span></div></div>
+              <div class="wc__text"><h3 class="t-h3">Carving knife</h3><p>Slices food with two blades that slide past each other.</p><p class="wc__nums"><span>0.62 kg</span><span>440 mm<i> below the mount</i></span></p><div class="load" data-mass="0.62" hidden><i></i><span></span></div><small class="asked" data-asked="carving-knife" hidden>In your request</small></div>
             </a>
-            <a class="wc" data-tool="glue" data-words="glue|glue gun|gluing|hot glue|adhesive|bond|bonding|stick|seal|sealing|dispense|dispensing|bead|parts|assembly|assemble|box|热熔胶枪|胶枪|胶|涂胶|点胶|打胶|粘|粘接|粘合|密封|封箱|装配|组装|零件" href="/toolplace/glue-gun/">
+            <a class="wc" data-tool="glue" data-words="glue|glue gun|gluing|hot glue|adhesive|bond|bonding|stick|seal|sealing|dispense|dispensing|bead|parts|assembly|assemble|box|热熔胶枪|胶枪|胶|涂胶|点胶|打胶|粘|粘接|粘合|密封|封箱|装配|组装|零件|gluegun|hot melt|hotmelt|glue stick|sealant|胶水|热熔胶|上胶|粘东西|胶棒" href="/toolplace/glue-gun/">
               <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/glue-day.webp" width="282" height="698" alt="A hot glue gun shaped as a straight cylinder. The mount is on top and the brass tip points down." class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/glue-points-day.webp" width="282" height="698" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">Glue gun</h3><p>Melts a glue stick and lays a line of glue.</p><p class="wc__nums"><span>0.38 kg</span><span>200 mm</span></p><div class="load" data-mass="0.38" hidden><i></i><span></span></div></div>
+              <div class="wc__text"><h3 class="t-h3">Glue gun</h3><p>Melts a glue stick and lays a line of glue.</p><p class="wc__nums"><span>0.38 kg</span><span>200 mm<i> below the mount</i></span></p><div class="load" data-mass="0.38" hidden><i></i><span></span></div><small class="asked" data-asked="glue-gun" hidden>In your request</small></div>
             </a>
-            <a class="wc" data-tool="driver" data-words="screwdriver|screw|screws|screwing|drive|driving|fasten|fastening|tighten|bolt|torque|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|螺丝|拧|拧螺丝|打螺丝|锁螺丝|锁付|紧固|拧紧|装配|组装|电子|家具" href="/toolplace/screwdriver/">
+            <a class="wc" data-tool="driver" data-words="screwdriver|screw|screws|screwing|drive|driving|fasten|fastening|tighten|bolt|torque|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|螺丝|拧|拧螺丝|打螺丝|锁螺丝|锁付|紧固|拧紧|装配|组装|电子|家具|driver|screw driver|screwdriving|drive screws|bit|unscrew|螺钉|上螺丝|打螺钉|起子|电批|螺丝批|批头" href="/toolplace/screwdriver/">
               <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="A slim electric screwdriver. The mount is on top and the steel bit points down." class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/driver-points-day.webp" width="282" height="810" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">Screwdriver</h3><p>Turns a screw until it is tight.</p><p class="wc__nums"><span>0.41 kg</span><span>235 mm</span></p><div class="load" data-mass="0.41" hidden><i></i><span></span></div></div>
+              <div class="wc__text"><h3 class="t-h3">Screwdriver</h3><p>Turns a screw until it is tight.</p><p class="wc__nums"><span>0.41 kg</span><span>235 mm<i> below the mount</i></span></p><div class="load" data-mass="0.41" hidden><i></i><span></span></div><small class="asked" data-asked="screwdriver" hidden>In your request</small></div>
             </a>
-            <div class="nothing" data-none hidden>
-              <h3 class="t-h2" data-none-title></h3>
-              <p>Tell us what the tool should do and we reply within one working day.</p>
-              <p data-none-brief>One of the open briefs below is close to it.</p>
-              <a class="btn btn--ink" href="/toolplace/request/">Describe the job</a>
+            <div class="wf" data-for="iron" hidden>
+              <div class="wf__head"><h3 class="t-h3">What the robot reads</h3><p>Six lines stored in the tool, 342 of 512 bytes.</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>electric clothes iron</dd></div><div><dt>does</dt><dd>Flattens fabric with a heated flat plate.</dd></div><div><dt>use</dt><dd>Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt>avoid</dt><dd>Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div><div><dt>done</dt><dd>The fabric is flat and has no wrinkles.</dd></div><div><dt>fail</dt><dd>Heat goes off after 60 s: set heat to off, then set heat to on.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="clothes-iron"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=clothes-iron">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/clothes-iron/">Size, limits and files</a></div>
             </div>
+            <div class="wf" data-for="torch" hidden>
+              <div class="wf__head"><h3 class="t-h3">What the robot reads</h3><p>Six lines stored in the tool, 336 of 512 bytes.</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>work light</dd></div><div><dt>does</dt><dd>Lights the place it points at.</dd></div><div><dt>use</dt><dd>Point the lens at the place to light. Keep it 100 to 400 mm away. Set light to 80.</dd></div><div><dt>avoid</dt><dd>Do not point the lens at eyes or cameras. Do not cover the lens while the light is on.</dd></div><div><dt>done</dt><dd>The place is bright and its details can be seen.</dd></div><div><dt>fail</dt><dd>The light goes off after 300 s: set light to 0, wait 60 s, then set light again.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="work-light"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=work-light">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/work-light/">Size, limits and files</a></div>
+            </div>
+            <div class="wf" data-for="knife" hidden>
+              <div class="wf__head"><h3 class="t-h3">What the robot reads</h3><p>Six lines stored in the tool, 374 of 512 bytes.</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>electric carving knife</dd></div><div><dt>does</dt><dd>Cuts food with two serrated blades that slide back and forth.</dd></div><div><dt>use</dt><dd>Set speed to 60. Rest the blade on the food. Move down slowly and let the blades do the cutting.</dd></div><div><dt>avoid</dt><dd>Do not touch the blades. Do not cut bone, metal or frozen food. Do not press harder than 20 N.</dd></div><div><dt>done</dt><dd>The food is cut all the way through.</dd></div><div><dt>fail</dt><dd>The motor stops after 60 s: set speed to 0, then set speed again.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="carving-knife"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=carving-knife">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/carving-knife/">Size, limits and files</a></div>
+            </div>
+            <div class="wf" data-for="glue" hidden>
+              <div class="wf__head"><h3 class="t-h3">What the robot reads</h3><p>Six lines stored in the tool, 335 of 512 bytes.</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>hot glue gun</dd></div><div><dt>does</dt><dd>Melts a glue stick and lays a line of glue.</dd></div><div><dt>use</dt><dd>Set heat to on and wait until ready is yes. Hold the tip 2 mm above the surface. Set feed to 50 and move along the line.</dd></div><div><dt>avoid</dt><dd>Do not touch the tip. Do not leave feed on while the tip stands still.</dd></div><div><dt>done</dt><dd>The line of glue has no gaps.</dd></div><div><dt>fail</dt><dd>No glue comes out: set feed to 0 and wait until ready is yes.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="glue-gun"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=glue-gun">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/glue-gun/">Size, limits and files</a></div>
+            </div>
+            <div class="wf" data-for="driver" hidden>
+              <div class="wf__head"><h3 class="t-h3">What the robot reads</h3><p>Six lines stored in the tool, 385 of 512 bytes.</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>electric screwdriver</dd></div><div><dt>does</dt><dd>Turns a screw with a bit until the screw is tight.</dd></div><div><dt>use</dt><dd>Put the bit in the screw head. Set turn to 100. Follow the screw down until its head is flat with the surface.</dd></div><div><dt>avoid</dt><dd>Do not start turning before the bit is in the screw head. Do not press harder than 30 N.</dd></div><div><dt>done</dt><dd>The screw head is flat with the surface.</dd></div><div><dt>fail</dt><dd>The bit slips out of the head: set turn to 0, lift, and put the bit in again.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="screwdriver"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=screwdriver">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/screwdriver/">Size, limits and files</a></div>
+            </div>
+          </div>
+          <div class="nothing" data-none hidden>
+            <h3 class="t-h2" data-none-title></h3>
+            <ul class="nothing__briefs" data-none-briefs><li data-brief="gripper" hidden><img src="/images/toolplace/mini-gripper-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/toolplace/briefs/#gripper">Gripper</a></h4><p>Closes on a small part and holds it.</p></div><div class="actions"><span class="ask" data-ask="gripper"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=gripper">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/publish/?brief=gripper">Design this tool</a></div></li><li data-brief="suction" hidden><img src="/images/toolplace/mini-suction-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/toolplace/briefs/#suction-cup">Suction cup</a></h4><p>Lifts parts that are flat and smooth.</p></div><div class="actions"><span class="ask" data-ask="suction-cup"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=suction-cup">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/publish/?brief=suction-cup">Design this tool</a></div></li><li data-brief="soldering" hidden><img src="/images/toolplace/mini-soldering-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/toolplace/briefs/#soldering-iron">Soldering iron</a></h4><p>Heats one solder joint at a time on a circuit board.</p></div><div class="actions"><span class="ask" data-ask="soldering-iron"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=soldering-iron">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/publish/?brief=soldering-iron">Design this tool</a></div></li><li data-brief="pipette" hidden><img src="/images/toolplace/mini-pipette-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/toolplace/briefs/#pipette">Pipette</a></h4><p>Takes in a small volume of liquid and releases it.</p></div><div class="actions"><span class="ask" data-ask="pipette"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=pipette">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/publish/?brief=pipette">Design this tool</a></div></li><li data-brief="turner" hidden><img src="/images/toolplace/mini-turner-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/toolplace/briefs/#kitchen-turner">Kitchen turner</a></h4><p>Slides under food in a pan and turns it over.</p></div><div class="actions"><span class="ask" data-ask="kitchen-turner"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=kitchen-turner">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/publish/?brief=kitchen-turner">Design this tool</a></div></li><li data-brief="brush" hidden><img src="/images/toolplace/mini-brush-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/toolplace/briefs/#brush">Brush</a></h4><p>Sweeps crumbs, dust or chips off a surface.</p></div><div class="actions"><span class="ask" data-ask="brush"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=brush">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="/toolplace/publish/?brief=brush">Design this tool</a></div></li></ul>
+            <div class="nothing__ask" data-none-ask><p>Tell us what the arm should do. We reply within one working day.</p><a class="btn btn--ink" href="/toolplace/request/#job">Describe the job</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="makers" aria-labelledby="makers-title">
+        <div class="wrap makers">
+          <div class="makers__text">
+            <h2 id="makers-title" class="t-h2">From makers</h2>
+            <p class="makers__lead">No maker's design is listed yet. Yours can be the first.</p>
+            <p>ToolPlace takes 0% commission and has no listing fee. You keep all rights to your design, and you need no account.</p>
+            <p>Xilume earns from the base on the arm and the module in each tool. That is why listing a design costs the maker nothing.</p>
+            <a class="line-link" href="/toolplace/policy/">ToolPlace rules</a>
+          </div>
+          <div class="yours">
+            <div class="yours__board" aria-hidden="true"><div><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span></div><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="" loading="lazy" decoding="async"><i></i></div>
+            <div class="yours__text"><h3>Your tool</h3><p>Drop an STL file and see it on the arm before you decide.</p><a class="btn btn--ink" href="/toolplace/publish/">Publish a design</a></div>
           </div>
         </div>
       </section>
@@ -156,17 +235,18 @@
       <section class="band" id="briefs" aria-labelledby="briefs-title">
         <div class="wrap">
           <div class="headrow">
-            <div class="band__head"><h2 id="briefs-title" class="t-h2">Open briefs</h2><p>Tools that arms need next. Design one, or tell us you need it.</p></div>
+            <div class="band__head"><h2 id="briefs-title" class="t-h2">Open briefs</h2><p>Six tools that robot arms need next. None is built yet, so each design is open.</p></div>
             <a class="line-link" href="/toolplace/briefs/">All briefs</a>
           </div>
           <div class="rail">
-            <a class="rb" data-words="gripper|grip|grab|grasp|pick|pick up|picking|hold|small|part|parts|place|clamp|fold|夹爪|夹|夹取|抓|抓取|抓取零件|拿|拾取|搬运|零件|小零件|分拣" href="/toolplace/briefs/#gripper"><span class="rb__art" style="--side:60"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"></span><b>Gripper</b><span>Closes on a small part and holds it.</span></a>
-            <a class="rb" data-words="suction|suction cup|vacuum|lift|lifting|pick|pick up|parts|part|flat|smooth|glass|sheet|box|boxes|carton|吸盘|吸|吸取|吸起|真空|搬运|抓取零件|拾取|玻璃|板材|纸箱|零件|分拣" href="/toolplace/briefs/#suction-cup"><span class="rb__art" style="--side:52"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"></span><b>Suction cup</b><span>Lifts parts that are flat and smooth.</span></a>
-            <a class="rb" data-words="soldering|soldering iron|solder|joint|circuit|circuit board|board|pcb|electronics|weld|heat|电烙铁|烙铁|焊|焊接|焊锡|焊接电路板|焊点|电路板|电子|加热" href="/toolplace/briefs/#soldering-iron"><span class="rb__art" style="--side:40"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"></span><b>Soldering iron</b><span>Heats one solder joint at a time on a circuit board.</span></a>
-            <a class="rb" data-words="pipette|liquid|move liquid|sample|samples|lab|laboratory|dose|dosing|biology|chemistry|volume|移液器|移液|移液枪|液体|取样|样品|实验室|实验|化学|生物|定量" href="/toolplace/briefs/#pipette"><span class="rb__art" style="--side:40"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"></span><b>Pipette</b><span>Takes in a small volume of liquid and releases it.</span></a>
-            <a class="rb" data-words="turner|kitchen turner|spatula|cook|cooking|flip|turn over|pan|kitchen|food|egg|pancake|fry|锅铲|铲|翻面|翻炒|炒菜|做菜|烹饪|锅|厨房|食物|煎蛋" href="/toolplace/briefs/#kitchen-turner"><span class="rb__art" style="--side:56"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"></span><b>Kitchen turner</b><span>Slides under food in a pan and turns it over.</span></a>
-            <a class="rb" data-words="brush|sweep|sweeping|clean|cleaning|dust|crumbs|chips|surface|table|wipe|paint|刷子|刷|扫|清扫|清洁|打扫|灰尘|碎屑|台面|桌面|擦" href="/toolplace/briefs/#brush"><span class="rb__art" style="--side:50"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"></span><b>Brush</b><span>Sweeps crumbs, dust or chips off a surface.</span></a>
+            <a class="rb" data-tool="suction" data-words="suction|suction cup|vacuum|lift|lifting|pick|pick up|parts|part|flat|smooth|glass|sheet|box|boxes|carton|吸盘|吸|吸取|吸起|真空|搬运|抓取零件|拾取|玻璃|板材|纸箱|零件|分拣|vacuum gripper|suction gripper|sucker|palletizing|palletising|pallet|真空吸盘|吸附|码垛|拆垛|搬箱" style="--side:52;--len:112" href="/toolplace/briefs/#suction-cup"><span class="rb__art"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"></span><b>Suction cup</b><span>Lifts parts that are flat and smooth.</span></a>
+            <a class="rb" data-tool="gripper" data-words="gripper|grip|grab|grasp|pick|pick up|picking|hold|small|part|parts|place|clamp|fold|夹爪|夹|夹取|抓|抓取|抓取零件|拿|拾取|搬运|零件|小零件|分拣|grippers|jaw|jaws|finger|fingers|two finger|pick and place|handling|machine tending|tending|夹持|夹具|抓手|手爪|机械手|电爪|气爪|取放|上下料|二指" style="--side:60;--len:150" href="/toolplace/briefs/#gripper"><span class="rb__art"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"></span><b>Gripper</b><span>Closes on a small part and holds it.</span></a>
+            <a class="rb" data-tool="brush" data-words="brush|sweep|sweeping|clean|cleaning|dust|crumbs|chips|surface|table|wipe|paint|刷子|刷|扫|清扫|清洁|打扫|灰尘|碎屑|台面|桌面|擦|broom|scrub|dusting|painting|刷漆|涂刷|除尘|清理|扫地" style="--side:50;--len:168" href="/toolplace/briefs/#brush"><span class="rb__art"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"></span><b>Brush</b><span>Sweeps crumbs, dust or chips off a surface.</span></a>
+            <a class="rb" data-tool="soldering" data-words="soldering|soldering iron|solder|joint|circuit|circuit board|board|pcb|electronics|weld|heat|电烙铁|烙铁|焊|焊接|焊锡|焊接电路板|焊点|电路板|电子|加热|solder iron|soldering station|tin|烙铁头|锡|焊锡丝|电子焊接" style="--side:40;--len:194" href="/toolplace/briefs/#soldering-iron"><span class="rb__art"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"></span><b>Soldering iron</b><span>Heats one solder joint at a time on a circuit board.</span></a>
+            <a class="rb" data-tool="pipette" data-words="pipette|liquid|move liquid|sample|samples|lab|laboratory|dose|dosing|biology|chemistry|volume|移液器|移液|移液枪|液体|取样|样品|实验室|实验|化学|生物|定量|pipetting|pipettor|liquid handling|aspirate|reagent|试剂|加样|分液|吸液|液体处理" style="--side:40;--len:234" href="/toolplace/briefs/#pipette"><span class="rb__art"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"></span><b>Pipette</b><span>Takes in a small volume of liquid and releases it.</span></a>
+            <a class="rb" data-tool="turner" data-words="turner|kitchen turner|spatula|cook|cooking|flip|turn over|pan|kitchen|food|egg|pancake|fry|锅铲|铲|翻面|翻炒|炒菜|做菜|烹饪|锅|厨房|食物|煎蛋|flipper|wok|stir|stir fry|炒|翻|煎|铲子|炒锅" style="--side:56;--len:306" href="/toolplace/briefs/#kitchen-turner"><span class="rb__art"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"></span><b>Kitchen turner</b><span>Slides under food in a pan and turns it over.</span></a>
           </div>
+          <p class="rail__note">Line drawings at one scale, 70% of the scale of the tools above.</p>
         </div>
       </section>
     </div>
@@ -176,8 +256,8 @@
         <h2 id="path-title" class="t-h2">From a design to a working tool</h2>
         <ol class="path">
           <li><div class="path__art"><img src="/images/toolplace/driver-line-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>Design</h3><p>A maker shares the files and picks a licence.</p></li>
-          <li><div class="path__art"><img src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>Description</h3><p>Xilume writes the ToolIF description: shape, limits and controls.</p></li>
-          <li><div class="path__art"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>Build</h3><p>The maker, a workshop or your own team builds it.</p></li>
+          <li><div class="path__art"><img src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>Description</h3><p>Xilume writes the ToolIF description with the maker: shape, limits and controls.</p></li>
+          <li><div class="path__art"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>Build</h3><p>The maker, a workshop or the buyer's own team builds it.</p></li>
           <li><div class="path__art"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="path__base" loading="lazy" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="path__wrist" loading="lazy" decoding="async"></div><h3>Mount</h3><p>Press, twist 40° and lift. The robot reads the description and uses the tool.</p></li>
         </ol>
       </div>
@@ -187,27 +267,29 @@
       <div class="wrap">
         <h2 id="sides-title" class="visually-hidden">Who it is for</h2>
         <div class="sides">
-          <div class="side side--robot">
-            <h3>You build robot arms</h3>
-            <ul><li>Fit Basalt to the flange once.</li><li>After that, any tool here mounts the same way.</li></ul>
-            <a class="btn btn--light" href="/toolplace/request/">Request tools</a>
+          <div class="side">
+            <div><h3>You have a robot arm</h3>
+            <p>Fit Basalt to the flange once. After that, every tool on ToolPlace goes on with the same twist.</p>
+            <a class="btn btn--light" href="/toolplace/arms/">Check your arm</a></div>
             <img src="/images/toolplace/arm-cobot-night.webp" width="540" height="1065" alt="" loading="lazy" decoding="async">
           </div>
-          <div class="side side--maker">
-            <h3>You design tools</h3>
-            <ul><li>Paste a link, pick a licence, leave your email.</li><li>Your name stays on the page.</li></ul>
-            <a class="btn btn--light" href="/toolplace/publish/">Publish a design</a>
+          <div class="side">
+            <div><h3>You design tools</h3>
+            <p>Keep your files where they are. ToolPlace adds a page, a description that robots can read, and requests from people with arms.</p>
+            <a class="btn btn--light" href="/toolplace/publish/">Publish a design</a></div>
             <img src="/images/toolplace/gripper-night.webp" width="384" height="538" alt="" loading="lazy" decoding="async">
           </div>
         </div>
-        <ul class="terms"><li><b>0%</b><span>Commission on sales</span></li><li><b>$0</b><span>Listing fee</span></li><li><b>Yours</b><span>All rights to your design stay with you</span></li><li><b>No account</b><span>A link, a licence and an email are enough</span></li></ul>
-        <p class="terms__more"><a class="line-link" href="/toolplace/policy/">ToolPlace rules</a></p>
+        <a class="rowlink" href="/products/"><img src="/images/tiles/octant.webp" width="900" height="563" alt="" loading="lazy" decoding="async"><b>Debug tools</b><span>CAN FD and serial adapters for robot development.</span></a>
       </div>
     </section>
 
-    <aside class="band band--join" aria-label="Debug tools">
-      <div class="wrap"><a class="corner" href="/shop/"><img src="/images/tiles/octant.webp" width="900" height="563" alt="" loading="lazy" decoding="async"><span><b>Debug tools</b><span>CAN FD and serial adapters for robot development</span></span></a></div>
-    </aside>
+    <section class="band closing" aria-labelledby="close-title">
+      <div class="wrap">
+        <h2 id="close-title" class="t-h2">Need a tool that is not here?</h2>
+        <div class="actions"><a class="btn btn--light" href="/toolplace/request/#job">Describe the job</a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">

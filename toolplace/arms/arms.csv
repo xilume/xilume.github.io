@@ -1,0 +1,37 @@
+﻿id,maker,model,payload_kg,payload_note,reach_mm,flange,flange_key,supply,supply_a,supply_key,bus,bus_key,document,source,checked
+abb-gofa-crb-15000-5-0-95,ABB,GoFa CRB 15000-5/0.95,5,,950,"ISO 9409-1-50, 7 × M6",other,24 V,3,24,Two free signal pairs,,,https://search.abb.com/library/Download.aspx?DocumentID=3HAC077390-001&LanguageCode=en&DocumentPartId=&Action=Launch,2026-12
+agilex-robotics-piper,AgileX Robotics,PiPER,1.5,,626.75,6 × M3 on a 50 mm circle,other,24 V,2,24,"CAN, for the maker’s own devices only",,,https://agilexsupport.yuque.com/staff-hso6mo/alxgtf/vtzuqgp35ay6lfx7,2026-12
+aubo-i5,AUBO,i5,5,,886.5,4 × M6 on a 50 mm circle,50,12 / 24 V,,24,"RS-485, optional connector",,,https://developer.aubo-robotics.cn/en/hardware/user_manual/robot_arm_i_user_manual.html,2026-12
+dobot-magician-e6,Dobot,Magician E6,0.75,,450,4 × M6 on a 50 mm circle,50,24 V,,24,None,none,Flange: user guide V1.3,https://www.dobot-robots.com/products/education/magician-e6.html,2026-12
+dobot-cr5,Dobot,CR5,5,,900,"ISO 9409-1, 4 × M6 on a 50 mm circle",50,24 V,1,24,RS-485,rs485,,https://download.dobot.cc/DobotStudio-pro/20231227/Dobot%20CR%20Series%20User%20Guide%20V1.5_20231227_en.pdf,2026-12
+dobot-cr5a,Dobot,CR5A,5,,900,"ISO 9409-1, 4 × M6 on a 50 mm circle",50,24 V,1,24,RS-485,rs485,,https://a.storyblok.com/f/298593/d0fd76b6a5/dobot_cr_a_series_user_guide_v1-8_20240511_en.pdf,2026-12
+dobot-nova-5,Dobot,Nova 5,5,,850,"ISO 9409-1, 4 × M6 on a 50 mm circle",50,24 V,,24,RS-485,rs485,,https://a.storyblok.com/f/298593/x/ac6b5abd4c/dobot-nova-series-user-guide_v1-9_20241231_en.pdf,2026-12
+doosan-robotics-a0509,Doosan Robotics,A0509,5,,900,ISO 9409-1-50-4-M6,50,12 / 24 V,1.5,24,RS-485,rs485,,https://manual.doosanrobotics.com/en/user-manual/3.8.0/2-a-series/a-series,2026-12
+doosan-robotics-m0609,Doosan Robotics,M0609,6,,900,ISO 9409-1-50-4-M6,50,12 / 24 V,3,24,RS-485,rs485,,https://manual.doosanrobotics.com/en/user-manual/3.8.0/1-m-h-series/m-h-series,2026-12
+elite-robots-cs66,Elite Robots,CS66,6,,914,4 × M6 on a 50 mm circle,50,12 / 24 V,1,24,RS-485,rs485,,https://www.eliterobots.com/cobots/cs66,2026-12
+elite-robots-ec66,Elite Robots,EC66,6,,914,4 × M6 on a 50 mm circle,50,24 V,1,24,RS-485,rs485,"Flange: drawing EC63, EC64, EC66, EC68 V1.2",https://www.eliterobots.com/cobots/ec66,2026-12
+fanuc-crx-5ia,FANUC,CRX-5iA,5,,994,7 × M6 on a 50 mm circle,other,"12 / 24 V, optional connector",,,"RS-485, optional connector",,Flange and connector: manual B-84194EN/04,https://www.fanuc.eu/eu-en/product/robot/crx-5ia,2026-12
+fanuc-crx-10ia,FANUC,CRX-10iA,10,,1249,7 × M6 on a 50 mm circle,other,"12 / 24 V, optional connector",,,"RS-485, optional connector",,Flange and connector: manual B-84194EN/04,https://www.fanuc.eu/eu-en/product/robot/crx-10ia,2026-12
+flexiv-rizon-4,Flexiv,Rizon 4,4,,876,ISO 9409-1-50-4-M6,50,24 V,1,24,RS-485,rs485,Bus: user manual V1.2,https://www.flexiv.com/uploaded/en/resource/file/2026/08/11/ysvil0ypl.pdf,2026-12
+franka-robotics-franka-research-3,Franka Robotics,Franka Research 3,3,,855,ISO 9409-1-A50,50,48 V,0.5,other,"CAN, set up for the maker’s own hand",,,https://franka.de/hubfs/Datasheet%20Franka%20Research%203_R02212_2.6_EN_July%202026.pdf,2026-12
+jaka-minicobo,JAKA,MiniCobo,1,,580,"ISO 9409-1, 4 × M6 on a 50 mm circle",50,12 / 24 V,1,24,RS-485,rs485,,https://www.jaka.com/profile/upload/2025/11/25/20251125172804A005.pdf,2026-12
+jaka-zu-5,JAKA,Zu 5,5,,954,"ISO 9409-1, 4 × M6 on a 50 mm circle",50,12 / 24 V,1,24,RS-485,rs485,,https://www.jaka.com/profile/upload/2025/12/19/20251219110019A017.pdf,2026-12
+jaka-zu-7,JAKA,Zu 7,7,,819,"ISO 9409-1, 4 × M6 on a 50 mm circle",50,12 / 24 V,1,24,RS-485,rs485,,https://www.jaka.com/profile/upload/2025/12/19/20251219110019A017.pdf,2026-12
+kinova-gen3-7-axes,Kinova,"Gen3, 7 axes",2,4 kg at mid range,902,"Maker’s own pattern, 4 × M5",other,24 V,1,24,"RS-485, for certain grippers only",,,https://artifactory.kinovaapps.com/artifactory/generic-documentation-public/Documentation/Gen3/Technical%20documentation/User%20Guide/EN-UG-014-Gen3-user-guide-r12.0.pdf,2026-12
+kuka-lbr-iisy-3-r760,KUKA,LBR iisy 3 R760,3,,760,ISO 9409-1-50-7-M6,other,"24 V, optional connector",,,"Ethernet cable, optional connector",,Flange and supply: assembly instructions MA LBR iisy 3 R760 V5,https://www.kuka.com/lbr-iisy,2026-12
+kuka-lbr-iisy-6-r1300,KUKA,LBR iisy 6 R1300,6,,1300,7 × M6 on a 50 mm circle,other,,,,Ethernet cable,,Flange: data sheet 0000-410-202,https://www.kuka.com/lbr-iisy,2026-12
+realman-rm65-b,RealMan,RM65-B,5,,610,6 × M4 on a 49 mm circle,other,12 / 24 V,1,24,RS-485,rs485,,https://develop.realman-robotics.com/en/robot4th/robotParameter/RM65OntologyParameters/,2026-12
+rokae-xmate-er3,ROKAE,xMate ER3,3,,1010,6 × M6 on a 50 mm circle,other,24 V,1,24,RS-485,rs485,,https://static.rokae.com/Downloads/Manual/xMate%20ER3%20Hardware%20Installation%20Manual.pdf,2026-12
+rokae-xmate-cr7,ROKAE,xMate CR7,7,,988,4 × M6 on a 50 mm circle,50,12 / 24 V,1,24,RS-485,rs485,,https://static.rokae.com/Downloads/Manual/CR7-7%200.98C%20Hardware%20Installation%20Manual.pdf,2026-12
+techman-robot-tm5-900,Techman Robot,TM5-900,4,,946,ISO 9409-1-50-4-M6,50,24 V,1.5,24,,,Flange and supply: hardware manual I623,https://www.tm-robot.com/en/product/tm-ai-cobot-series/tm5-900,2026-12
+techman-robot-tm5s,Techman Robot,TM5S,5,,946,ISO 9409-1-50-4-M6,50,24 V,1.5,24,RS-485,rs485,"Flange, supply and bus: hardware manual I686",https://www.tm-robot.com/en/product/tm-ai-cobot-s-series/tm5s,2026-12
+ufactory-lite-6,UFACTORY,Lite 6,0.6,,440,ISO 9409-1-50-4-M6,50,24 V,1,24,RS-485,rs485,,https://docs.lite6.ufactory.cc/9.technical_specifications.html,2026-12
+ufactory-xarm-5,UFACTORY,xArm 5,3,,700,ISO 9409-1-50-4-M6,50,24 V,1.8,24,RS-485,rs485,,https://docs.xarm.ufactory.cc/8.technical_specifications.html,2026-12
+ufactory-xarm-7,UFACTORY,xArm 7,3.5,,700,ISO 9409-1-50-4-M6,50,24 V,1.8,24,RS-485,rs485,,https://docs.xarm.ufactory.cc/8.technical_specifications.html,2026-12
+ufactory-850,UFACTORY,850,5,,850,ISO 9409-1-50-4-M6,50,24 V,1.8,24,RS-485,rs485,,https://docs.850.ufactory.cc/8.technical_specifications.html,2026-12
+ufactory-xarm-6,UFACTORY,xArm 6,5,,700,ISO 9409-1-50-4-M6,50,24 V,1.8,24,RS-485,rs485,,https://docs.xarm.ufactory.cc/8.technical_specifications.html,2026-12
+universal-robots-ur3e,Universal Robots,UR3e,3,,540,ISO 9409-1-50-4-M6,50,12 / 24 V,0.6,24,RS-485,rs485,,https://www.universal-robots.com/manuals/EN/DataSheets/UR3e_techsheet_pdf_online/UR3e_techsheet_en.pdf,2026-12
+universal-robots-ur5e,Universal Robots,UR5e,5,,850,ISO 9409-1-50-4-M6,50,12 / 24 V,1.5,24,RS-485,rs485,,https://www.universal-robots.com/manuals/EN/DataSheets/UR5e_techsheet_pdf_online/UR5e_techsheet_en.pdf,2026-12
+universal-robots-ur10e,Universal Robots,UR10e,12.5,,1300,ISO 9409-1-50-4-M6,50,12 / 24 V,2,24,RS-485,rs485,,https://www.universal-robots.com/manuals/EN/DataSheets/UR10e_techsheet_pdf_online/UR10e_techsheet_en.pdf,2026-12
+universal-robots-ur15,Universal Robots,UR15,15,,1300,ISO 9409-1-50-4-M6,50,12 / 24 V,2,24,RS-485,rs485,,https://www.universal-robots.com/manuals/EN/DataSheets/UR15_techsheet_pdf_online/UR15_techsheet_en.pdf,2026-12
+universal-robots-ur20,Universal Robots,UR20,20,,1750,ISO 9409-1-80-6-M8,80,12 / 24 V,2,24,RS-485,rs485,,https://www.universal-robots.com/manuals/EN/DataSheets/UR20_techsheet_pdf_online/UR20_techsheet_en.pdf,2026-12

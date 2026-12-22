@@ -1,6 +1,6 @@
 # Xilume website
 
-Official website for **Xilume / 熙联迈**, an independent hardware brand.
+Official website for **Xilume / 熙联迈**, maker of the standard tool interface for robot arms.
 
 Live site: [xilume.co](https://xilume.co/)
 
@@ -8,8 +8,12 @@ This is a plain HTML, CSS, and JavaScript site, with no application build step. 
 
 ## Pages
 
-- `/` — brand and catalog overview
-- `/products/` — product catalog
+- `/` — what Xilume makes and the two ways to start: find a tool, publish a design
+- `/toolplace/` — ToolPlace, open tool designs for robot arms; `/toolplace/<tool>/` one page per tool with `tool.json` and `shape.ply`
+- `/toolplace/briefs/`, `/toolplace/arms/`, `/toolplace/manual/`, `/toolplace/policy/` — open briefs, arm check with published arm data, manual, rules
+- `/toolplace/publish/` and `/toolplace/request/` — the two forms, each with a `sent/` page that stays out of search
+- `/products/basalt/`, `/toolif/`, `/integration/` — the base on the arm, the open protocol, integration work
+- `/products/` — debug tools (CAN FD and serial hardware)
 - `/shop/` — priced hardware and purchase options (prepared; see `docs/WEBSITE_SHOP.md` before activation)
 - `/shop/checkout/` — per-product review and hosted-payment handoff; no payment links active
 - `/solutions/` and `/applications/` — integration choices and actual installation examples
@@ -28,7 +32,7 @@ This is a plain HTML, CSS, and JavaScript site, with no application build step. 
 - `/products/mini-pcie-dual-can-fd/` — Dual Mini PCIe CAN FD interface
 - `/products/mini-pcie-canfd-rs485/` — Mini PCIe expansion card with 2 CAN FD and 6 RS-485 channels, US$99 including two DB9 breakout cables
 - `/contact/` — direct pricing, product selection and support inquiries, plus email and phone contact options
-- `/about/` — company and development direction
+- `/about/` — what the company makes, how it earns, the market, where things stand
 
 ## Local preview
 
@@ -36,6 +40,8 @@ Use Python 3.12+ and Node.js 24. From the repository root, run:
 
 ```sh
 python scripts/test-site-tools.py
+python scripts/test-toolplace.py
+node scripts/test-mesh.mjs
 node scripts/test-language-navigation.cjs
 node scripts/test-contact-form.cjs
 node scripts/test-shop.cjs
@@ -52,6 +58,26 @@ Open `http://127.0.0.1:8000/`. On systems where Python is named `python3`, subst
 Read `AGENTS.md`, `docs/WEBSITE_CONTEXT.md` and `docs/WEBSITE_STATUS.md` before maintenance. Use a task branch and preserve existing work. Run `python scripts/sync-site-chrome.py` after adding or updating a normal site page. The script explicitly reads and writes UTF-8, and synchronizes the header, official symbol, footer, skip link, favicon, and shared CSS/JavaScript versions across both languages. It processes pages containing a `site-header`; redirect pages and standalone reports are left alone. Build output and original handoff materials are skipped. Edit the script when changing shared navigation or footer content, then rerun it and review the diff. Bump its `VERSION` when shared cached resources change.
 
 On 2026-09-08, the owner explicitly authorized publishing this and future routine maintenance fixes to `xilume.co` after testing and review. Follow task branch → tests and review → merge → production deployment → live verification → status update, without requesting publication permission again for each routine fix. This does not authorize changes to the Logo, model specifications, prices, domain, large-scale page deletion, or unrelated configuration.
+
+## ToolPlace
+
+Every page under `/toolplace/` and `/zh-cn/toolplace/` is written by a script and committed like any other page. Never edit those HTML files by hand.
+
+```sh
+python scripts/build-toolplace.py               # every page, or: build-toolplace.py manual arms
+python scripts/sync-site-chrome.py              # header, footer, asset versions
+python scripts/build-sitemap.py 2026-12-22 /toolplace/   # date and the changed prefixes
+python scripts/test-toolplace.py
+```
+
+- One module per page in `scripts/toolplace/`; words used in more than one place are in `WORDS` in `core.py`.
+- Tools and briefs are listed in `scripts/toolplace/catalog.json`. Mass, size, limits, controls and card text come from `toolif/tools.js`, points from `toolif/shapes.js`; nothing is typed twice. Each tool has a fingerprint: when its data changes, raise `revision`, set `changed` and copy the new fingerprint the generator prints.
+- Robot arms are in `scripts/toolplace/arms.json`. A value is copied from the maker's own document, with the address of that document; what the maker does not state stays `null`. The test refuses an arm without a source.
+- Status words are fixed. A tool that has not run on an arm is never said to fit or to work with one; the pages show numbers instead.
+- The Publish page reads STL, OBJ and 3MF files in the browser (`toolplace/mesh.mjs`, `toolplace/mesh-worker.mjs`, `toolplace/drop.mjs`). Nothing is uploaded. `scripts/test-mesh.mjs` checks the engine.
+- Pictures of tools, briefs, arms and the manual are drawn by `scripts/render/render.cjs` from the same shapes as the stage; share pictures by `scripts/render/share.cjs`. Both need Chrome, `playwright-core` and `sharp` in `NODE_PATH`; the site itself needs neither.
+
+## Two layers of pages
 
 Since 2026-12 the site has two layers. Pages rebuilt for the tool base (home, `products/basalt/`, `toolif/`, `toolif/describe/`, `integration/`, `products/` hub, `about/`, `contact/`, `404.html`) carry `<body class="xl">` and load `xl.css` (design system, header, footer) plus `xl-pages.css` (page layouts). Older debug-tool pages (CAN FD and serial hardware) keep their own stylesheets; the sync script appends `xl.css` and `xl-legacy.css` so they share the same header, footer, type and buttons. Fonts are self-hosted in `fonts/`.
 

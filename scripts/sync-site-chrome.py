@@ -58,15 +58,16 @@ def links(zh, path, prefix, small=False):
     return ''.join(items)
 
 
-def other_language(zh, path):
+def other_language(zh, path, name=''):
     """Static link to the same page in the other language; site.js refines it with query and anchor."""
+    name = f'class="{name}" ' if name else ''
     target = path[len('/zh-cn'):] or '/' if zh else '/zh-cn' + path
     file = ROOT / target.strip('/') / 'index.html'
     if not file.is_file():
         target = '/' if zh else '/zh-cn/'
     if zh:
-        return f'<a data-language-link lang="en" hreflang="en" href="{target}">English</a>'
-    return f'<a data-language-link lang="zh-CN" hreflang="zh-CN" href="{target}">简体中文</a>'
+        return f'<a {name}data-language-link lang="en" hreflang="en" href="{target}">English</a>'
+    return f'<a {name}data-language-link lang="zh-CN" hreflang="zh-CN" href="{target}">简体中文</a>'
 
 
 def header(zh, path):
@@ -77,6 +78,7 @@ def header(zh, path):
     <div class="header-inner">
       <a class="site-brand" href="{p}/" aria-label="{'熙联迈首页' if zh else 'Xilume home'}"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="{name}" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="{'主导航' if zh else 'Primary navigation'}">{nav}</nav>
+      {other_language(zh, path, 'site-lang')}
       <a class="site-cta btn btn--line" href="{p}/contact/">{'联系' if zh else 'Contact'}</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">{'菜单' if zh else 'Menu'}</a>
     </div>
@@ -134,6 +136,9 @@ def footer(zh, path):
 
 
 FONT_PRELOAD = '<link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>'
+# Chrome loads a page ahead when the pointer rests on its link. A page loaded ahead already runs its scripts, so the two forms
+# that remember what a visitor picked are left out, and so is every link with a question mark.
+AHEAD = r'''<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>'''
 # Every stylesheet and script of this site; an address with a colon belongs to another site.
 VERSIONED = r'(?!/vendor/)[^"?:]*\.(?:css|m?js)'
 
@@ -165,6 +170,7 @@ for file in ROOT.rglob('*.html'):
     text = re.sub(rf'(<(?:script|link)\b[^>]*(?:src|href)="{VERSIONED})(?:\?[^" ]*)?("[^>]*>)', rf'\g<1>?v={VERSION}\g<2>', text)
     text = re.sub(r'<link rel="icon"[^>]*>', f'<link rel="icon" href="/favicon.svg?v={VERSION}" type="image/svg+xml">', text)
     text = re.sub(r'(href="/(?:xilume-icon|brand-mark)-180\.png)(?:\?[^" ]*)?(" sizes="180x180")', rf'\g<1>?v={VERSION}\g<2>', text)
+    text = re.sub(r'<script type="speculationrules">.*?</script>', lambda _: AHEAD, text, flags=re.S)
     text = re.sub(r'<meta name="theme-color" content="[^"]*">', '<meta name="theme-color" content="#010611">', text)
     if '<main' in text and 'class="skip-link"' not in text:
         main = re.search(r'<main\b[^>]*>', text)

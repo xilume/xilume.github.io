@@ -1,4 +1,4 @@
-/* Shared behaviour for every page: the language switch, the small-screen menu, what the visitor picked, and copy buttons.
+/* Shared behaviour for every page: the language links, the small-screen menu, what the visitor picked, and copy buttons.
    No library. The header markup comes from scripts/sync-site-chrome.py. */
 (() => {
   const headers = document.querySelectorAll(".site-header");
@@ -10,8 +10,9 @@
     const navigation = inner?.querySelector(":scope > nav");
     if (!inner || !navigation) return;
 
-    /* Language switch. Targets come from the page's hreflang links; pages without a Chinese
-       version fall back to the Chinese downloads overview or home, without query or anchor. */
+    /* The language links of header, menu and footer stand in the markup; here they take along the query and the
+       anchor. Targets come from the page's hreflang links; pages without a Chinese version fall back to the
+       Chinese downloads overview or home, without query or anchor. */
     const alternatePath = (language) => {
       const link = document.querySelector(`link[rel="alternate"][hreflang="${language}"]`);
       return link ? new URL(link.href, window.location.href).pathname : null;
@@ -23,23 +24,16 @@
       ? window.location.pathname
       : window.location.pathname.startsWith("/downloads/") ? "/zh-cn/downloads/" : "/zh-cn/");
     const hasChineseAlternate = !!document.querySelector('link[rel="alternate"][hreflang="zh-CN"]');
-    const languageSwitch = document.createElement("nav");
-    languageSwitch.className = "site-language-switch";
-    languageSwitch.setAttribute("aria-label", isSimplifiedChinese ? "语言选择" : "Language selector");
-    languageSwitch.innerHTML = `<a lang="zh-CN" hreflang="zh-CN" href="${chinesePath}"${isSimplifiedChinese ? ' aria-current="page"' : ""}>简体中文</a><span aria-hidden="true">/</span><a lang="en" hreflang="en" href="${englishPath}"${isSimplifiedChinese ? "" : ' aria-current="page"'}>English</a>`;
-    const otherLanguageLinks = document.querySelectorAll("[data-language-link]");
+    const languageLinks = document.querySelectorAll("[data-language-link]");
     const updateLanguageLinks = () => {
       const locationSuffix = hasChineseAlternate ? `${window.location.search}${window.location.hash}` : "";
-      languageSwitch.querySelector('[hreflang="zh-CN"]').setAttribute("href", `${chinesePath}${locationSuffix}`);
-      languageSwitch.querySelector('[hreflang="en"]').setAttribute("href", `${englishPath}${locationSuffix}`);
-      otherLanguageLinks.forEach((link) => {
+      languageLinks.forEach((link) => {
         link.setAttribute("href", `${isSimplifiedChinese ? englishPath : chinesePath}${locationSuffix}`);
       });
     };
     updateLanguageLinks();
     window.addEventListener("hashchange", updateLanguageLinks);
     window.addEventListener("popstate", updateLanguageLinks);
-    inner.appendChild(languageSwitch);
 
     /* Small-screen menu. The control is a link to the footer, so it still leads to every page
        when this script does not run. */
@@ -91,8 +85,9 @@
    A change fires "xl-request" or "xl-arm" on window. */
 (() => {
   const chinese = document.documentElement.lang.toLowerCase().startsWith("zh");
-  const read = (key) => { try { return window.localStorage.getItem(key); } catch { return null; } };
-  const write = (key, value) => { try { if (value) window.localStorage.setItem(key, value); else window.localStorage.removeItem(key); } catch { /* private mode */ } };
+  const held = {};          /* when the browser refuses storage, a pick holds until the page is left */
+  const read = (key) => { try { return window.localStorage.getItem(key) || held[key] || null; } catch { return held[key] || null; } };
+  const write = (key, value) => { held[key] = ""; try { if (value) window.localStorage.setItem(key, value); else window.localStorage.removeItem(key); } catch { held[key] = value; } };
   const tell = (name) => window.dispatchEvent(new CustomEvent(name));
 
   const list = () => (read("xl-request") || "").split(",").filter(Boolean);
@@ -133,20 +128,47 @@
   };
 })();
 
-/* <button class="copybtn" data-copy="text"> or data-copy-from="#id": copies the text and says so for two seconds */
+/* The browser fades from page to page (@view-transition in xl.css). When a visitor goes on before the fade has begun, it drops the
+   fade; that is no error, so nothing is written to the console. */
+["pageswap", "pagereveal"].forEach((name) => window.addEventListener(name, (event) => {
+  const change = event.viewTransition;
+  if (change) [change.ready, change.finished, change.updateCallbackDone].forEach((part) => part && part.catch(() => {}));
+}));
+
+/* <button class="copybtn" data-copy="text"> or data-copy-from="#id": copies the text and says so for two seconds.
+   data-copy-form on a button inside a form copies the answers as plain text, for a visitor whose network does not open the
+   verification page and who writes an email instead. Nothing is sent and nothing is kept. A hidden field takes part when it
+   carries data-say="its name". */
 (() => {
   const chinese = document.documentElement.lang.toLowerCase().startsWith("zh");
-  document.querySelectorAll("[data-copy], [data-copy-from]").forEach((button) => {
+  const words = (node, without) => { const copy = node.cloneNode(true); copy.querySelectorAll(without).forEach((part) => part.remove()); return copy.textContent.replace(/\s+/g, " ").trim(); };
+  const answers = (form) => {
+    const lines = new Map(), colon = chinese ? "：" : ": ", subject = form.elements._subject;
+    for (const field of form.elements) {
+      if (!field.name || field.name.startsWith("_") || field.closest("[hidden]") || (field.type === "hidden" && !field.dataset.say)) continue;
+      const choice = field.type === "radio" || field.type === "checkbox", label = field.labels && field.labels[0];
+      const said = choice ? (field.checked ? (label ? words(label, "small") : field.value) : "") : field.value.trim();
+      if (!said) continue;
+      const group = choice && field.closest("fieldset"), head = group ? group.querySelector("legend") : choice ? null : label;
+      const name = field.dataset.say || (head && (words(head, "small, span") || words(head, "small"))) || field.name;
+      lines.set(name, lines.has(name) ? lines.get(name) + (chinese ? "，" : ", ") + said : said);
+    }
+    return [subject ? subject.value : document.title, "", ...[...lines].map(([name, said]) => name.replace(/[?？:：]$/, "") + (said.includes("\n") ? colon.trim() + "\n" : colon) + said)].join("\n");
+  };
+  document.querySelectorAll("[data-copy], [data-copy-from], [data-copy-form]").forEach((button) => {
     const label = button.textContent;
     let timer = 0;
     button.setAttribute("aria-live", "polite");
     button.addEventListener("click", async () => {
       const source = button.dataset.copyFrom && document.querySelector(button.dataset.copyFrom);
-      const text = source ? source.innerText : button.dataset.copy;
+      const text = source ? source.innerText : button.form && "copyForm" in button.dataset ? answers(button.form) : button.dataset.copy;
       let done = true;
       try { await navigator.clipboard.writeText(text); } catch {
-        done = false;
-        if (source) getSelection().selectAllChildren(source);
+        const box = document.body.appendChild(Object.assign(document.createElement("textarea"), { value: text, style: "position:fixed;left:-9999px;top:0" }));
+        box.select();
+        done = document.execCommand("copy");
+        box.remove();
+        if (!done && source) getSelection().selectAllChildren(source);
       }
       button.textContent = done ? (chinese ? "已复制" : "Copied") : (chinese ? "按 Ctrl+C 复制" : "Press Ctrl+C");
       clearTimeout(timer);

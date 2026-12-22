@@ -8,9 +8,6 @@
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="preload" as="image" href="/images/8hub/8hub-hero-v4.png">
-  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/products/8hub-embedded/product.css?v=20261222-toolplace">
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/zh-cn/products/8hub-embedded/">
@@ -55,18 +52,17 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/zh-cn.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/products/product-refinement.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261222-toolplace">
+  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
 </head>
-<body class="x8-site-shell">
+<body class="xl x8-site-shell">
   <a class="skip-link" href="#top">跳到正文</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <a class="site-lang" data-language-link lang="en" hreflang="en" href="/products/8hub-embedded/">English</a>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
@@ -95,7 +91,6 @@
     <section class="x8-hero" aria-labelledby="x8-title">
       <div class="x8-wide x8-hero-inner">
         <div class="x8-hero-copy">
-          <p class="x8-eyebrow">八通道内置工业通信</p>
           <h1 id="x8-title">XE826<span>内置 CAN FD 与串口模块</span></h1>
           <p class="x8-hero-lead">通过一个内部 USB，为机器人或工控机集成 2 路 CAN FD、4 路 RS-485 和 2 路 RS-232，配套 Windows 与 Linux 驱动</p>
           <ul class="x8-hero-benefits" aria-label="XE826 亮点">
@@ -109,7 +104,7 @@
             <div class="product-commerce-copy"><strong>工程样品</strong><span>提供批量采购价格</span></div>
           </div>
           <div class="x8-hero-actions">
-            <a class="x8-button x8-button-primary" href="/zh-cn/contact/?product=xe826&amp;intent=quote">获取报价 <span aria-hidden="true">↗</span></a>
+            <a class="x8-button x8-button-primary" href="/zh-cn/contact/?product=xe826&amp;intent=quote">获取报价</a>
             <a class="x8-button x8-button-secondary" href="/zh-cn/contact/?product=xe826&amp;intent=integration">确认集成条件</a>
           </div>
           <div class="x8-hero-platforms" role="group" aria-label="支持的操作系统">
@@ -143,15 +138,14 @@
         <div><strong>Windows + Linux</strong><span>驱动与主机软件</span></div>
       </div>
     </section>
-
+<div class="sheet">
     <section class="x8-hardware" id="hardware">
       <div class="x8-wide x8-hardware-layout">
         <figure class="x8-board-view">
           <img src="/images/8hub/8hub-top-v3.png" width="1122" height="1402" loading="lazy" decoding="async" alt="XE826 嵌入式通信模块俯视图">
-          <figcaption><span>板卡视图</span><strong>标准接口配置</strong></figcaption>
+          <figcaption><strong>标准接口配置</strong></figcaption>
         </figure>
         <div class="x8-hardware-copy">
-          <p class="x8-eyebrow">接口架构</p>
           <h2>两路 CAN FD 与六路串行通道</h2>
           <p>一个内部 USB 接入八路接口，减少外置适配器</p>
           <dl class="x8-interface-list">
@@ -169,7 +163,6 @@
       <div class="x8-wide">
         <header class="x8-installation-heading">
           <div>
-            <p class="x8-eyebrow">安装示例</p>
             <h2 id="x8-installation-title">内部安装，接口引至设备面板</h2>
           </div>
           <div class="x8-installation-intro">
@@ -197,7 +190,7 @@
             <div class="x8-install-tag x8-install-tag-terminal"><span>串行 01–06</span><strong>4 × RS-485 + 2 × RS-232</strong></div>
           </div>
           <figcaption>
-            <div><span>01 / 安装结果</span><h3>内置模块，面板接口</h3></div>
+            <div><h3>内置模块，面板接口</h3></div>
             <p>板卡以四点固定；两条排线将 CAN 01 和 CAN 02 引至 DB9，18 位端子连接六路串行通道</p>
           </figcaption>
         </figure>
@@ -213,7 +206,7 @@
               <div class="x8-install-tag x8-detail-tag-host"><span>主机</span><strong>内部 USB</strong></div>
               <div class="x8-install-tag x8-detail-tag-can"><span>CAN 01–02</span><strong>两个专用排针接口</strong></div>
             </div>
-            <figcaption><span>02 / 安装细节</span><h3>固定与布线</h3><p>内部 USB、CAN 排线和固定孔位集中布置，便于安装与布线</p></figcaption>
+            <figcaption><h3>固定与布线</h3><p>内部 USB、CAN 排线和固定孔位集中布置，便于安装与布线</p></figcaption>
           </figure>
 
           <figure class="x8-installation-card">
@@ -226,7 +219,7 @@
               <div class="x8-install-tag x8-field-tag-can"><span>CAN FD</span><strong>已连接 2 × DB9</strong></div>
               <div class="x8-install-tag x8-field-tag-serial"><span>现场串行</span><strong>已连接六路通道</strong></div>
             </div>
-            <figcaption><span>03 / 系统联调</span><h3>CAN FD 与串行接线</h3><p>CAN FD 使用带锁紧 DB9，串行通道使用压接端头接入 18 位端子</p></figcaption>
+            <figcaption><h3>CAN FD 与串行接线</h3><p>CAN FD 使用带锁紧 DB9，串行通道使用压接端头接入 18 位端子</p></figcaption>
           </figure>
         </div>
       </div>
@@ -240,14 +233,13 @@
         </figure>
         <div class="x8-capabilities">
           <div>
-            <p class="x8-eyebrow">内置通信扩展</p>
             <h2 id="x8-isolation-title">内部 USB 连接，现场接口电气隔离</h2>
           </div>
           <div class="x8-capability-list">
-            <article><strong>01</strong><div><h3>电气隔离</h3><p>CAN 与串行信号路径采用电气隔离</p></div></article>
-            <article><strong>02</strong><div><h3>两路高速 CAN FD 通道</h3><p>CAN FD 数据相位最高 8 Mbit/s</p></div></article>
-            <article><strong>03</strong><div><h3>六路串行接口</h3><p>标准配置提供四路 RS-485 与两路 RS-232</p></div></article>
-            <article><strong>04</strong><div><h3>一个内部连接</h3><p>一个内部 USB 即可接入全部八路接口</p></div></article>
+            <article><div><h3>电气隔离</h3><p>CAN 与串行信号路径采用电气隔离</p></div></article>
+            <article><div><h3>两路高速 CAN FD 通道</h3><p>CAN FD 数据相位最高 8 Mbit/s</p></div></article>
+            <article><div><h3>六路串行接口</h3><p>标准配置提供四路 RS-485 与两路 RS-232</p></div></article>
+            <article><div><h3>一个内部连接</h3><p>一个内部 USB 即可接入全部八路接口</p></div></article>
           </div>
         </div>
       </div>
@@ -256,7 +248,6 @@
     <section class="x8-performance" id="performance">
       <div class="x8-wide x8-performance-layout">
         <div class="x8-performance-copy">
-          <p class="x8-eyebrow">CAN FD 性能</p>
           <h2>CAN FD 控制中心配置示例</h2>
           <p>熙联迈 CAN FD 控制中心显示：标称速率 500 kbit/s，数据速率 8 Mbit/s，错误计数为 0</p>
           <dl class="x8-speed-facts">
@@ -266,7 +257,6 @@
           </dl>
         </div>
         <figure class="x8-timing-window">
-          <div class="x8-window-label"><span>软件界面</span><strong>熙联迈 CAN FD 位时序</strong></div>
           <img src="/images/8hub/evidence/canfd-timing-8m-en-v3.png" width="1618" height="655" loading="lazy" decoding="async" alt="熙联迈 CAN FD 英文位时序界面，显示 500K 标称速率与 8M 数据速率">
         </figure>
       </div>
@@ -275,29 +265,27 @@
     <section class="x8-software" id="software">
       <div class="x8-wide">
         <header class="x8-section-heading">
-          <div><p class="x8-eyebrow">支持 Windows 与 Linux</p><h2>驱动与 CAN FD 软件</h2></div>
-          <p>熙联迈提供 Windows、Linux 驱动及 CAN FD 控制中心；Windows 中的 6 路串行端口可由标准串口软件使用，2 路 CAN FD 端口使用熙联迈 CAN FD 软件与协议 <a href="/zh-cn/downloads/#octant-xe826-driver">获取软件与驱动 →</a></p>
+          <div><h2>驱动与 CAN FD 软件</h2></div>
+          <p>熙联迈提供 Windows、Linux 驱动及 CAN FD 控制中心；Windows 中的 6 路串行端口可由标准串口软件使用，2 路 CAN FD 端口使用熙联迈 CAN FD 软件与协议 <a href="/zh-cn/downloads/#octant-xe826-driver">获取软件与驱动</a></p>
         </header>
 
         <div class="x8-software-proof">
           <figure class="x8-control-window">
-            <div class="x8-window-label"><span>控制软件</span><strong>熙联迈 CAN FD 控制中心</strong></div>
             <img src="/images/8hub/evidence/xilume-control-center-en-v3.png" width="1648" height="940" loading="lazy" decoding="async" alt="熙联迈 CAN FD 控制中心英文界面，展示配置与实时 CAN FD 流量">
             <figcaption>配置、收发测试、实时流量与诊断</figcaption>
           </figure>
 
           <figure class="x8-device-manager-shot">
-            <div class="x8-window-label"><span>Windows 界面</span><strong>8 个独立接口</strong></div>
             <img src="/images/8hub/evidence/device-manager-en-v3.png" width="1340" height="980" loading="lazy" decoding="async" alt="Windows 设备管理器英文界面，显示 Xilume CAN FD 1 和 2，以及带 COM 端口号的 Xilume Serial 1 至 6">
             <figcaption>Windows 设备管理器实测：8 个独立接口</figcaption>
           </figure>
         </div>
 
         <div class="x8-resource-strip" aria-label="随附的软件资源">
-          <div><small>01</small><strong>Windows 驱动</strong><span>6 个串行 COM + 2 个 CAN FD 端点</span></div>
-          <div><small>02</small><strong>Linux 驱动</strong><span>2 路 SocketCAN + 6 路串行设备</span></div>
-          <div><small>03</small><strong>CAN FD 控制中心</strong><span>配置、收发与记录</span></div>
-          <div><small>04</small><strong><a href="/zh-cn/documentation/octant-xe826/">安装指南 →</a></strong><span>安装与接口说明</span></div>
+          <div><strong>Windows 驱动</strong><span>6 个串行 COM + 2 个 CAN FD 端点</span></div>
+          <div><strong>Linux 驱动</strong><span>2 路 SocketCAN + 6 路串行设备</span></div>
+          <div><strong>CAN FD 控制中心</strong><span>配置、收发与记录</span></div>
+          <div><strong><a href="/zh-cn/documentation/octant-xe826/">安装指南</a></strong><span>安装与接口说明</span></div>
         </div>
       </div>
     </section>
@@ -305,10 +293,9 @@
     <section class="x8-specifications" id="specifications">
       <div class="x8-wide x8-spec-layout">
         <div class="x8-spec-heading">
-          <p class="x8-eyebrow">规格</p>
           <h2>技术规格</h2>
           <p>适用于机器人、AGV/AMR 平台、工业计算机、设备控制与嵌入式系统</p>
-          <a href="/zh-cn/contact/?product=xe826&amp;intent=integration">咨询技术问题 →</a>
+          <a href="/zh-cn/contact/?product=xe826&amp;intent=integration">咨询技术问题</a>
         </div>
         <dl class="x8-spec-list">
           <div><dt>逻辑接口</dt><dd>8 路独立通道</dd></div>
@@ -321,30 +308,32 @@
           <div><dt>软件</dt><dd>Windows/Linux 驱动与 CAN FD 控制中心</dd></div>
         </dl>
       </div>
-      <div class="x8-wide"><div class="ref-integration-note"><strong>结构与接线资料</strong><p>安装前请核对主机 USB 排针、板卡固定位置和线束走向，外形尺寸、安装孔距、连接器针序与隔离指标按对应板卡版本确认</p><a href="/zh-cn/documentation/octant-xe826/">查看安装与接线指南 <span aria-hidden="true">→</span></a></div></div>
+      <div class="x8-wide"><div class="ref-integration-note"><strong>结构与接线资料</strong><p>安装前请核对主机 USB 排针、板卡固定位置和线束走向，外形尺寸、安装孔距、连接器针序与隔离指标按对应板卡版本确认</p><a href="/zh-cn/documentation/octant-xe826/">查看安装与接线指南</a></div></div>
     </section>
 
     <section class="x8-specifications" id="selection" aria-labelledby="x8-selection-title">
       <div class="x8-wide x8-spec-layout">
-        <div class="x8-spec-heading"><p class="x8-eyebrow">选型与集成问答</p><h2 id="x8-selection-title">集成问答</h2></div>
+        <div class="x8-spec-heading"><h2 id="x8-selection-title">集成问答</h2></div>
         <div>
         <dl class="ref-technical-list">
           <div><dt>主机与安装空间需要满足什么条件？</dt><dd>需要内部 USB 主机连接、合适的供电与固定空间，以及现场接口的线束方案；外形尺寸、安装孔距、连接器针序和隔离指标按项目所用板卡版本确认，可先查看<a href="/zh-cn/documentation/octant-xe826/#connection">安装与接线指南</a></dd></div>
           <div><dt>Windows 与 Linux 如何识别各通道？</dt><dd>Windows 提供六个标准串口 COM 和两个使用熙联迈软件或协议的 CAN FD COM 端点；Linux 提供两个 SocketCAN 接口和六个串行设备，驱动要求 x86-64 或 aarch64 平台的 Linux 5.4 及以上、DKMS、编译工具及匹配内核的头文件，详见 <a href="/zh-cn/documentation/octant-xe826/#linux">Linux 安装条件</a></dd></div>
           <div><dt>集成前需核对哪些 CAN 协议条件？</dt><dd>当前 CAN 文本协议不表示 RTR 远程帧，也不区分数值 ID 不大于 0x7FF 的扩展帧与标准帧；8 Mbit/s 指 CAN FD 数据相位速率，请结合设备协议核对<a href="/zh-cn/documentation/octant-xe826/#compatibility">接口兼容范围</a></dd></div>
         </dl>
-        <div class="ref-integration-note"><strong>咨询工程样品与量产集成</strong><p>可提供主机型号、操作系统、现场接口、安装限制、数量与收货国家，便于讨论集成方案和报价；如需盒装外置 USB 设备，可对比 <a href="/zh-cn/products/8hub/">Octant</a></p><a href="/zh-cn/contact/?product=xe826&amp;intent=integration">咨询 XE826 集成 →</a></div>
+        <div class="ref-integration-note"><strong>咨询工程样品与量产集成</strong><p>可提供主机型号、操作系统、现场接口、安装限制、数量与收货国家，便于讨论集成方案和报价；如需盒装外置 USB 设备，可对比 <a href="/zh-cn/products/8hub/">Octant</a></p><a href="/zh-cn/contact/?product=xe826&amp;intent=integration">咨询 XE826 集成</a></div>
         </div>
       </div>
     </section>
 
     <section class="x8-cta">
       <div class="x8-wide x8-cta-inner">
-        <div><p class="x8-eyebrow">熙联迈 XE826 · 八通道嵌入式模块</p><h2>通过一个内部 USB 接入八路通信通道</h2></div>
+        <div><h2>通过一个内部 USB 接入八路通信通道</h2></div>
         <div><p>可申请工程样品与批量采购价格</p><a class="x8-button x8-button-primary" href="/zh-cn/contact/?product=xe826&amp;intent=quote">获取报价</a></div>
       </div>
     </section>
-  </main>
+  
+</div>
+</main>
 
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">

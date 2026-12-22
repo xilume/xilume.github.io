@@ -1,7 +1,8 @@
 /* One tool, live, on its own page. It starts as the still picture it replaces: same view, same lamps, same materials.
    While it turns it is drawn once per frame. At rest, samples are added up (soft shadows, dark corners, clean edges)
    until it is as clean as the still again, and then nothing is drawn until someone touches it.
-   Robot view: a sheet of light passes down the tool and leaves the points a robot reads, from the tool's own shape.ply. */
+   Robot view: a sheet of light passes down the tool and leaves the points a robot reads, from the tool's own shape.ply.
+   tool.js fetches this file when the page has loaded and calls start(). */
 import * as THREE from '../vendor/three/three.module.min.mjs';
 import * as GEO from '../stage/geo.mjs';
 
@@ -112,7 +113,7 @@ async function readPly(url) {
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const LIGHT = { key: { at: [1.3, 1.15, 0.6], size: 0.5, k: 2.9, c: 0xffffff }, rim: { at: [-1.5, 0.35, -0.7], size: 0.4, k: 4.2, c: 0xa9c4ff }, sky: { k: 0.4, top: new THREE.Color(0xc4d4ff), low: new THREE.Color(0x2c3f66) } };
 
-export function start(el) {
+export function start(el, opts = {}) {
   const canvas = el.querySelector('canvas'), D = el.dataset, key = D.model, front = parseFloat(D.front || '1.6');
   const turn = +D.turn, boxW = +D.w, boxH = +D.h, len = +D.len;
   const look = V(0, (97.5 - len - (boxH - len - 97.5) / 2) / 2000, 0), far = boxH / 2000 / Math.tan(FOV / 2 * DEG), reach = Math.max(boxW, boxH) / 1000 * 0.62;
@@ -241,7 +242,7 @@ export function start(el) {
       /* the clean picture takes over once enough samples are in */
       const m = live ? Math.max(0, Math.min(1, (count - 10) / 18)) : 1;
       show.uniforms.s.value = sumA.texture; show.uniforms.k.value = 1 / count; show.uniforms.m.value = m; pass(show, null);
-      if (!live && count >= Math.min(N, 32)) { live = true; el.classList.add('is-live'); if (!reduce) hello(); }
+      if (!live && count >= Math.min(N, 32)) { live = true; el.classList.add('is-live'); if (opts.onlive) opts.onlive(); if (!reduce && !robot) hello(); }
     }
     if (moving || held || count < N) raf = requestAnimationFrame(frame);
   }
@@ -274,30 +275,21 @@ export function start(el) {
   });
 
   const robotTween = () => tween && tween.robot;
-  async function view(on) {
+  /* the page's switch calls this. It fails when the points cannot be fetched, and the page then shows its still picture */
+  async function view(on, instant) {
     if (on === robot) return;
     robot = on;
-    el.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'robot') === on)));
-    if (on) { try { await ready(); fit(); } catch (err) { robot = false; el.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view !== 'robot'))); return; } }
+    if (on) { try { await ready(); fit(); } catch (err) { robot = false; throw err; } }
     else el.classList.remove('is-robot');
     if (robot !== on) return;
     const from = scan, to = on ? 1 : 0, end = () => { scan = to; place(); if (on) el.classList.add('is-robot'); };
-    if (reduce) { end(); wake(); return; }
+    if (reduce || instant) { tween = null; end(); wake(); return; }
     tween = { robot: true, t: 0, s: 1.5 * Math.abs(to - from) + 0.05, f: (k) => { scan = from + (to - from) * ease(k); place(); }, done: end };
     wake();
   }
-  el.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => view(b.dataset.view === 'robot')));
-
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; el.classList.remove('is-live', 'is-robot'); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; el.classList.remove('is-live', 'is-robot'); if (opts.onlost) opts.onlost(); });
   new ResizeObserver(fit).observe(el);
   place(); fit();
   return { view, state: () => ({ count, N, live, robot, scan, yaw }) };
 }
 
-/* the still picture is there first; the live one is built when the page has nothing better to do */
-const stage = document.querySelector('[data-model]');
-if (stage && window.WebGL2RenderingContext && !(navigator.connection && navigator.connection.saveData)) {
-  const go = () => { try { window.xlModel = start(stage); } catch (err) { if (window.console) console.warn('Model not started:', err && err.message); } };
-  const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 200);
-  if (document.readyState === 'complete') idle(go); else addEventListener('load', () => idle(go), { once: true });
-}

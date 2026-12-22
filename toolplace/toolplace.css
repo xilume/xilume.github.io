@@ -8,7 +8,7 @@
 
 /* ---------- a tool in two views: how it looks, and the points a robot reads. A line passes over it and swaps one for the other ---------- */
 @property --scan { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
-.twin { position: relative; display: grid; --scan: 0%; transition: --scan 0.95s cubic-bezier(0.45, 0, 0.25, 1); }
+.twin { position: relative; display: grid; --scan: 0%; transition: --scan 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
 .twin img { grid-area: 1 / 1; width: 100%; height: auto; max-width: none; }
 .twin__a { -webkit-mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); }
 .twin__b { -webkit-mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); }
@@ -26,6 +26,13 @@
 .pickarm select, .sel { height: 60px; padding: 0 46px 0 22px; border: 0; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230b1326' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center; box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); font: 520 16px/1 var(--sans); -webkit-appearance: none; appearance: none; cursor: pointer; }
 .pickarm label.visually-hidden + select { grid-row: 1; }
 .flip { display: inline-flex; padding: 4px; border-radius: 999px; background: #dde1e9; }
+/* on the wall the two views are two radio buttons */
+.flip label { position: relative; display: flex; flex: 1; }
+.flip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.flip span { display: flex; flex: 1; align-items: center; justify-content: center; height: 52px; padding: 0 20px; border-radius: 999px; color: var(--ink-2); font: 520 15px/1 var(--sans); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+.flip label:hover span { color: var(--ink); }
+.flip input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(11, 19, 38, 0.14); }
+.flip input:focus-visible + span { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 .flip button { height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 520 15px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .flip button:hover { color: var(--ink); }
 .flip button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(11, 19, 38, 0.14); }
@@ -36,15 +43,20 @@
 
 /* ---------- a tool on its card. It plugs into the top edge, every card has the same scale, a line every 50 mm ---------- */
 .wc { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: calc(244 * var(--k) + 138px); border-radius: var(--r-card); background: var(--paper); color: var(--ink); text-decoration: none; overflow: hidden; transition: box-shadow 0.25s var(--ease); }
-.wc[hidden], .rb[hidden] { display: none; }
+.wc[hidden] { display: none; }
 .wc--tall { grid-row: span 2; }
 a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
-.wc__board { position: relative; flex: 1; min-height: calc((var(--len) + 12) * var(--k)); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
+a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--r-card); }
+.wc__board { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); min-height: calc((var(--len) + 12) * var(--k)); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
 .wc__board .twin { position: absolute; left: 50%; top: calc(-8 * var(--k)); width: calc(var(--side) * 2 * var(--k)); transform: translateX(-50%); }
-.wc__mm { position: absolute; left: 14px; top: calc(var(--at) * var(--k)); padding-right: 6px; background: var(--paper); font: 400 10.5px/1 var(--mono); font-stretch: 80%; color: #7b8598; transform: translateY(-50%); }
+.wc__mm { position: absolute; left: 14px; top: calc(var(--at) * var(--k)); padding-right: 6px; background: var(--paper); font: 400 10.5px/1 var(--mono); font-stretch: 80%; color: #5b667c; transform: translateY(-50%); }
 .wc__text { position: relative; display: grid; gap: 5px; padding: 18px 22px 20px; background: linear-gradient(to bottom, rgba(248, 249, 251, 0), var(--paper) 14px); }
 .wc__text p { font-size: 15px; line-height: 1.42; color: var(--ink-2); }
-.wc__nums { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 4px; font-size: 14px; font-weight: 520; }
+/* stored numbers, so mono: the mass and how far the tool reaches below the mount face */
+.wc__text .wc__nums { margin-top: 5px; font: 400 12px/1.6 var(--mono); font-stretch: 87.5%; color: var(--ink); }
+.wc__nums span + span::before { content: "\00b7"; margin: 0 0.6em; color: var(--ink-2); }
+.wc__nums i { font-style: normal; color: var(--ink-2); }
+.wc__text .asked { margin-top: 6px; font-size: 14px; color: var(--ink); }
 .wc[data-tool="iron"] { --side: 130; --len: 124; }
 .wc[data-tool="torch"] { --side: 44; --len: 152; }
 .wc[data-tool="glue"] { --side: 44; --len: 200; }
@@ -55,7 +67,7 @@ a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 .load { display: grid; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .load[hidden] { display: none; }
 .load i { position: relative; display: block; height: 5px; border-radius: 5px; background: #dfe3ea; overflow: hidden; }
-.load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); border-radius: 5px; background: var(--ink); transition: width 0.5s var(--ease); }
+.load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); border-radius: 5px; background: #c98a1b; transition: width 0.5s var(--ease); }
 .load.is-over i::before { background: var(--alert); }
 
 /* ---------- the request control: a button, or "in your request" with two links ---------- */
@@ -70,19 +82,7 @@ a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 .asked { font-size: 14px; }
 .asked[hidden] { display: none; }
 
-/* ---------- open briefs: line drawings from one line. Drawn, not yet built ---------- */
-.rail { --k: calc((min(100vw, var(--wrap) + 2 * var(--gutter)) - 2 * var(--gutter)) / 6 / 172); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
-.rb { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 14px 4px 0; color: var(--ink); text-decoration: none; }
-.rb__art { height: calc(312 * var(--k)); margin-bottom: 14px; overflow: hidden; }
-.rb__art img { width: calc(var(--side) * 2 * var(--k)); max-width: none; margin: calc(-8 * var(--k)) auto 0; transition: transform 0.5s var(--ease); }
-.rb:hover .rb__art img { transform: translateY(calc(3 * var(--k))); }
-.rb b { font-size: 17px; font-weight: 600; font-stretch: 106%; }
-.rb.is-off { opacity: 0.28; }
-.rb:hover b { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-.rb span { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
-.rail--night { border-color: var(--hair-strong); }
-.rail--night .rb { color: var(--fog); }
-.rail--night .rb span { color: var(--mist); }
+/* ---------- a heading with a link at its right end ---------- */
 .headrow { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(28px, 4.4vh, 44px); }
 .headrow .band__head { margin-bottom: 0; }
 .under { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 20px; font-size: 15px; color: var(--ink-2); }
@@ -109,17 +109,16 @@ a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 .draw .com { fill: var(--signal-ink); }
 .draw .soft { fill: var(--ink-2); font-weight: 400; }
 @media (max-width: 1040px) {
-  .rail::-webkit-scrollbar { display: none; }
   .pickarm select { width: 100%; }
   .flip { justify-self: stretch; }
-  .rail { --k: 1.02px; grid-template-columns: repeat(6, 176px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
-  .rb { scroll-snap-align: start; }
-  .rail::after { content: ""; }
 }
 @media (max-width: 700px) {
   .wc { min-height: calc(244 * var(--k) + 128px); }
-  .wc__mm { display: none; }
+  .wc__mm { left: 8px; padding-right: 4px; font-size: 9.5px; }
   .wc__text { padding: 14px 14px 16px; }
+  .wc__nums i, :lang(zh) .wc__nums span { display: block; }
+  :lang(zh) .wc__nums i { display: inline; }
+  :lang(zh) .wc__nums span + span::before { content: none; }
   .wc__text p { font-size: 14px; }
   .wc__text .t-h3 { font-size: 18px; }
 }

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="浏览机械臂工具的开放设计，提交你需要的工具，或发布你自己的设计。每把工具都用同一个接口和同一种描述格式">
-  <title>ToolPlace：机械臂工具的开放目录 | 熙联迈</title>
+  <meta name="description" content="机械臂末端工具（末端执行器）的开放设计目录。每把工具用同一个接口，并存有自己的描述。可以找工具、提交需求，或发布你的设计">
+  <title>ToolPlace：机械臂末端工具开放设计目录 | 熙联迈</title>
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
@@ -24,14 +24,15 @@
   <meta property="og:site_name" content="Xilume">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ToolPlace：机械臂工具的开放目录 | 熙联迈">
-  <meta property="og:description" content="浏览机械臂工具的开放设计，提交你需要的工具，或发布你自己的设计。每把工具都用同一个接口和同一种描述格式">
+  <meta property="og:title" content="ToolPlace：机械臂末端工具开放设计目录 | 熙联迈">
+  <meta property="og:description" content="机械臂末端工具（末端执行器）的开放设计目录。每把工具用同一个接口，并存有自己的描述。可以找工具、提交需求，或发布你的设计">
   <meta property="og:url" content="https://xilume.co/zh-cn/toolplace/">
   <meta property="og:image" content="https://xilume.co/images/toolplace/og-zh.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="按同一比例画出的五把机械臂末端工具">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/json" href="/toolplace/catalog.json" title="ToolPlace catalogue">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -55,10 +56,45 @@
     },
     {
       "@type": "CollectionPage",
-      "name": "ToolPlace：机械臂工具的开放目录 | 熙联迈",
-      "description": "浏览机械臂工具的开放设计，提交你需要的工具，或发布你自己的设计。每把工具都用同一个接口和同一种描述格式",
+      "name": "ToolPlace：机械臂末端工具开放设计目录 | 熙联迈",
+      "description": "机械臂末端工具（末端执行器）的开放设计目录。每把工具用同一个接口，并存有自己的描述。可以找工具、提交需求，或发布你的设计",
       "url": "https://xilume.co/zh-cn/toolplace/",
-      "inLanguage": "zh-CN"
+      "inLanguage": "zh-CN",
+      "mainEntity": {
+        "@type": "ItemList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "熨斗",
+            "url": "https://xilume.co/zh-cn/toolplace/clothes-iron/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "工作灯",
+            "url": "https://xilume.co/zh-cn/toolplace/work-light/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "电动刀",
+            "url": "https://xilume.co/zh-cn/toolplace/carving-knife/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "热熔胶枪",
+            "url": "https://xilume.co/zh-cn/toolplace/glue-gun/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "电动螺丝刀",
+            "url": "https://xilume.co/zh-cn/toolplace/screwdriver/"
+          }
+        ]
+      }
     }
   ]
 }
@@ -66,7 +102,7 @@
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/toolplace.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/wall.js?v=20261222-toolplace"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.ply"}}]},"eagerness":"moderate"}]}</script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">跳到正文</a>
@@ -74,6 +110,7 @@
     <div class="header-inner">
       <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/" aria-current="page">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <a class="site-lang" data-language-link lang="en" hreflang="en" href="/toolplace/">English</a>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
@@ -97,58 +134,100 @@
     </nav>
 
     <section class="th" aria-labelledby="tp-title">
-      <a class="ht" data-tool="iron" href="/zh-cn/toolplace/clothes-iron/"><span class="twin"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>熨斗</b><span>0.76 kg</span></span></a>
-      <a class="ht" data-tool="torch" href="/zh-cn/toolplace/work-light/"><span class="twin"><img src="/images/toolplace/torch-night.webp" width="282" height="544" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-night.webp" width="282" height="544" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>工作灯</b><span>0.24 kg</span></span></a>
-      <a class="ht" data-tool="glue" href="/zh-cn/toolplace/glue-gun/"><span class="twin"><img src="/images/toolplace/glue-night.webp" width="282" height="698" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/glue-points-night.webp" width="282" height="698" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>热熔胶枪</b><span>0.38 kg</span></span></a>
-      <a class="ht" data-tool="driver" href="/zh-cn/toolplace/screwdriver/"><span class="twin"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>电动螺丝刀</b><span>0.41 kg</span></span></a>
-      <a class="ht" data-tool="knife" href="/zh-cn/toolplace/carving-knife/"><span class="twin"><img src="/images/toolplace/knife-night.webp" width="282" height="1466" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/knife-points-night.webp" width="282" height="1466" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>电动刀</b><span>0.62 kg</span></span></a>
+      <div class="th__row">
+        <a class="ht" data-tool="iron" href="/zh-cn/toolplace/clothes-iron/"><span class="twin"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>熨斗</b><span>0.76 kg</span></span></a>
+        <a class="ht" data-tool="torch" href="/zh-cn/toolplace/work-light/"><span class="twin"><img src="/images/toolplace/torch-night.webp" width="282" height="544" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-night.webp" width="282" height="544" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>工作灯</b><span>0.24 kg</span></span></a>
+        <a class="ht" data-tool="glue" href="/zh-cn/toolplace/glue-gun/"><span class="twin"><img src="/images/toolplace/glue-night.webp" width="282" height="698" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/glue-points-night.webp" width="282" height="698" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>热熔胶枪</b><span>0.38 kg</span></span></a>
+        <a class="ht" data-tool="driver" href="/zh-cn/toolplace/screwdriver/"><span class="twin"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>电动螺丝刀</b><span>0.41 kg</span></span></a>
+        <a class="ht" data-tool="knife" href="/zh-cn/toolplace/carving-knife/"><span class="twin"><img src="/images/toolplace/knife-night.webp" width="282" height="1466" alt="" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/knife-points-night.webp" width="282" height="1466" alt="" decoding="async"></span><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="ht__base" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="ht__wrist" decoding="async"><span class="ht__name"><b>电动刀</b><span>0.62 kg</span></span></a>
+      </div>
       <div class="th__copy">
         <div class="wrap">
           <h1 id="tp-title">ToolPlace</h1>
-          <p>机械臂工具的开放目录，每把工具都用同一个接口</p>
-          <div class="actions"><a class="btn btn--light" href="#tools">找工具</a><a class="line-link" href="/zh-cn/toolplace/publish/">发布设计</a></div>
+          <p>机械臂末端工具（末端执行器）的开放目录，所有工具用同一个接口。可以为你的机械臂找工具，也可以发布自己的设计</p>
+          <div class="actions"><a class="btn btn--light" href="#find" data-find>找工具</a><a class="line-link" href="/zh-cn/toolplace/publish/">发布设计</a></div>
         </div>
       </div>
     </section>
 
     <div class="sheet">
-      <section class="band" id="tools" aria-labelledby="tools-title">
+      <section class="band band--find" id="tools" aria-labelledby="tools-title">
         <div class="wrap">
           <h2 id="tools-title" class="visually-hidden">工具</h2>
-          <form class="find" role="search">
-            <div class="find__q"><label class="visually-hidden" for="q">想让机械臂做什么？</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg><input id="q" type="search" placeholder="想让机械臂做什么？" autocomplete="off" enterkeyhint="search" data-q></div>
-            <div class="pickarm"><label class="visually-hidden" for="arm">你的机械臂</label><select id="arm" data-arm><option value="">选择机械臂</option></select></div>
-            <div class="flip" role="group" aria-label="视图"><button type="button" data-see="product" aria-pressed="true">实物</button><button type="button" data-see="robot" aria-pressed="false">机器人视角</button></div>
+          <form class="find" id="find" role="search" action="/zh-cn/toolplace/">
+            <div class="find__q"><label class="visually-hidden" for="q">机械臂要做什么？</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg><input id="q" name="q" type="search" placeholder="机械臂要做什么？" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" data-q data-any="end of arm tooling|end of arm tool|end of arm|end effectors|end effector|endeffector|eoat|tool changer|tool change|quick changer|quick change|attachments|attachment|tooling|everything|all|末端执行器|末端工具|末端快换|工具快换|快换装置|换末端|换工具|机械臂工具|执行器|末端|快换|工具|全部|所有"><button type="button" class="find__clear" data-clear hidden>清除搜索</button></div>
+            <a class="find__arm" href="/zh-cn/toolplace/arms/" data-arm-line>核对机械臂</a>
+            <fieldset class="flip"><legend class="visually-hidden">视图</legend><label><input type="radio" name="view" value="look" checked><span>外观</span></label><label><input type="radio" name="view" value="robot"><span>机器人视角</span></label></fieldset>
           </form>
           <div class="jobs" role="group" aria-label="常见任务"><button type="button" data-job="熨平布料" aria-pressed="false">熨平布料</button><button type="button" data-job="切食物" aria-pressed="false">切食物</button><button type="button" data-job="拧螺丝" aria-pressed="false">拧螺丝</button><button type="button" data-job="涂胶" aria-pressed="false">涂胶</button><button type="button" data-job="照亮一处" aria-pressed="false">照亮一处</button><button type="button" data-job="抓取零件" aria-pressed="false">抓取零件</button><button type="button" data-job="焊接" aria-pressed="false">焊接</button><button type="button" data-job="移液" aria-pressed="false">移液</button></div>
-          <div class="found"><p data-found aria-live="polite">头五把来自熙联迈，即将推出，每把的完整描述现在就能看</p><p>所有工具同一比例，一格 50 mm</p></div>
+          <div class="found"><p data-found role="status" tabindex="-1">这五把工具由熙联迈设计，即将推出，描述和外形已经公开</p><p>所有工具按同一比例绘制，刻度线间隔 50 mm</p></div>
           <div class="wall" data-wall>
-            <a class="wc" data-tool="iron" data-words="iron|clothes iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|flatten|heat|熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|衣服|衬衫|布料|织物|服装|洗衣|褶皱|加热" href="/zh-cn/toolplace/clothes-iron/">
-              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="白色熨斗，深色提手，接口装在提手上，钢制底板朝下" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-day.webp" width="832" height="454" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">熨斗</h3><p>用加热的底板把布料压平</p><p class="wc__nums"><span>0.76 kg</span><span>124 mm</span></p><div class="load" data-mass="0.76" hidden><i></i><span></span></div></div>
+            <a class="wc" data-tool="iron" data-words="iron|clothes iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|flatten|heat|熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|衣服|衬衫|布料|织物|服装|洗衣|褶皱|加热|steam|linen|sewing|tailor|crease|熨衣|烫|烫衣|压平|布|面料|缝纫" href="/zh-cn/toolplace/clothes-iron/">
+              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="白色熨斗，深色提手，接口装在提手上，钢制底板朝下" class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/iron-points-day.webp" width="832" height="454" alt="" decoding="async"></span></div>
+              <div class="wc__text"><h3 class="t-h3">熨斗</h3><p>用加热的底板把布料压平</p><p class="wc__nums"><span>0.76 kg</span><span><i>安装面以下 </i>124 mm</span></p><div class="load" data-mass="0.76" hidden><i></i><span></span></div><small class="asked" data-asked="clothes-iron" hidden>已在需求单里</small></div>
             </a>
-            <a class="wc" data-tool="torch" data-words="light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|see|camera|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|拍照|相机|暗处" href="/zh-cn/toolplace/work-light/">
-              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="细长的工作灯，接口在上，圆形镜头朝下" class="twin__a" fetchpriority="high" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-day.webp" width="282" height="544" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">工作灯</h3><p>照亮机械臂正在处理的位置</p><p class="wc__nums"><span>0.24 kg</span><span>152 mm</span></p><div class="load" data-mass="0.24" hidden><i></i><span></span></div></div>
+            <a class="wc" data-tool="torch" data-words="light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|see|camera|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|拍照|相机|暗处|led|lights|worklight|flash light|spotlight|shine|vision|照|照亮一处|灯光|光源|视觉|补光灯" href="/zh-cn/toolplace/work-light/">
+              <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="细长的工作灯，接口在上，圆形镜头朝下" class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/torch-points-day.webp" width="282" height="544" alt="" decoding="async"></span></div>
+              <div class="wc__text"><h3 class="t-h3">工作灯</h3><p>照亮机械臂正在处理的位置</p><p class="wc__nums"><span>0.24 kg</span><span><i>安装面以下 </i>152 mm</span></p><div class="load" data-mass="0.24" hidden><i></i><span></span></div><small class="asked" data-asked="work-light" hidden>已在需求单里</small></div>
             </a>
-            <a class="wc wc--tall" data-tool="knife" data-words="knife|carving knife|cut|cutting|slice|slicing|carve|food|meat|bread|melon|fruit|vegetable|kitchen|cook|cooking|foam|电动刀|刀|切|切割|切食物|切菜|切肉|切片|食物|面包|水果|西瓜|蔬菜|厨房|做菜|烹饪|泡沫" href="/zh-cn/toolplace/carving-knife/">
+            <a class="wc wc--tall" data-tool="knife" data-words="knife|carving knife|cut|cutting|slice|slicing|carve|food|meat|bread|melon|fruit|vegetable|kitchen|cook|cooking|foam|电动刀|刀|切|切割|切食物|切菜|切肉|切片|食物|面包|水果|西瓜|蔬菜|厨房|做菜|烹饪|泡沫|knives|blade|blades|cutter|chop|chopping|slicer|刀具|刀片|切东西|切开|切面包|裁" href="/zh-cn/toolplace/carving-knife/">
               <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span><span class="wc__mm" style="--at:350">350</span><span class="wc__mm" style="--at:400">400</span><span class="wc__mm" style="--at:450">450</span><span class="wc__mm" style="--at:500">500</span><span class="wc__mm" style="--at:550">550</span><span class="wc__mm" style="--at:600">600</span></div><span class="twin"><img src="/images/toolplace/knife-day.webp" width="282" height="1466" alt="电动刀，接口在上，两片带锯齿的长刀刃朝下" class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/knife-points-day.webp" width="282" height="1466" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">电动刀</h3><p>两片刀刃来回滑动，把食物切开</p><p class="wc__nums"><span>0.62 kg</span><span>440 mm</span></p><div class="load" data-mass="0.62" hidden><i></i><span></span></div></div>
+              <div class="wc__text"><h3 class="t-h3">电动刀</h3><p>两片刀刃来回滑动，把食物切开</p><p class="wc__nums"><span>0.62 kg</span><span><i>安装面以下 </i>440 mm</span></p><div class="load" data-mass="0.62" hidden><i></i><span></span></div><small class="asked" data-asked="carving-knife" hidden>已在需求单里</small></div>
             </a>
-            <a class="wc" data-tool="glue" data-words="glue|glue gun|gluing|hot glue|adhesive|bond|bonding|stick|seal|sealing|dispense|dispensing|bead|parts|assembly|assemble|box|热熔胶枪|胶枪|胶|涂胶|点胶|打胶|粘|粘接|粘合|密封|封箱|装配|组装|零件" href="/zh-cn/toolplace/glue-gun/">
+            <a class="wc" data-tool="glue" data-words="glue|glue gun|gluing|hot glue|adhesive|bond|bonding|stick|seal|sealing|dispense|dispensing|bead|parts|assembly|assemble|box|热熔胶枪|胶枪|胶|涂胶|点胶|打胶|粘|粘接|粘合|密封|封箱|装配|组装|零件|gluegun|hot melt|hotmelt|glue stick|sealant|胶水|热熔胶|上胶|粘东西|胶棒" href="/zh-cn/toolplace/glue-gun/">
               <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/glue-day.webp" width="282" height="698" alt="直筒形热熔胶枪，接口在上，黄铜胶嘴朝下" class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/glue-points-day.webp" width="282" height="698" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">热熔胶枪</h3><p>熔化胶棒，沿着路线涂出一道胶</p><p class="wc__nums"><span>0.38 kg</span><span>200 mm</span></p><div class="load" data-mass="0.38" hidden><i></i><span></span></div></div>
+              <div class="wc__text"><h3 class="t-h3">热熔胶枪</h3><p>熔化胶棒，沿着路线涂出一道胶</p><p class="wc__nums"><span>0.38 kg</span><span><i>安装面以下 </i>200 mm</span></p><div class="load" data-mass="0.38" hidden><i></i><span></span></div><small class="asked" data-asked="glue-gun" hidden>已在需求单里</small></div>
             </a>
-            <a class="wc" data-tool="driver" data-words="screwdriver|screw|screws|screwing|drive|driving|fasten|fastening|tighten|bolt|torque|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|螺丝|拧|拧螺丝|打螺丝|锁螺丝|锁付|紧固|拧紧|装配|组装|电子|家具" href="/zh-cn/toolplace/screwdriver/">
+            <a class="wc" data-tool="driver" data-words="screwdriver|screw|screws|screwing|drive|driving|fasten|fastening|tighten|bolt|torque|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|螺丝|拧|拧螺丝|打螺丝|锁螺丝|锁付|紧固|拧紧|装配|组装|电子|家具|driver|screw driver|screwdriving|drive screws|bit|unscrew|螺钉|上螺丝|打螺钉|起子|电批|螺丝批|批头" href="/zh-cn/toolplace/screwdriver/">
               <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="细长的电动螺丝刀，接口在上，钢制批头朝下" class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/driver-points-day.webp" width="282" height="810" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">电动螺丝刀</h3><p>把螺丝拧紧</p><p class="wc__nums"><span>0.41 kg</span><span>235 mm</span></p><div class="load" data-mass="0.41" hidden><i></i><span></span></div></div>
+              <div class="wc__text"><h3 class="t-h3">电动螺丝刀</h3><p>把螺丝拧紧</p><p class="wc__nums"><span>0.41 kg</span><span><i>安装面以下 </i>235 mm</span></p><div class="load" data-mass="0.41" hidden><i></i><span></span></div><small class="asked" data-asked="screwdriver" hidden>已在需求单里</small></div>
             </a>
-            <div class="nothing" data-none hidden>
-              <h3 class="t-h2" data-none-title></h3>
-              <p>告诉我们这把工具要做什么，我们一个工作日内回复</p>
-              <p data-none-brief>下面的公开征集里有相近的工具</p>
-              <a class="btn btn--ink" href="/zh-cn/toolplace/request/">描述这个任务</a>
+            <div class="wf" data-for="iron" hidden>
+              <div class="wf__head"><h3 class="t-h3">机器人读到的内容</h3><p>存在工具里的六行文字，按协议用英文书写，342 / 512 字节</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>electric clothes iron</dd></div><div><dt>does</dt><dd>Flattens fabric with a heated flat plate.</dd></div><div><dt>use</dt><dd>Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt>avoid</dt><dd>Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div><div><dt>done</dt><dd>The fabric is flat and has no wrinkles.</dd></div><div><dt>fail</dt><dd>Heat goes off after 60 s: set heat to off, then set heat to on.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="clothes-iron"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=clothes-iron">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/clothes-iron/">尺寸、限值和文件</a></div>
             </div>
+            <div class="wf" data-for="torch" hidden>
+              <div class="wf__head"><h3 class="t-h3">机器人读到的内容</h3><p>存在工具里的六行文字，按协议用英文书写，336 / 512 字节</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>work light</dd></div><div><dt>does</dt><dd>Lights the place it points at.</dd></div><div><dt>use</dt><dd>Point the lens at the place to light. Keep it 100 to 400 mm away. Set light to 80.</dd></div><div><dt>avoid</dt><dd>Do not point the lens at eyes or cameras. Do not cover the lens while the light is on.</dd></div><div><dt>done</dt><dd>The place is bright and its details can be seen.</dd></div><div><dt>fail</dt><dd>The light goes off after 300 s: set light to 0, wait 60 s, then set light again.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="work-light"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=work-light">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/work-light/">尺寸、限值和文件</a></div>
+            </div>
+            <div class="wf" data-for="knife" hidden>
+              <div class="wf__head"><h3 class="t-h3">机器人读到的内容</h3><p>存在工具里的六行文字，按协议用英文书写，374 / 512 字节</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>electric carving knife</dd></div><div><dt>does</dt><dd>Cuts food with two serrated blades that slide back and forth.</dd></div><div><dt>use</dt><dd>Set speed to 60. Rest the blade on the food. Move down slowly and let the blades do the cutting.</dd></div><div><dt>avoid</dt><dd>Do not touch the blades. Do not cut bone, metal or frozen food. Do not press harder than 20 N.</dd></div><div><dt>done</dt><dd>The food is cut all the way through.</dd></div><div><dt>fail</dt><dd>The motor stops after 60 s: set speed to 0, then set speed again.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="carving-knife"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=carving-knife">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/carving-knife/">尺寸、限值和文件</a></div>
+            </div>
+            <div class="wf" data-for="glue" hidden>
+              <div class="wf__head"><h3 class="t-h3">机器人读到的内容</h3><p>存在工具里的六行文字，按协议用英文书写，335 / 512 字节</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>hot glue gun</dd></div><div><dt>does</dt><dd>Melts a glue stick and lays a line of glue.</dd></div><div><dt>use</dt><dd>Set heat to on and wait until ready is yes. Hold the tip 2 mm above the surface. Set feed to 50 and move along the line.</dd></div><div><dt>avoid</dt><dd>Do not touch the tip. Do not leave feed on while the tip stands still.</dd></div><div><dt>done</dt><dd>The line of glue has no gaps.</dd></div><div><dt>fail</dt><dd>No glue comes out: set feed to 0 and wait until ready is yes.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="glue-gun"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=glue-gun">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/glue-gun/">尺寸、限值和文件</a></div>
+            </div>
+            <div class="wf" data-for="driver" hidden>
+              <div class="wf__head"><h3 class="t-h3">机器人读到的内容</h3><p>存在工具里的六行文字，按协议用英文书写，385 / 512 字节</p></div>
+              <dl class="wf__card" lang="en"><div><dt>what</dt><dd>electric screwdriver</dd></div><div><dt>does</dt><dd>Turns a screw with a bit until the screw is tight.</dd></div><div><dt>use</dt><dd>Put the bit in the screw head. Set turn to 100. Follow the screw down until its head is flat with the surface.</dd></div><div><dt>avoid</dt><dd>Do not start turning before the bit is in the screw head. Do not press harder than 30 N.</dd></div><div><dt>done</dt><dd>The screw head is flat with the surface.</dd></div><div><dt>fail</dt><dd>The bit slips out of the head: set turn to 0, lift, and put the bit in again.</dd></div></dl>
+              <div class="actions"><span class="ask" data-ask="screwdriver"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=screwdriver">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/screwdriver/">尺寸、限值和文件</a></div>
+            </div>
+          </div>
+          <div class="nothing" data-none hidden>
+            <h3 class="t-h2" data-none-title></h3>
+            <ul class="nothing__briefs" data-none-briefs><li data-brief="gripper" hidden><img src="/images/toolplace/mini-gripper-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/zh-cn/toolplace/briefs/#gripper">夹爪</a></h4><p>夹住一个小零件并拿稳</p></div><div class="actions"><span class="ask" data-ask="gripper"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=gripper">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/publish/?brief=gripper">设计这把工具</a></div></li><li data-brief="suction" hidden><img src="/images/toolplace/mini-suction-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/zh-cn/toolplace/briefs/#suction-cup">吸盘</a></h4><p>吸起平整光滑的零件</p></div><div class="actions"><span class="ask" data-ask="suction-cup"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=suction-cup">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/publish/?brief=suction-cup">设计这把工具</a></div></li><li data-brief="soldering" hidden><img src="/images/toolplace/mini-soldering-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/zh-cn/toolplace/briefs/#soldering-iron">电烙铁</a></h4><p>逐个加热电路板上的焊点</p></div><div class="actions"><span class="ask" data-ask="soldering-iron"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=soldering-iron">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/publish/?brief=soldering-iron">设计这把工具</a></div></li><li data-brief="pipette" hidden><img src="/images/toolplace/mini-pipette-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/zh-cn/toolplace/briefs/#pipette">移液器</a></h4><p>吸取少量液体，再放到指定位置</p></div><div class="actions"><span class="ask" data-ask="pipette"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=pipette">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/publish/?brief=pipette">设计这把工具</a></div></li><li data-brief="turner" hidden><img src="/images/toolplace/mini-turner-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/zh-cn/toolplace/briefs/#kitchen-turner">锅铲</a></h4><p>伸到锅里的食物下面，把它翻面</p></div><div class="actions"><span class="ask" data-ask="kitchen-turner"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=kitchen-turner">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/publish/?brief=kitchen-turner">设计这把工具</a></div></li><li data-brief="brush" hidden><img src="/images/toolplace/mini-brush-day.webp" width="220" height="220" alt="" loading="lazy" decoding="async"><div><h4><a href="/zh-cn/toolplace/briefs/#brush">刷子</a></h4><p>扫掉台面上的碎屑和灰尘</p></div><div class="actions"><span class="ask" data-ask="brush"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=brush">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="/zh-cn/toolplace/publish/?brief=brush">设计这把工具</a></div></li></ul>
+            <div class="nothing__ask" data-none-ask><p>告诉我们机械臂要做什么，我们在一个工作日内回复</p><a class="btn btn--ink" href="/zh-cn/toolplace/request/#job">描述任务</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="makers" aria-labelledby="makers-title">
+        <div class="wrap makers">
+          <div class="makers__text">
+            <h2 id="makers-title" class="t-h2">来自设计者</h2>
+            <p class="makers__lead">目前还没有其他设计者的作品上架，你的可以是第一个</p>
+            <p>ToolPlace 佣金 0%，没有上架费。设计的全部权利归你，也不用注册</p>
+            <p>熙联迈的收入来自机械臂上的底座和每把工具里的模块，所以设计者上架不用付任何费用</p>
+            <a class="line-link" href="/zh-cn/toolplace/policy/">ToolPlace 规则</a>
+          </div>
+          <div class="yours">
+            <div class="yours__board" aria-hidden="true"><div><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span></div><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="" loading="lazy" decoding="async"><i></i></div>
+            <div class="yours__text"><h3>你的工具</h3><p>拖入 STL 文件，先看它装在机械臂上的样子，再决定是否发布</p><a class="btn btn--ink" href="/zh-cn/toolplace/publish/">发布设计</a></div>
           </div>
         </div>
       </section>
@@ -156,58 +235,61 @@
       <section class="band" id="briefs" aria-labelledby="briefs-title">
         <div class="wrap">
           <div class="headrow">
-            <div class="band__head"><h2 id="briefs-title" class="t-h2">公开征集</h2><p>机械臂接下来需要的工具，你可以来设计，也可以告诉我们你需要它</p></div>
+            <div class="band__head"><h2 id="briefs-title" class="t-h2">公开征集</h2><p>机械臂接下来需要的六把工具，都还没有做出来，设计可以由你来做</p></div>
             <a class="line-link" href="/zh-cn/toolplace/briefs/">全部征集</a>
           </div>
           <div class="rail">
-            <a class="rb" data-words="gripper|grip|grab|grasp|pick|pick up|picking|hold|small|part|parts|place|clamp|fold|夹爪|夹|夹取|抓|抓取|抓取零件|拿|拾取|搬运|零件|小零件|分拣" href="/zh-cn/toolplace/briefs/#gripper"><span class="rb__art" style="--side:60"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"></span><b>夹爪</b><span>夹住一个小零件并拿稳</span></a>
-            <a class="rb" data-words="suction|suction cup|vacuum|lift|lifting|pick|pick up|parts|part|flat|smooth|glass|sheet|box|boxes|carton|吸盘|吸|吸取|吸起|真空|搬运|抓取零件|拾取|玻璃|板材|纸箱|零件|分拣" href="/zh-cn/toolplace/briefs/#suction-cup"><span class="rb__art" style="--side:52"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"></span><b>吸盘</b><span>吸起平整光滑的零件</span></a>
-            <a class="rb" data-words="soldering|soldering iron|solder|joint|circuit|circuit board|board|pcb|electronics|weld|heat|电烙铁|烙铁|焊|焊接|焊锡|焊接电路板|焊点|电路板|电子|加热" href="/zh-cn/toolplace/briefs/#soldering-iron"><span class="rb__art" style="--side:40"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"></span><b>电烙铁</b><span>逐个加热电路板上的焊点</span></a>
-            <a class="rb" data-words="pipette|liquid|move liquid|sample|samples|lab|laboratory|dose|dosing|biology|chemistry|volume|移液器|移液|移液枪|液体|取样|样品|实验室|实验|化学|生物|定量" href="/zh-cn/toolplace/briefs/#pipette"><span class="rb__art" style="--side:40"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"></span><b>移液器</b><span>吸取少量液体，再放到指定位置</span></a>
-            <a class="rb" data-words="turner|kitchen turner|spatula|cook|cooking|flip|turn over|pan|kitchen|food|egg|pancake|fry|锅铲|铲|翻面|翻炒|炒菜|做菜|烹饪|锅|厨房|食物|煎蛋" href="/zh-cn/toolplace/briefs/#kitchen-turner"><span class="rb__art" style="--side:56"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"></span><b>锅铲</b><span>伸到锅里的食物下面，把它翻面</span></a>
-            <a class="rb" data-words="brush|sweep|sweeping|clean|cleaning|dust|crumbs|chips|surface|table|wipe|paint|刷子|刷|扫|清扫|清洁|打扫|灰尘|碎屑|台面|桌面|擦" href="/zh-cn/toolplace/briefs/#brush"><span class="rb__art" style="--side:50"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"></span><b>刷子</b><span>扫掉台面上的碎屑和灰尘</span></a>
+            <a class="rb" data-tool="suction" data-words="suction|suction cup|vacuum|lift|lifting|pick|pick up|parts|part|flat|smooth|glass|sheet|box|boxes|carton|吸盘|吸|吸取|吸起|真空|搬运|抓取零件|拾取|玻璃|板材|纸箱|零件|分拣|vacuum gripper|suction gripper|sucker|palletizing|palletising|pallet|真空吸盘|吸附|码垛|拆垛|搬箱" style="--side:52;--len:112" href="/zh-cn/toolplace/briefs/#suction-cup"><span class="rb__art"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"></span><b>吸盘</b><span>吸起平整光滑的零件</span></a>
+            <a class="rb" data-tool="gripper" data-words="gripper|grip|grab|grasp|pick|pick up|picking|hold|small|part|parts|place|clamp|fold|夹爪|夹|夹取|抓|抓取|抓取零件|拿|拾取|搬运|零件|小零件|分拣|grippers|jaw|jaws|finger|fingers|two finger|pick and place|handling|machine tending|tending|夹持|夹具|抓手|手爪|机械手|电爪|气爪|取放|上下料|二指" style="--side:60;--len:150" href="/zh-cn/toolplace/briefs/#gripper"><span class="rb__art"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"></span><b>夹爪</b><span>夹住一个小零件并拿稳</span></a>
+            <a class="rb" data-tool="brush" data-words="brush|sweep|sweeping|clean|cleaning|dust|crumbs|chips|surface|table|wipe|paint|刷子|刷|扫|清扫|清洁|打扫|灰尘|碎屑|台面|桌面|擦|broom|scrub|dusting|painting|刷漆|涂刷|除尘|清理|扫地" style="--side:50;--len:168" href="/zh-cn/toolplace/briefs/#brush"><span class="rb__art"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"></span><b>刷子</b><span>扫掉台面上的碎屑和灰尘</span></a>
+            <a class="rb" data-tool="soldering" data-words="soldering|soldering iron|solder|joint|circuit|circuit board|board|pcb|electronics|weld|heat|电烙铁|烙铁|焊|焊接|焊锡|焊接电路板|焊点|电路板|电子|加热|solder iron|soldering station|tin|烙铁头|锡|焊锡丝|电子焊接" style="--side:40;--len:194" href="/zh-cn/toolplace/briefs/#soldering-iron"><span class="rb__art"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"></span><b>电烙铁</b><span>逐个加热电路板上的焊点</span></a>
+            <a class="rb" data-tool="pipette" data-words="pipette|liquid|move liquid|sample|samples|lab|laboratory|dose|dosing|biology|chemistry|volume|移液器|移液|移液枪|液体|取样|样品|实验室|实验|化学|生物|定量|pipetting|pipettor|liquid handling|aspirate|reagent|试剂|加样|分液|吸液|液体处理" style="--side:40;--len:234" href="/zh-cn/toolplace/briefs/#pipette"><span class="rb__art"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"></span><b>移液器</b><span>吸取少量液体，再放到指定位置</span></a>
+            <a class="rb" data-tool="turner" data-words="turner|kitchen turner|spatula|cook|cooking|flip|turn over|pan|kitchen|food|egg|pancake|fry|锅铲|铲|翻面|翻炒|炒菜|做菜|烹饪|锅|厨房|食物|煎蛋|flipper|wok|stir|stir fry|炒|翻|煎|铲子|炒锅" style="--side:56;--len:306" href="/zh-cn/toolplace/briefs/#kitchen-turner"><span class="rb__art"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"></span><b>锅铲</b><span>伸到锅里的食物下面，把它翻面</span></a>
           </div>
+          <p class="rail__note">线稿按同一比例绘制，是上方工具比例的 70%</p>
         </div>
       </section>
     </div>
 
     <section class="band" aria-labelledby="path-title">
       <div class="wrap">
-        <h2 id="path-title" class="t-h2">一份设计怎么变成能用的工具</h2>
+        <h2 id="path-title" class="t-h2">从设计到装上机械臂</h2>
         <ol class="path">
-          <li><div class="path__art"><img src="/images/toolplace/driver-line-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>设计</h3><p>作者公开文件，并选定许可证</p></li>
-          <li><div class="path__art"><img src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>描述</h3><p>熙联迈写好 ToolIF 描述，包括外形、限制和控制项</p></li>
-          <li><div class="path__art"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>制作</h3><p>由作者、加工厂或你自己的团队做出来</p></li>
-          <li><div class="path__art"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="path__base" loading="lazy" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="path__wrist" loading="lazy" decoding="async"></div><h3>装上</h3><p>按下、旋转 40°、抬起，机器人读到描述后就能使用</p></li>
+          <li><div class="path__art"><img src="/images/toolplace/driver-line-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>设计</h3><p>设计者公开文件，并选好许可</p></li>
+          <li><div class="path__art"><img src="/images/toolplace/driver-points-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>描述</h3><p>熙联迈和设计者一起写 ToolIF 描述，包括外形、限制和控制项</p></li>
+          <li><div class="path__art"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"></div><h3>制作</h3><p>由设计者、加工厂或买方自己的团队制作</p></li>
+          <li><div class="path__art"><img src="/images/toolplace/driver-night.webp" width="282" height="810" alt="" class="path__tool" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="path__base" loading="lazy" decoding="async"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="path__wrist" loading="lazy" decoding="async"></div><h3>安装</h3><p>按下，旋转 40°，抬起。机器人读取描述后就能使用这把工具</p></li>
         </ol>
       </div>
     </section>
 
     <section class="band band--join" aria-labelledby="sides-title">
       <div class="wrap">
-        <h2 id="sides-title" class="visually-hidden">给谁用</h2>
+        <h2 id="sides-title" class="visually-hidden">适合谁</h2>
         <div class="sides">
-          <div class="side side--robot">
-            <h3>你做机械臂</h3>
-            <ul><li>法兰上装一次 Basalt</li><li>之后这里的工具都用同一种方式装上</li></ul>
-            <a class="btn btn--light" href="/zh-cn/toolplace/request/">提交需求</a>
+          <div class="side">
+            <div><h3>你有机械臂</h3>
+            <p>在法兰上装一次 Basalt。之后 ToolPlace 上的工具都用同一个动作装上</p>
+            <a class="btn btn--light" href="/zh-cn/toolplace/arms/">核对机械臂</a></div>
             <img src="/images/toolplace/arm-cobot-night.webp" width="540" height="1065" alt="" loading="lazy" decoding="async">
           </div>
-          <div class="side side--maker">
-            <h3>你做工具设计</h3>
-            <ul><li>贴上链接，选好许可证，留下邮箱</li><li>工具页上一直写着你的名字</li></ul>
-            <a class="btn btn--light" href="/zh-cn/toolplace/publish/">发布设计</a>
+          <div class="side">
+            <div><h3>你设计工具</h3>
+            <p>文件留在原处。ToolPlace 为你的设计加上页面、机器人能读的描述，以及来自机械臂用户的需求</p>
+            <a class="btn btn--light" href="/zh-cn/toolplace/publish/">发布设计</a></div>
             <img src="/images/toolplace/gripper-night.webp" width="384" height="538" alt="" loading="lazy" decoding="async">
           </div>
         </div>
-        <ul class="terms"><li><b>0%</b><span>销售佣金</span></li><li><b>0 元</b><span>上架费</span></li><li><b>归你</b><span>设计的全部权利都归你</span></li><li><b>不用注册</b><span>一个链接、一份许可证、一个邮箱就够</span></li></ul>
-        <p class="terms__more"><a class="line-link" href="/zh-cn/toolplace/policy/">ToolPlace 规则</a></p>
+        <a class="rowlink" href="/zh-cn/products/"><img src="/images/tiles/octant.webp" width="900" height="563" alt="" loading="lazy" decoding="async"><b>调试工具</b><span>机器人开发调试用的 CAN FD 与串口适配器</span></a>
       </div>
     </section>
 
-    <aside class="band band--join" aria-label="调试工具">
-      <div class="wrap"><a class="corner" href="/zh-cn/shop/"><img src="/images/tiles/octant.webp" width="900" height="563" alt="" loading="lazy" decoding="async"><span><b>调试工具</b><span>机器人开发用的 CAN FD 与串口适配器</span></span></a></div>
-    </aside>
+    <section class="band closing" aria-labelledby="close-title">
+      <div class="wrap">
+        <h2 id="close-title" class="t-h2">没有找到你要的工具？</h2>
+        <div class="actions"><a class="btn btn--light" href="/zh-cn/toolplace/request/#job">描述任务</a><a class="btn btn--line" href="/zh-cn/toolplace/publish/">发布设计</a></div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">

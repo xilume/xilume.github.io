@@ -195,28 +195,27 @@ def load_bar(tool):
     return f'<div class="load" data-mass="{kg(tool["spec"]["mass"])}" hidden><i></i><span></span></div>'
 
 
-def card(t, tool, eager=False):
+def marks(last):
+    """Scale marks of a board: one every 50 mm below the mount face."""
+    return ''.join(f'<span class="wc__mm" style="--at:{v}">{v}{" mm" if v == 50 else ""}</span>' for v in range(50, last + 1, 50))
+
+
+def card(t, tool, eager=False, also=''):
+    """One tool on the wall. The whole card is one link. also: more search words, used by the wall only."""
     tall = ' wc--tall' if tool.get('tall') else ''
-    marks = ''.join(f'<span class="wc__mm" style="--at:{v}">{v}{" mm" if v == 50 else ""}</span>' for v in range(50, 601 if tool.get('tall') else 301, 50))
-    return f'''<a class="wc{tall}" data-tool="{tool['key']}" data-words="{escape(tool['words'], quote=True)}" href="{t.tool(tool)}">
-              <div class="wc__board"><div aria-hidden="true">{marks}</div>{twin(tool, 'day', t.of(tool['alt']), eager)}</div>
-              <div class="wc__text"><h3 class="t-h3">{t.of(tool['name'])}</h3><p>{t.of(tool['does'])}</p><p class="wc__nums"><span>{kg(tool['spec']['mass'])} kg</span><span>{size(tool)[2]} mm</span></p>{load_bar(tool)}</div>
+    words = tool['words'] + ('|' + also if also else '')
+    below = t(f'{tool["len"]} mm<i> below the mount</i>', f'<i>安装面以下 </i>{tool["len"]} mm')
+    return f'''<a class="wc{tall}" data-tool="{tool['key']}" data-words="{escape(words, quote=True)}" href="{t.tool(tool)}">
+              <div class="wc__board"><div aria-hidden="true">{marks(600 if tool.get('tall') else 300)}</div>{twin(tool, 'day', t.of(tool['alt']), eager)}</div>
+              <div class="wc__text"><h3 class="t-h3">{t.of(tool['name'])}</h3><p>{t.of(tool['does'])}</p><p class="wc__nums"><span>{kg(tool['spec']['mass'])} kg</span><span>{below}</span></p>{load_bar(tool)}{asked(t, tool)}</div>
             </a>'''
 
 
-def rail(t, tone='day'):
+def rail(t, also=None):
+    """The open briefs as line drawings that hang from one rule, all at one scale, short to long. also: more search words by key."""
     items = ''.join(f'''
-            <a class="rb" data-words="{escape(b['words'], quote=True)}" href="{t.tool(b)}"><span class="rb__art" style="--side:{b['side']}">{img(f"{b['key']}-{tone}", round(b['side'] * 6.4), round((b['len'] + 18) * 3.2), '', ' loading="lazy"')}</span><b>{t.of(b['name'])}</b><span>{t.of(b['does'])}</span></a>''' for b in BRIEFS)
-    return f'<div class="rail{" rail--night" if tone == "night" else ""}">{items}\n          </div>'
-
-
-def arm_select(t, id_, cls=''):
-    """The list of arms with a published payload. Nothing is claimed about how a tool behaves on them."""
-    groups = {}
-    for a in ARMS:
-        groups.setdefault(a['maker'], []).append(a)
-    body = ''.join(f'<optgroup label="{escape(m, quote=True)}">' + ''.join(f'<option value="{a["id"]}" data-kg="{a["payload_kg"]:g}">{escape(a["model"])}, {a["payload_kg"]:g} kg</option>' for a in arms) + '</optgroup>' for m, arms in groups.items())
-    return f'<select id="{id_}"{cls} data-arm><option value="">{t("Choose an arm", "选择机械臂")}</option>{body}</select>'
+            <a class="rb" data-tool="{b['key']}" data-words="{escape(b['words'] + ('|' + also[b['key']] if also and also.get(b['key']) else ''), quote=True)}" style="--side:{b['side']};--len:{b['len']}" href="{t.tool(b)}"><span class="rb__art">{img(f"{b['key']}-day", round(b['side'] * 6.4), round((b['len'] + 18) * 3.2), '', ' loading="lazy"')}</span><b>{t.of(b['name'])}</b><span>{t.of(b['does'])}</span></a>''' for b in sorted(BRIEFS, key=lambda b: b['len']))
+    return f'<div class="rail">{items}\n          </div>'
 
 
 def steps(items, cls='steps'):

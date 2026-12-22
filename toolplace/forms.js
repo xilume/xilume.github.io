@@ -1,7 +1,8 @@
 /* What the ToolPlace forms and the integration form share. All of them are plain POST forms that work without this file.
    XLForm(form, rules, before)
      rules   checked from top to bottom when the visitor sends; the first problem stops the form, is written under its field and gets the focus.
-             { at: element that gets the focus, problem: function that returns the sentence to show, or '' when all is well }
+             { at: element that gets the focus, problem: function that returns the sentence to show, or '' when all is well,
+               under: optional, the element after which the sentence is written when that is not the end of the field }
      before  runs after the last check, before the form leaves
    Nothing is sent by a script. */
 window.XLForm = (function () {
@@ -16,16 +17,16 @@ window.XLForm = (function () {
       el.removeAttribute('aria-invalid');
       el.removeAttribute('aria-describedby');
     }
-    function show(el, text) {
+    function show(el, text, under) {
       clear(el);
       var line = document.createElement('p'), field = el.closest('.field') || el.parentNode;
       line.className = 'field__error';
       line.id = el.id + '-error';
       line.textContent = text;
-      field.appendChild(line);
+      if (under) under.after(line); else field.appendChild(line);
       el.setAttribute('aria-invalid', 'true');
       el.setAttribute('aria-describedby', line.id);
-      field.scrollIntoView({ block: 'start' });
+      (under || field).scrollIntoView({ block: 'start' });
       el.focus({ preventScroll: true });
       field.addEventListener('input', function gone() { clear(el); field.removeEventListener('input', gone); });
     }
@@ -33,7 +34,7 @@ window.XLForm = (function () {
       rules.forEach(function (r) { clear(r.at); });
       for (var i = 0; i < rules.length; i++) {
         var text = rules[i].problem();
-        if (text) { e.preventDefault(); show(rules[i].at, text); return; }
+        if (text) { e.preventDefault(); show(rules[i].at, text, rules[i].under); return; }
       }
       if (before) before();
       send.disabled = true;

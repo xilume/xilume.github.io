@@ -6,7 +6,7 @@
   'use strict';
   var ARMS = [['cobot', 540, 1065], ['desk', 540, 759], ['scara', 540, 590], ['mobile', 600, 690]];
   var TOOLS = ['iron', 'gripper', 'driver', 'suction', 'torch', 'glue', 'brush', 'pipette', 'soldering', 'turner'];
-  var MAX = { arms: 6, tools: 10 };
+  var MAX = { arms: 6, tools: 10 }, ART = ['', 'images', 'toolplace', ''].join('/');
   var WORDS = {
     en: {
       arms: 'Arms', tools: 'Tools', less: { arms: 'One arm fewer', tools: 'One tool fewer' }, more: { arms: 'One arm more', tools: 'One tool more' },
@@ -45,11 +45,11 @@
     out.push('</g>');
     for (i = 0; i < a; i++) {
       var m = ARMS[i % 4], s = Math.min(armH / m[2], W / a * 0.86 / m[1]), w = r(m[1] * s), h = r(m[2] * s), x = r(ax(i) - w / 2), y = r(armH + 4 - h);
-      out.push('<image' + (add === 'arms' && i === a - 1 ? ' class="is-new"' : '') + ' href="/images/toolplace/arm-' + m[0] + '-' + mode + '.webp" width="' + w + '" height="' + h + '"' + (i > 3 ? ' transform="translate(' + r(ax(i) + w / 2) + ' ' + y + ') scale(-1 1)"' : ' x="' + x + '" y="' + y + '"') + '/>');
+      out.push('<image' + (add === 'arms' && i === a - 1 ? ' class="is-new"' : '') + ' href="' + ART + 'arm-' + m[0] + '-' + mode + '.webp" width="' + w + '" height="' + h + '"' + (i > 3 ? ' transform="translate(' + r(ax(i) + w / 2) + ' ' + y + ') scale(-1 1)"' : ' x="' + x + '" y="' + y + '"') + '/>');
     }
     for (j = 0; j < t; j++) {
       var q = r(Math.min(toolH, W / t * 0.94));
-      out.push('<image' + (add === 'tools' && j === t - 1 ? ' class="is-new"' : '') + ' href="/images/toolplace/mini-' + TOOLS[j] + '-' + mode + '.webp" x="' + r(tx(j) - q / 2) + '" y="' + r(n2 + (narrow ? 8 : 10)) + '" width="' + q + '" height="' + q + '"/>');
+      out.push('<image' + (add === 'tools' && j === t - 1 ? ' class="is-new"' : '') + ' href="' + ART + 'mini-' + TOOLS[j] + '-' + mode + '.webp" x="' + r(tx(j) - q / 2) + '" y="' + r(n2 + (narrow ? 8 : 10)) + '" width="' + q + '" height="' + q + '"/>');
     }
     return '<svg viewBox="0 0 ' + W + ' ' + r(H) + '" aria-hidden="true" focusable="false">' + out.join('') + '</svg>';
   }

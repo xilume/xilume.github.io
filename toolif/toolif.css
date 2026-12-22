@@ -1,0 +1,65 @@
+/* ToolIF page. One tool is chosen for the whole page: data-tool on <main> decides sizes, toolif.js fills in the rest.
+   Lengths in millimetres are multiplied by --k, so everything next to each other keeps one scale. */
+
+.tif-page { --side: 44; --len: 235; --s: 1.12; }
+.tif-page[data-tool="iron"] { --side: 130; --len: 124; --s: 1.18; }
+.tif-page[data-tool="knife"] { --len: 440; --s: 0.66; }
+.tif-page[data-tool="torch"] { --len: 152; --s: 1.24; }
+.tif-page[data-tool="glue"] { --len: 200; --s: 1.2; }
+
+/* ---------- first screen: the tool on the arm, a line from its module to the card stored in it ---------- */
+.tif { --k: min(1.2px, calc((100svh - 132px) / 640)); --mount: 142; --arm: calc(262 * var(--k)); position: relative; overflow: hidden; isolation: isolate; }
+.tif::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(38% 62% at 47% 22%, rgba(24, 58, 130, 0.42), rgba(10, 26, 64, 0) 74%); }
+.tif__in { display: grid; grid-template-columns: minmax(0, 1fr) var(--arm) minmax(0, 592px); align-items: start; min-height: clamp(600px, calc(100svh - var(--head-h) - 40px), 800px); }
+.tif__copy { padding-top: calc((var(--mount) + 11) * var(--k) - 84px); }
+.tif__copy .t-lede { max-width: 22em; margin-top: 22px; color: var(--mist); text-wrap: pretty; }
+.tif__copy .actions { margin-top: 32px; }
+
+.tif__arm { position: relative; align-self: stretch; }
+.tif__arm img { position: absolute; left: 50%; width: calc(88 * var(--k)); max-width: none; translate: -50% 0; }
+.tif__link { top: calc((var(--mount) - 251.5) * var(--k)); -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 48%, #000 84%); mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 48%, #000 84%); }
+.tif__base { top: calc((var(--mount) - 34.5) * var(--k)); }
+.tif__arm .tif__tool { top: calc((var(--mount) - 8) * var(--k)); width: calc(var(--side) * 2 * var(--k)); }
+
+.tif__card { position: relative; margin-top: calc((var(--mount) + 11) * var(--k) - 92px); }
+/* the line: it starts on the tool module, where the description is stored */
+.tif__card::before { content: ""; position: absolute; right: 100%; top: 92px; width: calc(var(--arm) / 2 - 24 * var(--k)); height: 1px; background: var(--contact); transform-origin: 0 50%; }
+.tif__card::after { content: ""; position: absolute; right: calc(100% + var(--arm) / 2 - 24 * var(--k) - 3px); top: 89px; width: 7px; height: 7px; border-radius: 50%; background: var(--contact); box-shadow: 0 0 12px rgba(234, 182, 90, 0.8); }
+.tif__title { position: absolute; right: calc(100% + 14px); top: 66px; font-size: 13px; font-weight: 520; line-height: 1.4; color: var(--fog); white-space: nowrap; }
+.tif__card .tabs { padding: 10px 10px 0; }
+.tif__card .card { padding: 10px 24px 6px; font-size: 12.5px; line-height: 1.6; }
+.tif__card .card > div { grid-template-columns: 172px minmax(0, 1fr); align-items: baseline; padding: 10px 0; }
+.tif__card .card dt { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: baseline; }
+.card__say { font: 400 14px/1.45 var(--sans); color: var(--mist); }
+.tif__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 14px 24px 16px; border-top: 1px solid var(--hair); font-size: 15px; }
+.tif__foot .mono { font-size: 11.5px; color: var(--mist); }
+
+/* ---------- how it works: four frames of one tool. The picture comes first on the page, the words first in the document ---------- */
+.tif-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 16px; counter-reset: tif; }
+.tif-steps > li { display: flex; flex-direction: column; min-width: 0; counter-increment: tif; }
+.tif-steps h3 { font-size: 21px; line-height: 1.2; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
+.tif-steps h3::before { content: counter(tif); margin-right: 12px; font: 400 12px/1 var(--mono); font-stretch: 87.5%; letter-spacing: 0; color: var(--dim); }
+.tif-steps li > p { max-width: 19em; margin-top: 8px; font-size: 16px; color: var(--mist); text-wrap: pretty; }
+.tif-shot { container-type: inline-size; position: relative; order: -1; aspect-ratio: 324 / 390; margin-bottom: 20px; border-radius: var(--r-card); background: linear-gradient(180deg, #0a1730, var(--deck)); overflow: hidden; }
+.tif-near { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.tif-cap { position: absolute; left: 16px; right: 16px; bottom: 13px; display: flex; justify-content: space-between; gap: 2px 12px; font: 400 11.5px/1.5 var(--mono); font-stretch: 87.5%; color: var(--mist); }
+/* the tool on the arm: the mount line sits 66 mm below the top edge */
+.tif-rig { --k: calc(var(--s) * 100cqw / 324); --at: calc(66 * var(--k)); position: absolute; inset: 0; }
+.tif-rig > * { position: absolute; left: 50%; max-width: none; translate: -50% 0; }
+.tif-rig__wrist, .tif-rig__base { width: calc(88 * var(--k)); }
+.tif-rig__wrist { top: calc(var(--at) - 109.5 * var(--k)); }
+.tif-rig__base { top: calc(var(--at) - 34.5 * var(--k)); }
+.tif-rig__tool { top: calc(var(--at) - 8 * var(--k)); width: calc(var(--side) * 2 * var(--k)); }
+
+/* ---------- on the sheet ---------- */
+.tif-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 5vw, 72px); align-items: start; }
+.tif-levels b { display: inline-block; width: 1.6em; font-weight: 520; }
+.tif-levels small { display: block; margin-top: 4px; font-size: 15px; color: var(--ink-2); }
+.tif-hosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.tif-hosts img { width: 100%; border-radius: var(--r-card); }
+.tif-hosts figcaption { margin-bottom: 12px; font-size: 15px; font-weight: 520; }
+.tif-open .rowlink { grid-template-columns: 220px minmax(0, 1fr) auto 20px; }
+.tif-open div.rowlink { border-bottom: 1px solid var(--rule); }
+.tif-open div.rowlink::after { display: none; }
+.tif-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 24px; font-size: 16px; color: var(--ink-2); }
+.tif-more a { color: var(--ink); }

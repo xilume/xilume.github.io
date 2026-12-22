@@ -7,9 +7,6 @@
   <title>Mini PCIe 双路隔离 CAN FD 模块 | 熙联迈 Xilume</title>
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
-  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/products/mini-pcie-dual-can-fd/product.css?v=20261222-toolplace">
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script defer src="/products/mini-pcie-dual-can-fd/product.js?v=20261222-toolplace"></script>
   <meta name="robots" content="index, follow">
@@ -57,19 +54,17 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="/zh-cn.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/products/product-refinement.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/products/mini-pcie-dual-can-fd/included.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261222-toolplace">
+  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
 </head>
-<body class="dcf-site-shell">
+<body class="xl dcf-site-shell">
   <a class="skip-link" href="#top">跳到正文</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <a class="site-lang" data-language-link lang="en" hreflang="en" href="/products/mini-pcie-dual-can-fd/">English</a>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
@@ -99,7 +94,6 @@
     <section class="dcf-hero" aria-labelledby="dcf-title">
       <div class="dcf-wide dcf-hero-inner">
         <div class="dcf-hero-copy">
-          <p class="dcf-eyebrow">隔离式 CAN FD 接口</p>
           <h1 id="dcf-title">DualCANFD<span>Mini PCIe 双路隔离 CAN FD</span></h1>
           <p class="dcf-hero-lead">为工控机内部增加两路隔离 CAN/CAN FD，使用兼容 Mini PCIe 插槽上的 USB 2.0 信号，配套 Windows 与 Linux 驱动</p>
           <div class="product-commerce" aria-label="双路 Mini PCIe CAN FD 价格">
@@ -108,7 +102,7 @@
           </div>
           <p class="dcf-included-summary"><a href="#included">附赠全高扩展挡板 + 两条 DB9 转接线</a></p>
           <div class="dcf-hero-actions">
-            <a class="dcf-button dcf-button-primary" href="/zh-cn/contact/?product=dualcanfd&amp;intent=order">采购与报价咨询 <span aria-hidden="true">→</span></a>
+            <a class="dcf-button dcf-button-primary" href="/zh-cn/contact/?product=dualcanfd&amp;intent=order">采购与报价咨询</a>
             <a class="dcf-button dcf-button-secondary" href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">确认系统适配</a>
           </div>
           <div class="dcf-hero-platforms" role="group" aria-label="支持的操作系统">
@@ -128,11 +122,10 @@
         <div><strong>Windows + Linux</strong><span>COM + SocketCAN 驱动</span></div>
       </div>
     </section>
-
+<div class="sheet">
     <section class="dcf-hardware" id="hardware">
       <div class="dcf-wide">
         <header class="dcf-section-heading dcf-section-heading-compact">
-          <p class="dcf-eyebrow">硬件</p>
           <h2>模块正反面</h2>
         </header>
         <div class="dcf-product-gallery">
@@ -147,9 +140,7 @@
         </div>
         <div class="dcf-interface-line" role="group" aria-label="模块接口">
           <div><small>主机</small><strong>Mini PCIe</strong><span>USB 2.0</span></div>
-          <i aria-hidden="true"></i>
           <div><small>通道 1</small><strong>CAN / CAN FD</strong><span>独立</span></div>
-          <i aria-hidden="true"></i>
           <div><small>通道 2</small><strong>CAN / CAN FD</strong><span>独立</span></div>
         </div>
       </div>
@@ -158,14 +149,13 @@
     <section class="dcf-capabilities" aria-labelledby="dcf-capabilities-title">
       <div class="dcf-wide dcf-capabilities-layout">
         <div>
-          <p class="dcf-eyebrow">嵌入式 CAN FD</p>
           <h2 id="dcf-capabilities-title">一个 Mini PCIe 插槽提供两路 CAN FD</h2>
         </div>
         <div class="dcf-capability-list">
-          <article><strong>01</strong><div><h3>独立通道</h3><p>两路通道分别连接独立 CAN 网络</p></div></article>
-          <article><strong>02</strong><div><h3>CAN 与 CAN FD</h3><p>数据相位最高 8 Mbit/s</p></div></article>
-          <article><strong>03</strong><div><h3>内部集成</h3><p>无需外置 USB 适配器盒</p></div></article>
-          <article><strong>04</strong><div><h3>信号隔离</h3><p>隔离主机与现场 CAN 网络</p></div></article>
+          <article><div><h3>独立通道</h3><p>两路通道分别连接独立 CAN 网络</p></div></article>
+          <article><div><h3>CAN 与 CAN FD</h3><p>数据相位最高 8 Mbit/s</p></div></article>
+          <article><div><h3>内部集成</h3><p>无需外置 USB 适配器盒</p></div></article>
+          <article><div><h3>信号隔离</h3><p>隔离主机与现场 CAN 网络</p></div></article>
         </div>
       </div>
     </section>
@@ -173,7 +163,6 @@
     <section class="dcf-installation" id="installation" aria-labelledby="dcf-installation-title">
       <div class="dcf-wide dcf-installation-layout">
         <div class="dcf-installation-copy">
-          <p class="dcf-eyebrow">安装示例</p>
           <h2 id="dcf-installation-title">安装在工控机内部</h2>
           <p>模块直接安装在兼容的 Mini PCIe 插槽中，增加两路带信号隔离的 CAN/CAN FD 通道</p>
           <dl class="dcf-installation-points">
@@ -190,10 +179,10 @@
             <span class="dcf-installation-focus-frame" aria-hidden="true"></span>
             <div class="dcf-installation-detail" aria-label="Mini PCIe 安装细节放大图">
               <img src="/images/dual-mini-pcie-canfd-installation-detail-v1.webp" width="314" height="404" loading="lazy" decoding="async" alt="双路 CAN FD 模块插入 Mini PCIe 连接器并由两颗螺钉固定的近景">
-              <div><span>插槽连接</span><strong>Mini PCIe 金手指</strong></div>
+              <div><strong>Mini PCIe 金手指</strong></div>
             </div>
           </div>
-          <figcaption><span>安装效果</span><strong>安装于工业计算机内部</strong></figcaption>
+          <figcaption><strong>安装于工业计算机内部</strong></figcaption>
         </figure>
       </div>
     </section>
@@ -201,14 +190,13 @@
     <section class="dcf-included" id="included" aria-labelledby="dcf-included-title">
       <div class="dcf-wide dcf-included-layout">
         <div class="dcf-included-copy">
-          <p class="dcf-eyebrow">标配附件</p>
           <h2 id="dcf-included-title">随附挡板与转接线</h2>
           <p class="dcf-included-lead">DualCANFD 随附全高扩展挡板和两条 DB9 转接线，便于安装模块并引出两路 CAN / CAN FD 接口</p>
           <dl class="dcf-included-list">
             <div><dt>全高扩展挡板</dt><dd>随模块附赠</dd></div>
             <div><dt>DB9 转接线 × 2</dt><dd>每路 CAN / CAN FD 通道各配一条</dd></div>
           </dl>
-          <a class="dcf-included-link" href="/zh-cn/documentation/dual-canfd/#package">在线安装指南 →</a>
+          <a class="dcf-included-link" href="/zh-cn/documentation/dual-canfd/#package">在线安装指南</a>
         </div>
         <figure class="dcf-included-photo">
           <img src="/images/dualcanfd-xl1326a-db9-official-marking.png" width="1254" height="1254" loading="lazy" decoding="async" alt="带 Xilume XL1326-A 芯片丝印的 DualCANFD 模块，连接两条 DB9 转接线">
@@ -220,7 +208,6 @@
     <section class="dcf-software" id="software">
       <div class="dcf-wide dcf-software-layout">
         <div class="dcf-software-copy">
-          <p class="dcf-eyebrow">Windows 识别</p>
           <h2>Windows 下识别为两个独立 COM 端口</h2>
           <p>安装熙联迈 Windows 驱动后，每路 CAN FD 通道均在设备管理器中显示为独立 COM 端口；这两个端口用于熙联迈 CAN FD 软件与协议，不是通用串口</p>
           <div class="dcf-os-badges" aria-label="支持的操作系统">
@@ -230,15 +217,12 @@
         </div>
 
         <div class="dcf-device-manager" role="img" aria-label="Windows 设备管理器显示 Xilume CAN FD 1 位于 COM7，Xilume CAN FD 2 位于 COM8">
-          <div class="dcf-window-titlebar"><div class="dcf-window-app"><span></span><b>设备管理器</b></div><div class="dcf-window-actions"><i></i><i></i><i></i></div></div>
-          <div class="dcf-window-toolbar" aria-hidden="true"><span>←</span><span>→</span><i></i><i></i><i></i></div>
           <div class="dcf-device-tree">
             <div class="dcf-tree-computer"><span class="dcf-caret">⌄</span><i class="dcf-computer-icon"></i><strong>嵌入式计算机</strong></div>
             <div class="dcf-tree-group"><span class="dcf-caret">⌄</span><i class="dcf-port-icon"></i><strong>端口（COM 和 LPT）</strong></div>
             <div class="dcf-tree-device"><i class="dcf-device-icon"></i><span>Xilume CAN FD 1 (COM7)</span></div>
             <div class="dcf-tree-device"><i class="dcf-device-icon"></i><span>Xilume CAN FD 2 (COM8)</span></div>
           </div>
-          <div class="dcf-window-status"><i></i><span>Windows 驱动支持</span></div>
         </div>
       </div>
     </section>
@@ -246,9 +230,8 @@
     <section class="dcf-specifications" id="specifications">
       <div class="dcf-wide dcf-spec-layout">
         <div class="dcf-spec-heading">
-          <p class="dcf-eyebrow">规格</p>
           <h2>技术规格</h2>
-          <a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询技术问题 →</a>
+          <a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询技术问题</a>
         </div>
         <dl class="dcf-spec-list">
           <div><dt>CAN 接口</dt><dd>2 路独立 CAN / CAN FD 通道</dd></div>
@@ -267,49 +250,49 @@
     <section class="dcf-resources dcf-support-materials" id="resources" aria-labelledby="dcf-resources-title">
       <div class="dcf-wide dcf-support-layout">
         <div>
-          <p class="dcf-eyebrow">随附资料与软件</p>
           <h2 id="dcf-resources-title">用户手册、SDK 与驱动</h2>
           <p class="dcf-support-lead">我们提供用户手册、SDK、驱动和入门 README，方便完成安装、使用与应用集成</p>
           <div class="dcf-resource-links">
-            <a href="/zh-cn/documentation/dual-canfd/#support-package"><span>查看随附资料说明</span><b aria-hidden="true">↗</b></a>
-            <a href="/zh-cn/downloads/#dual-canfd-driver"><span>Windows + Linux 驱动</span><b aria-hidden="true">↗</b></a>
-            <a href="/zh-cn/downloads/#control-center"><span>CAN FD 控制中心</span><b aria-hidden="true">↗</b></a>
+            <a href="/zh-cn/documentation/dual-canfd/#support-package"><span>查看随附资料说明</span></a>
+            <a href="/zh-cn/downloads/#dual-canfd-driver"><span>Windows + Linux 驱动</span></a>
+            <a href="/zh-cn/downloads/#control-center"><span>CAN FD 控制中心</span></a>
           </div>
         </div>
         <div class="dcf-file-panel" role="group" aria-label="随附资料目录">
-          <div class="dcf-file-heading"><span>DualCANFD</span><span>随附资料目录</span></div>
           <ul class="dcf-file-list">
-            <li><span class="dcf-file-icon " aria-hidden="true"></span><div><strong>01_用户手册</strong><span>安装、接线与使用说明</span></div></li>
-            <li><span class="dcf-file-icon " aria-hidden="true"></span><div><strong>02_SDK</strong><span>用于二次开发与应用集成的软件开发工具包</span></div></li>
-            <li><span class="dcf-file-icon " aria-hidden="true"></span><div><strong>03_驱动</strong><span>Windows 与 Linux 驱动</span></div></li>
-            <li><span class="dcf-file-icon dcf-file-readme" aria-hidden="true"></span><div><strong>README_开始这里.md</strong><span>优先阅读，了解资料内容与安装顺序</span></div></li>
+            <li><div><strong>01_用户手册</strong><span>安装、接线与使用说明</span></div></li>
+            <li><div><strong>02_SDK</strong><span>用于二次开发与应用集成的软件开发工具包</span></div></li>
+            <li><div><strong>03_驱动</strong><span>Windows 与 Linux 驱动</span></div></li>
+            <li><div><strong>README_开始这里.md</strong><span>优先阅读，了解资料内容与安装顺序</span></div></li>
           </ul>
-          <a class="dcf-file-footer" href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">联系获取完整资料包 <span aria-hidden="true">→</span></a>
+          <a class="dcf-file-footer" href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">联系获取完整资料包</a>
         </div>
       </div>
     </section>
 
     <section class="dcf-specifications" id="selection" aria-labelledby="dcf-selection-title">
       <div class="dcf-wide dcf-spec-layout">
-        <div class="dcf-spec-heading"><p class="dcf-eyebrow">选型与集成问答</p><h2 id="dcf-selection-title">兼容性确认</h2></div>
+        <div class="dcf-spec-heading"><h2 id="dcf-selection-title">兼容性确认</h2></div>
         <div>
         <dl class="ref-technical-list">
           <div><dt>所有 Mini PCIe 插槽都能使用吗？</dt><dd>插槽必须引出 USB 2.0 信号，模块采用 Mini PCIe 外形与 USB 数据通路，仅提供 PCIe 信号的插槽无法连接此模块，请按<a href="/zh-cn/documentation/dual-canfd/#connection">安装指南</a>核对供电、固定位置和主机针脚</dd></div>
           <div><dt>Windows 与 Linux 如何访问通道？</dt><dd>Windows 提供两个供熙联迈软件与协议使用的 CAN FD COM 端点，并非通用串口；Linux 安装驱动后提供两个 SocketCAN 接口，需要 DKMS、编译工具及匹配当前内核的头文件，详见 <a href="/zh-cn/documentation/dual-canfd/#linux">Linux 安装条件</a></dd></div>
           <div><dt>采购前需核对哪些 CAN 帧要求？</dt><dd>当前 CAN 文本协议不表示 RTR 远程帧，也不区分数值 ID 不大于 0x7FF 的扩展帧与标准帧；8 Mbit/s 指 CAN FD 数据相位速率，请结合应用核对<a href="/zh-cn/documentation/dual-canfd/#compatibility">接口兼容范围</a></dd></div>
         </dl>
-        <div class="ref-integration-note"><strong>确认集成条件，咨询批量采购</strong><p>可提供主机型号、操作系统或 Linux 内核、所需 CAN 帧类型、数量与收货国家，完整手册、SDK、驱动和入门 README 的范围见<a href="/zh-cn/documentation/dual-canfd/#support-package">随附资料说明</a></p><a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询 DualCANFD 集成 →</a></div>
+        <div class="ref-integration-note"><strong>确认集成条件，咨询批量采购</strong><p>可提供主机型号、操作系统或 Linux 内核、所需 CAN 帧类型、数量与收货国家，完整手册、SDK、驱动和入门 README 的范围见<a href="/zh-cn/documentation/dual-canfd/#support-package">随附资料说明</a></p><a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询 DualCANFD 集成</a></div>
         </div>
       </div>
     </section>
 
     <section class="dcf-final-cta">
       <div class="dcf-wide dcf-final-layout">
-        <div><p class="dcf-eyebrow">双路 Mini PCIe CAN FD</p><h2>在主机内部增加两路 CAN FD</h2></div>
+        <div><h2>在主机内部增加两路 CAN FD</h2></div>
         <a class="dcf-button dcf-button-light" href="/zh-cn/shop/checkout/?product=dualcanfd">购买选项 · US$69.99 <span aria-hidden="true">↗</span></a>
       </div>
     </section>
-  </main>
+  
+</div>
+</main>
 
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">

@@ -1,17 +1,20 @@
 /* What a robot reads from a tool, drawn: the tool's shape as coordinate points (or its box), the mount face,
    centre of mass and working part, plus a panel built from the tool's controls and readings.
-   Used on the home page, the ToolIF page and the tool form. Tools come from tools.js, shapes from shapes.js. */
+   Used on the home page, the ToolIF page and the publish page. Tools come from tools.js, shapes from shapes.js. */
 (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* the same words as on the tool pages */
   var L = zh ? {
-    shape: '外形', points: '个点', bounds: '尺寸', mass: '质量', com: '质心', site: '工作部位', controls: '控制', readings: '读数',
-    plane: '平面', edge: '刃口', point: '点', press: '压力', speed: '速度', dwell: '单点停留', none: '无', box: '盒子'
+    shape: '外形', points: '个点', bounds: '尺寸', mass: '质量', com: '质心', site: '工作部位', controls: '控制项', readings: '读数',
+    plane: '平面', edge: '刃口', point: '点', press: '下压力', speed: '速度', dwell: '单点停留', upto: '最大 ', longest: '最长 ', none: '无', box: '盒子'
   } : {
     shape: 'Shape', points: 'points', bounds: 'Size', mass: 'Mass', com: 'Centre of mass', site: 'Working part', controls: 'Controls', readings: 'Readings',
-    plane: 'plane', edge: 'edge', point: 'point', press: 'Press', speed: 'Speed', dwell: 'In one place', none: 'None', box: 'box'
+    plane: 'plane', edge: 'edge', point: 'point', press: 'Press force', speed: 'Speed', dwell: 'Time on one spot', upto: 'up to ', longest: 'up to ', none: 'None', box: 'box'
   };
+  /* readings whose field name does not read well */
+  var READ = zh ? { supply_v: '供电电压', on_time: '已开启时间', ready: '就绪', heat_on: '加热中' } : { supply_v: 'Supply voltage' };
   var C = { line: 'rgba(168,190,235,0.5)', back: 'rgba(168,190,235,0.16)', mist: '#9ba8be', dim: '#7f8ba3', fog: '#edf1f7', soft: '#78acff', gold: '#eab65a', deck: '#0b1730' };
   var RAMP = ['', 'rgba(96,128,204,0.55)', 'rgba(110,148,226,0.82)', '#8fb2f0', '#bdd3f8', '#f3f7ff'];
   var MONO = '"Martian Mono", ui-monospace, Menlo, Consolas, monospace';
@@ -19,6 +22,11 @@
   function human(name) {
     var s = String(name).replace(/_/g, ' ');
     return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function reading(name) {
+    if (READ[name]) return READ[name];
+    var now = /^(.+)_now$/.exec(name);
+    return now ? (zh ? '当前 ' + human(now[1]) : human(now[1]) + ' now') : human(name);
   }
   function mm(v) { return Math.round(v * 1000); }
   function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -397,14 +405,51 @@
     }
   };
 
-  /* ---------- panel: controls and readings built from the description ---------- */
+  /* ---------- a tool that runs: what it was told, and what it reports. Panels that share one show the same values ---------- */
+  function sim(tool) {
+    var act = tool.act || [], obs = tool.obs || [], s = { cmd: {}, time: {}, now: {}, trip: {}, level: 0 };
+    act.forEach(function (a) { s.cmd[a.name] = 0; s.time[a.name] = 0; s.now[a.name] = 0; });
+    function on(name) { return s.cmd[name] > 0 && !s.trip[name]; }
+    s.set = function (name, v) {
+      s.cmd[name] = v;
+      if (!v) { s.time[name] = 0; s.trip[name] = false; }
+    };
+    s.step = function (dt) {
+      s.level = 0;
+      act.forEach(function (a) {
+        var target = on(a.name) ? s.cmd[a.name] : 0;
+        if (a.kind === 'level') {
+          s.now[a.name] += (target - s.now[a.name]) * Math.min(1, dt * 2.4);
+          if (Math.abs(target - s.now[a.name]) < 0.4) s.now[a.name] = target;
+          s.level = Math.max(s.level, s.now[a.name] / ((a.max || 100) - (a.min || 0) || 1));
+        } else if (target) { s.level = 1; }
+        if (on(a.name)) {
+          s.time[a.name] += dt;
+          var lim = 0;
+          obs.forEach(function (o) { if (o.kind === 'timer' && o.of === a.name) lim = o.max; });
+          if (lim && s.time[a.name] >= lim) { s.time[a.name] = lim; s.trip[a.name] = true; }          /* it switches itself off, as its card says */
+        }
+      });
+      return s.level;
+    };
+    s.busy = function () { return act.some(function (a) { return on(a.name) || s.now[a.name] !== 0; }); };
+    s.text = function (o) {
+      return o.kind === 'state' ? (o.labels || ['off', 'on'])[on(o.of) ? 1 : 0]
+        : o.kind === 'timer' ? s.time[o.of].toFixed(1) + ' ' + (o.unit || 's')
+        : o.kind === 'follow' ? Math.round(s.now[o.of]) + (o.unit ? ' ' + o.unit : '')
+        : o.kind === 'fixed' ? Number(o.value).toFixed(o.digits || 0) + (o.unit ? ' ' + o.unit : '') : '';
+    };
+    return s;
+  }
+
+  /* ---------- panel: controls and readings built from the description ----------
+     opt: still (nothing runs), onchange, sim (shared with another panel, whoever made it steps it), head (the heading tag) */
   var uid = 0;
   function panel(el, tool, opt) {
     opt = opt || {};
-    var st = { cmd: {}, time: {}, now: {}, trip: {} }, outs = [], html = '';
-    (tool.act || []).forEach(function (a) { st.cmd[a.name] = 0; st.time[a.name] = 0; st.now[a.name] = 0; });
+    var s = opt.sim || sim(tool), H = opt.head || 'h3', outs = [], sets = [], html = '';
     if ((tool.act || []).length) {
-      html += '<h3>' + L.controls + '</h3>';
+      html += '<' + H + '>' + L.controls + '</' + H + '>';
       tool.act.forEach(function (a, i) {
         var id = 'xl-ctl-' + (++uid);
         if (a.kind === 'level') {
@@ -420,116 +465,78 @@
       });
     }
     if ((tool.obs || []).length) {
-      html += '<h3>' + L.readings + '</h3><dl class="obs">';
-      tool.obs.forEach(function (o, i) { html += '<div><dt>' + human(o.name) + '</dt><dd data-obs="' + i + '">' + (opt.still ? (o.unit || '\u2013') : '') + '</dd></div>'; });
+      html += '<' + H + '>' + L.readings + '</' + H + '><dl class="obs">';
+      tool.obs.forEach(function (o, i) { html += '<div><dt>' + reading(o.name) + '</dt><dd data-obs="' + i + '">' + (opt.still ? (o.unit || '\u2013') : '') + '</dd></div>'; });
       html += '</dl>';
     }
     if (!html) html = '<p class="live__none">' + L.none + '</p>';
     el.innerHTML = html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-obs]'), function (n) { outs[+n.getAttribute('data-obs')] = n; });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-act]'), function (n) { var i = +n.getAttribute('data-act'); (sets[i] = sets[i] || []).push(n); });
 
+    function told(i, v) {
+      s.set(tool.act[i].name, v);
+      controls();
+      if (opt.onchange) opt.onchange();
+    }
     el.onclick = function (e) {
       var b = e.target.closest ? e.target.closest('button[data-act]') : null;
-      if (!b) return;
-      var a = tool.act[+b.getAttribute('data-act')], v = +b.getAttribute('data-v');
-      st.cmd[a.name] = v;
-      if (!v) { st.time[a.name] = 0; st.trip[a.name] = false; }
-      Array.prototype.forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      if (opt.onchange) opt.onchange();
+      if (b) told(+b.getAttribute('data-act'), +b.getAttribute('data-v'));
     };
     el.oninput = function (e) {
       var r = e.target;
-      if (!r.getAttribute || r.getAttribute('data-act') == null) return;
-      var a = tool.act[+r.getAttribute('data-act')];
-      st.cmd[a.name] = +r.value;
-      if (!+r.value) { st.time[a.name] = 0; st.trip[a.name] = false; }
-      r.nextElementSibling.textContent = r.value + (a.unit ? ' ' + a.unit : '');
-      r.style.setProperty('--fill', ((+r.value - (+r.min)) / ((+r.max - (+r.min)) || 1) * 100) + '%');
-      if (opt.onchange) opt.onchange();
+      if (r.getAttribute && r.getAttribute('data-act') != null) told(+r.getAttribute('data-act'), +r.value);
     };
 
-    function on(name) { return st.cmd[name] > 0 && !st.trip[name]; }
-    function tick(dt) {
-      var level = 0;
-      (tool.act || []).forEach(function (a) {
-        var target = on(a.name) ? st.cmd[a.name] : 0;
+    /* each control shows the value in force, also when it was set somewhere else */
+    var shown = [];
+    function controls() {
+      (tool.act || []).forEach(function (a, i) {
+        var v = s.cmd[a.name], n = sets[i];
+        if (shown[i] === v) return;
+        shown[i] = v;
         if (a.kind === 'level') {
-          st.now[a.name] += (target - st.now[a.name]) * Math.min(1, dt * 2.4);
-          if (Math.abs(target - st.now[a.name]) < 0.4) st.now[a.name] = target;
-          level = Math.max(level, st.now[a.name] / ((a.max || 100) - (a.min || 0) || 1));
-        } else if (target) { level = 1; }
-        if (on(a.name)) {
-          st.time[a.name] += dt;
-          var lim = 0;
-          (tool.obs || []).forEach(function (o) { if (o.kind === 'timer' && o.of === a.name) lim = o.max; });
-          if (lim && st.time[a.name] >= lim) { st.time[a.name] = lim; st.trip[a.name] = true; }
-        }
+          n[0].value = v;
+          n[0].nextElementSibling.textContent = v + (a.unit ? ' ' + a.unit : '');
+          n[0].style.setProperty('--fill', ((v - (+n[0].min)) / ((+n[0].max - (+n[0].min)) || 1) * 100) + '%');
+        } else n.forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-v') === (v ? 1 : 0) ? 'true' : 'false'); });
       });
+    }
+    function paint() {
+      controls();
       (tool.obs || []).forEach(function (o, i) {
-        var n = outs[i], text;
-        if (!n) return;
-        if (o.kind === 'state') text = (o.labels || ['off', 'on'])[on(o.of) ? 1 : 0];
-        else if (o.kind === 'timer') text = st.time[o.of].toFixed(1) + ' ' + (o.unit || 's');
-        else if (o.kind === 'follow') text = Math.round(st.now[o.of]) + (o.unit ? ' ' + o.unit : '');
-        else if (o.kind === 'fixed') text = Number(o.value).toFixed(o.digits || 0) + (o.unit ? ' ' + o.unit : '');
-        else return;
-        if (n.textContent !== text) n.textContent = text;
+        var text = s.text(o);
+        if (outs[i] && text && outs[i].textContent !== text) outs[i].textContent = text;
       });
-      return level;
+    }
+    function tick(dt) {
+      if (!opt.sim) s.step(dt);
+      paint();
+      return s.level;
     }
     if (!opt.still) tick(0);
-    return { tick: tick, state: st };
+    return { tick: tick, state: s };
   }
 
-  /* what was read, as rows of [name, value] */
-  function facts(tool) {
+  /* what was read, as rows of [name, value]. points: how many the shape has, for a page that has not fetched the shape */
+  function facts(tool, points) {
     var lo = tool.bbox[0], hi = tool.bbox[1], s = tool.site, sh = shapeOf(tool), rows = [];
-    rows.push([L.shape, sh ? num(sh.n) + ' ' + L.points : L.box]);
+    points = sh ? sh.n : points;
+    rows.push([L.shape, points ? num(points) + ' ' + L.points : L.box]);
     rows.push([L.bounds, mm(hi[0] - lo[0]) + ' \u00d7 ' + mm(hi[1] - lo[1]) + ' \u00d7 ' + mm(hi[2] - lo[2]) + ' mm']);
     if (tool.mass) rows.push([L.mass, tool.mass + ' kg']);
     if (tool.com) rows.push([L.com, '(' + tool.com.map(mm).join(', ') + ') mm']);
     if (s) {
       rows.push([L.site, s.name + ' \u00b7 ' + (L[s.kind] || s.kind) + (s.size && s.kind === 'plane' ? ' ' + mm(s.size[0]) + ' \u00d7 ' + mm(s.size[1]) + ' mm' : s.size && s.kind === 'edge' ? ' ' + mm(s.size[0]) + ' mm' : '')]);
       if (s.press) rows.push([L.press, s.press[0] + '\u2013' + s.press[1] + ' N']);
-      if (s.speed) rows.push([L.speed, '\u2264 ' + s.speed + ' m/s']);
-      if (s.dwell) rows.push([L.dwell, '\u2264 ' + s.dwell + ' s']);
+      if (s.speed) rows.push([L.speed, L.upto + s.speed + ' m/s']);
+      if (s.dwell) rows.push([L.dwell, L.longest + s.dwell + ' s']);
     }
     return rows;
   }
-  function readout(el, tool) {
-    el.innerHTML = facts(tool).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+  function readout(el, tool, points) {
+    el.innerHTML = facts(tool, points).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
   }
 
-  /* ---------- the block on the ToolIF page ---------- */
-  function mount(root) {
-    var TOOLS = window.XL_TOOLS;
-    var canvas = root.querySelector('canvas'), tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
-    var read = root.querySelector('.live__read'), pan = root.querySelector('.live__panel');
-    if (!TOOLS || !canvas || !pan) return;
-    var view = new Viewer(canvas), live = null;
-    view.onframe = function (dt) { if (live) view.act = live.tick(dt); };
-    function show(tab, reveal) {
-      var tool = TOOLS[tab.getAttribute('data-tool')];
-      if (!tool) return;
-      tabs.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
-      if (read) readout(read, tool);
-      live = panel(pan, tool, { onchange: function () { view.kick(); } });
-      view.set(tool, reveal);
-    }
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () { show(tab, true); });
-      tab.addEventListener('keydown', function (e) {
-        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
-        var next = tabs[(i + d + tabs.length) % tabs.length];
-        next.focus();
-        show(next, true);
-      });
-    });
-    root.classList.add('is-live');
-    if (tabs.length) show(tabs[0], true);
-  }
-
-  window.XLLive = { Viewer: Viewer, panel: panel, readout: readout, facts: facts, human: human, shapeOf: shapeOf };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), mount);
+  window.XLLive = { Viewer: Viewer, sim: sim, panel: panel, readout: readout, facts: facts, human: human, reading: reading, num: num, shapeOf: shapeOf };
 })();
