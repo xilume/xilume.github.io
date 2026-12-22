@@ -105,6 +105,9 @@ function init() {
       }
       case 'truncated': return T('The file is incomplete. Export it again and choose the new file.', '文件不完整，请重新导出，再选择新的文件');
       case 'broken': return T('This 3MF file cannot be opened. Save it again from your CAD program or slicer, or export an STL file.', '这个 3MF 文件打不开。请在 CAD 或切片软件里重新保存，或者导出 STL 文件');
+      case 'numbers': return e.detail === 'comma'
+        ? T('This file writes decimals with a comma, so its numbers cannot be told apart. Export it again with a decimal point.', '这个文件的小数用逗号书写，数字分不清。请改用小数点重新导出')
+        : T('The positions in this file are not valid numbers. Export it again and choose the new file.', '文件里的坐标不是有效数字，请重新导出，再选择新的文件');
       case 'empty': return T('The file holds no triangles. Export the solid body again as STL, OBJ or 3MF.', '文件里没有三角面。请把实体重新导出为 STL、OBJ 或 3MF');
       case 'too-large': return T(`This file is ${mb(e.bytes)}\u00a0MB and this device reads up to ${mb(e.limit)}\u00a0MB. Export it with a coarser tolerance: 0.1\u00a0mm is enough for the shape.`, `这个文件 ${mb(e.bytes)}\u00a0MB，这台设备最多读取 ${mb(e.limit)}\u00a0MB。请用更粗的精度重新导出，0.1\u00a0mm 就够描述外形`);
       case 'too-many-triangles': return T(`This file has ${e.atLeast && e.atLeast > e.triangles ? 'more than ' + n(e.atLeast) : n(e.triangles)} triangles and this device reads up to ${n(e.limit)}. Export it with a coarser tolerance: 0.1\u00a0mm is enough for the shape.`, `这个文件有${e.atLeast && e.atLeast > e.triangles ? '超过 ' + n(e.atLeast) : ' ' + n(e.triangles)} 个三角面，这台设备最多读取 ${n(e.limit)} 个。请用更粗的精度重新导出，0.1\u00a0mm 就够描述外形`);
