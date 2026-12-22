@@ -288,6 +288,8 @@ body.xl {
 .form { display: grid; gap: 22px; }
 .field { display: grid; gap: 8px; align-content: start; }
 .field > label, .field > legend, .field > .field__label { font-size: 14px; font-weight: 520; color: var(--ink); }
+/* a legend sits outside the grid of its fieldset */
+.field > legend { margin-bottom: 8px; }
 .field > label small, .field > legend small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
 .field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
 .field select,

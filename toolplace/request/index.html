@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/toolplace/toolplace.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/toolplace/forms.css?v=20261222-toolplace">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/toolplace/request/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/request/">
@@ -26,6 +27,9 @@
   <meta property="og:description" content="Pick tools for your robot arm or describe the job. Xilume replies within one working day with who builds the tool, the price and the lead time.">
   <meta property="og:url" content="https://xilume.co/toolplace/request/">
   <meta property="og:image" content="https://xilume.co/images/toolplace/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Request robot tools | ToolPlace">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -86,11 +90,14 @@
   <main id="main-content">
     <nav class="tpnav" aria-label="ToolPlace">
       <div class="wrap">
-        <a href="/toolplace/">Tools</a>
-        <a href="/toolplace/briefs/">Open briefs</a>
-        <a href="/toolplace/arms/">Robot arms</a>
-        <a href="/toolplace/manual/">Manual</a>
-        <span class="tpnav__end"><a href="/toolplace/publish/">Publish a design</a><a class="btn btn--light" href="/toolplace/request/" aria-current="page">Request tools<b data-count hidden></b></a></span>
+        <div class="tpnav__links">
+          <a href="/toolplace/">Tools</a>
+          <a href="/toolplace/briefs/">Open briefs</a>
+          <a href="/toolplace/arms/">Robot arms</a>
+          <a href="/toolplace/manual/">Manual</a>
+          <a href="/toolplace/publish/">Publish a design</a>
+        </div>
+        <a class="btn btn--light" href="/toolplace/request/" aria-current="page">Request tools<b data-count hidden></b></a>
       </div>
     </nav>
 
@@ -113,7 +120,7 @@
             <input type="hidden" name="_autoresponse" value="Thank you for writing to Xilume&#10;&#10;Hello,&#10;We have received your request and will reply within one working day.&#10;To add drawings or details about your arm, simply reply to this email.&#10;&#10;Best regards,&#10;Xilume Team&#10;contact@xilume.co&#10;xilume.co&#10;&#10;This is an automated confirmation email.">
             <div class="group">
               <fieldset class="field"><legend>Tools</legend><div class="choose"><label><input type="checkbox" name="tool_clothes_iron" value="yes" data-pick="iron" data-name="Clothes iron"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="" loading="lazy" decoding="async"><span>Clothes iron</span></label><label><input type="checkbox" name="tool_work_light" value="yes" data-pick="torch" data-name="Work light"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="" loading="lazy" decoding="async"><span>Work light</span></label><label><input type="checkbox" name="tool_carving_knife" value="yes" data-pick="knife" data-name="Carving knife"><img src="/images/toolplace/knife-day.webp" width="282" height="1466" alt="" loading="lazy" decoding="async"><span>Carving knife</span></label><label><input type="checkbox" name="tool_glue_gun" value="yes" data-pick="glue" data-name="Glue gun"><img src="/images/toolplace/glue-day.webp" width="282" height="698" alt="" loading="lazy" decoding="async"><span>Glue gun</span></label><label><input type="checkbox" name="tool_screwdriver" value="yes" data-pick="driver" data-name="Screwdriver"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="" loading="lazy" decoding="async"><span>Screwdriver</span></label></div></fieldset>
-              <fieldset class="field"><legend>Open briefs<small>Not built yet</small></legend><div class="choose"><label><input type="checkbox" name="brief_gripper" value="yes" data-pick="gripper" data-name="Gripper"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"><span>Gripper</span></label><label><input type="checkbox" name="brief_suction_cup" value="yes" data-pick="suction" data-name="Suction cup"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"><span>Suction cup</span></label><label><input type="checkbox" name="brief_soldering_iron" value="yes" data-pick="soldering" data-name="Soldering iron"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"><span>Soldering iron</span></label><label><input type="checkbox" name="brief_pipette" value="yes" data-pick="pipette" data-name="Pipette"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"><span>Pipette</span></label><label><input type="checkbox" name="brief_kitchen_turner" value="yes" data-pick="turner" data-name="Kitchen turner"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"><span>Kitchen turner</span></label><label><input type="checkbox" name="brief_brush" value="yes" data-pick="brush" data-name="Brush"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"><span>Brush</span></label></div></fieldset>
+              <fieldset class="field"><legend>Open briefs<small>Not built yet</small></legend><div class="choose choose--small"><label><input type="checkbox" name="brief_gripper" value="yes" data-pick="gripper" data-name="Gripper"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"><span>Gripper</span></label><label><input type="checkbox" name="brief_suction_cup" value="yes" data-pick="suction" data-name="Suction cup"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"><span>Suction cup</span></label><label><input type="checkbox" name="brief_soldering_iron" value="yes" data-pick="soldering" data-name="Soldering iron"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"><span>Soldering iron</span></label><label><input type="checkbox" name="brief_pipette" value="yes" data-pick="pipette" data-name="Pipette"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"><span>Pipette</span></label><label><input type="checkbox" name="brief_kitchen_turner" value="yes" data-pick="turner" data-name="Kitchen turner"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"><span>Kitchen turner</span></label><label><input type="checkbox" name="brief_brush" value="yes" data-pick="brush" data-name="Brush"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"><span>Brush</span></label></div></fieldset>
               <div class="field"><label for="r-job">Something else<small>Optional</small></label><textarea id="r-job" name="other_tool" rows="3" maxlength="3000" placeholder="What should the arm do? For example: peel oranges, 200 an hour." data-job-text></textarea></div>
               <p class="field__error" role="alert" data-need hidden>Pick a tool or describe the job.</p>
             </div>

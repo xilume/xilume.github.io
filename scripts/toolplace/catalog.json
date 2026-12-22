@@ -5,7 +5,7 @@
       "key": "iron", "slug": "clothes-iron", "side": 130, "len": 124, "turn": 58, "w": 320, "h": 262, "front": 1.6,
       "maker": "Xilume", "steps": 2,
       "does": { "en": "Presses fabric flat with a heated plate.", "zh": "用加热的底板把布料压平" },
-      "alt": { "en": "A white clothes iron without a handle. The mount is on top and the steel sole points down.", "zh": "没有手柄的白色熨斗，接口在上，钢制底板朝下" },
+      "alt": { "en": "A white clothes iron with a dark handle. The mount sits on the handle and the steel sole points down.", "zh": "白色熨斗，深色提手，接口装在提手上，钢制底板朝下" },
       "words": "iron|clothes iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|flatten|heat|熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|衣服|衬衫|布料|织物|服装|洗衣|褶皱|加热"
     },
     {

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/toolplace/toolplace.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/toolplace/forms.css?v=20261222-toolplace">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/zh-cn/toolplace/request/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/request/">
@@ -25,7 +26,10 @@
   <meta property="og:title" content="提交机械臂工具需求 | ToolPlace">
   <meta property="og:description" content="为你的机械臂选工具，或描述要做的事。熙联迈一个工作日内回复，说明由谁制作、价格和交期">
   <meta property="og:url" content="https://xilume.co/zh-cn/toolplace/request/">
-  <meta property="og:image" content="https://xilume.co/images/toolplace/og.jpg">
+  <meta property="og:image" content="https://xilume.co/images/toolplace/og-zh.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="提交机械臂工具需求 | ToolPlace">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -86,11 +90,14 @@
   <main id="main-content">
     <nav class="tpnav" aria-label="ToolPlace">
       <div class="wrap">
-        <a href="/zh-cn/toolplace/">工具</a>
-        <a href="/zh-cn/toolplace/briefs/">公开征集</a>
-        <a href="/zh-cn/toolplace/arms/">机械臂</a>
-        <a href="/zh-cn/toolplace/manual/">使用手册</a>
-        <span class="tpnav__end"><a href="/zh-cn/toolplace/publish/">发布设计</a><a class="btn btn--light" href="/zh-cn/toolplace/request/" aria-current="page">提交需求<b data-count hidden></b></a></span>
+        <div class="tpnav__links">
+          <a href="/zh-cn/toolplace/">工具</a>
+          <a href="/zh-cn/toolplace/briefs/">公开征集</a>
+          <a href="/zh-cn/toolplace/arms/">机械臂</a>
+          <a href="/zh-cn/toolplace/manual/">使用手册</a>
+          <a href="/zh-cn/toolplace/publish/">发布设计</a>
+        </div>
+        <a class="btn btn--light" href="/zh-cn/toolplace/request/" aria-current="page">提交需求<b data-count hidden></b></a>
       </div>
     </nav>
 
@@ -113,7 +120,7 @@
             <input type="hidden" name="_autoresponse" value="感谢你联系熙联迈&#10;&#10;你好，&#10;我们已收到你的需求，会在一个工作日内回复。&#10;如需补充图纸或机械臂资料，直接回复本邮件即可。&#10;&#10;熙联迈团队&#10;contact@xilume.co&#10;xilume.co&#10;&#10;此邮件为系统自动确认。">
             <div class="group">
               <fieldset class="field"><legend>工具</legend><div class="choose"><label><input type="checkbox" name="tool_clothes_iron" value="yes" data-pick="iron" data-name="Clothes iron"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="" loading="lazy" decoding="async"><span>熨斗</span></label><label><input type="checkbox" name="tool_work_light" value="yes" data-pick="torch" data-name="Work light"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="" loading="lazy" decoding="async"><span>工作灯</span></label><label><input type="checkbox" name="tool_carving_knife" value="yes" data-pick="knife" data-name="Carving knife"><img src="/images/toolplace/knife-day.webp" width="282" height="1466" alt="" loading="lazy" decoding="async"><span>电动刀</span></label><label><input type="checkbox" name="tool_glue_gun" value="yes" data-pick="glue" data-name="Glue gun"><img src="/images/toolplace/glue-day.webp" width="282" height="698" alt="" loading="lazy" decoding="async"><span>热熔胶枪</span></label><label><input type="checkbox" name="tool_screwdriver" value="yes" data-pick="driver" data-name="Screwdriver"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="" loading="lazy" decoding="async"><span>电动螺丝刀</span></label></div></fieldset>
-              <fieldset class="field"><legend>公开征集<small>还没有做出来</small></legend><div class="choose"><label><input type="checkbox" name="brief_gripper" value="yes" data-pick="gripper" data-name="Gripper"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"><span>夹爪</span></label><label><input type="checkbox" name="brief_suction_cup" value="yes" data-pick="suction" data-name="Suction cup"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"><span>吸盘</span></label><label><input type="checkbox" name="brief_soldering_iron" value="yes" data-pick="soldering" data-name="Soldering iron"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"><span>电烙铁</span></label><label><input type="checkbox" name="brief_pipette" value="yes" data-pick="pipette" data-name="Pipette"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"><span>移液器</span></label><label><input type="checkbox" name="brief_kitchen_turner" value="yes" data-pick="turner" data-name="Kitchen turner"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"><span>锅铲</span></label><label><input type="checkbox" name="brief_brush" value="yes" data-pick="brush" data-name="Brush"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"><span>刷子</span></label></div></fieldset>
+              <fieldset class="field"><legend>公开征集<small>还没有做出来</small></legend><div class="choose choose--small"><label><input type="checkbox" name="brief_gripper" value="yes" data-pick="gripper" data-name="Gripper"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="" loading="lazy" decoding="async"><span>夹爪</span></label><label><input type="checkbox" name="brief_suction_cup" value="yes" data-pick="suction" data-name="Suction cup"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="" loading="lazy" decoding="async"><span>吸盘</span></label><label><input type="checkbox" name="brief_soldering_iron" value="yes" data-pick="soldering" data-name="Soldering iron"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="" loading="lazy" decoding="async"><span>电烙铁</span></label><label><input type="checkbox" name="brief_pipette" value="yes" data-pick="pipette" data-name="Pipette"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="" loading="lazy" decoding="async"><span>移液器</span></label><label><input type="checkbox" name="brief_kitchen_turner" value="yes" data-pick="turner" data-name="Kitchen turner"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="" loading="lazy" decoding="async"><span>锅铲</span></label><label><input type="checkbox" name="brief_brush" value="yes" data-pick="brush" data-name="Brush"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="" loading="lazy" decoding="async"><span>刷子</span></label></div></fieldset>
               <div class="field"><label for="r-job">其他工具<small>选填</small></label><textarea id="r-job" name="other_tool" rows="3" maxlength="3000" placeholder="想让机械臂做什么？例如：给橙子去皮，每小时 200 个" data-job-text></textarea></div>
               <p class="field__error" role="alert" data-need hidden>请选一把工具，或描述要做的事</p>
             </div>

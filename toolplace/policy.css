@@ -1,0 +1,17 @@
+/* ToolPlace: the rules. */
+
+/* ---------- rules ---------- */
+.rules { display: grid; gap: clamp(36px, 6vh, 60px); max-width: 1080px; }
+.rule { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px clamp(24px, 4vw, 64px); padding-top: 24px; border-top: 1px solid var(--rule); scroll-margin-top: 78px; }
+.rule h2 { font-size: 23px; line-height: 1.2; font-weight: 620; font-stretch: 108%; }
+.rule ul { display: grid; gap: 12px; }
+.rule li { padding-left: 20px; position: relative; font-size: 17px; color: var(--ink-2); }
+.rule li::before { content: ""; position: absolute; left: 0; top: 0.64em; width: 8px; height: 1.5px; background: var(--ink); }
+.rule li b { font-weight: 580; color: var(--ink); }
+.rule table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.rule td, .rule thead th { padding: 13px 14px 13px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.rule thead th { border: 0; padding-top: 0; font-size: 13px; font-weight: 520; color: var(--ink-2); }
+.rule td:first-child { font-weight: 560; }
+@media (max-width: 900px) {
+  .rule { grid-template-columns: minmax(0, 1fr); }
+}

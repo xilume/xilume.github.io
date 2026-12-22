@@ -134,7 +134,8 @@ def footer(zh, path):
 
 
 FONT_PRELOAD = '<link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>'
-VERSIONED = r'toolplace\.css|toolplace\.js|forms\.js|model\.mjs|shapes\.js|site\.js|finder\.js|home\.js|tools\.js|viewer\.js|toolif\.js|describe\.js|basalt\.js|styles\.css|zh-cn\.css|xl\.css|xl-pages\.css|xl-legacy\.css|contact\.css'
+# Every stylesheet and script of this site; an address with a colon belongs to another site.
+VERSIONED = r'(?!/vendor/)[^"?:]*\.(?:css|m?js)'
 
 changed = []
 for file in ROOT.rglob('*.html'):
@@ -161,7 +162,7 @@ for file in ROOT.rglob('*.html'):
         text = text.replace('</head>', f'{shared}</head>', 1)
     text = re.sub(r'\s*<link rel="preload" href="/fonts/hubot-sans-latin\.woff2"[^>]*>', '', text)
     text = re.sub(r'(\n[ \t]*)(<link rel="stylesheet")', lambda m: f'{m.group(1)}{FONT_PRELOAD}{m.group(1)}{m.group(2)}', text, count=1)
-    text = re.sub(rf'(<(?:script|link)\b[^>]*(?:src|href)="[^"?]*(?:{VERSIONED}))(?:\?[^" ]*)?("[^>]*>)', rf'\g<1>?v={VERSION}\g<2>', text)
+    text = re.sub(rf'(<(?:script|link)\b[^>]*(?:src|href)="{VERSIONED})(?:\?[^" ]*)?("[^>]*>)', rf'\g<1>?v={VERSION}\g<2>', text)
     text = re.sub(r'<link rel="icon"[^>]*>', f'<link rel="icon" href="/favicon.svg?v={VERSION}" type="image/svg+xml">', text)
     text = re.sub(r'(href="/(?:xilume-icon|brand-mark)-180\.png)(?:\?[^" ]*)?(" sizes="180x180")', rf'\g<1>?v={VERSION}\g<2>', text)
     text = re.sub(r'<meta name="theme-color" content="[^"]*">', '<meta name="theme-color" content="#010611">', text)

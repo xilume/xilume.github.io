@@ -1,0 +1,70 @@
+/* ToolPlace: the two forms, publish and request. */
+
+/* ---------- publish and request ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+.stick { position: sticky; top: 78px; }
+.big input:not([type="radio"]) { min-height: 58px !important; font-size: 18px !important; }
+.lic { display: grid; gap: 10px; }
+.lic label { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 14px; padding: 16px 18px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; transition: box-shadow 0.15s; }
+.lic label:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+.lic input { grid-row: span 2; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
+.lic b { font-weight: 580; }
+.lic span { font-size: 15px; color: var(--ink-2); }
+.lic label:has(:checked) { box-shadow: inset 0 0 0 2px var(--ink); }
+.lic label:has(:focus-visible) { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.lic input:focus-visible { outline: none; }
+.fold { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; font-size: 19px; font-weight: 600; font-stretch: 106%; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary small { display: block; margin-top: 3px; font-size: 15px; font-weight: 400; font-stretch: 100%; color: var(--ink-2); }
+.fold > summary::after { content: ""; flex: none; width: 12px; height: 12px; margin-right: 6px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg) translate(-3px, -3px); transition: transform 0.25s var(--ease); }
+.fold[open] > summary::after { transform: rotate(225deg) translate(-3px, -3px); }
+.fold > summary:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; }
+.fold > div { padding-bottom: 8px; }
+.after { padding: clamp(24px, 2.4vw, 34px); border-radius: var(--r-card); background: var(--paper); }
+.after h2 { font-size: 21px; line-height: 1.2; font-weight: 620; font-stretch: 108%; }
+.after ol { display: grid; gap: 18px; margin-top: 20px; counter-reset: n; }
+.after li { display: grid; grid-template-columns: 30px minmax(0, 1fr); font-size: 16px; line-height: 1.45; color: var(--ink-2); counter-increment: n; }
+.after li::before { content: counter(n); font: 500 13px/1.8 var(--mono); font-stretch: 87.5%; color: var(--ink); }
+.after li b { font-weight: 580; color: var(--ink); }
+.after p { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--ink-2); }
+
+/* how a new tool will look on the wall */
+.mock { margin-top: 16px; border-radius: var(--r-card); background: var(--paper); overflow: hidden; }
+.mock > h2 { padding: 16px 22px 0; font-size: 14px; font-weight: 520; color: var(--ink-2); }
+.mock canvas { display: block; width: 100%; height: 260px; background: var(--night); margin-top: 14px; }
+.mock .card { background: var(--night); padding: 4px 22px 12px; font-size: 11.5px; }
+.mock .card dd { animation: none; overflow-wrap: anywhere; }
+.mock .card dd:empty::before { content: attr(data-hint); color: #6d7a92; }
+.mock .meter { background: var(--night); }
+.mock__text { display: grid; gap: 3px; padding: 16px 22px 20px; }
+.mock__text p { font-size: 15px; color: var(--ink-2); }
+.mock .live__panel { padding: 14px 22px 18px; background: var(--night); color: var(--fog); border-top: 1px solid var(--hair); }
+
+/* choose tools with their pictures: large for tools that exist, small for the open briefs */
+.choose { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.choose label { position: relative; display: grid; grid-template-rows: 158px auto; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; cursor: pointer; transition: box-shadow 0.15s; }
+.choose label:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
+.choose label:has(:checked) { box-shadow: inset 0 0 0 2px var(--ink); }
+.choose label:has(:focus-visible) { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.choose input { position: absolute; right: 11px; top: 11px; width: 19px; height: 19px; margin: 0; accent-color: var(--ink); }
+.choose input:focus-visible { outline: none; }
+.choose img { justify-self: center; align-self: start; height: 146px; width: auto; max-width: 84%; object-fit: contain; object-position: top; margin-top: -5px; }
+.choose span { padding: 10px 14px 14px; font-size: 15px; font-weight: 540; line-height: 1.25; }
+.choose--small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choose--small label { grid-template: auto / 64px minmax(0, 1fr); align-items: center; min-height: 84px; }
+.choose--small img { height: 76px; max-width: 52px; margin: -3px 0 0 6px; }
+.choose--small span { padding: 10px 38px 10px 8px; }
+.choose--small input { top: calc(50% - 9.5px); right: 14px; }
+.qty { display: flex; align-items: center; gap: 12px; }
+.qty input { width: 110px !important; }
+@media (max-width: 900px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .stick { position: static; }
+}
+@media (max-width: 700px) {
+  .choose { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choose:not(.choose--small) label:first-child { grid-column: 1 / -1; }
+  .choose--small label { grid-template-columns: 58px minmax(0, 1fr); }
+  .choose--small span { padding: 10px 36px 10px 4px; font-size: 14px; }
+}

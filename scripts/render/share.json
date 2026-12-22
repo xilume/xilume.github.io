@@ -1,0 +1,14 @@
+[
+  { "file": "images/toolplace/og.jpg", "glow": "60% 80% at 60% 12%", "size": 124, "width": 700, "art": { "kind": "lineup" },
+    "title": { "en": "ToolPlace", "zh": "ToolPlace" }, "line": { "en": "Open tool designs for robot arms", "zh": "机械臂工具的开放目录" } },
+  { "file": "images/toolplace/og-iron.jpg", "size": 88, "width": 470, "art": { "kind": "poster", "key": "iron", "h": 600, "right": 24, "top": -36 },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Clothes iron", "zh": "熨斗" }, "line": { "en": "0.76 kg, 124 mm long", "zh": "0.76 kg，长 124 mm" } },
+  { "file": "images/toolplace/og-torch.jpg", "size": 88, "width": 520, "art": { "kind": "poster", "key": "torch", "h": 690, "right": 110, "top": -70 },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Work light", "zh": "工作灯" }, "line": { "en": "0.24 kg, 152 mm long", "zh": "0.24 kg，长 152 mm" } },
+  { "file": "images/toolplace/og-glue.jpg", "size": 88, "width": 520, "art": { "kind": "poster", "key": "glue", "h": 720, "right": 120, "top": -84 },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Glue gun", "zh": "热熔胶枪" }, "line": { "en": "0.38 kg, 200 mm long", "zh": "0.38 kg，长 200 mm" } },
+  { "file": "images/toolplace/og-driver.jpg", "size": 88, "width": 600, "art": { "kind": "poster", "key": "driver", "h": 740, "right": 110, "top": -96 },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Screwdriver", "zh": "电动螺丝刀" }, "line": { "en": "0.41 kg, 235 mm long", "zh": "0.41 kg，长 235 mm" } },
+  { "file": "images/toolplace/og-knife.jpg", "size": 88, "width": 520, "art": { "kind": "poster", "key": "knife", "h": 700, "right": 150, "top": -40 },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Carving knife", "zh": "电动刀" }, "line": { "en": "0.62 kg, 440 mm long", "zh": "0.62 kg，长 440 mm" } }
+]

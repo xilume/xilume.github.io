@@ -1,0 +1,25 @@
+/* ToolPlace: open briefs. */
+
+/* ---------- briefs page ---------- */
+.brief { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: clamp(20px, 3.4vw, 56px); padding: 0 0 clamp(36px, 6vh, 60px); border-top: 2px solid var(--ink); scroll-margin-top: 54px; }
+.brief + .brief { margin-top: clamp(20px, 3vh, 32px); }
+.brief__art { --k: 1.18px; overflow: hidden; }
+.brief__art img { width: calc(var(--side) * 2 * var(--k)); max-width: none; margin: calc(-8 * var(--k)) 0 0; }
+.brief__body { padding-top: clamp(24px, 4vh, 40px); }
+.brief__body h2 { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.08; font-weight: 620; font-stretch: 112%; letter-spacing: -0.016em; }
+:lang(zh) .brief__body h2 { letter-spacing: 0; font-weight: 600; }
+.brief__body > p { max-width: 26em; margin-top: 12px; font-size: 18px; color: var(--ink-2); }
+.brief__body .actions { margin-top: 28px; }
+.brief .spec { margin-top: clamp(20px, 3.4vh, 34px); font-size: 15px; }
+.brief .spec th { width: 38%; }
+.brief .spec th, .brief .spec td { padding: 11px 0; }
+.brief .spec tr:first-child th, .brief .spec tr:first-child td { border-top: 0; }
+@media (max-width: 900px) {
+  .brief { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .brief .spec { grid-column: 1 / -1; margin-top: 0; }
+}
+@media (max-width: 700px) {
+  .brief { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .brief__body { padding-top: 6px; }
+  .brief .spec { margin-top: 20px; }
+}

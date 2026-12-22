@@ -80,7 +80,7 @@ const hang = (g, turn) => { const s = new THREE.Group(); g.rotation.set(Math.PI 
 /* the last link of an arm, with the round flange Basalt is bolted to */
 function wrist(M) {
   const g = new THREE.Group(), add = (geo, mat, pos) => { const m = new THREE.Mesh(GEO.crease(geo), mat); if (pos) m.position.set(...pos); g.add(m); };
-  add(GEO.lathe([[0, 0.002], [0.0350, 0.002], [0.0362, 0.0032], [0.0362, 0.0150], [0.0350, 0.0162], [0.0350, 0.0180], [0.0400, 0.0200], [0.0412, 0.0216], [0.0412, 0.0760], [0.0390, 0.0800], [0, 0.0800]], 96), M.shell);
+  add(GEO.lathe([[0, 0.002], [0.0350, 0.002], [0.0362, 0.0032], [0.0362, 0.0150], [0.0350, 0.0162], [0.0350, 0.0180], [0.0400, 0.0200], [0.0412, 0.0216], [0.0412, 0.3], [0, 0.3]], 96), M.shell);
   add(GEO.lathe([[0, 0], [0.0155, 0], [0.0157, 0.0002], [0.0157, 0.004], [0, 0.004]], 64), M.shell);
   g.rotation.x = -Math.PI / 2;
   return g;
@@ -201,7 +201,7 @@ export function start(el) {
   /* ---------- turning ---------- */
   let cw = 0, ch = 0, W = 0, H = 0, yaw = turn * DEG, el0 = TILT * DEG, vel = 0, held = null, move = true, count = 0, per = 2, raf = 0, last = 0, tween = null, live = false, dead = false;
   function fit() {
-    const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
+    const b = canvas.getBoundingClientRect(); if (!b.width || !b.height) return;
     cw = b.width; ch = b.height;
     const dpr = Math.min(window.devicePixelRatio || 1, 2), q = Math.min(1, Math.sqrt((coarse ? 1.5e6 : 3e6) / (cw * ch * dpr * dpr)));
     W = Math.max(2, Math.round(cw * dpr * q)); H = Math.max(2, Math.round(ch * dpr * q));
