@@ -22,6 +22,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/briefs/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/briefs/">
   <meta property="og:site_name" content="Xilume">
+  <meta property="og:locale" content="en_GB">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Open tool briefs for robot arms | ToolPlace">
   <meta property="og:description" content="Six tools that robot arms need next: gripper, suction cup, soldering iron, pipette, kitchen turner and brush. Design one, or tell Xilume that you need it.">
@@ -29,7 +30,7 @@
   <meta property="og:image" content="https://xilume.co/images/toolplace/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Open tool briefs for robot arms | ToolPlace">
+  <meta property="og:image:alt" content="Five tools for robot arms drawn at one scale.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -82,21 +83,21 @@
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/" aria-current="true">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/briefs/">简体中文</a></span><a class="btn btn--light" href="/integration/">Discuss a solution</a></div>
+      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/" aria-current="true">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/" aria-current="page">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/briefs/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></span></div>
     </div>
   </header>
   <main id="main-content">
-    <nav class="tpnav" aria-label="ToolPlace">
+    <nav class="subnav" aria-label="ToolPlace">
       <div class="wrap">
-        <div class="tpnav__links">
+        <div class="subnav__links">
           <a href="/toolplace/">Tools</a>
           <a href="/toolplace/briefs/" aria-current="page">Open briefs</a>
           <a href="/toolplace/arms/">Robot arms</a>
           <a href="/toolplace/manual/">Manual</a>
-          <a href="/toolplace/publish/">Publish a design</a>
         </div>
-        <a class="btn btn--light" href="/toolplace/request/">Request tools<b data-count hidden></b></a>
+        <a class="subnav__more" href="/toolplace/publish/">Publish a design</a>
+        <a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a>
       </div>
     </nav>
 
@@ -112,32 +113,32 @@
         <div class="wrap">
           <article class="brief" id="gripper">
             <div class="brief__art" style="--side:60"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="Line drawing of a gripper for a robot arm." loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>Gripper</h2><p>Closes on a small part and holds it.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=gripper">Design this tool</a><a class="line-link" href="/toolplace/request/?tool=gripper" data-take="gripper">I need this tool</a></div></div>
+            <div class="brief__body"><h2>Gripper</h2><p>Closes on a small part and holds it.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=gripper">Design this tool</a><span class="ask" data-ask="gripper"><a class="ask__add line-link" href="/toolplace/request/?tool=gripper">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">Level</th><td>2, actuating</td></tr><tr><th scope="row">Controls</th><td>Opening, grip force</td></tr><tr><th scope="row">Readings</th><td>Opening now, part held</td></tr><tr><th scope="row">Working part</th><td>Two finger pads</td></tr><tr><th scope="row">Mount</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="suction-cup">
             <div class="brief__art" style="--side:52"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="Line drawing of a suction cup for a robot arm." loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>Suction cup</h2><p>Lifts parts that are flat and smooth.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=suction">Design this tool</a><a class="line-link" href="/toolplace/request/?tool=suction" data-take="suction">I need this tool</a></div></div>
+            <div class="brief__body"><h2>Suction cup</h2><p>Lifts parts that are flat and smooth.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=suction-cup">Design this tool</a><span class="ask" data-ask="suction-cup"><a class="ask__add line-link" href="/toolplace/request/?tool=suction-cup">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">Level</th><td>2, actuating</td></tr><tr><th scope="row">Controls</th><td>Vacuum on or off</td></tr><tr><th scope="row">Readings</th><td>Vacuum level, part held</td></tr><tr><th scope="row">Working part</th><td>One sealing lip</td></tr><tr><th scope="row">Mount</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="soldering-iron">
             <div class="brief__art" style="--side:40"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="Line drawing of a soldering iron for a robot arm." loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>Soldering iron</h2><p>Heats one solder joint at a time on a circuit board.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=soldering">Design this tool</a><a class="line-link" href="/toolplace/request/?tool=soldering" data-take="soldering">I need this tool</a></div></div>
+            <div class="brief__body"><h2>Soldering iron</h2><p>Heats one solder joint at a time on a circuit board.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=soldering-iron">Design this tool</a><span class="ask" data-ask="soldering-iron"><a class="ask__add line-link" href="/toolplace/request/?tool=soldering-iron">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">Level</th><td>2, actuating</td></tr><tr><th scope="row">Controls</th><td>Tip temperature</td></tr><tr><th scope="row">Readings</th><td>Temperature now, ready</td></tr><tr><th scope="row">Working part</th><td>One tip</td></tr><tr><th scope="row">Mount</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="pipette">
             <div class="brief__art" style="--side:40"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="Line drawing of a pipette for a robot arm." loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>Pipette</h2><p>Takes in a small volume of liquid and releases it.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=pipette">Design this tool</a><a class="line-link" href="/toolplace/request/?tool=pipette" data-take="pipette">I need this tool</a></div></div>
+            <div class="brief__body"><h2>Pipette</h2><p>Takes in a small volume of liquid and releases it.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=pipette">Design this tool</a><span class="ask" data-ask="pipette"><a class="ask__add line-link" href="/toolplace/request/?tool=pipette">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">Level</th><td>2, actuating</td></tr><tr><th scope="row">Controls</th><td>Volume, take in or release</td></tr><tr><th scope="row">Readings</th><td>Volume held</td></tr><tr><th scope="row">Working part</th><td>One disposable tip</td></tr><tr><th scope="row">Mount</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="kitchen-turner">
             <div class="brief__art" style="--side:56"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="Line drawing of a kitchen turner for a robot arm." loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>Kitchen turner</h2><p>Slides under food in a pan and turns it over.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=turner">Design this tool</a><a class="line-link" href="/toolplace/request/?tool=turner" data-take="turner">I need this tool</a></div></div>
+            <div class="brief__body"><h2>Kitchen turner</h2><p>Slides under food in a pan and turns it over.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=kitchen-turner">Design this tool</a><span class="ask" data-ask="kitchen-turner"><a class="ask__add line-link" href="/toolplace/request/?tool=kitchen-turner">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">Level</th><td>0, passive</td></tr><tr><th scope="row">Controls</th><td>None</td></tr><tr><th scope="row">Readings</th><td>None</td></tr><tr><th scope="row">Working part</th><td>One thin front edge</td></tr><tr><th scope="row">Mount</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="brush">
             <div class="brief__art" style="--side:50"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="Line drawing of a brush for a robot arm." loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>Brush</h2><p>Sweeps crumbs, dust or chips off a surface.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=brush">Design this tool</a><a class="line-link" href="/toolplace/request/?tool=brush" data-take="brush">I need this tool</a></div></div>
+            <div class="brief__body"><h2>Brush</h2><p>Sweeps crumbs, dust or chips off a surface.</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/?brief=brush">Design this tool</a><span class="ask" data-ask="brush"><a class="ask__add line-link" href="/toolplace/request/?tool=brush">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">Level</th><td>0, passive</td></tr><tr><th scope="row">Controls</th><td>None</td></tr><tr><th scope="row">Readings</th><td>None</td></tr><tr><th scope="row">Working part</th><td>One bristle edge</td></tr><tr><th scope="row">Mount</th><td>Basalt</td></tr></tbody></table>
           </article>
         </div>
@@ -153,12 +154,11 @@
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
-        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard interface between robots and tools.</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/manual/">Manual</a></nav>
-        <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolplace/arms/">Robot arms</a><a href="/integration/">Integration solutions</a></nav>
-        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All tools</a><a href="/products/8hub/">Octant</a><a href="/products/interface-ics/">Interface ICs</a><a href="/shop/">Shop</a></nav>
-        <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
-        <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/briefs/">简体中文</a></nav>
+        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard tool interface for robot arms.</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/policy/">Rules</a></nav>
+        <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a></nav>
+        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/briefs/">简体中文</a></nav>
       </div>
       <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>

@@ -118,4 +118,4 @@ def publish(t):
     page(t, 'publish/', t('Publish a robot tool design | ToolPlace', '发布机械臂工具设计 | ToolPlace'),
          t('List your open tool design on ToolPlace with a link, a licence and an email. 0% commission. Xilume writes the ToolIF description with you (first one free).',
            '用一个链接、一份许可证和一个邮箱，把你的工具设计放上 ToolPlace。佣金 0%，熙联迈和你一起写 ToolIF 描述（初次免费）'),
-         body, 'publish', ('/toolif/viewer.js', '/toolplace/toolplace.js', '/toolplace/forms.js'), ('forms',), trail=[(t('Publish a design', '发布设计'), SITE + t.url('publish/'))])
+         body, 'publish', ('/toolif/viewer.js', '/toolplace/toolplace.js', '/toolplace/forms.js', '/toolplace/publish.js'), ('forms',), trail=[(t('Publish a design', '发布设计'), SITE + t.url('publish/'))])

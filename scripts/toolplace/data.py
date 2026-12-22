@@ -1,8 +1,10 @@
 """Data files: one listing and one shape per tool, and the catalogue."""
 import array
 import base64
+import hashlib
 import json
 import struct
+import sys
 
 from .core import BRIEFS, ROOT, SHAPES, SITE, TOOLS, size
 
@@ -14,7 +16,7 @@ def shape_file(tool):
     n = raw['n']
     head = f'''ply
 format binary_little_endian 1.0
-comment {tool['spec']['label']['en']} from xilume.co/toolplace/{tool['slug']}/ in metres, origin on the mount face, z points away from the arm
+comment {tool['spec']['label']['en']} from xilume.co/toolplace/{tool['slug']}/ in metres, right-handed, origin at the centre of the mount face, z points away from the arm
 element vertex {n}
 property float x
 property float y
@@ -29,22 +31,36 @@ end_header
     return head.encode('ascii') + body
 
 
+FRAME = {'origin': 'centre of the mount face', 'z': 'out of the mount face, away from the arm', 'handedness': 'right', 'units': 'm, kg, s, N'}
+READS = {'state': 'state', 'timer': 'timer', 'follow': 'number', 'fixed': 'number'}
+
+
 def listing(tool):
-    """One tool as data. The same fields describe a tool from any maker."""
+    """One tool as data. The same fields describe a tool from any maker. Within one format number, keys are only added."""
     s = tool['spec']
     site = {'name': s['site']['name'], 'kind': s['site']['kind'], 'at_m': s['site']['at']}
     for key, out in (('size', 'size_m'), ('press', 'press_n'), ('speed', 'max_speed_mps'), ('dwell', 'max_dwell_s')):
         if key in s['site']:
             site[out] = s['site'][key]
-    controls = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **({k: a[k] for k in ('unit', 'min', 'max') if k in a})} for a in s['act']]
-    readings = [{'name': o['name'], **({'unit': o['unit']} if 'unit' in o else {}), **({'max': o['max']} if 'max' in o else {})} for o in s['obs']]
-    return {'format': 'toolplace-listing/1', 'id': tool['slug'], 'name': tool['name'], 'maker': tool['maker'], 'status': 'coming next', 'page': f'{SITE}/toolplace/{tool["slug"]}/',
-            'mount': 'Xilume Basalt', 'description': {'protocol': 'ToolIF 1.0', 'level': s['level'], 'card': s['card'], 'mass_kg': s['mass'], 'centre_of_mass_m': s['com'], 'bounds_m': s['bbox'], 'working_part': site, 'controls': controls, 'readings': readings},
+    controls = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **({k: a[k] for k in ('unit', 'min', 'max') if k in a}), 'safe': 'off' if a['kind'] == 'switch' else a.get('min', 0)} for a in s['act']]
+    readings = [{'name': o['name'], 'type': READS[o['kind']], **({k: o[k] for k in ('of', 'labels', 'unit', 'max') if k in o})} for o in s['obs']]
+    return {'format': 'toolplace-listing/1', 'id': tool['slug'], 'revision': tool['revision'], 'changed': tool['changed'], 'name': tool['name'], 'maker': tool['maker'], 'status': 'coming next', 'page': f'{SITE}/toolplace/{tool["slug"]}/',
+            'mount': 'Xilume Basalt', 'frame': FRAME,
+            'description': {'protocol': 'ToolIF 1.0', 'level': s['level'], 'card': s['card'], 'mass_kg': s['mass'], 'centre_of_mass_m': s['com'], 'bounds_m': s['bbox'], 'working_part': site, 'controls': controls, 'readings': readings},
+            'hazards': s['hazards'], **({'hazards_after_off': s['residual']} if 'residual' in s else {}),
             'shape': f'{SITE}/toolplace/{tool["slug"]}/shape.ply'}
 
 
+def fingerprint(tool):
+    """Changes when anything a robot reads from this tool changes: its description or its points."""
+    data = {k: v for k, v in listing(tool).items() if k not in ('revision', 'changed')}
+    return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode() + shape_file(tool)).hexdigest()[:12]
+
+
 def write_data():
-    sizes = {}
+    sizes, old = {}, [tool for tool in TOOLS if tool['data'] != fingerprint(tool)]
+    if old:
+        sys.exit('The data of these tools changed. In scripts/toolplace/catalog.json raise "revision", set "changed" to today and write the new fingerprint:\n' + '\n'.join(f'  {x["slug"]}: "data": "{fingerprint(x)}"' for x in old))
     for tool in TOOLS:
         folder = ROOT / 'toolplace' / tool['slug']
         folder.mkdir(parents=True, exist_ok=True)
@@ -52,8 +68,8 @@ def write_data():
         (folder / 'tool.json').write_text(text, encoding='utf-8', newline='\n')
         (folder / 'shape.ply').write_bytes(shape)
         sizes[tool['slug']] = (max(1, round(len(text.encode()) / 1024)), round(len(shape) / 1024))
-    index = {'format': 'toolplace-catalog/1', 'site': f'{SITE}/toolplace/',
-             'tools': [{'id': x['slug'], 'name': x['name'], 'does': x['does'], 'maker': x['maker'], 'status': 'coming next', 'mass_kg': x['spec']['mass'], 'size_mm': size(x), 'listing': f'{SITE}/toolplace/{x["slug"]}/tool.json'} for x in TOOLS],
+    index = {'format': 'toolplace-catalog/1', 'site': f'{SITE}/toolplace/', 'changed': max(x['changed'] for x in TOOLS),
+             'tools': [{'id': x['slug'], 'name': x['name'], 'does': x['does'], 'maker': x['maker'], 'status': 'coming next', 'level': x['spec']['level'], 'mass_kg': x['spec']['mass'], 'size_mm': size(x), 'revision': x['revision'], 'changed': x['changed'], 'page': f'{SITE}/toolplace/{x["slug"]}/', 'listing': f'{SITE}/toolplace/{x["slug"]}/tool.json'} for x in TOOLS],
              'briefs': [{'id': b['slug'], 'name': b['name'], 'does': b['does'], 'level': b['level'], 'page': f'{SITE}/toolplace/briefs/#{b["slug"]}'} for b in BRIEFS]}
     (ROOT / 'toolplace' / 'catalog.json').write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     return sizes

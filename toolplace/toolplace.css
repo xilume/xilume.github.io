@@ -3,19 +3,6 @@
    --k is the length of one millimetre on screen; every position below is written in millimetres times --k.
    Only what several pages use is here. Each page has its own file beside this one: wall, tool, briefs, arms, forms, manual, policy. */
 
-/* ---------- second line of navigation ---------- */
-.tpnav { position: sticky; top: 0; z-index: 8; background: rgba(1, 6, 17, 0.9); -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25); box-shadow: inset 0 1px 0 var(--hair), inset 0 -1px 0 var(--hair); view-transition-name: tp-nav; }
-.tpnav .wrap { display: flex; align-items: center; gap: 28px; height: 54px; }
-.tpnav a { flex: none; font-size: 15px; font-weight: 480; color: var(--mist); text-decoration: none; white-space: nowrap; transition: color 0.2s; }
-.tpnav a:hover, .tpnav a[aria-current] { color: var(--fog); }
-.tpnav a[aria-current="page"] { font-weight: 560; }
-.tpnav__links { display: flex; flex: 1; align-items: center; gap: 28px; min-width: 0; }
-.tpnav__links a:last-child { margin-left: auto; }
-.tpnav a.btn { height: 36px; padding: 0 17px; font-size: 14px; font-weight: 560; color: var(--night); }
-.tpnav b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 7px; padding: 0 6px; border-radius: 10px; background: var(--fog); color: var(--night); font-size: 12px; font-weight: 620; font-variant-numeric: tabular-nums; }
-.tpnav b[hidden] { display: none; }
-::view-transition-group(tp-nav) { animation-duration: 0s; }
-
 /* a band that continues the one above it */
 .band--join { padding-top: 0; }
 
@@ -71,6 +58,18 @@ a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 .load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); border-radius: 5px; background: var(--ink); transition: width 0.5s var(--ease); }
 .load.is-over i::before { background: var(--alert); }
 
+/* ---------- the request control: a button, or "in your request" with two links ---------- */
+.ask { display: inline-flex; min-height: 48px; align-items: center; }
+.ask [hidden] { display: none; }
+.ask__in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+.ask__in b, .asked { display: inline-flex; align-items: center; gap: 9px; font-weight: 580; }
+.ask__in b::before, .asked::before { content: ""; flex: none; width: 11px; height: 6px; margin-top: -3px; border: solid var(--contact); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.sheet :is(.ask__in b, .asked)::before { border-color: #c98a1b; }
+.ask__in i { font-style: normal; font-variant-numeric: tabular-nums; }
+.ask__in button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.asked { font-size: 14px; }
+.asked[hidden] { display: none; }
+
 /* ---------- open briefs: line drawings from one line. Drawn, not yet built ---------- */
 .rail { --k: calc((min(100vw, var(--wrap) + 2 * var(--gutter)) - 2 * var(--gutter)) / 6 / 172); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
 .rb { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0 14px 4px 0; color: var(--ink); text-decoration: none; }
@@ -110,9 +109,7 @@ a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 .draw .com { fill: var(--signal-ink); }
 .draw .soft { fill: var(--ink-2); font-weight: 400; }
 @media (max-width: 1040px) {
-  .tpnav .wrap { gap: 0; }
-  .tpnav__links { gap: 22px; padding-right: 32px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
-  .tpnav__links::-webkit-scrollbar, .rail::-webkit-scrollbar { display: none; }
+  .rail::-webkit-scrollbar { display: none; }
   .pickarm select { width: 100%; }
   .flip { justify-self: stretch; }
   .rail { --k: 1.02px; grid-template-columns: repeat(6, 176px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }

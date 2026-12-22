@@ -1,5 +1,5 @@
 """/toolplace/briefs/: tools that nobody has built yet."""
-from .core import BRIEFS, SITE, closing, img, page, spec_table, top
+from .core import BRIEFS, SITE, ask, closing, img, page, spec_table, top
 
 def briefs(t):
     level = {0: t('0, passive', '0，无源'), 1: t('1, sensing', '1，传感'), 2: t('2, actuating', '2，带驱动')}
@@ -10,7 +10,7 @@ def briefs(t):
         rows += f'''
           <article class="brief" id="{b['slug']}">
             <div class="brief__art" style="--side:{b['side']}">{img(f"{b['key']}-day", round(b['side'] * 6.4), round((b['len'] + 18) * 3.2), t(f'Line drawing of a {name.lower()} for a robot arm.', f'机械臂用{name}的线稿'), ' loading="lazy"')}</div>
-            <div class="brief__body"><h2>{name}</h2><p>{t.of(b['does'])}</p><div class="actions"><a class="btn btn--ink" href="{t.url('publish/')}?brief={b['key']}">{t('Design this tool', '我来设计')}</a><a class="line-link" href="{t.url('request/')}?tool={b['key']}" data-take="{b['key']}">{t('I need this tool', '我需要它')}</a></div></div>
+            <div class="brief__body"><h2>{name}</h2><p>{t.of(b['does'])}</p><div class="actions"><a class="btn btn--ink" href="{t.url('publish/')}?brief={b['slug']}">{t('Design this tool', '我来设计')}</a>{ask(t, b, 'line-link')}</div></div>
             {spec_table(table)}
           </article>'''
     body = top(t, t('Open briefs', '公开征集'), t('Six tools that robot arms need next. None of them is built yet, so the design is still open.', '机械臂接下来需要的六把工具，都还没有做出来，设计方案等你来定')) + f'''

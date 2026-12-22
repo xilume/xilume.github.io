@@ -1,7 +1,7 @@
 """One page per tool, with its drawing. The numbers come from toolif/tools.js."""
 from html import escape
 
-from .core import BY, GET, POSTER, ROOT, SITE, TOOLS, arm_select, card, img, kg, load_bar, mm, page, size, spec_table, steps
+from .core import BY, GET, POSTER, ROOT, SITE, TOOLS, arm_select, ask, card, img, kg, load_bar, mm, page, size, spec_table, steps
 from .data import FILE_KB
 
 KINDS = {'plane': ('flat face', '平面'), 'edge': ('edge', '刃口'), 'point': ('point', '点')}
@@ -116,7 +116,7 @@ def tool_page(t, tool):
           <p class="tl__does">{t.of(tool['does'])}</p>
           <ul class="facts">{''.join(f'<li><b>{a}</b><span>{b}</span></li>' for a, b in facts)}</ul>
           <div class="track"><p>{t('Coming next', '即将推出')}<span>{t(f'{tool["steps"]} of 4 steps done', f'4 步里完成了 {tool["steps"]} 步')}</span></p><ol>{track}</ol></div>
-          <div class="actions"><a class="btn btn--light" href="{t.url('request/')}?tool={tool['key']}" data-take="{tool['key']}">{t('Request this tool', '我要这把工具')}</a><a class="line-link" href="#files">{t('Files', '文件')}</a></div>
+          <div class="actions">{ask(t, tool)}<a class="line-link" href="#files">{t('Files', '文件')}</a></div>
         </div>
       </div>
     </section>
@@ -154,7 +154,7 @@ def tool_page(t, tool):
 
       <section class="band" aria-labelledby="get-title">
         <div class="wrap get">
-          <div class="band__head"><h2 id="get-title" class="t-h2">{t('How to get it', '怎么拿到它')}</h2><a class="btn btn--ink" href="{t.url('request/')}?tool={tool['key']}" data-take="{tool['key']}">{t('Request this tool', '我要这把工具')}</a></div>
+          <div class="band__head"><h2 id="get-title" class="t-h2">{t('How to get it', '怎么拿到它')}</h2>{ask(t, tool, 'btn btn--ink')}</div>
           {steps(GET(t))}
         </div>
       </section>
@@ -182,4 +182,4 @@ def tool_page(t, tool):
     page(t, tool['slug'] + '/', t(f'{name} for robot arms | ToolPlace', f'机械臂用{name} | ToolPlace'),
          t(f'{t.of(tool["does"])} {kg(s["mass"])} kg, {x[2]} mm long. Read its ToolIF description, limits and controls, turn the 3D model, and request it from Xilume.',
            f'{t.of(tool["does"])}。{kg(s["mass"])} kg，长 {x[2]} mm。查看它的 ToolIF 描述、限制和控制项，转动 3D 模型，并向熙联迈提交需求'),
-         body, 'tool', ('/toolif/tools.js', '/toolif/viewer.js', '/toolplace/toolplace.js', '/toolplace/model.mjs'), ('tool',), f'/images/toolplace/og-{tool["key"]}.jpg', trail)
+         body, 'tool', ('/toolif/tools.js', '/toolif/viewer.js', '/toolplace/toolplace.js', '/toolplace/tool.js', '/toolplace/model.mjs'), ('tool',), f'/images/toolplace/og-{tool["key"]}.jpg', trail)

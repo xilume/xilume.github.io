@@ -1,6 +1,7 @@
 {
   "format": "toolplace-catalog/1",
   "site": "https://xilume.co/toolplace/",
+  "changed": "2026-12-22",
   "tools": [
     {
       "id": "clothes-iron",
@@ -14,12 +15,16 @@
       },
       "maker": "Xilume",
       "status": "coming next",
+      "level": 2,
       "mass_kg": 0.76,
       "size_mm": [
         100,
         236,
         124
       ],
+      "revision": 1,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/clothes-iron/",
       "listing": "https://xilume.co/toolplace/clothes-iron/tool.json"
     },
     {
@@ -34,12 +39,16 @@
       },
       "maker": "Xilume",
       "status": "coming next",
+      "level": 2,
       "mass_kg": 0.24,
       "size_mm": [
         62,
         62,
         152
       ],
+      "revision": 1,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/work-light/",
       "listing": "https://xilume.co/toolplace/work-light/tool.json"
     },
     {
@@ -54,12 +63,16 @@
       },
       "maker": "Xilume",
       "status": "coming next",
+      "level": 2,
       "mass_kg": 0.62,
       "size_mm": [
         60,
         60,
         440
       ],
+      "revision": 1,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/carving-knife/",
       "listing": "https://xilume.co/toolplace/carving-knife/tool.json"
     },
     {
@@ -74,12 +87,16 @@
       },
       "maker": "Xilume",
       "status": "coming next",
+      "level": 2,
       "mass_kg": 0.38,
       "size_mm": [
         60,
         60,
         200
       ],
+      "revision": 1,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/glue-gun/",
       "listing": "https://xilume.co/toolplace/glue-gun/tool.json"
     },
     {
@@ -90,16 +107,20 @@
       },
       "does": {
         "en": "Turns a screw until it is tight.",
-        "zh": "把螺丝拧到紧"
+        "zh": "把螺丝拧紧"
       },
       "maker": "Xilume",
       "status": "coming next",
+      "level": 2,
       "mass_kg": 0.41,
       "size_mm": [
         60,
         60,
         235
       ],
+      "revision": 1,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/screwdriver/",
       "listing": "https://xilume.co/toolplace/screwdriver/tool.json"
     }
   ],

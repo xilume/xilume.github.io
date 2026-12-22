@@ -22,6 +22,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/work-light/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/work-light/">
   <meta property="og:site_name" content="Xilume">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
   <meta property="og:title" content="机械臂用工作灯 | ToolPlace">
   <meta property="og:description" content="照亮机械臂正在处理的位置。0.24 kg，长 152 mm。查看它的 ToolIF 描述、限制和控制项，转动 3D 模型，并向熙联迈提交需求">
@@ -29,7 +30,7 @@
   <meta property="og:image" content="https://xilume.co/images/toolplace/og-torch-zh.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="机械臂用工作灯 | ToolPlace">
+  <meta property="og:image:alt" content="按同一比例画出的五把机械臂末端工具">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -72,6 +73,7 @@
   <script defer src="/toolif/tools.js?v=20261222-toolplace"></script>
   <script defer src="/toolif/viewer.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/toolplace.js?v=20261222-toolplace"></script>
+  <script defer src="/toolplace/tool.js?v=20261222-toolplace"></script>
   <script type="module" src="/toolplace/model.mjs?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.ply"}}]},"eagerness":"moderate"}]}</script>
 </head>
@@ -85,21 +87,21 @@
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/toolplace/work-light/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">咨询方案</a></div>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/toolplace/work-light/">English</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a><a class="btn btn--line" href="/zh-cn/toolplace/publish/">发布设计</a></span></div>
     </div>
   </header>
   <main id="main-content">
-    <nav class="tpnav" aria-label="ToolPlace">
+    <nav class="subnav" aria-label="ToolPlace">
       <div class="wrap">
-        <div class="tpnav__links">
+        <div class="subnav__links">
           <a href="/zh-cn/toolplace/">工具</a>
           <a href="/zh-cn/toolplace/briefs/">公开征集</a>
           <a href="/zh-cn/toolplace/arms/">机械臂</a>
           <a href="/zh-cn/toolplace/manual/">使用手册</a>
-          <a href="/zh-cn/toolplace/publish/">发布设计</a>
         </div>
-        <a class="btn btn--light" href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a>
+        <a class="subnav__more" href="/zh-cn/toolplace/publish/">发布设计</a>
+        <a class="btn btn--light" data-request href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a>
       </div>
     </nav>
 
@@ -120,7 +122,7 @@
           <p class="tl__does">照亮机械臂正在处理的位置</p>
           <ul class="facts"><li><b>0.24 kg</b><span>质量</span></li><li><b>62 × 62 × 152 mm</b><span>尺寸</span></li></ul>
           <div class="track"><p>即将推出<span>4 步里完成了 2 步</span></p><ol><li class="is-done">描述</li><li class="is-done">外形</li><li>上臂运行</li><li>实拍视频</li></ol></div>
-          <div class="actions"><a class="btn btn--light" href="/zh-cn/toolplace/request/?tool=torch" data-take="torch">我要这把工具</a><a class="line-link" href="#files">文件</a></div>
+          <div class="actions"><span class="ask" data-ask="work-light"><a class="ask__add btn btn--light" href="/zh-cn/toolplace/request/?tool=work-light">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span><a class="line-link" href="#files">文件</a></div>
         </div>
       </div>
     </section>
@@ -158,7 +160,7 @@
 
       <section class="band" aria-labelledby="get-title">
         <div class="wrap get">
-          <div class="band__head"><h2 id="get-title" class="t-h2">怎么拿到它</h2><a class="btn btn--ink" href="/zh-cn/toolplace/request/?tool=torch" data-take="torch">我要这把工具</a></div>
+          <div class="band__head"><h2 id="get-title" class="t-h2">怎么拿到它</h2><span class="ask" data-ask="work-light"><a class="ask__add btn btn--ink" href="/zh-cn/toolplace/request/?tool=work-light">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span></div>
           <ol class="steps"><li><h3>提交需求</h3><p>告诉我们要什么工具、几把、装在哪只臂上</p></li><li><h3>收到报价</h3><p>写明由谁制作、价格和交期</p></li><li><h3>同意后付款</h3><p>在此之前不收任何费用</p></li></ol>
         </div>
       </section>
@@ -192,7 +194,7 @@
             </a>
           <a class="wc" data-tool="driver" data-words="screwdriver|screw|screws|screwing|drive|driving|fasten|fastening|tighten|bolt|torque|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|螺丝|拧|拧螺丝|打螺丝|锁螺丝|锁付|紧固|拧紧|装配|组装|电子|家具" href="/zh-cn/toolplace/screwdriver/">
               <div class="wc__board"><div aria-hidden="true"><span class="wc__mm" style="--at:50">50 mm</span><span class="wc__mm" style="--at:100">100</span><span class="wc__mm" style="--at:150">150</span><span class="wc__mm" style="--at:200">200</span><span class="wc__mm" style="--at:250">250</span><span class="wc__mm" style="--at:300">300</span></div><span class="twin"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="细长的电动螺丝刀，接口在上，钢制批头朝下" class="twin__a" loading="lazy" decoding="async"><img class="twin__b" data-src="/images/toolplace/driver-points-day.webp" width="282" height="810" alt="" decoding="async"></span></div>
-              <div class="wc__text"><h3 class="t-h3">电动螺丝刀</h3><p>把螺丝拧到紧</p><p class="wc__nums"><span>0.41 kg</span><span>235 mm</span></p><div class="load" data-mass="0.41" hidden><i></i><span></span></div></div>
+              <div class="wc__text"><h3 class="t-h3">电动螺丝刀</h3><p>把螺丝拧紧</p><p class="wc__nums"><span>0.41 kg</span><span>235 mm</span></p><div class="load" data-mass="0.41" hidden><i></i><span></span></div></div>
             </a>
         </div>
       </div>
@@ -201,14 +203,13 @@
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
-        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机器人与工具之间的标准接口</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/manual/">使用手册</a></nav>
-        <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/integration/">集成方案</a></nav>
-        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部工具</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
-        <nav aria-label="支持"><h2>支持</h2><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/solutions/">解决方案</a></nav>
-        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">关于</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/toolplace/work-light/">English</a></nav>
+        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机械臂的标准工具接口</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/policy/">规则</a></nav>
+        <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a></nav>
+        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部调试工具</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></nav>
+        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">公司</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/toolplace/work-light/">English</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是由熙联迈发起的开放协议</span></div>
+      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是熙联迈发起的开放协议</span></div>
     </div>
   </footer>
 </body>

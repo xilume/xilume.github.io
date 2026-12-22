@@ -1,6 +1,8 @@
 {
   "format": "toolplace-listing/1",
   "id": "work-light",
+  "revision": 1,
+  "changed": "2026-12-22",
   "name": {
     "en": "Work light",
     "zh": "工作灯"
@@ -9,6 +11,12 @@
   "status": "coming next",
   "page": "https://xilume.co/toolplace/work-light/",
   "mount": "Xilume Basalt",
+  "frame": {
+    "origin": "centre of the mount face",
+    "z": "out of the mount face, away from the arm",
+    "handedness": "right",
+    "units": "m, kg, s, N"
+  },
   "description": {
     "protocol": "ToolIF 1.0",
     "level": 2,
@@ -57,20 +65,29 @@
         "type": "level",
         "unit": "%",
         "min": 0,
-        "max": 100
+        "max": 100,
+        "safe": 0
       }
     ],
     "readings": [
       {
         "name": "light_now",
+        "type": "number",
+        "of": "light",
         "unit": "%"
       },
       {
         "name": "on_time",
+        "type": "timer",
+        "of": "light",
         "unit": "s",
         "max": 300
       }
     ]
+  },
+  "hazards": {
+    "en": "Bright light.",
+    "zh": "强光"
   },
   "shape": "https://xilume.co/toolplace/work-light/shape.ply"
 }

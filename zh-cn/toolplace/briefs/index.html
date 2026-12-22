@@ -22,6 +22,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/briefs/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/briefs/">
   <meta property="og:site_name" content="Xilume">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
   <meta property="og:title" content="机械臂工具公开征集 | ToolPlace">
   <meta property="og:description" content="机械臂接下来需要的六把工具：夹爪、吸盘、电烙铁、移液器、锅铲和刷子。你可以来设计，也可以告诉熙联迈你需要它">
@@ -29,7 +30,7 @@
   <meta property="og:image" content="https://xilume.co/images/toolplace/og-zh.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="机械臂工具公开征集 | ToolPlace">
+  <meta property="og:image:alt" content="按同一比例画出的五把机械臂末端工具">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -82,21 +83,21 @@
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/toolplace/briefs/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">咨询方案</a></div>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/" aria-current="page">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/toolplace/briefs/">English</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a><a class="btn btn--line" href="/zh-cn/toolplace/publish/">发布设计</a></span></div>
     </div>
   </header>
   <main id="main-content">
-    <nav class="tpnav" aria-label="ToolPlace">
+    <nav class="subnav" aria-label="ToolPlace">
       <div class="wrap">
-        <div class="tpnav__links">
+        <div class="subnav__links">
           <a href="/zh-cn/toolplace/">工具</a>
           <a href="/zh-cn/toolplace/briefs/" aria-current="page">公开征集</a>
           <a href="/zh-cn/toolplace/arms/">机械臂</a>
           <a href="/zh-cn/toolplace/manual/">使用手册</a>
-          <a href="/zh-cn/toolplace/publish/">发布设计</a>
         </div>
-        <a class="btn btn--light" href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a>
+        <a class="subnav__more" href="/zh-cn/toolplace/publish/">发布设计</a>
+        <a class="btn btn--light" data-request href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a>
       </div>
     </nav>
 
@@ -112,32 +113,32 @@
         <div class="wrap">
           <article class="brief" id="gripper">
             <div class="brief__art" style="--side:60"><img src="/images/toolplace/gripper-day.webp" width="384" height="538" alt="机械臂用夹爪的线稿" loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>夹爪</h2><p>夹住一个小零件并拿稳</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=gripper">我来设计</a><a class="line-link" href="/zh-cn/toolplace/request/?tool=gripper" data-take="gripper">我需要它</a></div></div>
+            <div class="brief__body"><h2>夹爪</h2><p>夹住一个小零件并拿稳</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=gripper">我来设计</a><span class="ask" data-ask="gripper"><a class="ask__add line-link" href="/zh-cn/toolplace/request/?tool=gripper">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">等级</th><td>2，带驱动</td></tr><tr><th scope="row">控制</th><td>开合位置、夹持力</td></tr><tr><th scope="row">读数</th><td>当前开合位置、是否夹住</td></tr><tr><th scope="row">工作部位</th><td>两片指垫</td></tr><tr><th scope="row">接口</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="suction-cup">
             <div class="brief__art" style="--side:52"><img src="/images/toolplace/suction-day.webp" width="333" height="416" alt="机械臂用吸盘的线稿" loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>吸盘</h2><p>吸起平整光滑的零件</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=suction">我来设计</a><a class="line-link" href="/zh-cn/toolplace/request/?tool=suction" data-take="suction">我需要它</a></div></div>
+            <div class="brief__body"><h2>吸盘</h2><p>吸起平整光滑的零件</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=suction-cup">我来设计</a><span class="ask" data-ask="suction-cup"><a class="ask__add line-link" href="/zh-cn/toolplace/request/?tool=suction-cup">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">等级</th><td>2，带驱动</td></tr><tr><th scope="row">控制</th><td>真空开关</td></tr><tr><th scope="row">读数</th><td>真空度、是否吸住</td></tr><tr><th scope="row">工作部位</th><td>一圈密封唇</td></tr><tr><th scope="row">接口</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="soldering-iron">
             <div class="brief__art" style="--side:40"><img src="/images/toolplace/soldering-day.webp" width="256" height="678" alt="机械臂用电烙铁的线稿" loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>电烙铁</h2><p>逐个加热电路板上的焊点</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=soldering">我来设计</a><a class="line-link" href="/zh-cn/toolplace/request/?tool=soldering" data-take="soldering">我需要它</a></div></div>
+            <div class="brief__body"><h2>电烙铁</h2><p>逐个加热电路板上的焊点</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=soldering-iron">我来设计</a><span class="ask" data-ask="soldering-iron"><a class="ask__add line-link" href="/zh-cn/toolplace/request/?tool=soldering-iron">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">等级</th><td>2，带驱动</td></tr><tr><th scope="row">控制</th><td>烙铁头温度</td></tr><tr><th scope="row">读数</th><td>当前温度、是否就绪</td></tr><tr><th scope="row">工作部位</th><td>一个烙铁头</td></tr><tr><th scope="row">接口</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="pipette">
             <div class="brief__art" style="--side:40"><img src="/images/toolplace/pipette-day.webp" width="256" height="806" alt="机械臂用移液器的线稿" loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>移液器</h2><p>吸取少量液体，再放到指定位置</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=pipette">我来设计</a><a class="line-link" href="/zh-cn/toolplace/request/?tool=pipette" data-take="pipette">我需要它</a></div></div>
+            <div class="brief__body"><h2>移液器</h2><p>吸取少量液体，再放到指定位置</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=pipette">我来设计</a><span class="ask" data-ask="pipette"><a class="ask__add line-link" href="/zh-cn/toolplace/request/?tool=pipette">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">等级</th><td>2，带驱动</td></tr><tr><th scope="row">控制</th><td>体积、吸入或排出</td></tr><tr><th scope="row">读数</th><td>当前液量</td></tr><tr><th scope="row">工作部位</th><td>一个一次性吸头</td></tr><tr><th scope="row">接口</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="kitchen-turner">
             <div class="brief__art" style="--side:56"><img src="/images/toolplace/turner-day.webp" width="358" height="1037" alt="机械臂用锅铲的线稿" loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>锅铲</h2><p>伸到锅里的食物下面，把它翻面</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=turner">我来设计</a><a class="line-link" href="/zh-cn/toolplace/request/?tool=turner" data-take="turner">我需要它</a></div></div>
+            <div class="brief__body"><h2>锅铲</h2><p>伸到锅里的食物下面，把它翻面</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=kitchen-turner">我来设计</a><span class="ask" data-ask="kitchen-turner"><a class="ask__add line-link" href="/zh-cn/toolplace/request/?tool=kitchen-turner">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">等级</th><td>0，无源</td></tr><tr><th scope="row">控制</th><td>无</td></tr><tr><th scope="row">读数</th><td>无</td></tr><tr><th scope="row">工作部位</th><td>一条薄的前沿</td></tr><tr><th scope="row">接口</th><td>Basalt</td></tr></tbody></table>
           </article>
           <article class="brief" id="brush">
             <div class="brief__art" style="--side:50"><img src="/images/toolplace/brush-day.webp" width="320" height="595" alt="机械臂用刷子的线稿" loading="lazy" decoding="async"></div>
-            <div class="brief__body"><h2>刷子</h2><p>扫掉台面上的碎屑和灰尘</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=brush">我来设计</a><a class="line-link" href="/zh-cn/toolplace/request/?tool=brush" data-take="brush">我需要它</a></div></div>
+            <div class="brief__body"><h2>刷子</h2><p>扫掉台面上的碎屑和灰尘</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/?brief=brush">我来设计</a><span class="ask" data-ask="brush"><a class="ask__add line-link" href="/zh-cn/toolplace/request/?tool=brush">加入需求单</a><span class="ask__in" hidden><b>已在需求单里</b><a class="line-link" href="/zh-cn/toolplace/request/">查看需求单<i data-n></i></a><button type="button" class="line-link" data-drop>移除</button></span></span></div></div>
             <table class="spec"><tbody><tr><th scope="row">等级</th><td>0，无源</td></tr><tr><th scope="row">控制</th><td>无</td></tr><tr><th scope="row">读数</th><td>无</td></tr><tr><th scope="row">工作部位</th><td>一排刷毛</td></tr><tr><th scope="row">接口</th><td>Basalt</td></tr></tbody></table>
           </article>
         </div>
@@ -153,14 +154,13 @@
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
-        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机器人与工具之间的标准接口</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/manual/">使用手册</a></nav>
-        <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/integration/">集成方案</a></nav>
-        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部工具</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
-        <nav aria-label="支持"><h2>支持</h2><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/solutions/">解决方案</a></nav>
-        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">关于</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/toolplace/briefs/">English</a></nav>
+        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机械臂的标准工具接口</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/policy/">规则</a></nav>
+        <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a></nav>
+        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部调试工具</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></nav>
+        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">公司</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/toolplace/briefs/">English</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是由熙联迈发起的开放协议</span></div>
+      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是熙联迈发起的开放协议</span></div>
     </div>
   </footer>
 </body>

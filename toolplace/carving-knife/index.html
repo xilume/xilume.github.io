@@ -22,6 +22,7 @@
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/carving-knife/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/carving-knife/">
   <meta property="og:site_name" content="Xilume">
+  <meta property="og:locale" content="en_GB">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Carving knife for robot arms | ToolPlace">
   <meta property="og:description" content="Slices food with two blades that slide past each other. 0.62 kg, 440 mm long. Read its ToolIF description, limits and controls, turn the 3D model, and request it from Xilume.">
@@ -29,7 +30,7 @@
   <meta property="og:image" content="https://xilume.co/images/toolplace/og-knife.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Carving knife for robot arms | ToolPlace">
+  <meta property="og:image:alt" content="Five tools for robot arms drawn at one scale.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -72,6 +73,7 @@
   <script defer src="/toolif/tools.js?v=20261222-toolplace"></script>
   <script defer src="/toolif/viewer.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/toolplace.js?v=20261222-toolplace"></script>
+  <script defer src="/toolplace/tool.js?v=20261222-toolplace"></script>
   <script type="module" src="/toolplace/model.mjs?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.ply"}}]},"eagerness":"moderate"}]}</script>
 </head>
@@ -85,21 +87,21 @@
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/" aria-current="true">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/carving-knife/">简体中文</a></span><a class="btn btn--light" href="/integration/">Discuss a solution</a></div>
+      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/" aria-current="true">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/carving-knife/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></span></div>
     </div>
   </header>
   <main id="main-content">
-    <nav class="tpnav" aria-label="ToolPlace">
+    <nav class="subnav" aria-label="ToolPlace">
       <div class="wrap">
-        <div class="tpnav__links">
+        <div class="subnav__links">
           <a href="/toolplace/">Tools</a>
           <a href="/toolplace/briefs/">Open briefs</a>
           <a href="/toolplace/arms/">Robot arms</a>
           <a href="/toolplace/manual/">Manual</a>
-          <a href="/toolplace/publish/">Publish a design</a>
         </div>
-        <a class="btn btn--light" href="/toolplace/request/">Request tools<b data-count hidden></b></a>
+        <a class="subnav__more" href="/toolplace/publish/">Publish a design</a>
+        <a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a>
       </div>
     </nav>
 
@@ -120,7 +122,7 @@
           <p class="tl__does">Slices food with two blades that slide past each other.</p>
           <ul class="facts"><li><b>0.62 kg</b><span>Mass</span></li><li><b>60 × 60 × 440 mm</b><span>Size</span></li><li><b>1–20 N</b><span>Press</span></li></ul>
           <div class="track"><p>Coming next<span>2 of 4 steps done</span></p><ol><li class="is-done">Description</li><li class="is-done">Shape</li><li>Run on an arm</li><li>Clip</li></ol></div>
-          <div class="actions"><a class="btn btn--light" href="/toolplace/request/?tool=knife" data-take="knife">Request this tool</a><a class="line-link" href="#files">Files</a></div>
+          <div class="actions"><span class="ask" data-ask="carving-knife"><a class="ask__add btn btn--light" href="/toolplace/request/?tool=carving-knife">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span><a class="line-link" href="#files">Files</a></div>
         </div>
       </div>
     </section>
@@ -158,7 +160,7 @@
 
       <section class="band" aria-labelledby="get-title">
         <div class="wrap get">
-          <div class="band__head"><h2 id="get-title" class="t-h2">How to get it</h2><a class="btn btn--ink" href="/toolplace/request/?tool=knife" data-take="knife">Request this tool</a></div>
+          <div class="band__head"><h2 id="get-title" class="t-h2">How to get it</h2><span class="ask" data-ask="carving-knife"><a class="ask__add btn btn--ink" href="/toolplace/request/?tool=carving-knife">Request this tool</a><span class="ask__in" hidden><b>In your request</b><a class="line-link" href="/toolplace/request/">Review request<i data-n></i></a><button type="button" class="line-link" data-drop>Remove</button></span></span></div>
           <ol class="steps"><li><h3>Send a request</h3><p>Tell us the tool, the quantity and your arm.</p></li><li><h3>Get a quote</h3><p>It names who builds the tool, the price and the lead time.</p></li><li><h3>Pay after you agree</h3><p>Nothing is charged before that.</p></li></ol>
         </div>
       </section>
@@ -201,12 +203,11 @@
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
-        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard interface between robots and tools.</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/manual/">Manual</a></nav>
-        <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolplace/arms/">Robot arms</a><a href="/integration/">Integration solutions</a></nav>
-        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All tools</a><a href="/products/8hub/">Octant</a><a href="/products/interface-ics/">Interface ICs</a><a href="/shop/">Shop</a></nav>
-        <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
-        <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/carving-knife/">简体中文</a></nav>
+        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard tool interface for robot arms.</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/policy/">Rules</a></nav>
+        <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a></nav>
+        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/carving-knife/">简体中文</a></nav>
       </div>
       <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>

@@ -23,11 +23,11 @@
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/products/usb-smbus/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">咨询方案</a></div>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/products/usb-smbus/">English</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a><a class="btn btn--line" href="/zh-cn/toolplace/publish/">发布设计</a></span></div>
     </div>
   </header>
-  <p class="site-bridge">这些调试工具也用于 Basalt 的开发 <a href="/zh-cn/products/basalt/">了解 Basalt</a></p>
+  <nav class="subnav subnav--debug" aria-label="调试工具"><div class="wrap"><div class="subnav__links"><a href="/zh-cn/products/" aria-current="true">产品</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></div></div></nav>
   <nav class="product-local-nav" aria-label="电池显示模块页面导航"><div class="container"><a class="product-local-name" href="#top">电池显示模块</a><div><a href="#system">系统</a><a href="#platforms">平台</a><a href="#data">电池数据</a><a href="#integration">接线与选型</a></div></div></nav>
   <main class="product-detail-page product-theme-battery" id="top">
     <section class="product-story-hero"><div class="container product-story-hero-grid"><div class="product-story-copy"><p class="product-story-kicker">智能电池接口</p><h1>通过 USB 读取 SMBus 电池数据</h1><p>读取 SBS/SMBus 电池数据，并通过 USB 提供给 Windows 与 Linux 主机</p><div class="product-commerce is-quote" aria-label="电池显示模块采购信息"><div class="product-commerce-price"><strong>获取报价</strong></div><div class="product-commerce-copy"><strong>按电池组配置</strong><span>提供批量采购价格</span></div></div><div class="product-story-actions"><a class="primary-button" href="/zh-cn/contact/">获取报价</a><a class="product-ghost-button" href="#system">查看数据路径</a></div></div><figure class="battery-detail-visual"><div class="battery-scene"><img src="/images/smbus-application.webp" width="1199" height="675" fetchpriority="high" decoding="async" alt="USB 电池数据模块连接电池组与电脑的布局"><span class="battery-module-focus" aria-hidden="true"></span><span class="battery-module-leader" aria-hidden="true"></span><div class="battery-module-label">USB 电池数据模块</div></div><div class="battery-detail-bottom"><div><small>接口细节</small><strong>SBS / SMBus → USB</strong><p>将电池数据接入主机</p></div><div class="battery-detail-inset"><img src="/images/smbus-application.webp" alt="同图放大的 USB 电池数据模块"></div></div></figure></div><div class="container product-proof-grid" role="group" aria-label="电池显示模块亮点"><div><small>电池端</small><strong>SBS / SMBus</strong><span>智能电池数据</span></div><div><small>主机端</small><strong>USB</strong><span>SMBus 至 USB 接口</span></div><div><small>平台</small><strong>Windows · Linux</strong><span>主机支持</span></div><div><small>信息</small><strong>电量 · 续航时间 · 状态</strong><span>取决于电池组支持</span></div></div></section>
@@ -41,14 +41,13 @@
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
-        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机器人与工具之间的标准接口</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/manual/">使用手册</a></nav>
-        <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/integration/">集成方案</a></nav>
-        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部工具</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
-        <nav aria-label="支持"><h2>支持</h2><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/solutions/">解决方案</a></nav>
-        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">关于</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/products/usb-smbus/">English</a></nav>
+        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机械臂的标准工具接口</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/policy/">规则</a></nav>
+        <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a></nav>
+        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部调试工具</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></nav>
+        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">公司</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/products/usb-smbus/">English</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是由熙联迈发起的开放协议</span></div>
+      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是熙联迈发起的开放协议</span></div>
     </div>
   </footer>
 </body>

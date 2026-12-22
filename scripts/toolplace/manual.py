@@ -73,4 +73,4 @@ def manual(t):
     page(t, 'manual/', t('Manual: use and make robot tools | ToolPlace', '使用手册：使用和制作机械臂工具 | ToolPlace'),
          t('How to mount Basalt on a robot arm, change a tool, and prepare your own tool: module, level, size, and the six-line card.',
            '怎么把 Basalt 装到机械臂上、怎么换工具，以及怎么准备你自己的工具：模块、等级、尺寸和六行工具卡'),
-         body, 'manual', ('/toolplace/toolplace.js',), ('manual',), trail=[(t('Manual', '使用手册'), SITE + t.url('manual/'))])
+         body, 'manual', ('/toolplace/toolplace.js', '/toolplace/manual.js'), ('manual',), trail=[(t('Manual', '使用手册'), SITE + t.url('manual/'))])

@@ -104,4 +104,4 @@ def home(t):
     page(t, '', t('ToolPlace: open tool designs for robot arms | Xilume', 'ToolPlace：机械臂工具的开放目录 | 熙联迈'),
          t('Browse open tool designs for robot arms, request the tools you need, or publish your own design. Every tool uses the same mount and the same description format.',
            '浏览机械臂工具的开放设计，提交你需要的工具，或发布你自己的设计。每把工具都用同一个接口和同一种描述格式'),
-         body, 'home', ('/toolplace/toolplace.js',), ('wall',), kind='CollectionPage')
+         body, 'home', ('/toolplace/toolplace.js', '/toolplace/wall.js'), ('wall',), kind='CollectionPage')

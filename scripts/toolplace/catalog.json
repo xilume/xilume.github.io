@@ -1,38 +1,38 @@
 {
-  "_": "What ToolPlace adds to each tool. Mass, size, limits, controls and card text are not here: they come from toolif/tools.js. turn, w and h describe the first picture of the tool page (degrees, millimetres).",
+  "_": "What ToolPlace adds to each tool. Mass, size, limits, controls and card text are not here: they come from toolif/tools.js. turn, w and h describe the first picture of the tool page (degrees, millimetres). changed is the day the data of the tool last changed, revision counts those changes, and data is their fingerprint: the generator stops when the fingerprint is old, and says what to write.",
   "tools": [
     {
       "key": "iron", "slug": "clothes-iron", "side": 130, "len": 124, "turn": 58, "w": 320, "h": 262, "front": 1.6,
-      "maker": "Xilume", "steps": 2,
+      "maker": "Xilume", "steps": 2, "revision": 1, "changed": "2026-12-22", "data": "b5d2e7e364d2",
       "does": { "en": "Presses fabric flat with a heated plate.", "zh": "用加热的底板把布料压平" },
       "alt": { "en": "A white clothes iron with a dark handle. The mount sits on the handle and the steel sole points down.", "zh": "白色熨斗，深色提手，接口装在提手上，钢制底板朝下" },
       "words": "iron|clothes iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|flatten|heat|熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|衣服|衬衫|布料|织物|服装|洗衣|褶皱|加热"
     },
     {
       "key": "torch", "slug": "work-light", "side": 44, "len": 152, "turn": 20, "w": 230, "h": 284, "front": 1.6,
-      "maker": "Xilume", "steps": 2,
+      "maker": "Xilume", "steps": 2, "revision": 1, "changed": "2026-12-22", "data": "97f1385a441e",
       "does": { "en": "Lights the spot the arm is working on.", "zh": "照亮机械臂正在处理的位置" },
       "alt": { "en": "A slim work light. The mount is on top and the round lens points down.", "zh": "细长的工作灯，接口在上，圆形镜头朝下" },
       "words": "light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|see|camera|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|拍照|相机|暗处"
     },
     {
       "key": "knife", "slug": "carving-knife", "side": 44, "len": 440, "turn": 76, "w": 300, "h": 580, "front": 5, "tall": true,
-      "maker": "Xilume", "steps": 2,
+      "maker": "Xilume", "steps": 2, "revision": 1, "changed": "2026-12-22", "data": "6ceb5168f6cf",
       "does": { "en": "Slices food with two blades that slide past each other.", "zh": "两片刀刃来回滑动，把食物切开" },
       "alt": { "en": "An electric carving knife. The mount is on top and two long serrated blades point down.", "zh": "电动刀，接口在上，两片带锯齿的长刀刃朝下" },
       "words": "knife|carving knife|cut|cutting|slice|slicing|carve|food|meat|bread|melon|fruit|vegetable|kitchen|cook|cooking|foam|电动刀|刀|切|切割|切食物|切菜|切肉|切片|食物|面包|水果|西瓜|蔬菜|厨房|做菜|烹饪|泡沫"
     },
     {
       "key": "glue", "slug": "glue-gun", "side": 44, "len": 200, "turn": -28, "w": 250, "h": 334, "front": 1.6,
-      "maker": "Xilume", "steps": 2,
+      "maker": "Xilume", "steps": 2, "revision": 1, "changed": "2026-12-22", "data": "4703c867434e",
       "does": { "en": "Melts a glue stick and lays a line of glue.", "zh": "熔化胶棒，沿着路线涂出一道胶" },
       "alt": { "en": "A hot glue gun shaped as a straight cylinder. The mount is on top and the brass tip points down.", "zh": "直筒形热熔胶枪，接口在上，黄铜胶嘴朝下" },
       "words": "glue|glue gun|gluing|hot glue|adhesive|bond|bonding|stick|seal|sealing|dispense|dispensing|bead|parts|assembly|assemble|box|热熔胶枪|胶枪|胶|涂胶|点胶|打胶|粘|粘接|粘合|密封|封箱|装配|组装|零件"
     },
     {
       "key": "driver", "slug": "screwdriver", "side": 44, "len": 235, "turn": 20, "w": 260, "h": 372, "front": 1.6,
-      "maker": "Xilume", "steps": 2,
-      "does": { "en": "Turns a screw until it is tight.", "zh": "把螺丝拧到紧" },
+      "maker": "Xilume", "steps": 2, "revision": 1, "changed": "2026-12-22", "data": "05ab731454be",
+      "does": { "en": "Turns a screw until it is tight.", "zh": "把螺丝拧紧" },
       "alt": { "en": "A slim electric screwdriver. The mount is on top and the steel bit points down.", "zh": "细长的电动螺丝刀，接口在上，钢制批头朝下" },
       "words": "screwdriver|screw|screws|screwing|drive|driving|fasten|fastening|tighten|bolt|torque|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|螺丝|拧|拧螺丝|打螺丝|锁螺丝|锁付|紧固|拧紧|装配|组装|电子|家具"
     }
@@ -95,6 +95,6 @@
   ],
   "jobs": {
     "en": ["Press fabric", "Cut food", "Drive screws", "Glue parts", "Light a spot", "Pick up parts", "Solder", "Move liquid"],
-    "zh": ["熨衣服", "切食物", "拧螺丝", "涂胶", "照明", "抓取零件", "焊接电路板", "移液"]
+    "zh": ["熨平布料", "切食物", "拧螺丝", "涂胶", "照亮一处", "抓取零件", "焊接", "移液"]
   }
 }

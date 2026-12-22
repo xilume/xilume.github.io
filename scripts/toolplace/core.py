@@ -45,6 +45,37 @@ def img(name, width, height, alt='', extra=''):
     return f'<img src="/images/toolplace/{name}.webp" width="{width}" height="{height}" alt="{escape(alt, quote=True)}"{extra} decoding="async">'
 
 
+# ---------------------------------------------------------------- words that more than one page uses: one string each
+WORDS = {
+    # one name per action
+    'find': ('Find a tool', '找工具'),
+    'publish': ('Publish a design', '发布设计'),
+    'request': ('Request tools', '提交需求'),
+    'add': ('Request this tool', '加入需求单'),
+    'design': ('Design this tool', '设计这把工具'),
+    'describe': ('Describe the job', '描述任务'),
+    'check': ('Check your arm', '核对机械臂'),
+    'discuss': ('Discuss a solution', '咨询方案'),
+    'how': ('How ToolIF works', 'ToolIF 工作原理'),
+    'in_request': ('In your request', '已在需求单里'),
+    'review': ('Review request', '查看需求单'),
+    'remove': ('Remove', '移除'),
+    # fixed terms
+    'next': ('Coming next', '即将推出'),
+    'look': ('Appearance', '外观'),
+    'robot': ('Robot view', '机器人视角'),
+    'optional': ('Optional', '选填'),
+    # whole sentences
+    'reply': ('We reply within one working day.', '我们在一个工作日内回复'),
+    'quote': ('The quote names who builds the tool, the price and the lead time.', '报价写明由谁制作、价格和交期'),
+    'pay': ('You pay after you agree. Nothing is paid on this site.', '你同意后再付款，网站上不收任何费用'),
+    'terms': ('ToolPlace takes 0% commission and has no listing fee. You keep all rights to your design, and you need no account.', 'ToolPlace 佣金 0%，没有上架费。设计的全部权利归你，也不用注册'),
+    'earns': ('Xilume earns from the base on the arm and the module in each tool. That is why listing a design costs the maker nothing.', '熙联迈的收入来自机械臂上的底座和每把工具里的模块，所以设计者上架不用付任何费用'),
+    'load': ('This is the tool alone. Basalt and the workpiece add to the load.', '只算工具本身，Basalt 和工件的重量要另外加上'),
+    'five': ('These five tools are by Xilume and are coming next. Their descriptions and shapes are public.', '这五把工具由熙联迈设计，即将推出，描述和外形已经公开'),
+}
+
+
 # ---------------------------------------------------------------- one language at a time
 class Lang:
     def __init__(self, zh):
@@ -58,6 +89,9 @@ class Lang:
     def of(self, value):
         return value[self.key]
 
+    def say(self, key):
+        return WORDS[key][1 if self.zh else 0]
+
     def url(self, path=''):
         return f'{self.p}/toolplace/{path}'
 
@@ -69,22 +103,23 @@ def subnav(t, current):
     def link(path, key, text):
         state = ' aria-current="page"' if key == current else ''
         return f'<a href="{t.url(path)}"{state}>{text}</a>'
-    return f'''<nav class="tpnav" aria-label="ToolPlace">
+    return f'''<nav class="subnav" aria-label="ToolPlace">
       <div class="wrap">
-        <div class="tpnav__links">
+        <div class="subnav__links">
           {link('', 'home', t('Tools', '工具'))}
           {link('briefs/', 'briefs', t('Open briefs', '公开征集'))}
           {link('arms/', 'arms', t('Robot arms', '机械臂'))}
           {link('manual/', 'manual', t('Manual', '使用手册'))}
-          {link('publish/', 'publish', t('Publish a design', '发布设计'))}
         </div>
-        <a class="btn btn--light" href="{t.url('request/')}"{' aria-current="page"' if current == 'request' else ''}>{t('Request tools', '提交需求')}<b data-count hidden></b></a>
+        {link('publish/', 'publish', t('Publish a design', '发布设计')).replace('<a ', '<a class="subnav__more" ')}
+        <a class="btn btn--light" data-request href="{t.url('request/')}"{' aria-current="page"' if current == 'request' else ''}>{t('Request tools', '提交需求')}<b data-count hidden></b></a>
       </div>
     </nav>'''
 
 
-def page(t, path, title, description, body, current='', scripts=(), styles=(), image='/images/toolplace/og.jpg', trail=(), kind='WebPage', extra=None, robots='index, follow'):
-    """A whole page. Header and footer are filled in by scripts/sync-site-chrome.py."""
+def page(t, path, title, description, body, current='', scripts=(), styles=(), image='/images/toolplace/og.jpg', trail=(), kind='WebPage', extra=None, robots='index, follow', image_alt='', head=''):
+    """A whole page. Header and footer are filled in by scripts/sync-site-chrome.py.
+    extra: more JSON-LD for the page itself. head: more tags for <head>, one per line, two spaces in front."""
     en, zh = f'{SITE}/toolplace/{path}', f'{SITE}/zh-cn/toolplace/{path}'
     here = zh if t.zh else en
     picture = image.replace('.jpg', '-zh.jpg') if t.zh else image          # share pictures: scripts/render/share.json
@@ -116,6 +151,7 @@ def page(t, path, title, description, body, current='', scripts=(), styles=(), i
   <link rel="alternate" hreflang="zh-CN" href="{zh}">
   <link rel="alternate" hreflang="x-default" href="{en}">
   <meta property="og:site_name" content="Xilume">
+  <meta property="og:locale" content="{t('en_GB', 'zh_CN')}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{escape(title, quote=True)}">
   <meta property="og:description" content="{escape(description, quote=True)}">
@@ -123,8 +159,8 @@ def page(t, path, title, description, body, current='', scripts=(), styles=(), i
   <meta property="og:image" content="{SITE}{picture}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{escape(title, quote=True)}">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image:alt" content="{escape(image_alt or t('Five tools for robot arms drawn at one scale.', '按同一比例画出的五把机械臂末端工具'), quote=True)}">
+  <meta name="twitter:card" content="summary_large_image">{head}
   <script type="application/ld+json">
 {data}
   </script>{tags}
@@ -185,6 +221,33 @@ def arm_select(t, id_, cls=''):
 
 def steps(items, cls='steps'):
     return f'<ol class="{cls}">' + ''.join(f'<li><h3>{h}</h3><p>{p}</p></li>' for h, p in items) + '</ol>'
+
+
+def ask(t, item, cls='btn btn--light'):
+    """The request control of one tool or brief. It has two states; toolplace.js keeps every one on the page in step."""
+    slug = item['slug']
+    return (f'<span class="ask" data-ask="{slug}"><a class="ask__add {cls}" href="{t.url("request/")}?tool={slug}">{t.say("add")}</a>'
+            f'<span class="ask__in" hidden><b>{t.say("in_request")}</b><a class="line-link" href="{t.url("request/")}">{t.say("review")}<i data-n></i></a><button type="button" class="line-link" data-drop>{t.say("remove")}</button></span></span>')
+
+
+def asked(t, item):
+    """One small line for a card or a row: this tool is in the visitor's request."""
+    return f'<small class="asked" data-asked="{item["slug"]}" hidden>{t.say("in_request")}</small>'
+
+
+def arm_line(t, cls='line-link'):
+    """A link to the arm check. With a saved arm it reads "Your arm: 50 mm flange, 24 V, CAN, 5 kg payload"."""
+    return f'<a class="{cls}" href="{t.url("arms/")}" data-arm-line>{t.say("check")}</a>'
+
+
+def kv(rows, cls=''):
+    """Names and values on hairlines."""
+    return f'<dl class="kv{" " + cls if cls else ""}">' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in rows) + '</dl>'
+
+
+def need(t):
+    """The closing band of every ToolPlace page that ends with one."""
+    return closing(t, t('Need a tool that is not here?', '没有找到你要的工具？'), f'<a class="btn btn--light" href="{t.url("request/")}#job">{t.say("describe")}</a><a class="btn btn--line" href="{t.url("publish/")}">{t.say("publish")}</a>')
 
 
 def closing(t, title, buttons, more=''):

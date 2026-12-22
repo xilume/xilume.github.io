@@ -11,14 +11,13 @@ def request(t):
         brief = 'spec' not in item
         picture = f'{item["key"]}-day'
         w, h = round(item['side'] * 6.4), round((item['len'] + 18) * 3.2)
-        return f'<label><input type="checkbox" name="{"brief" if brief else "tool"}_{item["slug"].replace("-", "_")}" value="yes" data-pick="{item["key"]}" data-name="{escape(item["name"]["en"], quote=True)}">{img(picture, w, h, "", " loading=\"lazy\"")}<span>{t.of(item["name"])}</span></label>'
+        return f'<label><input type="checkbox" name="{"brief" if brief else "tool"}_{item["slug"].replace("-", "_")}" value="yes" id="p-{item["slug"]}" data-pick="{item["slug"]}" data-name="{escape(item["name"]["en"], quote=True)}">{img(picture, w, h, "", " loading=\"lazy\"")}<span>{t.of(item["name"])}</span></label>'
     form = f'''<form class="form" method="post" action="https://formsubmit.co/contact@xilume.co" data-request-form>
             {hidden(t, 'request/', 'ToolPlace request', reply(t, 'We have received your request and will reply within one working day.' + chr(10) + 'To add drawings or details about your arm, simply reply to this email.', '我们已收到你的需求，会在一个工作日内回复。' + chr(10) + '如需补充图纸或机械臂资料，直接回复本邮件即可。'))}
             <div class="group">
               <fieldset class="field"><legend>{t('Tools', '工具')}</legend><div class="choose">{''.join(pick(x) for x in TOOLS)}</div></fieldset>
               <fieldset class="field"><legend>{t('Open briefs', '公开征集')}<small>{t('Not built yet', '还没有做出来')}</small></legend><div class="choose choose--small">{''.join(pick(x) for x in BRIEFS)}</div></fieldset>
               <div class="field"><label for="r-job">{t('Something else', '其他工具')}{opt}</label><textarea id="r-job" name="other_tool" rows="3" maxlength="3000" placeholder="{t('What should the arm do? For example: peel oranges, 200 an hour.', '想让机械臂做什么？例如：给橙子去皮，每小时 200 个')}" data-job-text></textarea></div>
-              <p class="field__error" role="alert" data-need hidden>{t('Pick a tool or describe the job.', '请选一把工具，或描述要做的事')}</p>
             </div>
             <div class="group">
               <div class="form__row">
@@ -54,4 +53,4 @@ def request(t):
     page(t, 'request/', t('Request robot tools | ToolPlace', '提交机械臂工具需求 | ToolPlace'),
          t('Pick tools for your robot arm or describe the job. Xilume replies within one working day with who builds the tool, the price and the lead time.',
            '为你的机械臂选工具，或描述要做的事。熙联迈一个工作日内回复，说明由谁制作、价格和交期'),
-         body, 'request', ('/toolplace/toolplace.js', '/toolplace/forms.js'), ('forms',), trail=[(t('Request tools', '提交需求'), SITE + t.url('request/'))])
+         body, 'request', ('/toolplace/toolplace.js', '/toolplace/forms.js', '/toolplace/request.js'), ('forms',), trail=[(t('Request tools', '提交需求'), SITE + t.url('request/'))])

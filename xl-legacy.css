@@ -57,16 +57,5 @@ body:not(.xl) :is(.secondary-button, .shop-button-secondary, .hub-button-seconda
 /* full-width bands that were painted blue become night */
 body:not(.xl) :is(.x8-cta, .silicon-final-section, .dcf-final-cta, .hub-final-cta, .product-final-cta) { background: var(--night) !important; background-image: none !important; }
 
-/* debug tools pages: one line that says where these tools come from */
-.site-bridge {
-  margin: 0;
-  padding: 10px var(--gutter, 24px);
-  background: #050c1c;
-  border-bottom: 1px solid rgba(168, 190, 235, 0.14);
-  color: #9ba8be;
-  font: 400 14px/1.45 var(--sans);
-  text-align: center;
-  text-wrap: balance;
-}
-.site-bridge a { margin-left: 8px; color: #edf1f7; text-decoration: underline; text-decoration-color: rgba(168, 190, 235, 0.5); text-underline-offset: 3px; white-space: nowrap; }
-.site-bridge a:hover { text-decoration-color: currentColor; }
+/* anchors stop below the second line of navigation */
+body:not(.xl) main [id] { scroll-margin-top: 78px; }

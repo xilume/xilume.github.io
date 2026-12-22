@@ -21,8 +21,13 @@ NAVIGATION = [
     ('products', '调试工具', 'Debug tools'),
     ('about', '公司', 'Company'),
 ]
+# The pages of ToolPlace, listed under it in the small-screen menu.
+PLACE = [('toolplace', '工具', 'Tools'), ('toolplace/briefs', '公开征集', 'Open briefs'), ('toolplace/arms', '机械臂', 'Robot arms'), ('toolplace/manual', '使用手册', 'Manual')]
 # Older sections that belong to the debug tools line (CAN FD and serial hardware).
 HARDWARE_SECTIONS = ('shop', 'solutions', 'downloads', 'documentation', 'applications', 'chip-selector')
+# The second line of navigation on those pages, and the same column in the footer.
+DEBUG = [('products', '产品', 'Products'), ('shop', '商店', 'Shop'), ('downloads', '软件与驱动', 'Software and drivers'),
+         ('documentation', '技术资料', 'Documentation'), ('solutions', '选型指南', 'Selection guide'), ('applications', '安装示例', 'Installation examples')]
 
 
 def section(path, prefix):
@@ -38,7 +43,7 @@ def section(path, prefix):
     return best
 
 
-def links(zh, path, prefix):
+def links(zh, path, prefix, small=False):
     current = section(path, prefix)
     items = []
     for index, (target, cn, en) in enumerate(NAVIGATION):
@@ -48,6 +53,8 @@ def links(zh, path, prefix):
         elif index == current:
             state = ' aria-current="true"'
         items.append(f'<a href="{prefix}/{target}/"{state}>{cn if zh else en}</a>')
+        if small and target == 'toolplace':
+            items.append('<span class="menu__sub">' + ''.join(f'<a href="{prefix}/{t}/"{" aria-current=\"page\"" if path == f"{prefix}/{t}/" else ""}>{c if zh else e}</a>' for t, c, e in PLACE) + '</span>')
     return ''.join(items)
 
 
@@ -74,22 +81,21 @@ def header(zh, path):
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">{'菜单' if zh else 'Menu'}</a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="{'主导航，小屏' if zh else 'Primary navigation, small screens'}">{nav}</nav>
-      <div class="menu__end"><span class="menu__links"><a href="{p}/contact/">{'联系' if zh else 'Contact'}</a>{other_language(zh, path)}</span><a class="btn btn--light" href="{p}/integration/">{'咨询方案' if zh else 'Discuss a solution'}</a></div>
+      <nav aria-label="{'主导航，小屏' if zh else 'Primary navigation, small screens'}">{links(zh, path, p, small=True)}</nav>
+      <div class="menu__end"><span class="menu__links"><a href="{p}/contact/">{'联系' if zh else 'Contact'}</a>{other_language(zh, path)}</span><span class="menu__act"><a class="btn btn--light" data-request href="{p}/toolplace/request/">{'提交需求' if zh else 'Request tools'}<b data-count hidden></b></a><a class="btn btn--line" href="{p}/toolplace/publish/">{'发布设计' if zh else 'Publish a design'}</a></span></div>
     </div>
   </header>'''
 
 
-def bridge(zh, path):
-    """One line under the header of the debug tools pages: whose bench these come from."""
+def debug_nav(zh, path):
+    """The second line of navigation on the debug tools pages, the same shape as the one of ToolPlace."""
     p = '/zh-cn' if zh else ''
     local = path[len(p):].strip('/')
     first = local.split('/')[0]
-    if local.startswith('shop/checkout') or not (first in HARDWARE_SECTIONS or (first == 'products' and local not in ('products', 'products/basalt'))):
+    if local.startswith('shop/checkout') or not (first in HARDWARE_SECTIONS or (first == 'products' and local != 'products/basalt')):
         return ''
-    if zh:
-        return f'<p class="site-bridge">这些调试工具也用于 Basalt 的开发 <a href="{p}/products/basalt/">了解 Basalt</a></p>'
-    return f'<p class="site-bridge">We also use these debug tools to develop Basalt, our robot tool base. <a href="{p}/products/basalt/">About Basalt</a></p>'
+    items = ''.join(f'<a href="{p}/{target}/"{(" aria-current=\"page\"" if local == target else " aria-current=\"true\"") if first == target else ""}>{cn if zh else en}</a>' for target, cn, en in DEBUG)
+    return f'<nav class="subnav subnav--debug" aria-label="{"调试工具" if zh else "Debug tools"}"><div class="wrap"><div class="subnav__links">{items}</div></div></nav>'
 
 
 def footer(zh, path):
@@ -101,23 +107,18 @@ def footer(zh, path):
         return f'<nav aria-label="{label}"><h2>{title}</h2>{body}</nav>'
 
     place = column('ToolPlace', 'ToolPlace', [
-        ('toolplace', '工具' if zh else 'Tools'), ('toolplace/briefs', '公开征集' if zh else 'Open briefs'),
+        *[(t, c if zh else e) for t, c, e in PLACE],
         ('toolplace/publish', '发布设计' if zh else 'Publish a design'), ('toolplace/request', '提交需求' if zh else 'Request tools'),
-        ('toolplace/manual', '使用手册' if zh else 'Manual')])
+        ('toolplace/policy', '规则' if zh else 'Rules')])
     tool_base = column('平台' if zh else 'Platform', '平台' if zh else 'Platform', [
-        ('products/basalt', 'Basalt'), ('toolif', 'ToolIF'), ('toolplace/arms', '机械臂' if zh else 'Robot arms'),
-        ('integration', '集成方案' if zh else 'Integration solutions')])
-    hardware = column('调试工具' if zh else 'Debug tools', '调试工具' if zh else 'Debug tools', [
-        ('products', '全部工具' if zh else 'All tools'), ('products/8hub', 'Octant'),
-        ('products/interface-ics', '接口芯片' if zh else 'Interface ICs'), ('shop', '商店' if zh else 'Shop')])
-    support = column('支持' if zh else 'Support', '支持' if zh else 'Support', [
-        ('downloads', '软件与驱动' if zh else 'Software &amp; drivers'), ('documentation', '技术资料' if zh else 'Documentation'),
-        ('applications', '安装与应用' if zh else 'Applications'), ('solutions', '解决方案' if zh else 'Solutions')])
+        ('products/basalt', 'Basalt'), ('toolif', 'ToolIF'), ('integration', '集成方案' if zh else 'Integration solutions')])
+    hardware = column('调试工具' if zh else 'Debug tools', '调试工具' if zh else 'Debug tools',
+                      [(t, ('全部调试工具' if zh else 'All debug tools') if t == 'products' else c if zh else e) for t, c, e in DEBUG])
     company = (f'<nav aria-label="{"公司" if zh else "Company"}"><h2>{"公司" if zh else "Company"}</h2>'
-               f'<a href="{p}/about/">{"关于" if zh else "About"}</a><a href="{p}/contact/">{"联系" if zh else "Contact"}</a>'
+               f'<a href="{p}/about/">{"公司" if zh else "Company"}</a><a href="{p}/contact/">{"联系" if zh else "Contact"}</a>'
                f'<a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a>'
                f'{other_language(zh, path)}</nav>')
-    line = '机器人与工具之间的标准接口' if zh else 'The standard interface between robots and tools.'
+    line = '机械臂的标准工具接口' if zh else 'The standard tool interface for robot arms.'
     return f'''<footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
@@ -125,10 +126,9 @@ def footer(zh, path):
         {place}
         {tool_base}
         {hardware}
-        {support}
         {company}
       </div>
-      <div class="footer-end"><span>© 2026 {name}</span> <span>{'ToolIF 是由熙联迈发起的开放协议' if zh else 'ToolIF is an open protocol initiated by Xilume.'}</span></div>
+      <div class="footer-end"><span>© 2026 {name}</span> <span>{'ToolIF 是熙联迈发起的开放协议' if zh else 'ToolIF is an open protocol initiated by Xilume.'}</span></div>
     </div>
   </footer>'''
 
@@ -148,8 +148,8 @@ for file in ROOT.rglob('*.html'):
     zh = rel.parts[0] == 'zh-cn'
     path = '/' + str(rel.parent).replace('\\', '/') + '/' if str(rel.parent) != '.' else '/'
     old = text
-    text = re.sub(r'\s*<p class="site-bridge">.*?</p>', '', text, flags=re.S)
-    text = re.sub(r'<header\b[^>]*class="[^"]*site-header[^>]*>.*?</header>', lambda _: header(zh, path) + ('\n  ' + bridge(zh, path) if bridge(zh, path) else ''), text, count=1, flags=re.S)
+    text = re.sub(r'\s*(?:<p class="site-bridge">.*?</p>|<nav class="subnav subnav--debug".*?</nav>)', '', text, flags=re.S)
+    text = re.sub(r'<header\b[^>]*class="[^"]*site-header[^>]*>.*?</header>', lambda _: header(zh, path) + ('\n  ' + debug_nav(zh, path) if debug_nav(zh, path) else ''), text, count=1, flags=re.S)
     # Only the last footer belongs to the shared site shell.
     matches = list(re.finditer(r'<footer\b[^>]*>.*?</footer>', text, re.S))
     if matches:

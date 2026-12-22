@@ -1,4 +1,4 @@
-/* Shared behaviour for every page: the language switch and the small-screen menu.
+/* Shared behaviour for every page: the language switch, the small-screen menu, what the visitor picked, and copy buttons.
    No library. The header markup comes from scripts/sync-site-chrome.py. */
 (() => {
   const headers = document.querySelectorAll(".site-header");
@@ -78,6 +78,80 @@
     } else {
       desktopNavigation.addListener(handleViewport);
     }
+  });
+})();
+
+/* What the visitor picked, kept on their own device only: the tools in their request and their robot arm.
+   Every page can show it. When the browser refuses storage, everything works and nothing is remembered.
+     XLRequest.list()        slugs of tools and briefs, in the order they were picked
+     XLRequest.set(slugs)    also updates every [data-count]
+     XLArm.get()             { id, name, flange, supply, amps, bus, payload } or null; empty parts are missing
+     XLArm.set(arm or null)
+     XLArm.line(arm)         one line, for example "50 mm flange, 24 V, CAN, 5 kg payload"
+   A change fires "xl-request" or "xl-arm" on window. */
+(() => {
+  const chinese = document.documentElement.lang.toLowerCase().startsWith("zh");
+  const read = (key) => { try { return window.localStorage.getItem(key); } catch { return null; } };
+  const write = (key, value) => { try { if (value) window.localStorage.setItem(key, value); else window.localStorage.removeItem(key); } catch { /* private mode */ } };
+  const tell = (name) => window.dispatchEvent(new CustomEvent(name));
+
+  const list = () => (read("xl-request") || "").split(",").filter(Boolean);
+  const show = () => {
+    const count = list().length;
+    document.querySelectorAll("[data-count]").forEach((badge) => {
+      badge.textContent = count;
+      badge.hidden = !count;
+      const link = badge.closest("a");
+      if (!link) return;
+      if (count) link.setAttribute("aria-label", chinese ? `提交需求，已选 ${count} 项` : `Request tools, ${count} picked`);
+      else link.removeAttribute("aria-label");
+    });
+  };
+  window.XLRequest = { list, set(slugs) { write("xl-request", [...new Set(slugs.filter(Boolean))].join(",")); show(); tell("xl-request"); } };
+  show();
+  window.addEventListener("pageshow", show);
+
+  window.XLArm = {
+    get() {
+      try { const arm = JSON.parse(read("xl-arm")); return arm && typeof arm === "object" && Object.keys(arm).length ? arm : null; } catch { return null; }
+    },
+    set(arm) {
+      const kept = Object.fromEntries(Object.entries(arm || {}).filter(([, value]) => value !== "" && value != null));
+      write("xl-arm", Object.keys(kept).length ? JSON.stringify(kept) : "");
+      tell("xl-arm");
+    },
+    line(arm) {
+      if (!arm) return "";
+      const known = (value) => value && !["unsure", "none", "other"].includes(value), parts = [];
+      if (known(arm.flange)) parts.push(chinese ? `${arm.flange} mm 法兰` : `${arm.flange} mm flange`);
+      if (known(arm.supply)) parts.push(`${arm.supply} V`);
+      if (known(arm.bus)) parts.push(arm.bus === "can" ? "CAN" : "RS-485");
+      if (arm.payload) parts.push(chinese ? `负载 ${arm.payload} kg` : `${arm.payload} kg payload`);
+      const facts = parts.join(chinese ? "，" : ", ");
+      return arm.name ? arm.name + (facts ? (chinese ? "：" : ": ") + facts : "") : facts;
+    }
+  };
+})();
+
+/* <button class="copy" data-copy="text"> or data-copy-from="#id": copies the text and says so for two seconds */
+(() => {
+  const chinese = document.documentElement.lang.toLowerCase().startsWith("zh");
+  document.querySelectorAll("[data-copy], [data-copy-from]").forEach((button) => {
+    const label = button.textContent;
+    let timer = 0;
+    button.setAttribute("aria-live", "polite");
+    button.addEventListener("click", async () => {
+      const source = button.dataset.copyFrom && document.querySelector(button.dataset.copyFrom);
+      const text = source ? source.innerText : button.dataset.copy;
+      let done = true;
+      try { await navigator.clipboard.writeText(text); } catch {
+        done = false;
+        if (source) getSelection().selectAllChildren(source);
+      }
+      button.textContent = done ? (chinese ? "已复制" : "Copied") : (chinese ? "按 Ctrl+C 复制" : "Press Ctrl+C");
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = label; }, 2000);
+    });
   });
 })();
 

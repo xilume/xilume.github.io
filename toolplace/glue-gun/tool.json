@@ -1,6 +1,8 @@
 {
   "format": "toolplace-listing/1",
   "id": "glue-gun",
+  "revision": 1,
+  "changed": "2026-12-22",
   "name": {
     "en": "Glue gun",
     "zh": "热熔胶枪"
@@ -9,6 +11,12 @@
   "status": "coming next",
   "page": "https://xilume.co/toolplace/glue-gun/",
   "mount": "Xilume Basalt",
+  "frame": {
+    "origin": "centre of the mount face",
+    "z": "out of the mount face, away from the arm",
+    "handedness": "right",
+    "units": "m, kg, s, N"
+  },
   "description": {
     "protocol": "ToolIF 1.0",
     "level": 2,
@@ -51,30 +59,50 @@
     "controls": [
       {
         "name": "heat",
-        "type": "on/off"
+        "type": "on/off",
+        "safe": "off"
       },
       {
         "name": "feed",
         "type": "level",
         "unit": "%",
         "min": 0,
-        "max": 100
+        "max": 100,
+        "safe": 0
       }
     ],
     "readings": [
       {
-        "name": "ready"
+        "name": "ready",
+        "type": "state",
+        "of": "heat",
+        "labels": [
+          "no",
+          "yes"
+        ]
       },
       {
         "name": "feed_now",
+        "type": "number",
+        "of": "feed",
         "unit": "%"
       },
       {
         "name": "on_time",
+        "type": "timer",
+        "of": "heat",
         "unit": "s",
         "max": 600
       }
     ]
+  },
+  "hazards": {
+    "en": "Hot tip and hot glue.",
+    "zh": "胶嘴和胶都很烫"
+  },
+  "hazards_after_off": {
+    "en": "Both stay hot after heat is off.",
+    "zh": "关闭加热后仍然烫"
   },
   "shape": "https://xilume.co/toolplace/glue-gun/shape.ply"
 }

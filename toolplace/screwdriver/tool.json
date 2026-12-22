@@ -1,6 +1,8 @@
 {
   "format": "toolplace-listing/1",
   "id": "screwdriver",
+  "revision": 1,
+  "changed": "2026-12-22",
   "name": {
     "en": "Screwdriver",
     "zh": "电动螺丝刀"
@@ -9,6 +11,12 @@
   "status": "coming next",
   "page": "https://xilume.co/toolplace/screwdriver/",
   "mount": "Xilume Basalt",
+  "frame": {
+    "origin": "centre of the mount face",
+    "z": "out of the mount face, away from the arm",
+    "handedness": "right",
+    "units": "m, kg, s, N"
+  },
   "description": {
     "protocol": "ToolIF 1.0",
     "level": 2,
@@ -57,24 +65,34 @@
         "type": "level",
         "unit": "%",
         "min": 0,
-        "max": 100
+        "max": 100,
+        "safe": 0
       }
     ],
     "readings": [
       {
         "name": "turn_now",
+        "type": "number",
+        "of": "turn",
         "unit": "%"
       },
       {
         "name": "supply_v",
+        "type": "number",
         "unit": "V"
       },
       {
         "name": "on_time",
+        "type": "timer",
+        "of": "turn",
         "unit": "s",
         "max": 60
       }
     ]
+  },
+  "hazards": {
+    "en": "Rotating bit.",
+    "zh": "批头旋转"
   },
   "shape": "https://xilume.co/toolplace/screwdriver/shape.ply"
 }

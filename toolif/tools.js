@@ -1,5 +1,6 @@
 /* The example tools shown on the site, as a ToolIF host reads them.
    card: the tool's own card text, word for word. bbox, com and site: metres, origin on the mount face.
+   hazards: what can hurt a person while the tool works. residual: what still can after it is switched off.
    shape: the key of the tool's point shape in shapes.js. view: starting yaw and pitch of the drawing.
    flat: drawn lying along the screen, as the tool is held when it works. */
 window.XL_TOOLS = {
@@ -14,6 +15,8 @@ window.XL_TOOLS = {
       done: "The fabric is flat and has no wrinkles.",
       fail: "Heat goes off after 60 s: set heat to off, then set heat to on."
     },
+    hazards: { en: "Hot surface.", zh: "高温表面" },
+    residual: { en: "It stays hot after heat is off.", zh: "关闭加热后仍然烫" },
     mass: 0.76,
     com: [0, 0, 0.09],
     bbox: [[-0.05, -0.118, 0], [0.05, 0.118, 0.124]],
@@ -37,6 +40,8 @@ window.XL_TOOLS = {
       done: "The food is cut all the way through.",
       fail: "The motor stops after 60 s: set speed to 0, then set speed again."
     },
+    hazards: { en: "Moving blade.", zh: "刀片会动" },
+    residual: { en: "The edge stays sharp when stopped.", zh: "停下后刀刃仍然锋利" },
     mass: 0.62,
     com: [0, 0, 0.12],
     bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.44]],
@@ -62,6 +67,7 @@ window.XL_TOOLS = {
       done: "The screw head is flat with the surface.",
       fail: "The bit slips out of the head: set turn to 0, lift, and put the bit in again."
     },
+    hazards: { en: "Rotating bit.", zh: "批头旋转" },
     mass: 0.41,
     com: [0, 0, 0.085],
     bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.235]],
@@ -86,6 +92,7 @@ window.XL_TOOLS = {
       done: "The place is bright and its details can be seen.",
       fail: "The light goes off after 300 s: set light to 0, wait 60 s, then set light again."
     },
+    hazards: { en: "Bright light.", zh: "强光" },
     mass: 0.24,
     com: [0, 0, 0.07],
     bbox: [[-0.031, -0.031, 0], [0.031, 0.031, 0.152]],
@@ -109,6 +116,8 @@ window.XL_TOOLS = {
       done: "The line of glue has no gaps.",
       fail: "No glue comes out: set feed to 0 and wait until ready is yes."
     },
+    hazards: { en: "Hot tip and hot glue.", zh: "胶嘴和胶都很烫" },
+    residual: { en: "Both stay hot after heat is off.", zh: "关闭加热后仍然烫" },
     mass: 0.38,
     com: [0, 0, 0.08],
     bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.2]],
