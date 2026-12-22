@@ -6,9 +6,12 @@
    Tool frame: metres, right-handed, origin at the centre of the mount face, +z away from the arm, x along the longer side.
 
    load(bytes, { name, limits, onProgress })   bytes to a model: read, weld, shells, winding, flat faces
+   limitsFrom(limits)                           the limits it goes by, for a caller that knows the size before it has the bytes
    proposeUnit(model)                           unit of the file, and whether it is certain
    proposeMount(model, unit)                    flat faces ranked as mount faces, best first
    place(model, { unit, mount, quarter })       the tool frame for one choice
+   toTool(placement, p), toFile(placement, p)   one place from the file frame to the tool frame, and back
+   faces(model, placement)                      the flat faces, in the tool frame
    display(model, placement)                    triangles for three.js, in the tool frame
    working(model, placement, pick)              the working part: plane, edge or point
    points(model, placement, work, { count })    evenly spaced points on the outside surface
@@ -21,15 +24,19 @@ export const LIMITS = { bytes: 80e6, triangles: 1500000 };
 const UNIT_3MF = { micron: 'micron', millimeter: 'mm', centimeter: 'cm', inch: 'in', foot: 'ft', meter: 'm' };
 const LITTLE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 const RAD = Math.PI / 180;
+const FAR = 1e12;          /* a corner farther out than this is noise, and areas made from it would run out of range */
 
 export class MeshError extends Error {
   constructor(code, data) { super(code); this.name = 'MeshError'; this.code = code; this.data = Object.assign({ code }, data); }
 }
 const fail = (code, data) => { throw new MeshError(code, data); };
 const grow = (a, need) => { if (need <= a.length) return a; const b = new a.constructor(Math.max(need, a.length * 2)); b.set(a); return b; };
+const own = (table, key) => (Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined);          /* a file or a message may say 'constructor' */
 const ascii = (b, s, e) => { let t = ''; for (let i = s; i < e; i++) t += String.fromCharCode(b[i]); return t; };
 const u16 = (b, i) => b[i] | b[i + 1] << 8;
 const u32 = (b, i) => (b[i] | b[i + 1] << 8 | b[i + 2] << 16 | b[i + 3] << 24) >>> 0;
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /* ---------- which kind of file ---------- */
 /* files a maker may drop that hold no triangles we can read: named, so the page can say which export to use */
@@ -38,52 +45,64 @@ const OTHER = { step: 'step', stp: 'step', p21: 'step', stpz: 'step', igs: 'iges
   par: 'solidedge', psm: 'solidedge', jt: 'jt', '3dm': '3dm', skp: 'skp', dwg: 'dwg', dxf: 'dxf', fcstd: 'fcstd', scad: 'scad', brep: 'brep', brp: 'brep',
   glb: 'glb', gltf: 'gltf', fbx: 'fbx', dae: 'dae', ply: 'ply', amf: 'amf', '3ds': '3ds', off: 'off', wrl: 'vrml', x3d: 'x3d', usd: 'usd', usda: 'usd', usdc: 'usd', usdz: 'usd',
   blend: 'blend', max: 'max', c4d: 'c4d', ma: 'maya', mb: 'maya', gcode: 'gcode', gco: 'gcode', bgcode: 'gcode', svg: 'svg', pdf: 'pdf', zip: 'zip' };
+/* the same by their first bytes, because a name can be wrong: a photo called part.stl is still a photo */
+const MAGIC = [['glb', /^glTF/], ['step', /^\s*ISO-10303-21/], ['ply', /^ply\r?\n/], ['fbx', /^Kaydara FBX/], ['blend', /^BLENDER/], ['3dm', /^3D Geometry File Format/], ['pdf', /^%PDF/], ['dwg', /^AC10\d\d/],
+  ['jpg', /^\xff\xd8\xff/], ['png', /^\x89PNG/], ['gif', /^GIF8[79]a/], ['webp', /^RIFF[^]{4}WEBP/], ['tif', /^(?:II\*\0|MM\0\*)/], ['heic', /^[^]{4}ftyp(?:hei|hev|mif|msf)/], ['avif', /^[^]{4}ftypavi/],
+  ['gz', /^\x1f\x8b/], ['7z', /^7z\xbc\xaf/], ['rar', /^Rar!/]];
+
+const isBinaryStl = (b) => b.length >= 84 && b.length === 84 + 50 * u32(b, 80);
+/* Text as the readers want it: UTF-8 without a byte order mark. A binary STL may begin with any bytes at all, so its length is asked first. */
+function plain(input) {
+  const b = input instanceof Uint8Array ? input : new Uint8Array(input);
+  if (isBinaryStl(b)) return b;
+  if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return b.subarray(3);
+  const wide = b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : b[0] === 0xfe && b[1] === 0xff ? 'utf-16be' : '';
+  return wide ? new TextEncoder().encode(new TextDecoder(wide).decode(b)) : b;
+}
+/* some old programs end a line with a return alone */
+const withLines = (b) => (b.indexOf(10) >= 0 || b.indexOf(13) < 0 ? b : b.map((c) => (c === 13 ? 10 : c)));
 
 export function sniff(input, name = '') {
-  const b = input instanceof Uint8Array ? input : new Uint8Array(input), n = b.length;
-  const ext = (/\.([a-z0-9_]+)$/i.exec(name) || [0, ''])[1].toLowerCase();
-  const head = ascii(b, 0, Math.min(n, 1024)), start = head.replace(/^\uFEFF|^\xEF\xBB\xBF/, '').trimStart();
+  const b = plain(input), n = b.length, ext = (/\.([a-z0-9_]+)$/i.exec(name) || [0, ''])[1].toLowerCase(), other = own(OTHER, ext);
+  const head = ascii(b, 0, Math.min(n, 1024)), start = head.replace(/^(?:\s*[#;][^\r\n]*)*\s*/, '');          /* what follows blank lines and comments */
   const yes = (format, variant) => ({ format, variant, readable: true }), no = (format) => ({ format, readable: false });
-  if (!n) return no(OTHER[ext] || ext || 'unknown');
-  if (b[0] === 0x50 && b[1] === 0x4b && (b[2] === 3 || b[2] === 5) ) {
-    let model = false;
-    try { model = zipEntries(b).some((e) => /\.model$/i.test(e.name)); } catch (e) { if (ext === '3mf') return yes('3mf'); }
-    return model || ext === '3mf' ? yes('3mf') : no(OTHER[ext] && ext !== '3mf' ? OTHER[ext] : 'zip');
-  }
-  if (head.startsWith('glTF')) return no('glb');
-  if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return no(OTHER[ext] || 'sldprt');
-  if (start.startsWith('ISO-10303-21')) return no('step');
-  if (/^ply\r?\n/.test(head)) return no('ply');
-  if (head.startsWith('Kaydara FBX')) return no('fbx');
-  if (head.startsWith('BLENDER')) return no('blend');
-  if (head.startsWith('3D Geometry File Format')) return no('3dm');
-  if (head.startsWith('%PDF')) return no('pdf');
-  if (/^AC10\d\d/.test(head)) return no('dwg');
-  if (start.startsWith('<')) return no(/<COLLADA/i.test(head) ? 'dae' : /<amf/i.test(head) ? 'amf' : /<svg/i.test(head) ? 'svg' : /<X3D/i.test(head) ? 'x3d' : OTHER[ext] || 'xml');
   const words = /^solid/i.test(start) && head.indexOf('\0') < 0;
-  if (n >= 84) {
-    const size = 84 + 50 * u32(b, 80);
-    if (size === n && !(words && /facet/i.test(head))) return yes('stl', 'binary');
+  if (isBinaryStl(b) && !(words && /facet/i.test(head))) return yes('stl', 'binary');
+  if (b[0] === 0x50 && b[1] === 0x4b && (b[2] === 3 || b[2] === 5)) {
+    if (ext === '3mf') return yes('3mf');
+    try { if (zipEntries(b).some((e) => /\.model$/i.test(e.name))) return yes('3mf'); } catch (e) { /* a damaged ZIP with another name is just a ZIP */ }
+    return no(other || 'zip');
   }
+  for (const [format, first] of MAGIC) if (first.test(head)) return no(format);
+  if (b[0] === 0x42 && b[1] === 0x4d && u32(b, 2) === n) return no('bmp');
+  if (b[0] === 0xd0 && b[1] === 0xcf && b[2] === 0x11 && b[3] === 0xe0) return no(other || 'sldprt');
+  if (start.startsWith('<')) return no(/<COLLADA/i.test(head) ? 'dae' : /<amf/i.test(head) ? 'amf' : /<svg/i.test(head) ? 'svg' : /<X3D/i.test(head) ? 'x3d' : other || 'xml');
   if (words && /facet|endsolid/i.test(head)) return yes('stl', 'ascii');
-  if (OTHER[ext]) return no(OTHER[ext]);
+  if (other) return no(other);
   if (words && (n < 1024 || ext === 'stl')) return yes('stl', 'ascii');
   if (n > 80 && head[72] === 'S' && /^ {0,6}1\s/.test(head.slice(73, 82))) return no('iges');
   if (ext === 'obj' || (/^v\s+[-+.\d]/m.test(head) && !/[\0-\x08]/.test(head))) return yes('obj');
   if (/^(;.*\n)*[GM]\d+[ \t]/m.test(head) && head.indexOf('\0') < 0) return no('gcode');
-  /* a binary STL whose count and length disagree: bytes after the triangles, or a file cut short */
-  if (n >= 84 && (ext === 'stl' || (u32(b, 80) > 0 && 84 + 50 * u32(b, 80) <= n))) return yes('stl', 'binary');
-  return no(ext || 'unknown');
+  /* A binary STL whose count and length disagree: bytes after the triangles, or a file cut short. Nobody has an STL of more than fifty million
+     triangles, so a number above that is not a count, and the file is something else. */
+  const said = n >= 84 ? u32(b, 80) : 0;
+  if (ext === 'stl' ? said <= 5e7 || said === 0xffffffff : said > 0 && 84 + 50 * said <= n) return yes('stl', 'binary');
+  return ext === '3mf' ? yes('3mf') : no(ext === 'stl' ? 'unknown' : ext || 'unknown');
 }
 
 /* ---------- numbers in text, read straight from the bytes ---------- */
 const P10 = Array.from({ length: 23 }, (_, i) => Math.pow(10, i));
 let AT = 0;          /* where the last number ended */
+let MARKS = 0;       /* the decimal marks this file has used: 1 a point, 2 a comma, 3 both, and then nobody can say what 1,234 means */
 function number(b, i, end) {
   let c = b[i], neg = false, m = 0, e = 0, digits = 0;
   if (c === 45) { neg = true; c = b[++i]; } else if (c === 43) c = b[++i];
   while (c >= 48 && c <= 57 && i < end) { if (m < 9e14) m = m * 10 + (c - 48); else e++; digits++; c = b[++i]; }
-  if (c === 46 && i < end) { c = b[++i]; while (c >= 48 && c <= 57 && i < end) { if (m < 9e14) { m = m * 10 + (c - 48); e--; } digits++; c = b[++i]; } }
+  /* a program set to German or French writes 12,5: a comma between two digits is a decimal mark */
+  if (i < end && (c === 46 || (c === 44 && digits && b[i + 1] >= 48 && b[i + 1] <= 57))) {
+    MARKS |= c === 46 ? 1 : 2; c = b[++i];
+    while (c >= 48 && c <= 57 && i < end) { if (m < 9e14) { m = m * 10 + (c - 48); e--; } digits++; c = b[++i]; }
+  }
   if (!digits) { while (i < end && b[i] > 32) i++; AT = i; return NaN; }          /* nan, inf or not a number at all */
   if ((c === 101 || c === 69) && i < end) {
     let j = i + 1, s = 1, x = 0, d = 0;
@@ -96,10 +115,76 @@ function number(b, i, end) {
   return neg ? -v : v;
 }
 
+/* ---------- a flat polygon as triangles ---------- */
+const EARS = 4e8;          /* comparisons for one file, about a second: enough for a face with some hundred thousand corners */
+/* The corners of the triangles, three to each, or null when the file has used up its comparisons. Where the first corner sees all the others
+   the polygon is a fan. Any other one, an L or a hook, is cut ear by ear: a fan would lay a skin across the place that is cut away. */
+function polygon(v, ref, work) {
+  const n = ref.length;
+  if (n === 3) return ref;
+  const o = ref[0] * 3, C = [0, 0, 0], N = [0, 0, 0], out = [];
+  const third = (k) => {          /* the triangle of corners 0, k and k + 1: twice its area along its normal */
+    const p = ref[k] * 3, q = ref[k + 1] * 3, ax = v[p] - v[o], ay = v[p + 1] - v[o + 1], az = v[p + 2] - v[o + 2], bx = v[q] - v[o], by = v[q + 1] - v[o + 1], bz = v[q + 2] - v[o + 2];
+    C[0] = ay * bz - az * by; C[1] = az * bx - ax * bz; C[2] = ax * by - ay * bx;
+  };
+  for (let k = 1; k < n - 1; k++) { third(k); N[0] += C[0]; N[1] += C[1]; N[2] += C[2]; }
+  const least = 1e-9 * dot(N, N);
+  let fan = true;
+  for (let k = 1; k < n - 1 && fan; k++) { third(k); fan = dot(C, N) > least; }
+  if (fan) { for (let k = 1; k < n - 1; k++) out.push(ref[0], ref[k], ref[k + 1]); return out; }
+
+  /* seen along its steepest axis, and always anticlockwise */
+  const d = Math.abs(N[0]) >= Math.abs(N[1]) && Math.abs(N[0]) >= Math.abs(N[2]) ? 0 : Math.abs(N[1]) >= Math.abs(N[2]) ? 1 : 2, a = (d + 1) % 3, b = (d + 2) % 3, sg = N[d] < 0 ? -1 : 1;
+  const X = new Float64Array(n), Y = new Float64Array(n), prev = new Int32Array(n), next = new Int32Array(n), bent = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { X[i] = v[ref[i] * 3 + a] - v[o + a]; Y[i] = (v[ref[i] * 3 + b] - v[o + b]) * sg; prev[i] = (i + n - 1) % n; next[i] = (i + 1) % n; }
+  const side = (i, j, k) => (X[j] - X[i]) * (Y[k] - Y[i]) - (Y[j] - Y[i]) * (X[k] - X[i]);
+  /* Only a corner that turns inward can lie in an ear. They are kept in order of X, so that an ear asks those near it and not all of them. */
+  let list = [];
+  for (let i = 0; i < n; i++) if (side(prev[i], i, next[i]) <= 0) { bent[i] = 1; list.push(i); }
+  list.sort((p, q) => X[p] - X[q]);
+  let live = list.length;
+  const straighten = (i) => { if (bent[i]) { bent[i] = 0; live--; } };
+  const clear = (p, i, q, touching) => {
+    const lo = Math.min(X[p], X[i], X[q]), hi = Math.max(X[p], X[i], X[q]);
+    let s = 0, e = list.length;
+    while (s < e) { const m = (s + e) >> 1; if (X[list[m]] < lo) s = m + 1; else e = m; }
+    for (; s < list.length && X[list[s]] <= hi; s++) {
+      const k = list[s]; work.left--;
+      if (!bent[k] || k === p || k === i || k === q) continue;
+      const A = side(p, i, k), B = side(i, q, k), D = side(q, p, k);
+      if (touching ? A <= 0 || B <= 0 || D <= 0 : A < 0 || B < 0 || D < 0) continue;
+      /* a cut that leads to a hole runs there and back, so two corners may stand at one place */
+      if ((X[k] === X[p] && Y[k] === Y[p]) || (X[k] === X[i] && Y[k] === Y[i]) || (X[k] === X[q] && Y[k] === Y[q])) continue;
+      return false;
+    }
+    return true;
+  };
+  /* First ears with nothing in them or on their sides, then ears that something touches or that are flat. An outline that crosses itself may have
+     neither: then any corner goes, so that this always ends. */
+  let left = n, i = 1, tried = 0, loose = 0;
+  while (left > 3) {
+    if (--work.left < 0) return null;
+    const p = prev[i], q = next[i], s = side(p, i, q);
+    if (loose === 2 || ((loose ? s >= 0 : s > 0) && clear(p, i, q, loose))) {
+      out.push(ref[p], ref[i], ref[q]);
+      next[p] = q; prev[q] = p; left--; straighten(i);
+      if (side(prev[p], p, q) > 0) straighten(p);
+      if (side(p, q, next[q]) > 0) straighten(q);
+      if (live * 2 < list.length) list = list.filter((k) => bent[k]);
+      i = next[q]; tried = loose = 0;
+    } else { i = q; if (++tried > left) { tried = 0; loose++; } }
+  }
+  out.push(ref[prev[i]], ref[i], ref[next[i]]);
+  return out;
+}
+
 /* ---------- STL ---------- */
+/* how many triangles a binary STL says it has. Some programs leave the count empty, or at its highest value: then the length says it */
+const stlCount = (b) => { const said = u32(b, 80); return said === 0 || said === 0xffffffff ? Math.floor((b.length - 84) / 50) : said; };
 function readStlBinary(b, lim) {
-  const declared = u32(b, 80), room = Math.floor((b.length - 84) / 50), n = declared || room;
-  if (n > room) fail('truncated', { format: 'stl', triangles: declared, read: room });
+  if (b.length < 84) fail('truncated', { format: 'stl', triangles: null, read: 0 });
+  const n = stlCount(b), room = Math.floor((b.length - 84) / 50);
+  if (n > room) fail('truncated', { format: 'stl', triangles: n, read: room });
   if (n > lim.triangles) fail('too-many-triangles', { format: 'stl', triangles: n, limit: lim.triangles });
   const out = new Float32Array(n * 9);
   if (LITTLE) {
@@ -112,64 +197,80 @@ function readStlBinary(b, lim) {
   return { positions: out, count: n };
 }
 function readStlAscii(b, lim, tick) {
-  const n = b.length, poly = [];
-  let out = new Float32Array(9 * 16384), tris = 0, i = 0;
+  const n = b.length, loop = [], ring = [], work = { left: EARS };
+  let out = new Float32Array(9 * 16384), tris = 0, i = 0, bad = 0, facet = false, ended = false, ends = 0;
   const close = () => {
-    for (let k = 2; k * 3 + 2 < poly.length; k++) {          /* a loop with more than three corners becomes a fan */
+    ring.length = 0;
+    for (let k = 0; k * 3 + 2 < loop.length; k++) ring.push(k);
+    const cut = ring.length < 3 ? [] : polygon(loop, ring, work);          /* a loop may have more than three corners */
+    if (!cut) bad++;
+    else for (let k = 0; k < cut.length; k += 3) {
       if (tris >= lim.triangles) fail('too-many-triangles', { format: 'stl', triangles: Math.round(tris * n / Math.max(i, 1)), limit: lim.triangles, atLeast: tris + 1 });
       out = grow(out, tris * 9 + 9);
-      const o = tris * 9, p = (k - 1) * 3, q = k * 3;
-      out[o] = poly[0]; out[o + 1] = poly[1]; out[o + 2] = poly[2]; out[o + 3] = poly[p]; out[o + 4] = poly[p + 1]; out[o + 5] = poly[p + 2]; out[o + 6] = poly[q]; out[o + 7] = poly[q + 1]; out[o + 8] = poly[q + 2];
+      for (let c = 0, o = tris * 9; c < 3; c++, o += 3) { const p = cut[k + c] * 3; out[o] = loop[p]; out[o + 1] = loop[p + 1]; out[o + 2] = loop[p + 2]; }
       if (!(++tris & 8191)) tick(i / n);
     }
-    poly.length = 0;
+    loop.length = 0;
   };
+  const upcoming = (j) => { while (j < n && b[j] <= 32) j++; return b[j] | 32; };          /* first letter of the next word */
   while (i < n) {
     if (b[i] <= 32) { i++; continue; }
     const s = i, c = b[i] | 32;
     while (i < n && b[i] > 32) i++;
-    if (c === 118 && i - s === 6 && (b[s + 5] | 32) === 120) {          /* vertex */
-      for (let k = 0; k < 3; k++) { while (i < n && b[i] <= 32) i++; poly.push(number(b, i, n)); i = AT; }
-    } else if (c === 101 || c === 102 || c === 111) close();            /* endloop, endfacet, facet, outer */
+    const len = i - s;
+    if (facet && c === 118 && len === 6 && (b[s + 5] | 32) === 120) {          /* vertex */
+      for (let k = 0; k < 3; k++) { while (i < n && b[i] <= 32) i++; loop.push(number(b, i, n)); i = AT; }
+    } else if (c === 102 && len === 5) {          /* facet normal, or facet outer; the same word in the name of a part is followed by something else */
+      const w = upcoming(i);
+      if (w === 110 || w === 111) { close(); facet = true; ended = false; }
+    } else if (c === 101 && len === 7) close();          /* endloop */
+    else if (c === 101 && len === 8) {          /* endfacet, endsolid */
+      close(); facet = false;
+      if ((b[s + 3] | 32) === 115) { ended = true; ends++; }
+    } else if (c === 115 && len === 5) ended = false;          /* solid */
   }
-  close();
-  return { positions: out, count: tris };
+  /* The file must end with endsolid. One that stops inside a facet, or in a second solid, was cut short. A few programs never write endsolid:
+     there the surface tells, once it is known whether it is closed. */
+  if (!ended && (facet || ends)) fail('truncated', { format: 'stl', triangles: null, read: tris });
+  return { positions: out, count: tris, badFaces: bad, perhapsCut: !ended };
 }
 
 /* ---------- OBJ ---------- */
-function readObj(b, lim, tick) {
-  const n = b.length, ref = [];
-  let vs = new Float32Array(3 * 16384), nv = 0, out = new Float32Array(9 * 16384), tris = 0, i = 0, bad = 0;
+function readObj(input, lim, tick) {
+  const b = withLines(input), n = b.length, ref = [], work = { left: EARS };
+  let vs = new Float32Array(3 * 16384), used = new Uint8Array(16384), nv = 0, out = new Float32Array(9 * 16384), tris = 0, i = 0, bad = 0, whole = true;
   /* spaces, tabs and a backslash at the end of a line, which joins it to the next */
   const gap = (j) => { for (;;) { const c = b[j]; if (c === 32 || c === 9) j++; else if (c === 92 && (b[j + 1] === 10 || (b[j + 1] === 13 && b[j + 2] === 10))) j += b[j + 1] === 10 ? 2 : 3; else return j; } };
   while (i < n) {
     i = gap(i);
     const c = b[i], d = b[i + 1];
+    whole = true;
     if (c === 118 && (d === 32 || d === 9)) {
-      vs = grow(vs, nv * 3 + 3);
+      vs = grow(vs, nv * 3 + 3); used = grow(used, nv + 1);
       i += 2;
       for (let k = 0; k < 3; k++) { i = gap(i); vs[nv * 3 + k] = number(b, i, n); i = AT; }
-      nv++;
+      nv++; whole = false;          /* no file ends with a corner: the faces that use it are still to come */
     } else if (c === 102 && (d === 32 || d === 9)) {
       i += 2; ref.length = 0;
       let ok = true;
       for (;;) {
         i = gap(i);
         let e = b[i];
-        if (i >= n || e === 10 || e === 13) break;
+        if (i >= n || e === 10 || e === 13 || e === 35) break;          /* the end of the line, or a comment on it */
         let neg = false, k = 0, digits = 0;
         if (e === 45) { neg = true; e = b[++i]; }
         while (e >= 48 && e <= 57) { k = k * 10 + (e - 48); digits++; e = b[++i]; }
         while (i < n && b[i] > 32 && b[i] !== 92) i++;          /* /vt/vn */
         const at = neg ? nv - k : k - 1;
-        if (!digits || at < 0 || at >= nv) ok = false; else ref.push(at);
+        if (!digits || at < 0 || at >= nv) ok = false; else { ref.push(at); used[at] = 1; }
       }
-      if (!ok) bad++;
-      else for (let k = 2; k < ref.length; k++) {
+      whole = ok && ref.length > 2;
+      const cut = !ok ? null : ref.length < 3 ? [] : polygon(vs, ref, work);
+      if (!cut) bad++;
+      else for (let k = 0; k < cut.length; k += 3) {
         if (tris >= lim.triangles) fail('too-many-triangles', { format: 'obj', triangles: Math.round(tris * n / Math.max(i, 1)), limit: lim.triangles, atLeast: tris + 1 });
         out = grow(out, tris * 9 + 9);
-        const o = tris * 9, p = ref[0] * 3, q = ref[k - 1] * 3, r = ref[k] * 3;
-        out[o] = vs[p]; out[o + 1] = vs[p + 1]; out[o + 2] = vs[p + 2]; out[o + 3] = vs[q]; out[o + 4] = vs[q + 1]; out[o + 5] = vs[q + 2]; out[o + 6] = vs[r]; out[o + 7] = vs[r + 1]; out[o + 8] = vs[r + 2];
+        for (let c = 0, o = tris * 9; c < 3; c++, o += 3) { const p = cut[k + c] * 3; out[o] = vs[p]; out[o + 1] = vs[p + 1]; out[o + 2] = vs[p + 2]; }
         if (!(++tris & 8191)) tick(i / n);
       }
     }
@@ -181,7 +282,15 @@ function readObj(b, lim, tick) {
       if (!joined) break;
     }
   }
-  return { positions: out, count: tris, badFaces: bad };
+  /* Nothing marks the end of an OBJ file. One without a last line end that stops at a corner, inside a face or before the first face was cut short.
+     Corners that no face uses are only a sign of it: there the surface decides, once it is known whether it is closed. */
+  let end = n - 1, perhapsCut = false;
+  while (end >= 0 && b[end] <= 32 && b[end] !== 10) end--;
+  if (nv && b[end] !== 10) {
+    if (!whole || !tris) fail('truncated', { format: 'obj', triangles: null, read: tris });
+    perhapsCut = used.subarray(0, nv).indexOf(0) >= 0;
+  }
+  return { positions: out, count: tris, badFaces: bad, perhapsCut };
 }
 
 /* ---------- 3MF: a ZIP of XML parts ---------- */
@@ -213,14 +322,21 @@ async function* zipChunks(b, e) {
   if (e.method !== 8) fail('broken', { format: '3mf', detail: 'method' });
   if (typeof DecompressionStream === 'undefined') fail('broken', { format: '3mf', detail: 'inflate-missing' });
   const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(), r = ds.readable.getReader();
-  w.write(data).catch(() => {}); w.close().catch(() => {});
+  /* In small pieces, each when the last one has been read: 32 KB can unpack to 32 MB, and a whole file at once would fill the memory before anyone
+     could look at what comes out. */
+  (async () => { for (let i = 0; i < data.length; i += 32768) await w.write(data.subarray(i, i + 32768)); await w.close(); })().catch(() => {});
   try {
     for (;;) { const { done, value } = await r.read(); if (done) break; yield value; }
   } catch (err) { if (err instanceof MeshError) throw err; fail('broken', { format: '3mf', detail: 'inflate' }); }
   finally { r.cancel().catch(() => {}); }
 }
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-const affine = (text) => { const m = String(text || '').trim().split(/\s+/).map(Number); return m.length === 12 && m.every(Number.isFinite) ? m : null; };
+/* A placement that cannot be read would put the part in the wrong spot without a word, so it ends the reading. */
+const affine = (text) => {
+  if (!text || !text.trim()) return null;
+  const m = text.trim().split(/\s+/).map((s) => Number(s.replace(',', '.')));
+  return m.length === 12 && m.every(Number.isFinite) ? m : fail('broken', { format: '3mf', detail: 'transform' });
+};
 /* 3MF writes points as rows: p' = p · A. First a, then b */
 const mul = (a, b) => {
   if (!a) return b; if (!b) return a;
@@ -231,6 +347,7 @@ const mul = (a, b) => {
 /* one model part, fed in pieces as it is unpacked: the XML is never held whole */
 function modelScanner(path, S) {
   let tag = new Uint8Array(4096), tl = 0, inside = false, cur = null;
+  const tooMuch = () => fail('broken', { format: '3mf', detail: 'xml' });          /* a tag of 64 KB, or two hundred thousand parts: made to fill the memory */
   const A = [NaN, NaN, NaN], dec = new TextDecoder();
   const attrs = (t) => { const o = {}; for (const m of t.matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) o[m[1].replace(/^.*:/, '')] = m[2] !== undefined ? m[2] : m[3]; return o; };
   const handle = () => {
@@ -258,7 +375,7 @@ function modelScanner(path, S) {
         for (let k = 0; k < 3; k++) cur.tris[cur.nt * 3 + k] = A[k] >= 0 && A[k] < 4294967295 ? A[k] : 4294967295;
         cur.nt++;
       } else {
-        if (cur.nv >= S.lim.triangles * 3) fail('too-many-triangles', { format: '3mf', triangles: S.lim.triangles + 1, limit: S.lim.triangles, atLeast: S.lim.triangles + 1 });
+        if (++S.points > S.lim.triangles * 3) fail('too-many-triangles', { format: '3mf', triangles: S.lim.triangles + 1, limit: S.lim.triangles, atLeast: S.lim.triangles + 1 });
         cur.verts = grow(cur.verts, cur.nv * 3 + 3);
         cur.verts[cur.nv * 3] = A[0]; cur.verts[cur.nv * 3 + 1] = A[1]; cur.verts[cur.nv * 3 + 2] = A[2];
         cur.nv++;
@@ -266,20 +383,22 @@ function modelScanner(path, S) {
       return;
     }
     if (!((a === 109 && len === 5) || (a === 111 && len === 6) || (a === 99 && len === 9) || (a === 105 && len === 4))) return;
-    const text = dec.decode(tag.subarray(0, tl)), name = text.slice(s, e), at = attrs(text.slice(e));
+    const text = dec.decode(tag.subarray(0, tl)), name = text.slice(s, e), at = attrs(text.slice(e)), file = at.path ? '/' + at.path.replace(/^\/+/, '') : path;
+    if (name !== 'model' && ++S.named > 200000) tooMuch();
     if (name === 'model') { if (!S.units[path]) S.units[path] = at.unit || 'millimeter'; }
     else if (name === 'object') {
-      cur = { id: at.id, type: at.type || 'model', verts: new Float32Array(3 * 1024), nv: 0, tris: new Uint32Array(3 * 1024), nt: 0, parts: [], used: false };
+      cur = { type: at.type || 'model', verts: new Float32Array(0), nv: 0, tris: new Uint32Array(0), nt: 0, parts: [] };
       S.objects.set(path + '#' + at.id, cur);
       if (/\/\s*$/.test(text)) cur = null;
-    } else if (name === 'component') { if (cur) cur.parts.push({ key: (at.path ? '/' + at.path.replace(/^\/+/, '') : path) + '#' + at.objectid, m: affine(at.transform) }); }
-    else if (name === 'item') S.items.push({ key: (at.path ? '/' + at.path.replace(/^\/+/, '') : path) + '#' + at.objectid, m: affine(at.transform), path });
+    } else if (name === 'component') { if (cur) cur.parts.push({ key: file + '#' + at.objectid, m: affine(at.transform) }); }
+    else if (name === 'item') S.items.push({ key: file + '#' + at.objectid, m: affine(at.transform), path });
   };
   return (chunk) => {
     const n = chunk.length;
     for (let i = 0; i < n;) {
       if (!inside) { const j = chunk.indexOf(60, i); if (j < 0) return; inside = true; tl = 0; i = j + 1; continue; }
       const j = chunk.indexOf(62, i), stop = j < 0 ? n : j;
+      if (tl + stop - i > 65536) tooMuch();
       tag = grow(tag, tl + stop - i);
       tag.set(chunk.subarray(i, stop), tl); tl += stop - i;
       if (j < 0) return;
@@ -293,7 +412,7 @@ function modelScanner(path, S) {
 async function read3mf(b, lim, tick) {
   const parts = zipEntries(b).filter((e) => /\.model$/i.test(e.name));
   if (!parts.length) fail('broken', { format: '3mf', detail: 'no-model' });
-  const S = { objects: new Map(), items: [], units: {}, raw: 0, lim }, total = parts.reduce((s, e) => s + e.size, 0) || 1;
+  const S = { objects: new Map(), items: [], units: {}, raw: 0, points: 0, named: 0, lim }, total = parts.reduce((s, e) => s + e.size, 0) || 1;
   let seen = 0;
   for (const e of parts) {
     const feed = modelScanner(e.name, S);
@@ -307,134 +426,182 @@ async function read3mf(b, lim, tick) {
     /* a damaged file can unpack without complaint and lose half its triangles: the ZIP's own checksum tells */
     if (((crc ^ 0xffffffff) >>> 0) !== e.crc) fail('broken', { format: '3mf', detail: 'checksum' });
   }
-  /* what is built: the build items, or every object nobody uses as a component */
-  let roots = S.items.filter((it) => S.objects.has(it.key));
+  /* what is built: the build items, or every object nobody uses as a component. Supports and helper bodies are in the file, but they are not the part */
+  const part = (key) => { const o = S.objects.get(key); return o && !/^(support|solidsupport|other)$/.test(o.type) ? o : null; };
+  let roots = S.items.filter((it) => part(it.key));
   if (!roots.length) {
-    for (const o of S.objects.values()) for (const p of o.parts) { const c = S.objects.get(p.key); if (c) c.used = true; }
-    roots = [...S.objects].filter(([, o]) => !o.used && o.type !== 'support' && o.type !== 'other').map(([key]) => ({ key, m: null }));
+    const used = new Set();
+    for (const o of S.objects.values()) for (const p of o.parts) used.add(p.key);
+    roots = [...S.objects.keys()].filter((key) => part(key) && !used.has(key)).map((key) => ({ key, m: null }));
   }
-  const size = (o, depth) => {
-    if (depth > 24) fail('broken', { format: '3mf', detail: 'recursion' });
+  /* The triangles of an object with all its components, and how deep they are nested. Each object is counted once: ten objects that each hold ten of
+     the next make a file of a few lines, and going through all of it would never end. */
+  const weigh = (o, depth) => {
+    if (o.all !== undefined) return o.all;
+    if (o.busy || depth > 64) fail('broken', { format: '3mf', detail: 'recursion' });
+    o.busy = true; o.deep = 0;
     let n = o.nt;
-    for (const p of o.parts) { const c = S.objects.get(p.key); if (c) n += size(c, depth + 1); if (n > lim.triangles) break; }
-    return n;
+    for (const p of o.parts) { const c = part(p.key); if (c) { n += weigh(c, depth + 1); o.deep = Math.max(o.deep, c.deep + 1); } }
+    if (o.deep > 64) fail('broken', { format: '3mf', detail: 'recursion' });
+    return (o.all = n);
   };
   let count = 0;
-  for (const r of roots) { count += size(S.objects.get(r.key), 0); if (count > lim.triangles) fail('too-many-triangles', { format: '3mf', triangles: count, limit: lim.triangles, atLeast: count }); }
+  for (const r of roots) count += weigh(part(r.key), 0);
+  if (count > lim.triangles) fail('too-many-triangles', { format: '3mf', triangles: count, limit: lim.triangles, atLeast: count });
   const out = new Float32Array(count * 9);
   let o = 0;
   const emit = (obj, m) => {
     const v = obj.verts, t = obj.tris, nv = obj.nv;
+    /* a mirrored part has all its triangles turned over: two corners change places, and its outside is outside again */
+    const over = m && m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]) < 0;
     for (let k = 0; k < obj.nt * 3; k++, o += 3) {
-      const i = t[k];
+      const i = t[over && k % 3 ? k + 3 - 2 * (k % 3) : k];
       if (i >= nv) { out[o] = NaN; continue; }
       const x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
       if (m) { out[o] = x * m[0] + y * m[3] + z * m[6] + m[9]; out[o + 1] = x * m[1] + y * m[4] + z * m[7] + m[10]; out[o + 2] = x * m[2] + y * m[5] + z * m[8] + m[11]; }
       else { out[o] = x; out[o + 1] = y; out[o + 2] = z; }
     }
-    for (const p of obj.parts) { const c = S.objects.get(p.key); if (c) emit(c, mul(p.m, m)); }
+    for (const p of obj.parts) { const c = part(p.key); if (c && c.all) emit(c, mul(p.m, m)); }
   };
-  for (const r of roots) emit(S.objects.get(r.key), r.m);
-  const root = (S.items[0] && S.items[0].path) || parts[0].name, unit = UNIT_3MF[S.units[root] || 'millimeter'] || 'mm';
-  return { positions: out, count, unit };
+  for (const r of roots) emit(part(r.key), r.m);
+  const root = (S.items[0] && S.items[0].path) || parts[0].name;
+  return { positions: out, count, unit: own(UNIT_3MF, S.units[root] || 'millimeter') };
 }
 
+/* the limits to go by: what was given, or the usual one where that is no number above zero */
+export function limitsFrom(given) {
+  const pick = (k) => { const x = Number((given || {})[k]); return x > 0 && x < Infinity ? x : LIMITS[k]; };
+  return { bytes: pick('bytes'), triangles: pick('triangles') };
+}
 /* bytes to loose triangles, in the file's own numbers */
 export async function read(input, opt = {}) {
-  const b = input instanceof Uint8Array ? input : new Uint8Array(input), given = opt.limits || {};
-  const lim = { bytes: given.bytes || LIMITS.bytes, triangles: given.triangles || LIMITS.triangles };
-  lim.inflated = given.inflated || lim.bytes * 8;
-  if (b.length > lim.bytes) fail('too-large', { bytes: b.length, limit: lim.bytes });
-  const kind = sniff(b, opt.name), tick = opt.onProgress || (() => {});
-  if (!kind.readable) fail('unsupported', { format: kind.format });
-  const soup = kind.format === '3mf' ? await read3mf(b, lim, tick) : kind.format === 'obj' ? readObj(b, lim, tick) : kind.variant === 'binary' ? readStlBinary(b, lim) : readStlAscii(b, lim, tick);
-  soup.format = kind.format; soup.variant = kind.variant; soup.bytes = b.length;
-  if (!soup.count) fail('empty', { format: kind.format });
+  const lim = limitsFrom(opt.limits), bytes = input.byteLength;
+  if (bytes > lim.bytes) fail('too-large', { bytes, limit: lim.bytes });
+  /* a real 3MF grows five to thirty times when it is unpacked; one that grows two hundred times is made to fill the memory */
+  lim.inflated = Math.min(8 * lim.bytes, 200 * bytes + 16e6);
+  const b = plain(input), kind = sniff(b, opt.name), tick = opt.onProgress || (() => {}), format = kind.format;
+  if (!kind.readable) fail('unsupported', { format });
+  MARKS = 0;
+  const soup = format === '3mf' ? await read3mf(b, lim, tick) : format === 'obj' ? readObj(b, lim, tick) : kind.variant === 'binary' ? readStlBinary(b, lim) : readStlAscii(b, lim, tick);
+  if (MARKS === 3) fail('numbers', { format, detail: 'comma' });
+  Object.assign(soup, { format, variant: kind.variant, bytes });
+  if (!soup.count) fail('empty', { format, skipped: soup.badFaces || 0 });
   tick(1);
   return soup;
 }
 
 /* ---------- one vertex per place ---------- */
-/* Corners closer than a hundred-thousandth of the part's size are one vertex. The loose triangles are overwritten as it goes. */
+/* Corners with the same numbers are one vertex, and so are corners closer than a hundred-thousandth of the part's size. Every place is looked up
+   once and then remembered: asked again later it could find another neighbour, and a sound surface would come apart there.
+   The loose triangles are overwritten as it goes. */
 function weld(pos, count, tick) {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  for (let i = 0, n = count * 9; i < n; i += 3) {
-    const x = pos[i], y = pos[i + 1], z = pos[i + 2];
-    if (x - x !== 0 || y - y !== 0 || z - z !== 0) continue;
-    if (x < lo[0]) lo[0] = x; if (x > hi[0]) hi[0] = x; if (y < lo[1]) lo[1] = y; if (y > hi[1]) hi[1] = y; if (z < lo[2]) lo[2] = z; if (z > hi[2]) hi[2] = z;
+  let n = 0;
+  for (let t = 0; t < count; t++) {
+    const s = t * 9, d = n * 9;
+    let k = 0; while (k < 9 && pos[s + k] <= FAR && pos[s + k] >= -FAR) k++;
+    if (k < 9) continue;
+    for (k = 0; k < 9; k++) {
+      const x = pos[s + k] + 0, c = k % 3;          /* + 0 makes one number of 0 and -0 */
+      pos[d + k] = x; if (x < lo[c]) lo[c] = x; if (x > hi[c]) hi[c] = x;
+    }
+    n++;
   }
-  if (!(hi[0] >= lo[0])) return { T: 0, degenerate: 0, nonFinite: count };
-  const diag = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1, eps = diag * 1e-5, inv = 1 / (8 * eps), x0 = lo[0], y0 = lo[1], z0 = lo[2];
-  let size = 1024; while (size < count) size *= 2;
-  const head = new Int32Array(size).fill(-1), mask = size - 1, idx = new Uint32Array(count * 3), nrm = new Float32Array(count * 3), area = new Float32Array(count);
-  let next = new Int32Array(Math.max(1024, count)), V = 0, T = 0, degenerate = 0, nonFinite = 0;
+  const M = { T: 0, idx: new Uint32Array(n * 3), nrm: new Float32Array(n * 3), area: new Float32Array(n), v: null, eps: 0, noise: count - n, skipped: count - n };
+  const diag = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1, eps = diag * 1e-5, inv = 1 / (8 * eps), { idx, nrm, area } = M;
+  let size = 1024; while (size < n) size *= 2;
+  const head = new Int32Array(size).fill(-1), mask = size - 1, bits = new Int32Array(pos.buffer, pos.byteOffset, n * 9);
+  let next = new Int32Array(Math.max(1024, n)), P = 0;
+  for (let h = 0; h < n * 3; h++) {
+    const i = h * 3, x = bits[i], y = bits[i + 1], z = bits[i + 2];
+    let k = Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791);
+    k = Math.imul(k ^ (k >>> 16), 0x45d9f3b); k = (k ^ (k >>> 16)) & mask;
+    let p = head[k];
+    while (p >= 0 && (bits[p * 3] !== x || bits[p * 3 + 1] !== y || bits[p * 3 + 2] !== z)) p = next[p];
+    if (p < 0) { p = P++; next = grow(next, P); next[p] = head[k]; head[k] = p; bits[p * 3] = x; bits[p * 3 + 1] = y; bits[p * 3 + 2] = z; }
+    idx[h] = p;
+    if (!(h & 262143)) tick(0.6 * h / n / 3);
+  }
+  /* places a rounding apart: the first one there speaks for the others */
+  const as = new Int32Array(P), cell = (cx, cy, cz) => (Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663) ^ Math.imul(cz, 83492791)) & mask;
   const seek = (x, y, z, cx, cy, cz) => {
-    for (let k = head[(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663) ^ Math.imul(cz, 83492791)) & mask]; k >= 0; k = next[k]) {
+    for (let k = head[cell(cx, cy, cz)]; k >= 0; k = next[k]) {
       const j = k * 3, dx = pos[j] - x, dy = pos[j + 1] - y, dz = pos[j + 2] - z;
       if (dx <= eps && dx >= -eps && dy <= eps && dy >= -eps && dz <= eps && dz >= -eps) return k;
     }
     return -1;
   };
-  const find = (x, y, z) => {
-    const fx = (x - x0) * inv, fy = (y - y0) * inv, fz = (z - z0) * inv, cx = Math.floor(fx), cy = Math.floor(fy), cz = Math.floor(fz);
+  head.fill(-1);
+  for (let p = 0; p < P; p++) {
+    const x = pos[p * 3], y = pos[p * 3 + 1], z = pos[p * 3 + 2], fx = (x - lo[0]) * inv, fy = (y - lo[1]) * inv, fz = (z - lo[2]) * inv, cx = Math.floor(fx), cy = Math.floor(fy), cz = Math.floor(fz);
     let k = seek(x, y, z, cx, cy, cz);
-    if (k >= 0) return k;
     /* near a wall of its cell the twin may sit in the cell next door */
     const sx = fx - cx < 0.125 ? -1 : fx - cx > 0.875 ? 1 : 0, sy = fy - cy < 0.125 ? -1 : fy - cy > 0.875 ? 1 : 0, sz = fz - cz < 0.125 ? -1 : fz - cz > 0.875 ? 1 : 0;
-    if (sx || sy || sz) for (let m = 1; m < 8; m++) {
-      const ax = m & 1 ? sx : 0, ay = m & 2 ? sy : 0, az = m & 4 ? sz : 0;
+    if (sx || sy || sz) for (let m = 1; m < 8 && k < 0; m++) {
       if ((m & 1 && !sx) || (m & 2 && !sy) || (m & 4 && !sz)) continue;
-      k = seek(x, y, z, cx + ax, cy + ay, cz + az);
-      if (k >= 0) return k;
+      k = seek(x, y, z, cx + (m & 1 ? sx : 0), cy + (m & 2 ? sy : 0), cz + (m & 4 ? sz : 0));
     }
-    k = V++;
-    if (k >= next.length) next = grow(next, k + 1);
-    const h = (Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663) ^ Math.imul(cz, 83492791)) & mask, j = k * 3;
-    next[k] = head[h]; head[h] = k;
-    pos[j] = x; pos[j + 1] = y; pos[j + 2] = z;
-    return k;
-  };
-  const least = diag * diag * 1e-12;
-  for (let t = 0; t < count; t++) {
-    const o = t * 9, ax = pos[o], ay = pos[o + 1], az = pos[o + 2], bx = pos[o + 3], by = pos[o + 4], bz = pos[o + 5], cx = pos[o + 6], cy = pos[o + 7], cz = pos[o + 8];
-    const sum = ax + ay + az + bx + by + bz + cx + cy + cz;
-    if (sum - sum !== 0) { nonFinite++; continue; }
-    const a = find(ax, ay, az), b = find(bx, by, bz), c = find(cx, cy, cz);
-    if (a === b || b === c || c === a) { degenerate++; continue; }
-    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
-    if (!(l > least)) { degenerate++; continue; }
-    const k = T * 3;
-    idx[k] = a; idx[k + 1] = b; idx[k + 2] = c; nrm[k] = nx / l; nrm[k + 1] = ny / l; nrm[k + 2] = nz / l; area[T++] = l / 2;
-    if (!(t & 65535)) tick(t / count);
+    if (k < 0) { k = p; const h = cell(cx, cy, cz); next[p] = head[h]; head[h] = p; }
+    as[p] = k;
   }
-  if (degenerate) {          /* corners that only a skipped triangle used are not part of the shape */
-    const to = new Int32Array(V).fill(-1);
-    let n = 0;
-    for (let h = 0; h < T * 3; h++) { const k = idx[h]; if (to[k] < 0) { to[k] = n; if (n !== k) { pos[n * 3] = pos[k * 3]; pos[n * 3 + 1] = pos[k * 3 + 1]; pos[n * 3 + 2] = pos[k * 3 + 2]; } n++; } idx[h] = to[k]; }
-    V = n;
+  tick(0.8);
+  M.v = pos.subarray(0, P * 3); M.eps = eps;
+  const thin = (1e-6 * diag) ** 2;
+  for (let t = 0; t < n; t++) {
+    const a = as[idx[t * 3]], b = as[idx[t * 3 + 1]], c = as[idx[t * 3 + 2]];
+    if (a === b || b === c || c === a) { M.skipped++; continue; }
+    const i = a * 3, j = b * 3, k = c * 3, o = M.T * 3, ux = pos[j] - pos[i], uy = pos[j + 1] - pos[i + 1], uz = pos[j + 2] - pos[i + 2], wx = pos[k] - pos[i], wy = pos[k + 1] - pos[i + 1], wz = pos[k + 2] - pos[i + 2];
+    const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, l2 = nx * nx + ny * ny + nz * nz;
+    const longest = Math.max(ux * ux + uy * uy + uz * uz, wx * wx + wy * wy + wz * wz, (wx - ux) ** 2 + (wy - uy) ** 2 + (wz - uz) ** 2);
+    idx[o] = a; idx[o + 1] = b; idx[o + 2] = c;
+    /* a triangle with no height to speak of keeps area 0 and no normal: adopt() decides about it */
+    if (l2 > longest * thin) { const l = Math.sqrt(l2); nrm[o] = nx / l; nrm[o + 1] = ny / l; nrm[o + 2] = nz / l; area[M.T] = l / 2; }
+    M.T++;
   }
-  return { T, V, v: pos.slice(0, V * 3), idx: T === count ? idx : idx.slice(0, T * 3), nrm: T === count ? nrm : nrm.slice(0, T * 3), area: T === count ? area : area.slice(0, T), degenerate, nonFinite, min: lo, max: hi, diag, eps };
+  return M;
+}
+/* takes triangles out and closes the gaps */
+function without(M, gone) {
+  const { T, idx, nrm, area } = M;
+  let n = 0;
+  for (let t = 0; t < T; t++) {
+    if (gone(t)) continue;
+    if (n !== t) { for (let c = 0; c < 3; c++) { idx[n * 3 + c] = idx[t * 3 + c]; nrm[n * 3 + c] = nrm[t * 3 + c]; } area[n] = area[t]; }
+    n++;
+  }
+  M.skipped += T - n; M.T = n;
+}
+/* only what the triangles use is part of the shape: vertices in the order in which they come up, and no spare room */
+function settle(M) {
+  const { T } = M, n = T * 3, idx = M.idx.slice(0, n), to = new Int32Array(M.v.length / 3).fill(-1), v = new Float32Array(Math.min(n, to.length) * 3);
+  let V = 0;
+  for (let h = 0; h < n; h++) {
+    const k = idx[h];
+    if (to[k] < 0) { to[k] = V; v[V * 3] = M.v[k * 3]; v[V * 3 + 1] = M.v[k * 3 + 1]; v[V * 3 + 2] = M.v[k * 3 + 2]; V++; }
+    idx[h] = to[k];
+  }
+  M.V = V; M.v = v.slice(0, V * 3); M.idx = idx; M.nrm = M.nrm.slice(0, n); M.area = M.area.slice(0, T);
 }
 
 /* ---------- which triangle lies across each edge ---------- */
-/* nb[3t + k]: the triangle across the edge from corner k to corner k + 1; -1 where the surface ends; -2 where more than two triangles meet */
+/* nb[3t + k]: the triangle across the edge from corner k to corner k + 1; -1 where the surface ends; -2 where more than two triangles meet
+   and nothing tells which of them belong together */
 function link(M) {
-  const { idx, T, V } = M, H = 3 * T, start = new Uint32Array(V + 2);
+  const { idx, T } = M, H = 3 * T, V = M.v.length / 3, start = new Uint32Array(V + 2);
   for (let t = 0; t < H; t += 3) {
     const a = idx[t], b = idx[t + 1], c = idx[t + 2];
     start[(a < b ? a : b) + 2]++; start[(b < c ? b : c) + 2]++; start[(c < a ? c : a) + 2]++;
   }
   for (let i = 2; i < V + 2; i++) start[i] += start[i - 1];
   const he = new Uint32Array(H), nb = new Int32Array(H).fill(-1);
-  for (let h = 0; h < H; h++) { const t = h - h % 3, a = idx[h], b = idx[t + (h - t + 1) % 3]; he[start[(a < b ? a : b) + 1]++] = h; }
-  const far = (h) => { const t = h - h % 3, a = idx[h], b = idx[t + (h - t + 1) % 3]; return a > b ? a : b; };
-  let open = 0;
-  const many = [], group = [];
+  for (let h = 0; h < H; h++) { const t = h - h % 3, a = idx[h], b = idx[t + (h + 1) % 3]; he[start[(a < b ? a : b) + 1]++] = h; }
+  const far = (h) => { const t = h - h % 3, a = idx[h], b = idx[t + (h + 1) % 3]; return a > b ? a : b; };
+  const group = [];
+  let open = 0, crowd = new Int32Array(64), cn = 0;
   const tie = (n) => {
     if (n === 1) open++;
     else if (n === 2) { nb[group[0]] = (group[1] / 3) | 0; nb[group[1]] = (group[0] / 3) | 0; }
-    else { for (let i = 0; i < n; i++) nb[group[i]] = -2; many.push(group.slice(0, n)); }
+    else { crowd = grow(crowd, cn + n + 1); crowd[cn++] = n; for (let i = 0; i < n; i++) crowd[cn++] = group[i]; }
   };
   for (let v = 0; v < V; v++) {
     const s = start[v], e = start[v + 1];
@@ -452,29 +619,128 @@ function link(M) {
       tie(n);
     }
   }
-  M.nb = nb; M.openEdges = open; M.many = many;
+  if (cn && repeats(M, crowd, cn)) return link(M);          /* a triangle that is there twice crowds its edges; without it they are ordinary ones */
+  M.nb = nb; M.openEdges = open; M.many = [];
+  for (let i = 0; i < cn;) {
+    const list = Array.from(crowd.subarray(i + 1, i + 1 + crowd[i]));
+    i += list.length + 1;
+    if (!match(M, list)) { for (const h of list) nb[h] = -2; M.many.push(list); }
+  }
+}
+/* The same three corners twice. Twice the same way round: too many when its edges have no use for it, or when the whole file is there two times. Where
+   the edges need both, two bodies share a face. Once each way round: the two sides of a contact between bodies, and both are needed, unless nearly
+   the whole file is like that. Then it is a skin drawn from both sides. */
+function repeats(M, crowd, cn) {
+  const { T, idx } = M, tri = idx.slice(0, T * 3), gone = new Uint8Array(T), next = new Int32Array(T), over = new Uint8Array(T * 3);
+  const way = (h) => (idx[h] < idx[h - h % 3 + (h + 1) % 3] ? 1 : -1);
+  for (let i = 0; i < cn; i += crowd[i] + 1) {
+    let sum = 0;
+    for (let k = i + 1; k <= i + crowd[i]; k++) sum += way(crowd[k]);
+    for (let k = i + 1; k <= i + crowd[i]; k++) if (sum * way(crowd[k]) > 0) over[crowd[k]] = 1;
+  }
+  let size = 1024, same = 0, other = 0; while (size < T) size *= 2;
+  const head = new Int32Array(size).fill(-1), mask = size - 1;
+  for (let t = 0, o = 0; t < T; t++, o += 3) {
+    let a = tri[o], b = tri[o + 1], c = tri[o + 2];
+    while (a > b || a > c) { const x = a; a = b; b = c; c = x; }          /* smallest corner first; the way round stays */
+    tri[o] = a; tri[o + 1] = b; tri[o + 2] = c;
+    const h = (Math.imul(a, 73856093) ^ Math.imul(b + c, 19349663) ^ Math.imul(Math.abs(b - c), 83492791)) & mask;
+    for (let u = head[h]; u >= 0 && gone[t] !== 1; u = next[u]) {
+      const p = u * 3;
+      if (tri[p] !== a) continue;
+      if (tri[p + 1] === b && tri[p + 2] === c) gone[t] = 1; else if (tri[p + 1] === c && tri[p + 2] === b) gone[t] = 2;
+    }
+    if (gone[t] === 1) { same++; continue; }
+    if (gone[t] === 2) other++;
+    next[t] = head[h]; head[h] = t;
+  }
+  const twice = same >= 0.45 * T, skin = other >= 0.45 * (T - (twice ? same : 0));
+  without(M, (t) => (gone[t] === 1 ? twice || (over[t * 3] && over[t * 3 + 1] && over[t * 3 + 2]) : skin && gone[t] === 2));
+  return M.T < T;
+}
+/* More than two triangles at one edge: bodies that touch there. Going round the edge, metal starts at a triangle that runs one way and ends at one
+   that runs the other way, and those two belong together. Where one body ends at the angle at which the next one starts, the end comes first.
+   False when the triangles are not wound alike, or lie so close to the edge that their order means nothing. */
+function match(M, list) {
+  const { v, idx, nb, eps } = M, n = list.length, ends = (h) => [idx[h], idx[h - h % 3 + (h + 1) % 3], idx[h - h % 3 + (h + 2) % 3]];
+  const [p, q] = ends(list[0]), a = Math.min(p, q) * 3, b = Math.max(p, q) * 3, e = [v[b] - v[a], v[b + 1] - v[a + 1], v[b + 2] - v[a + 2]], l = Math.hypot(e[0], e[1], e[2]);
+  const turns = [];
+  let ux = null, uy = null, sum = 0;
+  for (const h of list) {
+    const c = ends(h)[2] * 3, r = [v[c] - v[a], v[c + 1] - v[a + 1], v[c + 2] - v[a + 2]], s = dot(r, e) / (l * l);
+    for (let k = 0; k < 3; k++) r[k] -= s * e[k];
+    const d = Math.hypot(r[0], r[1], r[2]);
+    if (!(d > 4 * eps)) return false;
+    if (!ux) { ux = r.map((x) => x / d); uy = cross(e, ux).map((x) => x / l); }
+    const run = idx[h] * 3 === a ? 1 : -1;
+    sum += run; turns.push({ h, run, angle: Math.atan2(dot(r, uy), dot(r, ux)), blur: Math.max(2e-3, 4 * eps / d) });
+  }
+  if (sum) return false;
+  turns.sort((s, t) => s.angle - t.angle);
+  /* begin after the widest gap, so that no two triangles at the same angle are torn apart */
+  let from = 0, wide = turns[0].angle + 2 * Math.PI - turns[n - 1].angle;
+  for (let i = 1; i < n; i++) if (turns[i].angle - turns[i - 1].angle > wide) { wide = turns[i].angle - turns[i - 1].angle; from = i; }
+  const round = turns.slice(from).concat(turns.slice(0, from).map((t) => Object.assign(t, { angle: t.angle + 2 * Math.PI })));
+  for (let i = 0; i < n;) {
+    let j = i + 1; while (j < n && round[j].angle - round[j - 1].angle < Math.max(round[j].blur, round[j - 1].blur)) j++;
+    round.splice(i, j - i, ...round.slice(i, j).sort((s, t) => t.run - s.run)); i = j;
+  }
+  /* and pair from the place where no metal is left open */
+  let deep = 0, least = 0, first = 0;
+  round.forEach((t, i) => { deep -= t.run; if (deep < least) { least = deep; first = i + 1; } });
+  const begun = [];
+  for (let i = 0; i < n; i++) {
+    const t = round[(first + i) % n];
+    if (t.run < 0) begun.push(t); else { const s = begun.pop(); nb[t.h] = (s.h / 3) | 0; nb[s.h] = (t.h / 3) | 0; }
+  }
+  return true;
+}
+/* does triangle u run from a to b, too */
+const runs = (idx, u, a, b) => (idx[u * 3] === a && idx[u * 3 + 1] === b) || (idx[u * 3 + 1] === a && idx[u * 3 + 2] === b) || (idx[u * 3 + 2] === a && idx[u * 3] === b);
+/* A triangle without height has no direction of its own, but its neighbours meet at its edges: left out, it would leave the surface open there. It
+   takes the normal of the neighbour it is joined to. One that is joined to nothing is a stray and goes; true when there were such. */
+function adopt(M) {
+  const { T, idx, nb, nrm, area } = M, wait = new Uint8Array(T), queue = [];
+  let left = 0;
+  for (let t = 0; t < T; t++) if (area[t] === 0) { wait[t] = 1; left++; }
+  if (!left) return false;
+  const take = (t) => {
+    let u = -1, at = 0;
+    for (let k = 0; k < 3; k++) { const q = nb[t * 3 + k]; if (q >= 0 && !wait[q] && (u < 0 || area[q] > area[u])) { u = q; at = k; } }
+    if (u < 0) return;
+    const sg = runs(idx, u, idx[t * 3 + at], idx[t * 3 + (at + 1) % 3]) ? -1 : 1;
+    for (let c = 0; c < 3; c++) nrm[t * 3 + c] = sg * nrm[u * 3 + c];
+    wait[t] = 0; left--; queue.push(t);
+  };
+  for (let t = 0; t < T; t++) if (wait[t]) take(t);
+  for (let i = 0; i < queue.length; i++) for (let k = 0; k < 3; k++) { const u = nb[queue[i] * 3 + k]; if (u >= 0 && wait[u]) take(u); }
+  if (left) without(M, (t) => wait[t]);
+  return left > 0;
 }
 
 /* ---------- shells, and which way each one faces ---------- */
 /* triangles joined edge to edge are one shell and are wound the same way round; flip[t] says whether the file had it the other way */
 function shells(M) {
-  const { T, idx, nb, area } = M, comp = new Int32Array(T).fill(-1), flip = new Uint8Array(T), queue = new Int32Array(T);
-  const size = [], areaC = [], openC = [], minority = [], sheet = [], v = M.v;
+  const { T, idx, nb, area, v } = M, comp = new Int32Array(T).fill(-1), flip = new Uint8Array(T), queue = new Int32Array(T);
+  const size = [], areaC = [], openC = [], minority = [], sheet = [], rim = [];
   let clash = 0;
   for (let s = 0; s < T; s++) {
     if (comp[s] >= 0) continue;
-    const c = size.length;
+    const c = size.length, mid = [0, 0, 0];
     let headq = 0, tail = 0, A = 0, F = 0, O = 0, R = 0;
     queue[tail++] = s; comp[s] = c;
     while (headq < tail) {
       const t = queue[headq++], f = flip[t], t3 = t * 3;
       A += area[t]; if (f) F += area[t];
       for (let k = 0; k < 3; k++) {
-        const u = nb[t3 + k];
-        const a = idx[t3 + k], b = idx[t3 + (k + 1) % 3], u3 = u * 3;
-        if (u < 0) { if (u === -1) { O++; R += Math.hypot(v[a * 3] - v[b * 3], v[a * 3 + 1] - v[b * 3 + 1], v[a * 3 + 2] - v[b * 3 + 2]); } continue; }
-        const same = (idx[u3] === a && idx[u3 + 1] === b) || (idx[u3 + 1] === a && idx[u3 + 2] === b) || (idx[u3 + 2] === a && idx[u3] === b);
-        const want = f ^ (same ? 1 : 0);
+        const u = nb[t3 + k], a = idx[t3 + k], b = idx[t3 + (k + 1) % 3];
+        if (u === -2) continue;
+        if (u === -1) {
+          const l = Math.hypot(v[a * 3] - v[b * 3], v[a * 3 + 1] - v[b * 3 + 1], v[a * 3 + 2] - v[b * 3 + 2]);
+          O++; R += l; for (let i = 0; i < 3; i++) mid[i] += l * (v[a * 3 + i] + v[b * 3 + i]) / 2;
+          continue;
+        }
+        const want = f ^ (runs(idx, u, a, b) ? 1 : 0);
         if (comp[u] < 0) { comp[u] = c; flip[u] = want; queue[tail++] = u; } else if (flip[u] !== want) clash++;
       }
     }
@@ -482,8 +748,9 @@ function shells(M) {
     if (F > A / 2) { for (let i = 0; i < tail; i++) flip[queue[i]] ^= 1; F = A - F; }
     size.push(tail); areaC.push(A); openC.push(O); minority.push(F);
     sheet.push(R * R > 0.25 * A);          /* a long rim for its area: a loose sheet, not a solid with a pinhole */
+    rim.push(R > 0 ? mid.map((x) => x / R) : null);
   }
-  M.comp = comp; M.flip = flip; M.shell = { size, area: areaC, open: openC, minority, sheet, clash: clash >> 1 };
+  M.comp = comp; M.flip = flip; M.shell = { size, area: areaC, open: openC, minority, sheet, rim, clash: clash >> 1 };
 }
 
 /* ---------- a grid of filled cells, for asking what can be seen from outside ---------- */
@@ -553,55 +820,85 @@ function visible(G, px, py, pz, nx, ny, nz) {
   return false;
 }
 
-/* a line from p along a fixed slanted direction: how many triangles of the list does it cross */
-function crossings(M, list, px, py, pz) {
-  const { v, idx } = M, dx = 0.5377, dy = 0.3411, dz = 0.7709;
-  let hits = 0;
-  for (let i = 0; i < list.length; i++) {
-    const t = list[i] * 3, a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
-    const e1x = v[b] - v[a], e1y = v[b + 1] - v[a + 1], e1z = v[b + 2] - v[a + 2], e2x = v[c] - v[a], e2y = v[c + 1] - v[a + 1], e2z = v[c + 2] - v[a + 2];
-    const hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x, det = e1x * hx + e1y * hy + e1z * hz;
-    if (det > -1e-30 && det < 1e-30) continue;
-    const f = 1 / det, sx = px - v[a], sy = py - v[a + 1], sz = pz - v[a + 2], u = f * (sx * hx + sy * hy + sz * hz);
-    if (u < 0 || u > 1) continue;
-    const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, w = f * (dx * qx + dy * qy + dz * qz);
-    if (w < 0 || u + w > 1) continue;
-    if (f * (e2x * qx + e2y * qy + e2z * qz) > 0) hits++;
+/* ---------- metal along straight lines ---------- */
+/* 128 by 128 lines go straight up through the file; this is every place where one passes through the surface, by line and then by height. The low
+   bit of `who` says that the metal ends there, the rest is the shell. The first line stands at an odd place, so that none runs along the edges of a
+   part that was drawn on a grid or round a centre. Null when there would be too many places. */
+function uprights(M) {
+  const N = 128, { v, idx, T, comp, flip, min, max } = M, sx = (max[0] - min[0]) / N, sy = (max[1] - min[1]) / N, x0 = min[0] + 0.414214 * sx, y0 = min[1] + 0.732051 * sy;
+  let line = new Int32Array(65536), who = new Int32Array(65536), z = new Float64Array(65536), n = 0, work = 0;
+  for (let t = 0; t < T; t++) {
+    const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3, ax = v[a], ay = v[a + 1], bx = v[b], by = v[b + 1], cx = v[c], cy = v[c + 1];
+    const i0 = Math.ceil((Math.min(ax, bx, cx) - x0) / sx), i1 = Math.min(N - 1, Math.floor((Math.max(ax, bx, cx) - x0) / sx)), j0 = Math.ceil((Math.min(ay, by, cy) - y0) / sy), j1 = Math.min(N - 1, Math.floor((Math.max(ay, by, cy) - y0) / sy));
+    if (i0 > i1 || j0 > j1) continue;
+    const twice = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), sg = twice > 0 ? 1 : -1;
+    if (twice === 0) continue;
+    if ((work += (i1 - i0 + 1) * (j1 - j0 + 1)) > 2e7) return null;
+    for (let j = Math.max(0, j0); j <= j1; j++) for (let i = Math.max(0, i0); i <= i1; i++) {
+      const x = x0 + i * sx, y = y0 + j * sy, p = (cx - bx) * (y - by) - (cy - by) * (x - bx), q = (ax - cx) * (y - cy) - (ay - cy) * (x - cx), r = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+      if (p * sg < 0 || q * sg < 0 || r * sg < 0) continue;
+      if (n === line.length) { line = grow(line, n + 1); who = grow(who, n + 1); z = grow(z, n + 1); }
+      line[n] = j * N + i; z[n] = (p * v[a + 2] + q * v[b + 2] + r * v[c + 2]) / twice; who[n++] = comp[t] * 2 + ((twice > 0) === (flip[t] === 0) ? 1 : 0);
+    }
   }
-  return hits;
+  const start = new Int32Array(N * N + 1), order = new Int32Array(n);
+  for (let k = 0; k < n; k++) start[line[k] + 1]++;
+  for (let l = 0; l < N * N; l++) start[l + 1] += start[l];
+  const at = start.slice();
+  for (let k = 0; k < n; k++) order[at[line[k]]++] = k;
+  const lines = [];
+  for (let l = 0; l < N * N; l++) if (start[l + 1] > start[l]) lines.push(order.subarray(start[l], start[l + 1]).sort((p, q) => z[p] - z[q]));
+  return { lines, who, z };
 }
 
 /* Outward normals whatever the file says, then volume. A closed shell seen from outside faces the way that gives it a positive volume.
-   An open one faces the side it is seen from. A shell nobody can see keeps the file's sense, so a cavity stays a cavity. */
+   An open one faces the side it is seen from. A shell nobody can see goes with the shell round it, so a cavity stays a cavity. */
 function orient(M) {
-  const { T, v, idx, nb, nrm, area, comp, flip, grid } = M, S = M.shell, C = S.size.length;
+  const { T, v, idx, nb, nrm, area, comp, flip, grid } = M, S = M.shell, C = S.size.length, sums = () => new Float64Array(C);
   const mid = [(M.min[0] + M.max[0]) / 2, (M.min[1] + M.max[1]) / 2, (M.min[2] + M.max[2]) / 2];
-  const vol = new Float64Array(C), mx = new Float64Array(C), my = new Float64Array(C), mz = new Float64Array(C), front = new Int32Array(C), back = new Int32Array(C), seen = new Int32Array(C);
-  const per = C <= 2000 ? 24 : C <= 20000 ? 6 : 2, tiny = C > 50000 ? M.total * 1e-5 : 0;
+  const vol = sums(), mx = sums(), my = sums(), mz = sums(), nx = sums(), ny = sums(), nz = sums(), front = new Int32Array(C), back = new Int32Array(C), asked = new Int32Array(C);
+  /* Whether a shell is seen is asked at a few of its triangles, and for a closed one until the first yes. With more than ten thousand shells only
+     the largest are asked: the rest is dust, and asking all of it takes longer than everything else together. */
+  const per = Math.max(2, Math.min(24, Math.floor(20000 / C))), dust = C > 10000 ? Float64Array.from(S.area).sort()[C - 10000] : 0;
   for (let t = 0; t < T; t++) {
     const c = comp[t], a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, d = idx[t * 3 + 2] * 3, sg = flip[t] ? -1 : 1;
     const ax = v[a] - mid[0], ay = v[a + 1] - mid[1], az = v[a + 2] - mid[2], bx = v[b] - mid[0], by = v[b + 1] - mid[1], bz = v[b + 2] - mid[2], cx = v[d] - mid[0], cy = v[d + 1] - mid[1], cz = v[d + 2] - mid[2];
-    const six = (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) * sg;
+    const six = (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) * sg, p = nrm[t * 3] * sg, q = nrm[t * 3 + 1] * sg, r = nrm[t * 3 + 2] * sg;
     vol[c] += six; mx[c] += six * (ax + bx + cx); my[c] += six * (ay + by + cy); mz[c] += six * (az + bz + cz);
-    if (seen[c]++ % Math.max(1, (S.size[c] / per) | 0) || S.area[c] < tiny) continue;
-    const px = (ax + bx + cx) / 3 + mid[0], py = (ay + by + cy) / 3 + mid[1], pz = (az + bz + cz) / 3 + mid[2], nx = nrm[t * 3] * sg, ny = nrm[t * 3 + 1] * sg, nz = nrm[t * 3 + 2] * sg;
-    if (visible(grid, px, py, pz, nx, ny, nz)) front[c]++;
-    if (visible(grid, px, py, pz, -nx, -ny, -nz)) back[c]++;
+    nx[c] += 2 * area[t] * p; ny[c] += 2 * area[t] * q; nz[c] += 2 * area[t] * r;
+    if (area[t] === 0 || S.area[c] < dust || asked[c]++ % Math.max(1, (S.size[c] / per) | 0) || (!S.open[c] && (front[c] || back[c]))) continue;
+    const x = (ax + bx + cx) / 3 + mid[0], y = (ay + by + cy) / 3 + mid[1], z = (az + bz + cz) / 3 + mid[2];
+    if (visible(grid, x, y, z, p, q, r)) front[c]++;
+    if (visible(grid, x, y, z, -p, -q, -r)) back[c]++;
   }
   const turn = new Uint8Array(C), hidden = new Uint8Array(C);
   let shown = 0, turned = 0;
   for (let c = 0; c < C; c++) {
-    if (!front[c] && !back[c]) { hidden[c] = S.area[c] >= tiny ? 1 : 0; continue; }
-    turn[c] = S.open[c] === 0 ? (vol[c] < 0 ? 1 : 0) : (back[c] > front[c] ? 1 : 0);
-    shown += S.area[c]; if (turn[c]) turned += S.area[c];
+    if (S.area[c] >= dust && !front[c] && !back[c]) { hidden[c] = 1; continue; }
+    let inward = vol[c] < 0;
+    if (S.open[c]) {
+      /* A bowl is seen from both sides. Then it faces the way that gives it a volume when its rim is closed towards the middle; a plain sheet has none and stays as it is. */
+      const lead = front[c] - back[c], o = S.rim[c], shut = vol[c] - nx[c] * (o[0] - mid[0]) - ny[c] * (o[1] - mid[1]) - nz[c] * (o[2] - mid[2]);
+      inward = Math.abs(lead) > 0.2 * Math.max(front[c], back[c]) ? lead < 0 : shut < -1e-3 * Math.pow(S.area[c], 1.5);
+    }
+    shown += S.area[c]; if (inward) { turn[c] = 1; turned += S.area[c]; }
   }
   const inverted = turned > shown / 2;          /* the whole file is inside out */
-  for (let c = 0; c < C; c++) if (hidden[c] && inverted) turn[c] = 1;
+  const up = M.openEdges + S.clash === 0 ? uprights(M) : null, home = new Int32Array(C).fill(-1);
+  if (up && hidden.includes(1)) for (const line of up.lines) {
+    const round = [];          /* the seen shells this line is inside of */
+    for (const k of line) {
+      const c = up.who[k] >> 1, at = round.indexOf(c);
+      if (hidden[c]) { if (home[c] < 0) for (const b of round) if (home[c] < 0 || Math.abs(vol[b]) < Math.abs(vol[home[c]])) home[c] = b; }
+      else if (at < 0) round.push(c); else round.splice(at, 1);
+    }
+  }
+  for (let c = 0; c < C; c++) if (hidden[c]) turn[c] = home[c] >= 0 ? turn[home[c]] : inverted ? 1 : 0;
   /* an edge where four or more triangles meet is sound when as many run one way as the other */
   let loose = 0;
   for (const g of M.many) {
     let s = 0;
-    for (const h of g) { const t = h - h % 3, a = idx[h], b = idx[t + (h - t + 1) % 3]; s += (a < b ? 1 : -1) * (flip[t / 3] ^ turn[comp[t / 3]] ? -1 : 1); }
+    for (const h of g) { const t = (h / 3) | 0; s += (idx[h] < idx[t * 3 + (h + 1) % 3] ? 1 : -1) * (flip[t] ^ turn[comp[t]] ? -1 : 1); }
     loose += Math.abs(s);
   }
   let changed = 0;
@@ -612,57 +909,34 @@ function orient(M) {
     nrm[k] = -nrm[k]; nrm[k + 1] = -nrm[k + 1]; nrm[k + 2] = -nrm[k + 2];
     changed++;
   }
-  let mixed = 0;
-  for (let c = 0; c < C; c++) { if (turn[c]) { vol[c] = -vol[c]; mx[c] = -mx[c]; my[c] = -my[c]; mz[c] = -mz[c]; } if (S.minority[c] > S.area[c] * 1e-9) mixed++; }
+  let mixed = false;
+  for (let c = 0; c < C; c++) if (S.minority[c] > S.area[c] * 1e-9) mixed = true;
   M.openEdges += loose + S.clash;
   M.closed = M.openEdges === 0;
-  M.winding = { changed, inverted, mixed: mixed > 0 || S.clash > 0 };
+  M.winding = { changed, inverted, mixed: mixed || S.clash > 0 };
   M.shells = C;
-  delete M.flip; delete M.many;
 
-  /* volume: shells that hold material, less the cavities inside them */
+  /* The volume is the sum over all shells, and right only where no line is in metal twice: in two bodies that run into each other, or in a hollow
+     that faces the wrong way. Up to half a percent of that is the rounding of curved bodies that touch. */
   M.volume = null; M.centre = null; M.overlap = null;
-  if (!M.closed) return;
-  const order = []; for (let c = 0; c < C; c++) order.push(c);
-  order.sort((p, q) => Math.abs(vol[q]) - Math.abs(vol[p]));
-  const top = order.slice(0, 24), lists = new Map(top.map((c) => [c, []])), box = new Map(top.map((c) => [c, [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]]));
-  for (let t = 0; t < T; t++) {
-    const l = lists.get(comp[t]); if (!l) continue;
-    l.push(t);
-    const bb = box.get(comp[t]);
-    for (let k = 0; k < 3; k++) { const j = idx[t * 3 + k] * 3; for (let a = 0; a < 3; a++) { if (v[j + a] < bb[a]) bb[a] = v[j + a]; if (v[j + a] > bb[3 + a]) bb[3 + a] = v[j + a]; } }
-  }
-  let budget = 12e6, known = top.length === C, overlap = false;
-  const within = new Map(top.map((c) => [c, []])), probe = M.diag * 2e-4;
-  for (const a of top) for (const b of top) {
-    if (a === b) continue;
-    const A = box.get(a), B = box.get(b), la = lists.get(a), lb = lists.get(b);
-    if (A[0] > B[3] || A[3] < B[0] || A[1] > B[4] || A[4] < B[1] || A[2] > B[5] || A[5] < B[2]) continue;
-    const n = Math.min(12, la.length);
-    if (n * lb.length > budget) { known = false; continue; }
-    budget -= n * lb.length;
-    let inside = 0;
-    for (let i = 0; i < n; i++) {
-      /* a point just under the skin of a, so that two solids that only touch do not count */
-      const t = la[Math.floor(i * la.length / n)], k = t * 3, p = idx[k] * 3, q = idx[k + 1] * 3, r = idx[k + 2] * 3;
-      const px = (v[p] + v[q] + v[r]) / 3 - nrm[k] * probe * Math.sign(vol[a] || 1), py = (v[p + 1] + v[q + 1] + v[r + 1]) / 3 - nrm[k + 1] * probe * Math.sign(vol[a] || 1), pz = (v[p + 2] + v[q + 2] + v[r + 2]) / 3 - nrm[k + 2] * probe * Math.sign(vol[a] || 1);
-      if (crossings(M, lb, px, py, pz) & 1) inside++;
+  if (!M.closed || !up) return;
+  let metal = 0, wrong = 0;
+  for (const line of up.lines) {
+    let deep = 0, from = 0, one = 0, more = 0;
+    for (const k of line) {
+      if (deep === 1) one += up.z[k] - from; else if (deep) more += up.z[k] - from;
+      from = up.z[k]; deep += (up.who[k] & 1) === turn[up.who[k] >> 1] ? 1 : -1;
     }
-    if (inside === n) within.get(a).push(b); else if (inside) overlap = true;
+    if (deep === 0) { metal += one; wrong += more; }          /* a line that grazed an edge says nothing */
   }
+  if (!(metal + wrong > 0)) return;
+  M.overlap = wrong > 0.005 * metal;
+  if (M.overlap) return;
   let V6 = 0, X = 0, Y = 0, Z = 0;
-  for (let c = 0; c < C; c++) {
-    const holds = within.get(c);
-    let depth = 0;
-    if (holds) for (const b of holds) depth += vol[b] > 0 ? 1 : -1;
-    /* material inside material adds nothing; a cavity counts only where there is material round it */
-    if (vol[c] > 0 ? depth > 0 : depth !== 1) { if (vol[c] > 0) overlap = true; continue; }
-    V6 += vol[c]; X += mx[c]; Y += my[c]; Z += mz[c];
-  }
+  for (let c = 0; c < C; c++) { const s = turn[c] ? -1 : 1; V6 += s * vol[c]; X += s * mx[c]; Y += s * my[c]; Z += s * mz[c]; }
   if (!(V6 > 0)) return;
   M.volume = V6 / 6;
   M.centre = [X / (4 * V6) + mid[0], Y / (4 * V6) + mid[1], Z / (4 * V6) + mid[2]];
-  M.overlap = overlap ? true : known ? false : null;
 }
 
 /* ---------- flat faces ---------- */
@@ -750,14 +1024,15 @@ function flats(M) {
       F.xx += a * p * p; F.xy += a * p * q; F.yy += a * q * q;
       const u = nb[t * 3 + k];
       if (u >= 0 && faceOf[u] === f) continue;
-      if (f < 16) F.edges.push(idx[t * 3 + k], idx[t * 3 + l]);
+      F.edges.push(idx[t * 3 + k], idx[t * 3 + l]);
       /* which way the straight sides of the face run, counted in whole degrees, a side and its square neighbour together */
       const dp = P[l] - P[k], dq = Q[l] - Q[k], len = Math.hypot(dp, dq), a4 = 4 * Math.atan2(dq, dp), bin = Math.min(89, Math.floor((((a4 / (2 * Math.PI)) % 1) + 1) % 1 * 90));
       F.hist[bin] += len; F.hist[90 + bin] += len * Math.cos(a4); F.hist[180 + bin] += len * Math.sin(a4); F.rim += len;
     }
   }
   for (const F of out) {
-    let th = 0.5 * Math.atan2(2 * F.xy, F.xx - F.yy);
+    const spread = Math.hypot(2 * F.xy, F.xx - F.yy);
+    let th = spread > 0.01 * (F.xx + F.yy) ? 0.5 * Math.atan2(2 * F.xy, F.xx - F.yy) : 0;          /* as wide as it is long: along the file's axes */
     /* straight sides say more than the spread does: a square has no longer direction, and holes pull the spread about */
     let top = 0, at = 0;
     for (let b = 0; b < 90; b++) { const sum = F.hist[b] + F.hist[(b + 1) % 90] + F.hist[(b + 89) % 90]; if (sum > top) { top = sum; at = b; } }
@@ -780,9 +1055,9 @@ function flats(M) {
     }
   }
   out.forEach((F, i) => {
+    outline(M, F);
     const bb = F.box, du = bb[2] - bb[0], dw = bb[3] - bb[1], mu = (bb[0] + bb[2]) / 2, mw = (bb[1] + bb[3]) / 2;
     F.mid = [F.c[0] + mu * F.u[0] + mw * F.w[0], F.c[1] + mu * F.u[1] + mw * F.w[1], F.c[2] + mu * F.u[2] + mw * F.w[2]];          /* middle of the face's own rectangle */
-    outline(M, F);
     if (dw > du) { const u = F.u; F.u = F.w; F.w = [-u[0], -u[1], -u[2]]; }
     F.index = i; F.long = Math.max(du, dw); F.short = Math.min(du, dw);
     F.fill = F.long * F.short > 0 ? Math.min(1, F.area / (F.long * F.short)) : 0;
@@ -790,8 +1065,6 @@ function flats(M) {
   });
   M.faceOf = faceOf; M.faces = out;
 }
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /* two directions square to n, taken from the file axis that is least along n, so the same file always gives the same ones */
 function basis(n) {
   const k = Math.abs(n[0]) <= Math.abs(n[1]) && Math.abs(n[0]) <= Math.abs(n[2]) ? 0 : Math.abs(n[1]) <= Math.abs(n[2]) ? 1 : 2, a = [0, 0, 0];
@@ -800,62 +1073,91 @@ function basis(n) {
   const e1 = [e[0] / l, e[1] / l, e[2] / l];
   return [e1, cross(n, e1)];
 }
-/* the rings of a face's outline: is the outside round, which rings are round holes, do the holes stand on a circle */
+/* The rings of a face's outline: is the outside round, which rings are round holes, do holes stand on a circle, and which rectangle is the face's
+   own. Triangles run anticlockwise seen from outside, so an outer ring does too and has a positive area; the ring of a hole has a negative one. */
 function outline(M, F) {
-  const v = M.v, E = F.edges, parent = new Map();
+  const v = M.v, E = F.edges, parent = new Map(), at = new Map(), rings = new Map();
   F.round = false; F.holes = 0; F.circle = null;
-  if (!E || !E.length || E.length > 400000) return;
+  if (!E.length || E.length > 400000) return;
   const root = (a) => { let r = a; while (parent.get(r) !== r) r = parent.get(r); while (parent.get(a) !== r) { const n = parent.get(a); parent.set(a, r); a = n; } return r; };
-  for (let i = 0; i < E.length; i++) if (!parent.has(E[i])) parent.set(E[i], E[i]);
+  for (const a of E) if (!parent.has(a)) {
+    const x = v[a * 3] - F.c[0], y = v[a * 3 + 1] - F.c[1], z = v[a * 3 + 2] - F.c[2];
+    parent.set(a, a); at.set(a, [x * F.u[0] + y * F.u[1] + z * F.u[2], x * F.w[0] + y * F.w[1] + z * F.w[2]]);
+  }
   for (let i = 0; i < E.length; i += 2) { const a = root(E[i]), b = root(E[i + 1]); if (a !== b) parent.set(a, b); }
-  const rings = new Map();
-  for (const a of parent.keys()) {
-    const r = root(a), j = a * 3, x = v[j] - F.c[0], y = v[j + 1] - F.c[1], z = v[j + 2] - F.c[2], p = x * F.u[0] + y * F.u[1] + z * F.u[2], q = x * F.w[0] + y * F.w[1] + z * F.w[2];
-    let g = rings.get(r); if (!g) rings.set(r, g = { pts: [] });
-    g.pts.push(p, q);
+  for (const [a, p] of at) {
+    const r = root(a);
+    let g = rings.get(r); if (!g) rings.set(r, g = { pts: [], box: [Infinity, Infinity, -Infinity, -Infinity], twice: 0, x: 0, y: 0 });
+    g.pts.push(p);
+    g.box = [Math.min(g.box[0], p[0]), Math.min(g.box[1], p[1]), Math.max(g.box[2], p[0]), Math.max(g.box[3], p[1])];
   }
-  const list = [];
+  for (let i = 0; i < E.length; i += 2) {
+    const p = at.get(E[i]), q = at.get(E[i + 1]), g = rings.get(root(E[i])), c = p[0] * q[1] - p[1] * q[0];
+    g.twice += c; g.x += c * (p[0] + q[0]); g.y += c * (p[1] + q[1]);
+  }
+  const outer = [], holes = [];
+  let all = 0;
   for (const g of rings.values()) {
-    const n = g.pts.length / 2; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (let i = 0; i < n; i++) { const p = g.pts[i * 2], q = g.pts[i * 2 + 1]; if (p < x0) x0 = p; if (p > x1) x1 = p; if (q < y0) y0 = q; if (q > y1) y1 = q; }
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let s = 0, s2 = 0;
-    for (let i = 0; i < n; i++) { const r = Math.hypot(g.pts[i * 2] - cx, g.pts[i * 2 + 1] - cy); s += r; s2 += r * r; }
-    const mean = s / n, dev = Math.sqrt(Math.max(0, s2 / n - mean * mean));
-    list.push({ n, cx, cy, d: 2 * mean, size: (x1 - x0) * (y1 - y0), round: n >= 8 && mean > 0 && dev / mean < 0.06 });
+    if (!g.twice) continue;
+    const n = g.pts.length, x = g.x / (3 * g.twice), y = g.y / (3 * g.twice), rs = g.pts.map((p) => Math.hypot(p[0] - x, p[1] - y)), mean = rs.reduce((s, r) => s + r, 0) / n, dev = Math.sqrt(rs.reduce((s, r) => s + (r - mean) ** 2, 0) / n);
+    /* Round: all corners at one distance, and as large as a regular polygon of so many corners. The corners of a rounded square are at one distance too. */
+    const ring = { x, y, d: 2 * mean, area: Math.abs(g.twice) / 2, box: g.box, round: n >= 8 && dev < 0.06 * mean && Math.abs(g.twice) > 0.97 * n * Math.sin(2 * Math.PI / n) * mean * mean };
+    if (g.twice > 0) { outer.push(ring); all += ring.area; } else if (ring.round) holes.push(ring);
   }
-  list.sort((a, b) => b.size - a.size);
-  F.round = list[0].round;
-  const holes = list.slice(1).filter((g) => g.round);
   F.holes = holes.length;
-  /* three or more equal holes at one distance from their middle: a bolt circle */
-  let best = null;
-  for (const h of holes) {
-    const same = holes.filter((g) => Math.abs(g.d - h.d) <= 0.12 * h.d);
-    if (same.length < 3 || (best && same.length <= best.length)) continue;
-    const cx = same.reduce((s, g) => s + g.cx, 0) / same.length, cy = same.reduce((s, g) => s + g.cy, 0) / same.length, rs = same.map((g) => Math.hypot(g.cx - cx, g.cy - cy)), mean = rs.reduce((s, r) => s + r, 0) / rs.length;
-    if (mean > h.d * 0.75 && Math.max(...rs) - Math.min(...rs) <= 0.1 * mean) best = Object.assign(same, { cx, cy, mean, d: h.d });
+  const main = outer.reduce((a, b) => (a && a.area >= b.area ? a : b), null), fill = (box, area) => area / ((box[2] - box[0]) * (box[3] - box[1]));
+  if (main && main.area > 0.7 * all) {
+    F.round = main.round;
+    /* A pad that happens to lie level with the mount must not move its middle. A mount that a slot cuts in two is in pieces as well, but those fill one rectangle. */
+    if (outer.length > 1 && fill(main.box, main.area) > 1.25 * fill(F.box, all)) F.box = main.box;
   }
-  if (best) F.circle = { holes: best.length, diameter: 2 * best.mean, hole: best.d, at: [F.c[0] + best.cx * F.u[0] + best.cy * F.w[0], F.c[1] + best.cx * F.u[1] + best.cy * F.w[1], F.c[2] + best.cx * F.u[2] + best.cy * F.w[2]] };
+  const c = boltCircle(holes);
+  if (c) F.circle = { holes: c.n, diameter: 2 * c.r, hole: c.d, at: [F.c[0] + c.x * F.u[0] + c.y * F.w[0], F.c[1] + c.x * F.u[1] + c.y * F.w[1], F.c[2] + c.x * F.u[2] + c.y * F.w[2]] };
+}
+/* Equal holes on one circle, all the way round it: the circle through three of them that most others lie on, so the hole of a locating pin or a second
+   pattern does not hide it. Half of the equal holes must be on it, because a plate full of suction holes has circles in it too. No gap may be wider
+   than 150 degrees, because three of the four corners of a plate lie on a circle as well. */
+function boltCircle(holes) {
+  let best = null;
+  if (holes.length > 500) return best;
+  for (let i = 0; i < holes.length; i++) {
+    const h = holes[i], equal = holes.filter((g) => Math.abs(g.d - h.d) <= 0.04 * h.d);
+    if (equal.length < 3 || equal.length > 60) continue;
+    for (let j = equal.indexOf(h) + 1; j < equal.length; j++) for (let k = j + 1; k < equal.length; k++) {
+      const ax = equal[j].x - h.x, ay = equal[j].y - h.y, bx = equal[k].x - h.x, by = equal[k].y - h.y, a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, den = 2 * (ax * by - ay * bx);
+      if (Math.abs(den) < 1e-6 * (a2 + b2)) continue;          /* three in a row */
+      const x = h.x + (by * a2 - ay * b2) / den, y = h.y + (ax * b2 - bx * a2) / den, r = Math.hypot(h.x - x, h.y - y);
+      if (r < 0.75 * h.d) continue;
+      const on = equal.filter((g) => Math.abs(Math.hypot(g.x - x, g.y - y) - r) <= 0.02 * r), n = on.length;
+      const turns = on.map((g) => Math.atan2(g.y - y, g.x - x)).sort((a, b) => a - b);
+      if (n * 2 < equal.length || turns.some((a, i) => (i ? a - turns[i - 1] : a + 2 * Math.PI - turns[n - 1]) > 150 * RAD)) continue;
+      if (!best || n > best.n || (n === best.n && r < 0.98 * best.r)) best = { n, x, y, r, d: h.d };
+    }
+  }
+  return best;
 }
 
 /* loose triangles to a model: everything that does not depend on the unit or the mount. The loose triangles are used up. */
 export function build(soup, opt = {}) {
-  const tick = opt.onProgress || (() => {});
-  const W = weld(soup.positions, soup.count, (f) => tick(f * 0.4, 'weld'));
-  const skipped = W.degenerate + W.nonFinite + (soup.badFaces || 0);
-  if (!W.T) fail('empty', { format: soup.format, skipped });
-  const M = { format: soup.format, variant: soup.variant, bytes: soup.bytes, unit: soup.unit || null, T: W.T, V: W.V, v: W.v, idx: W.idx, nrm: W.nrm, area: W.area, total: 0,
-    skipped, flatAbove: opt.flatAbove || 400000, cache: {} };
-  for (let t = 0; t < M.T; t++) M.total += W.area[t];
+  const tick = opt.onProgress || (() => {}), { format } = soup;
+  const M = weld(soup.positions, soup.count, (f) => tick(f * 0.4, 'weld'));
+  if (M.noise > soup.count / 2) fail('numbers', { format, detail: 'range' });          /* most of it is not a place in space: this is no shape */
+  tick(0.4, 'edges'); link(M);
+  if (adopt(M)) link(M);
+  if (!M.T) fail('empty', { format, skipped: M.skipped + (soup.badFaces || 0) });
+  settle(M);
+  Object.assign(M, { format, variant: soup.variant, bytes: soup.bytes, unit: soup.unit || null, total: 0, skipped: M.skipped + (soup.badFaces || 0), flatAbove: opt.flatAbove >= 0 ? opt.flatAbove : 400000, cache: {} });
+  for (let t = 0; t < M.T; t++) M.total += M.area[t];
   /* bounds of what is kept, and the middle of all vertices: a place that is inside the outline from any side */
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], mean = [0, 0, 0];
   for (let i = 0; i < M.V * 3; i += 3) for (let c = 0; c < 3; c++) { const x = M.v[i + c]; if (x < lo[c]) lo[c] = x; if (x > hi[c]) hi[c] = x; mean[c] += x; }
   M.min = lo; M.max = hi; M.mean = mean.map((x) => x / M.V); M.diag = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
-  tick(0.4, 'edges'); link(M);
   tick(0.52, 'shells'); shells(M);
   tick(0.6, 'voxels'); voxelise(M, (f) => tick(0.6 + f * 0.2, 'voxels'));
   tick(0.8, 'winding'); orient(M);
+  if (soup.perhapsCut && !M.closed) fail('truncated', { format, triangles: null, read: soup.count });
   tick(0.9, 'faces'); flats(M);
+  for (const k of ['flip', 'many', 'shell', 'noise', 'eps', 'nb', 'comp']) delete M[k];          /* only needed to get here */
   tick(1, 'faces');
   return M;
 }
@@ -866,16 +1168,16 @@ export async function load(input, opt = {}) {
 }
 
 /* ---------- unit ---------- */
-const metres = (unit) => (typeof unit === 'number' && unit > 0 ? unit : UNITS[unit] || fail('bad-request', { detail: 'unit' }));
-/* A 3MF file says its unit. STL and OBJ do not, so the size decides: a tool for a 60 mm mount is some centimetres to some decimetres long.
-   Between 2 and 20 the numbers are far more often inches than centimetres, but nothing in the file can prove it: sure is false. */
+const metres = (unit) => (typeof unit === 'number' && unit > 0 && unit < Infinity ? unit : own(UNITS, unit) || fail('bad-request', { detail: 'unit' }));
+/* A 3MF file says its unit. STL and OBJ do not, so the size decides: a tool for a 60 mm mount is some 30 to 600 mm long. It is certain only where one
+   unit gives such a tool and no other does; about anything else the page asks. */
 export function proposeUnit(M) {
   const D = Math.max(M.max[0] - M.min[0], M.max[1] - M.min[1], M.max[2] - M.min[2]);
   const longest = { mm: D, cm: D * 10, m: D * 1000, in: D * 25.4 };          /* the longest side in millimetres under each reading */
   if (M.unit) return { unit: M.unit, sure: true, from: 'file', longest };
-  let unit = 'mm', sure = D <= 600;
-  if (D < 2) { unit = 'm'; sure = D >= 0.02; } else if (D < 20) { unit = 'in'; sure = false; }
-  return { unit, sure, from: 'size', longest };
+  let unit = 'mm', sure = D > 60 && D <= 600;          /* 24 to 60 may be centimetres */
+  if (D < 1.18) { unit = 'm'; sure = D >= 0.03 && D <= 0.6; } else if (D < 24) { unit = 'in'; sure = false; }          /* inches or centimetres */
+  return { unit, sure: sure && M.format !== '3mf', from: 'size', longest };          /* a 3MF without a unit names one that nobody knows */
 }
 
 /* ---------- mount face ---------- */
@@ -899,7 +1201,7 @@ function against(M, n, o, tol) {
 }
 function mountPlane(M, mount) {
   if (mount && mount.axis) {
-    const n = AXES[String(mount.axis).toLowerCase()];
+    const n = own(AXES, String(mount.axis).toLowerCase());
     if (!n) fail('bad-request', { detail: 'mount' });
     const o = [(M.min[0] + M.max[0]) / 2, (M.min[1] + M.max[1]) / 2, (M.min[2] + M.max[2]) / 2], k = n.findIndex((c) => c !== 0);
     o[k] = n[k] > 0 ? M.max[k] : M.min[k];
@@ -926,24 +1228,37 @@ export function proposeMount(M, unit) {
   const mm = metres(unit || proposeUnit(M).unit) * 1000, key = 'mount' + mm;
   if (M.cache[key]) return M.cache[key];
   const list = [];
-  for (const F of M.faces.slice(0, 12)) {
+  for (const F of M.faces) {
     if (!F.seen) continue;          /* a face inside the tool is not bolted to anything */
-    const o = F.circle ? F.circle.at : F.mid, g = against(M, F.n, o, 0.5 / mm);
-    const L = F.long * mm, W = F.short * mm, q = Math.log(Math.sqrt(L * W) / 60), D = g.depth * mm, R = g.side * mm;
+    const o = F.circle ? F.circle.at : F.mid, g = against(M, F.n, o, 0.5 / mm), L = F.long * mm, W = F.short * mm, D = g.depth * mm, R = g.side * mm;
     /* a spigot or pins a few millimetres proud of the face go into the module and cost little; anything 6 mm behind it is in the way */
     let score = (g.blocked <= 0.005 ? 1 : g.blocked <= 0.02 ? 0.7 : g.blocked <= 0.1 ? 0.2 : 0.03) * (1 - Math.min(0.3, g.behind));
-    score *= 0.35 + 0.65 * Math.exp(-q * q / 1.28);
-    if (W < 3 || F.area * mm * mm < 20) score *= 0.1;
-    score *= Math.min(1, F.fill / 0.5);
-    score *= (D + 30) / (D + 30 + Math.max(0, R - 30));
-    if (W >= 45 && F.fill >= 0.5) score *= 1.25;
     if (F.circle) score *= 1.5;
+    /* Holes on a circle of the size of a mount say what the face is for, however wide the plate round them is. Without them its size and place must say it. */
+    if (!F.circle || F.circle.diameter * mm < 20 || F.circle.diameter * mm > 160) {
+      const q = Math.log(Math.sqrt(L * W) / 60);
+      score *= (0.35 + 0.65 * Math.exp(-q * q / 1.28)) * (D + 30) / (D + 30 + Math.max(0, R - 30));
+    }
+    if (W < 3 || F.area * mm * mm < 20) score *= 0.1;
+    /* A strip beside a broad face is the edge of a plate or of a rib. Not so when the broad face is mostly air, as on a hook cut from a plate, or when
+       the plate is a long bar, which hangs from its end. */
+    if (W < 12.5 && L >= 4 * W && D < 2 * L) { const broad = M.faces.find((G) => Math.abs(dot(G.n, F.w)) > 0.99); if (broad && broad.fill > 0.6) score *= 0.15; }
+    score *= Math.min(1, F.fill / 0.5);
+    if (W >= 45 && F.fill >= 0.5) score *= 1.25;
     if (F.round) score *= 1.15;
     if (F.sheet) score *= 0.85;
     /* many designers draw the tool with the mount at the origin of the file */
     const d = dot(F.n, F.c), off = dot(F.n, F.mid);
     if (Math.abs(d) <= 0.05 / mm && Math.sqrt(Math.max(0, dot(F.mid, F.mid) - off * off)) <= F.short / 2) score *= 1.15;
     list.push({ mount: { face: F.index }, score, behind: g.behind, blocked: g.blocked, depth: g.depth });
+  }
+  /* A rim that stands a few millimetres round a good face is what touches the arm, and the face is the floor of its recess. */
+  for (const e of list.slice().sort((a, b) => b.score - a.score).slice(0, 4)) {
+    const F = M.faces[e.mount.face], o = F.circle ? F.circle.at : F.mid;
+    for (const r of list) {
+      const G = M.faces[r.mount.face], p = [G.mid[0] - o[0], G.mid[1] - o[1], G.mid[2] - o[2]], up = dot(p, F.n);
+      if (dot(F.n, G.n) > 0.9995 && up * mm > 0.05 && up * mm <= 6.5 && G.long >= F.long && Math.sqrt(Math.max(0, dot(p, p) - up * up)) < 0.1 * F.short && r.blocked <= 0.005) r.score = Math.max(r.score, 1.05 * e.score);
+    }
   }
   list.sort((a, b) => b.score - a.score || a.mount.face - b.mount.face);
   /* no flat face that the tool hangs under: the long way of the file, from the end nearer the file's origin */
@@ -1033,7 +1348,7 @@ function footprint(M, z, e1, e2) {
   let pick = null;
   for (let k = 0; k < 3 && !pick; k++) {
     const c = e1[k], s = e2[k], l = Math.hypot(c, s);
-    if (l > 0.9 && fits([c / l, s / l], 1.01)) pick = [c / l, s / l];
+    if (l > 0.9995 && fits([c / l, s / l], 1.01)) pick = [c / l, s / l];          /* an axis that only leans towards the mount plane says nothing about it */
   }
   if (!pick) {
     const groups = [];
@@ -1082,13 +1397,14 @@ export function place(M, opt = {}) {
   return { unit, metres: s, mount: plane.face >= 0 ? { face: plane.face } : mount, face: plane.face, quarter, x, y, z, origin: o.slice(), matrix, tv,
     bounds: [lo, hi], size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], behind: behind / M.total };
 }
-const toTool = (P, p) => { const m = P.matrix; return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]]; };
+export const toTool = (P, p) => { const m = P.matrix; return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]]; };
+export const toFile = (P, p) => P.origin.map((o, k) => o + (P.x[k] * p[0] + P.y[k] * p[1] + P.z[k] * p[2]) / P.metres);
 const turn = (P, n) => [dot(P.x, n), dot(P.y, n), dot(P.z, n)];
 
 /* the flat faces as the page lists them: metres, tool frame, largest first */
 export function faces(M, P) {
   const s = P.metres;
-  return M.faces.slice(0, 12).map((F) => {
+  return M.faces.map((F) => {
     const k = Math.abs(F.n[0]) >= Math.abs(F.n[1]) && Math.abs(F.n[0]) >= Math.abs(F.n[2]) ? 0 : Math.abs(F.n[1]) >= Math.abs(F.n[2]) ? 1 : 2;
     return { index: F.index, area: F.area * s * s, centre: toTool(P, F.mid), normal: turn(P, F.n), size: [F.long * s, F.short * s], facing: Math.abs(F.n[k]) > 0.9 ? (F.n[k] > 0 ? '+' : '-') + 'XYZ'[k] : null,
       round: F.round, holes: F.holes, circle: F.circle ? { holes: F.circle.holes, diameter: F.circle.diameter * s, hole: F.circle.hole * s } : null };
@@ -1136,46 +1452,52 @@ export function display(M, P) {
 /* pick: nothing (the far end of the tool), { face: i }, { triangle: t, at: [x, y, z] } what was clicked, { kind: 'point', at },
    or { kind: 'edge', from, to }; positions in metres in the tool frame. Answer: kind plane, edge or point, at, and size where it has one. */
 export function working(M, P, pick) {
-  const { tv } = P, { idx, faceOf, T, V } = M, top = P.bounds[1][2], len = P.size[2];
-  const kindOf = (a, b) => { const L = Math.max(a, b), S = Math.min(a, b); return L < 0.006 ? 'point' : S < 0.004 && L >= 4 * S ? 'edge' : 'plane'; };
+  const { tv } = P, { idx, faceOf, T, V } = M, top = P.bounds[1][2], len = P.size[2], s = P.metres;
+  const wrong = () => fail('bad-request', { detail: 'working' }), spot = (p) => (Array.isArray(p) && p.length > 2 && p.slice(0, 3).every(Number.isFinite) ? p.slice(0, 3) : wrong());
+  const ahead = (d) => { const k = Math.abs(d[0]) >= Math.abs(d[1]) && Math.abs(d[0]) >= Math.abs(d[2]) ? 0 : Math.abs(d[1]) >= Math.abs(d[2]) ? 1 : 2; return d[k] < 0 ? d.map((x) => 0 - x) : d; };          /* an edge has two directions: the one along the axis */
   const fromFace = (f) => {
-    const F = M.faces[f], n = turn(P, F.n), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], level = Math.abs(n[2]) > 0.94;
-    for (let t = 0; t < T; t++) if (faceOf[t] === f) for (let k = 0; k < 3; k++) { const i = idx[t * 3 + k] * 3; for (let c = 0; c < 3; c++) { if (tv[i + c] < lo[c]) lo[c] = tv[i + c]; if (tv[i + c] > hi[c]) hi[c] = tv[i + c]; } }
-    /* a face square to the tool's axis is measured along the tool's x and y, any other along its own long and short side */
-    const size = level ? [hi[0] - lo[0], hi[1] - lo[1]] : [F.long * P.metres, F.short * P.metres], kind = kindOf(size[0], size[1]);
-    const w = { kind, at: level ? [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2] : toTool(P, F.mid), face: f, normal: n };
-    if (kind === 'plane') w.size = size;
-    if (kind === 'edge') { w.size = [Math.max(size[0], size[1]), 0.002]; w.along = level ? (size[0] >= size[1] ? [1, 0, 0] : [0, 1, 0]) : turn(P, F.u); }
+    const F = M.faces[f] || wrong(), n = turn(P, F.n), long = F.long * s, short = F.short * s, w = { kind: long < 0.006 ? 'point' : short < 0.004 && long >= 4 * short ? 'edge' : 'plane', at: toTool(P, F.mid), face: f, normal: n };
+    if (w.kind === 'edge') { w.size = [long, 0.002]; w.along = ahead(turn(P, F.u)); }
+    if (w.kind === 'plane') w.size = [long, short];
+    if (w.kind === 'plane' && Math.abs(n[2]) > 0.94) {          /* square to the tool's axis: measured along the tool's own x and y */
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (let h = 0; h < T * 3; h++) if (faceOf[(h / 3) | 0] === f) for (let c = 0; c < 3; c++) { const x = tv[idx[h] * 3 + c]; if (x < lo[c]) lo[c] = x; if (x > hi[c]) hi[c] = x; }
+      w.size = [hi[0] - lo[0], hi[1] - lo[1]]; w.at = lo.map((x, c) => (x + hi[c]) / 2);
+    }
     return w;
   };
-  if (pick && Number.isInteger(pick.face)) { if (!M.faces[pick.face]) fail('bad-request', { detail: 'working' }); return fromFace(pick.face); }
-  if (pick && Number.isInteger(pick.triangle)) {
-    const t = pick.triangle;
-    if (t < 0 || t >= T) fail('bad-request', { detail: 'working' });
-    if (faceOf[t] >= 0) return fromFace(faceOf[t]);
-    const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3;
-    return { kind: 'point', at: Array.isArray(pick.at) ? pick.at.slice(0, 3) : [(tv[a] + tv[b] + tv[c]) / 3, (tv[a + 1] + tv[b + 1] + tv[c + 1]) / 3, (tv[a + 2] + tv[b + 2] + tv[c + 2]) / 3], triangle: t };
-  }
-  if (pick && pick.kind === 'point' && Array.isArray(pick.at)) return { kind: 'point', at: pick.at.slice(0, 3) };
-  if (pick && pick.kind === 'edge' && Array.isArray(pick.from) && Array.isArray(pick.to)) {
-    const a = pick.from, b = pick.to, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1e-9;
-    return { kind: 'edge', at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], size: [l, 0.002], along: [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l] };
+  if (pick) {
+    if (Number.isInteger(pick.face)) return fromFace(pick.face);
+    if (Number.isInteger(pick.triangle)) {
+      const t = pick.triangle;
+      if (t < 0 || t >= T) wrong();
+      if (faceOf[t] >= 0) return fromFace(faceOf[t]);
+      const [a, b, c] = [idx[t * 3] * 3, idx[t * 3 + 1] * 3, idx[t * 3 + 2] * 3];
+      return { kind: 'point', at: pick.at ? spot(pick.at) : [0, 1, 2].map((k) => (tv[a + k] + tv[b + k] + tv[c + k]) / 3), triangle: t };
+    }
+    if (pick.kind === 'point') return { kind: 'point', at: spot(pick.at) };
+    if (pick.kind !== 'edge') wrong();
+    const a = spot(pick.from), b = spot(pick.to), l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1e-9;
+    return { kind: 'edge', at: a.map((x, k) => (x + b[k]) / 2), size: [l, 0.002], along: a.map((x, k) => (b[k] - x) / l) };
   }
   /* nothing picked: a flat face at the far end that looks away from the arm, else whatever reaches farthest */
   let best = -1;
   const cos = Math.cos(20 * RAD), reach = Math.max(0.001, 0.01 * len);
   for (const F of M.faces) if (F.seen && turn(P, F.n)[2] >= cos && top - toTool(P, F.c)[2] <= reach && (best < 0 || F.area > M.faces[best].area)) best = F.index;
   if (best >= 0) return Object.assign(fromFace(best), { auto: true });
-  const band = Math.max(0.0005, 0.005 * len), tip = 2e-5 + 1e-5 * len, lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  const band = Math.max(0.0005, 0.005 * len), tip = 2e-5 + 1e-5 * len, end = [];
   let sx = 0, sy = 0, n = 0;
   for (let i = 0; i < V * 3; i += 3) {
-    const z = tv[i + 2];
-    if (z < top - band) continue;
-    if (tv[i] < lo[0]) lo[0] = tv[i]; if (tv[i] > hi[0]) hi[0] = tv[i]; if (tv[i + 1] < lo[1]) lo[1] = tv[i + 1]; if (tv[i + 1] > hi[1]) hi[1] = tv[i + 1];
-    if (z >= top - tip) { sx += tv[i]; sy += tv[i + 1]; n++; }
+    if (tv[i + 2] < top - band) continue;
+    end.push(i);
+    if (tv[i + 2] >= top - tip) { sx += tv[i]; sy += tv[i + 1]; n++; }
   }
-  const dx = hi[0] - lo[0], dy = hi[1] - lo[1], L = Math.max(dx, dy), S = Math.min(dx, dy);
-  if (L >= 0.01 && S <= L / 4) return { kind: 'edge', at: [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, top], size: [L, 0.002], along: dx >= dy ? [1, 0, 0] : [0, 1, 0], auto: true };
+  /* A sharp blade: the far end is long and thin, whichever way it lies. Its ends are the place farthest from any one place, and the place farthest from that. */
+  const farthest = (from) => { let d = -1, at = from; for (const i of end) { const e = Math.hypot(tv[i] - tv[from], tv[i + 1] - tv[from + 1]); if (e > d) { d = e; at = i; } } return at; };
+  const a = farthest(end[0]), b = farthest(a), dx = tv[b] - tv[a], dy = tv[b + 1] - tv[a + 1], L = Math.hypot(dx, dy);
+  let w0 = 0, w1 = 0;
+  for (const i of end) { const w = ((tv[i + 1] - tv[a + 1]) * dx - (tv[i] - tv[a]) * dy) / L; if (w < w0) w0 = w; if (w > w1) w1 = w; }
+  if (L >= 0.01 && w1 - w0 <= L / 4) return { kind: 'edge', at: [(tv[a] + tv[b]) / 2, (tv[a + 1] + tv[b + 1]) / 2, top], size: [L, 0.002], along: ahead([dx / L, dy / L, 0]), auto: true };
   return { kind: 'point', at: [sx / n, sy / n, top], auto: true };
 }
 
@@ -1211,21 +1533,20 @@ function candidates(M, n) {
 }
 /* About `count` of the candidates, none closer to another than r, none on a hidden surface. r is found by trying.
    Whether a place can be seen is only asked for places that would otherwise be kept, and is remembered. */
-function sample(M, count, skip) {
-  const key = 'pts' + count + ':' + skip;
+function sample(M, count) {
+  const key = 'pts' + count;
   if (M.cache[key]) return M.cache[key];
-  const { faceOf, nrm, grid, min } = M;
+  const { nrm, grid, min } = M;
   let hs = 1024; while (hs < count * 4) hs *= 2;
   const head = new Int32Array(hs), mask = hs - 1;
   let best = null;
   for (const times of [16, 32, 64]) {
     const C = candidates(M, count * times), { n, pos, nor, tri, vis } = C, next = new Int32Array(n);
-    let open = 0; for (let i = 0; i < n; i++) if (skip < 0 || faceOf[tri[i]] !== skip) open++;
     const run = (r) => {
       const inv = 1 / r, r2 = r * r, keep = [];
       head.fill(-1);
       for (let i = 0; i < n; i++) {
-        if (vis[i] === 0 || (skip >= 0 && faceOf[tri[i]] === skip)) continue;
+        if (vis[i] === 0) continue;
         const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2], gx = Math.floor((x - min[0]) * inv), gy = Math.floor((y - min[1]) * inv), gz = Math.floor((z - min[2]) * inv);
         let ok = true;
         for (let dz = -1; dz <= 1 && ok; dz++) for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1 && ok; dx++) {
@@ -1243,7 +1564,7 @@ function sample(M, count, skip) {
       }
       return keep;
     };
-    let r = 0.8 * Math.sqrt(M.total * open / n / count);
+    let r = 0.8 * Math.sqrt(M.total / count);
     best = null;
     for (let it = 0; it < 9; it++) {
       const keep = run(r);
@@ -1254,14 +1575,14 @@ function sample(M, count, skip) {
     let shown = 0, asked = 0;
     for (let i = 0; i < n; i++) if (vis[i] >= 0) { asked++; shown += vis[i]; }
     /* with most of the surface hidden there are too few places left to choose from: take more */
-    if (best.ids.length >= count * 0.97 && (shown * open / Math.max(asked, 1) >= count * 6 || shown >= count * 6)) break;
+    if (best.ids.length >= count * 0.97 && (shown * n / Math.max(asked, 1) >= count * 6 || shown >= count * 6)) break;
   }
   return (M.cache[key] = { ids: Int32Array.from(best.ids), r: best.r });
 }
 /* the points in the tool frame, from the mount outward. flags: 1 where a point is on the working part.
-   Points on the mount face itself are left out, as in the site's own files: that face lies against the base. */
+   The mount face has its points too, as in the site's own five files. */
 export function points(M, P, work, opt = {}) {
-  const count = opt.count || 5000, S = sample(M, count, opt.keepMount ? -1 : P.face), C = M.cache.cand, n = S.ids.length, m = P.matrix, s = P.metres;
+  const count = opt.count > 0 ? Math.min(200000, Math.ceil(opt.count)) : 5000, S = sample(M, count), C = M.cache.cand, n = S.ids.length, m = P.matrix, s = P.metres;
   const order = new Array(n), zs = new Float32Array(n);
   for (let i = 0; i < n; i++) { const o = S.ids[i] * 3; zs[i] = m[2] * C.pos[o] + m[6] * C.pos[o + 1] + m[10] * C.pos[o + 2] + m[14]; order[i] = i; }
   order.sort((a, b) => zs[a] - zs[b] || a - b);
@@ -1284,8 +1605,8 @@ export function points(M, P, work, opt = {}) {
 }
 
 /* ---------- numbers ---------- */
-/* metres, square metres, cubic metres, tool frame. volume and centre are null unless the surface is closed. overlap: true when solids
-   run into each other, so the volume counts the shared part twice; null when the file was too large to find out. */
+/* metres, square metres, cubic metres, tool frame. volume and centre are null unless the surface is closed and no place is inside two bodies at once.
+   overlap says whether some are: true, false, or null where that is not known, because the surface is open or the file too large. */
 export function numbers(M, P) {
   const s = P.metres;
   return { format: M.format, triangles: M.T, skipped: M.skipped, shells: M.shells, area: M.total * s * s, size: P.size.slice(), bounds: [P.bounds[0].slice(), P.bounds[1].slice()],
