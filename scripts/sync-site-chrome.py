@@ -10,13 +10,13 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20261221-stage3'
+VERSION = '20261222-toolplace'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [
+    ('toolplace', 'ToolPlace', 'ToolPlace'),
     ('products/basalt', 'Basalt', 'Basalt'),
     ('toolif', 'ToolIF', 'ToolIF'),
-    ('toolif/describe', '接入工具', 'Add a tool'),
     ('integration', '集成方案', 'Integration solutions'),
     ('products', '调试工具', 'Debug tools'),
     ('about', '公司', 'Company'),
@@ -100,9 +100,13 @@ def footer(zh, path):
         body = ''.join(f'<a href="{p}/{target}/">{text}</a>' for target, text in items)
         return f'<nav aria-label="{label}"><h2>{title}</h2>{body}</nav>'
 
-    tool_base = column('工具底座' if zh else 'Tool base', '工具底座' if zh else 'Tool base', [
-        ('products/basalt', 'Basalt'), ('toolif', 'ToolIF'),
-        ('toolif/describe', '接入工具' if zh else 'Add a tool'), ('integration', '集成' if zh else 'Integration')])
+    place = column('ToolPlace', 'ToolPlace', [
+        ('toolplace', '工具' if zh else 'Tools'), ('toolplace/briefs', '公开征集' if zh else 'Open briefs'),
+        ('toolplace/publish', '发布设计' if zh else 'Publish a design'), ('toolplace/request', '提交需求' if zh else 'Request tools'),
+        ('toolplace/manual', '使用手册' if zh else 'Manual')])
+    tool_base = column('平台' if zh else 'Platform', '平台' if zh else 'Platform', [
+        ('products/basalt', 'Basalt'), ('toolif', 'ToolIF'), ('toolplace/arms', '机械臂' if zh else 'Robot arms'),
+        ('integration', '集成方案' if zh else 'Integration solutions')])
     hardware = column('调试工具' if zh else 'Debug tools', '调试工具' if zh else 'Debug tools', [
         ('products', '全部工具' if zh else 'All tools'), ('products/8hub', 'Octant'),
         ('products/interface-ics', '接口芯片' if zh else 'Interface ICs'), ('shop', '商店' if zh else 'Shop')])
@@ -118,6 +122,7 @@ def footer(zh, path):
     <div class="footer-inner">
       <div class="footer-cols">
         <div><a class="site-brand" href="{p}/" aria-label="{'熙联迈首页' if zh else 'Xilume home'}"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="{name}" loading="lazy"></a><p>{line}</p></div>
+        {place}
         {tool_base}
         {hardware}
         {support}
@@ -129,7 +134,7 @@ def footer(zh, path):
 
 
 FONT_PRELOAD = '<link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>'
-VERSIONED = r'shapes\.js|site\.js|finder\.js|home\.js|tools\.js|viewer\.js|toolif\.js|describe\.js|basalt\.js|styles\.css|zh-cn\.css|xl\.css|xl-pages\.css|xl-legacy\.css|contact\.css'
+VERSIONED = r'toolplace\.css|toolplace\.js|forms\.js|model\.mjs|shapes\.js|site\.js|finder\.js|home\.js|tools\.js|viewer\.js|toolif\.js|describe\.js|basalt\.js|styles\.css|zh-cn\.css|xl\.css|xl-pages\.css|xl-legacy\.css|contact\.css'
 
 changed = []
 for file in ROOT.rglob('*.html'):

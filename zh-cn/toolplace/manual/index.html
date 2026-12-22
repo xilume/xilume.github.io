@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="怎么把 Basalt 装到机械臂上、怎么换工具，以及怎么准备你自己的工具：模块、等级、尺寸和六行工具卡">
+  <title>使用手册：使用和制作机械臂工具 | ToolPlace</title>
+  <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="application-name" content="Xilume">
+  <meta name="apple-mobile-web-app-title" content="Xilume">
+  <meta name="theme-color" content="#010611">
+  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/toolplace/toolplace.css?v=20261222-toolplace">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://xilume.co/zh-cn/toolplace/manual/">
+  <link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/manual/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/manual/">
+  <link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/manual/">
+  <meta property="og:site_name" content="Xilume">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="使用手册：使用和制作机械臂工具 | ToolPlace">
+  <meta property="og:description" content="怎么把 Basalt 装到机械臂上、怎么换工具，以及怎么准备你自己的工具：模块、等级、尺寸和六行工具卡">
+  <meta property="og:url" content="https://xilume.co/zh-cn/toolplace/manual/">
+  <meta property="og:image" content="https://xilume.co/images/toolplace/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "首页",
+          "item": "https://xilume.co/zh-cn/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ToolPlace",
+          "item": "https://xilume.co/zh-cn/toolplace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "使用手册",
+          "item": "https://xilume.co/zh-cn/toolplace/manual/"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "name": "使用手册：使用和制作机械臂工具 | ToolPlace",
+      "description": "怎么把 Basalt 装到机械臂上、怎么换工具，以及怎么准备你自己的工具：模块、等级、尺寸和六行工具卡",
+      "url": "https://xilume.co/zh-cn/toolplace/manual/",
+      "inLanguage": "zh-CN"
+    }
+  ]
+}
+  </script>
+  <script defer src="/site.js?v=20261222-toolplace"></script>
+  <script defer src="/toolplace/toolplace.js?v=20261222-toolplace"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.ply"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="xl">
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
+      <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
+    </div>
+    <div class="menu" id="site-menu" hidden>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/toolplace/manual/">English</a></span><a class="btn btn--light" href="/zh-cn/integration/">咨询方案</a></div>
+    </div>
+  </header>
+  <main id="main-content">
+    <nav class="tpnav" aria-label="ToolPlace">
+      <div class="wrap">
+        <a href="/zh-cn/toolplace/">工具</a>
+        <a href="/zh-cn/toolplace/briefs/">公开征集</a>
+        <a href="/zh-cn/toolplace/arms/">机械臂</a>
+        <a href="/zh-cn/toolplace/manual/" aria-current="page">使用手册</a>
+        <span class="tpnav__end"><a href="/zh-cn/toolplace/publish/">发布设计</a><a class="btn btn--light" href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a></span>
+      </div>
+    </nav>
+
+    <section class="ptop" aria-labelledby="top-title">
+      <div class="wrap">
+        <h1 id="top-title" class="t-display">使用手册</h1>
+        <p>怎么用 Basalt 装工具，以及怎么把你自己的工具变成机器人能读懂的工具</p>
+      </div>
+    </section>
+
+    <div class="sheet">
+      <section class="band">
+        <div class="wrap man">
+          <nav class="man__nav" aria-label="手册目录"><b>使用</b><a href="#glance">认识 Basalt</a><a href="#mount">装到机械臂上</a><a href="#change">换工具</a><a href="#read">装上之后</a><a href="#limits">不要超出限制</a><b>制作</b><a href="#stack">一把工具由什么组成</a><a href="#module">工具模块</a><a href="#level">选择等级</a><a href="#measure">量出工具</a><a href="#card">写工具卡</a><a href="#publish">发布</a></nav>
+          <div>
+            <section class="plate" id="glance" aria-labelledby="glance-t"><h2 id="glance-t">认识 Basalt</h2><div class="fig"><svg viewBox="-420 30 1840 940" role="img" aria-label="Basalt 工具侧，标出各部分"><image href="/images/toolplace/manual-face.webp" width="1000" height="1000"/><path class="lead" d="M605 500L1060 330"/><circle class="dot" cx="605" cy="500" r="4.5"/><text x="1070" y="326" text-anchor="start">10 个弹针触点</text><text class="soft" x="1070" y="350" text-anchor="start">24 V、5 V、CAN 和地</text><path class="lead" d="M371 262L-70 180"/><circle class="dot" cx="371" cy="262" r="4.5"/><text x="-80" y="176" text-anchor="end">3 段锁紧斜面</text><text class="soft" x="-80" y="200" text-anchor="end">旋转后锁住工具</text><path class="lead" d="M905 330L1060 560"/><circle class="dot" cx="905" cy="330" r="4.5"/><text x="1070" y="556" text-anchor="start">2 个侧面接口</text><text class="soft" x="1070" y="580" text-anchor="start">CAN, RS&#8209;485</text></svg></div><div class="fig"><svg viewBox="-420 -40 1840 560" role="img" aria-label="Basalt 侧面和尺寸"><image href="/images/toolplace/manual-side.webp" width="1000" height="520"/><path class="lead" d="M80 22H920M80 10V34M920 10V34"/><text x="500" y="8" text-anchor="middle">Ø70 mm</text><path class="lead" d="M20 62V440M8 62H32M8 440H32"/><text x="4" y="256" text-anchor="end">31.5 mm</text></svg></div></section>
+            <section class="plate" id="mount" aria-labelledby="mount-t"><h2 id="mount-t">装到机械臂上</h2><div class="figs figs--2"><figure class="fig"><svg viewBox="0 0 900 900" role="img" aria-label="四颗螺丝从下往上穿过 Basalt，拧进法兰"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-bolt.webp" width="900" height="900"/><path class="move" d="M770 840V640" marker-end="url(#m)"/></svg><figcaption>上螺丝<span>50 mm 圆周上的四个 M6 孔</span></figcaption></figure><figure class="fig"><svg viewBox="0 0 900 900" role="img" aria-label="电缆插进侧面接口"><image href="/images/toolplace/manual-wire.webp" width="900" height="900"/></svg><figcaption>接线<span>24 V 和一路总线（CAN 或 RS&#8209;485），从法兰内部或侧面接口接入</span></figcaption></figure></div><p class="warn"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 20 19H2ZM11 9v4.6M11 16.4v.1"/></svg><span>接线前先关掉机械臂电源</span></p></section>
+            <section class="plate" id="change" aria-labelledby="change-t"><h2 id="change-t">换工具</h2><p>取下工具时，把动作反过来做一遍</p><div class="figs"><figure class="fig"><svg viewBox="0 0 760 900" role="img" aria-label="按下"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-press.webp" width="760" height="900"/><path class="move" d="M700 300V480" marker-end="url(#m)"/></svg><figcaption>按下<span>Basalt 垂直压到工具上</span></figcaption></figure><figure class="fig"><svg viewBox="0 0 760 900" role="img" aria-label="旋转 40°"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-twist.webp" width="760" height="900"/><path class="move" d="M150 700c60 56 340 60 460 4" marker-end="url(#m)"/></svg><figcaption>旋转 40°<span>斜面把工具拉紧并锁住</span></figcaption></figure><figure class="fig"><svg viewBox="0 0 760 900" role="img" aria-label="抬起"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-lift.webp" width="760" height="900"/><path class="move" d="M700 480V300" marker-end="url(#m)"/></svg><figcaption>抬起<span>先接地，到位后再通电</span></figcaption></figure></div><p class="warn"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 20 19H2ZM11 9v4.6M11 16.4v.1"/></svg><span>取下工具前先把所有控制项关掉，热底板和刀刃这时仍然危险</span></p></section>
+            <section class="plate" id="read" aria-labelledby="read-t"><h2 id="read-t">装上之后</h2><ol class="steps"><li><h3>装上</h3><p>供电和总线接通</p></li><li><h3>发送描述</h3><p>工具发出自己的描述</p></li><li><h3>生成</h3><p>机器人据此生成控制项和读数</p></li><li><h3>运行</h3><p>指令与读数使用统一的控制周期</p></li></ol><p class="under"><a class="line-link" href="/zh-cn/toolif/">用五把工具看一遍</a></p></section>
+            <section class="plate" id="limits" aria-labelledby="limits-t"><h2 id="limits-t">不要超出限制</h2><dl class="defs"><div><dt>压力</dt><dd>工作部位能压多重，单位牛</dd></div><div><dt>速度</dt><dd>沿工件移动能多快</dd></div><div><dt>单点停留</dt><dd>在一个点上能停多久</dd></div></dl><p class="warn"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 20 19H2ZM11 9v4.6M11 16.4v.1"/></svg><span>这些限制保护工具和工件，人的安全由搭建机器人的一方负责</span></p></section>
+
+            <section class="plate" id="stack" aria-labelledby="stack-t"><h2 id="stack-t">一把工具由什么组成</h2><div class="fig"><svg viewBox="-360 0 1480 1560" role="img" aria-label="从上到下：机械臂、Basalt、工具模块、工具"><image href="/images/toolplace/manual-stack.webp" width="620" height="1560"/><path class="lead" d="M420 90L720 90"/><circle class="dot" cx="420" cy="90" r="4.5"/><text x="730" y="86" text-anchor="start">机械臂</text><text class="soft" x="730" y="110" text-anchor="start">法兰上有四个 M6 孔</text><path class="lead" d="M420 360L720 360"/><circle class="dot" cx="420" cy="360" r="4.5"/><text x="730" y="356" text-anchor="start">Basalt</text><text class="soft" x="730" y="380" text-anchor="start">一直留在臂上</text><path class="lead" d="M420 620L720 620"/><circle class="dot" cx="420" cy="620" r="4.5"/><text x="730" y="616" text-anchor="start">工具模块</text><text class="soft" x="730" y="640" text-anchor="start">存着工具的描述</text><path class="lead" d="M400 1000L720 1000"/><circle class="dot" cx="400" cy="1000" r="4.5"/><text x="730" y="996" text-anchor="start">你的工具</text><text class="soft" x="730" y="1020" text-anchor="start">电机、加热、灯，也可以不带电</text></svg></div></section>
+            <section class="plate" id="module" aria-labelledby="module-t"><h2 id="module-t">工具模块</h2><p>每把工具带一个，所有模块用同一份固件，不需要你写程序</p><div class="fig"><svg viewBox="-400 20 1720 620" role="img" aria-label="工具模块，标出各部分"><image href="/images/toolplace/manual-module.webp" width="900" height="640"/><path class="lead" d="M545 230L960 150"/><circle class="dot" cx="545" cy="230" r="4.5"/><text x="970" y="146" text-anchor="start">10 个触点</text><text class="soft" x="970" y="170" text-anchor="start">对上 Basalt 的弹针</text><path class="lead" d="M620 365L960 330"/><circle class="dot" cx="620" cy="365" r="4.5"/><text x="970" y="326" text-anchor="start">3 个凸耳</text><text class="soft" x="970" y="350" text-anchor="start">滑进锁紧斜面</text><path class="lead" d="M240 520L-60 520"/><circle class="dot" cx="240" cy="520" r="4.5"/><text x="-70" y="516" text-anchor="end">外壳</text><text class="soft" x="-70" y="540" text-anchor="end">固定在你的工具上</text></svg></div><p class="under"><span>工具模块即将推出</span><a class="line-link" href="/zh-cn/contact/">询问供货时间</a></p></section>
+            <section class="plate" id="level" aria-labelledby="level-t"><h2 id="level-t">选择等级</h2><dl class="defs"><div><dt>0，无源</dt><dd>刷子、锅铲，只说明自己是什么</dd></div><div><dt>1，传感</dt><dd>探头、秤，还会回传读数</dd></div><div><dt>2，带驱动</dt><dd>螺丝刀、熨斗，还能接收指令</dd></div></dl></section>
+            <section class="plate" id="measure" aria-labelledby="measure-t"><h2 id="measure-t">量出工具</h2><p>所有数字都从安装面算起，也就是工具和 Basalt 贴合的那一面</p><div class="plate__draw"><div class="draw"><svg viewBox="0 0 285 168.7" style="--fs:5.94px" role="img" aria-label="电动螺丝刀，两个方向的尺寸图"><defs><marker id="a" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="3.68" markerHeight="3.68" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.6 9.6 5 0 8.4Z" fill="#4b566c"/></marker></defs><g transform="translate(20 44.25) rotate(-90)"><image href="/images/toolplace/driver-line-y.webp" x="-44" y="-8" width="88" height="253"/></g><path class="axis" d="M8 44.25H267"/><circle class="com" cx="105" cy="44.25" r="1.54375"/><g transform="translate(20 113.75) rotate(-90)"><image href="/images/toolplace/driver-line-x.webp" x="-44" y="-8" width="88" height="253"/></g><path class="axis" d="M8 113.75H267"/><circle class="com" cx="105" cy="113.75" r="1.54375"/><path class="ext" d="M20 144.75V155.656M255 117.75V155.656"/><path class="dim" d="M20 152.656H255" marker-start="url(#a)" marker-end="url(#a)"/><text x="137.5" y="160.375" text-anchor="middle">235 mm</text><path class="ext" d="M105 11.2812V44.25"/><text x="105" y="8.90625" text-anchor="middle">质心，85 mm</text><circle class="workdot" cx="255" cy="44.25" r="1.6625"/><circle class="workdot" cx="255" cy="113.75" r="1.6625"/><text x="283" y="8.90625" text-anchor="end">工作部位</text><path class="ext" d="M255 11.2812V41.2812"/></svg></div></div></section>
+            <section class="plate" id="card" aria-labelledby="card-t"><h2 id="card-t">写工具卡</h2><p>六行，总共 512 字节，用简单的英文写，因为每台机器人都要读</p><div class="cardex"><dl class="card"><div><dt><em>几个词说清它是什么</em></dt><dt>what</dt><dd lang="en">electric screwdriver</dd></div><div><dt><em>用它会带来什么变化</em></dt><dt>does</dt><dd lang="en">Turns a screw with a bit until the screw is tight.</dd></div><div><dt><em>一步一句，写短句</em></dt><dt>use</dt><dd lang="en">Put the bit in the screw head. Set turn to 100. Follow the screw down until its head is flat with the surface.</dd></div><div><dt><em>会伤人或弄坏东西的做法</em></dt><dt>avoid</dt><dd lang="en">Do not start turning before the bit is in the screw head. Do not press harder than 30 N.</dd></div><div><dt><em>做完时应该看到什么</em></dt><dt>done</dt><dd lang="en">The screw head is flat with the surface.</dd></div><div><dt><em>最可能的一个问题和处理办法</em></dt><dt>fail</dt><dd lang="en">The bit slips out of the head: set turn to 0, lift, and put the bit in again.</dd></div></dl></div></section>
+            <section class="plate" id="publish" aria-labelledby="publish-t"><h2 id="publish-t">发布</h2><p>一个链接、一份许可证、一个邮箱就能开始，描述由我们和你一起写（初次免费）</p><div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/publish/">发布设计</a><a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">空白表格（PDF，英文）</a></div></section>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer" id="site-foot">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机器人与工具之间的标准接口</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/manual/">使用手册</a></nav>
+        <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/integration/">集成方案</a></nav>
+        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部工具</a><a href="/zh-cn/products/8hub/">Octant</a><a href="/zh-cn/products/interface-ics/">接口芯片</a><a href="/zh-cn/shop/">商店</a></nav>
+        <nav aria-label="支持"><h2>支持</h2><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/applications/">安装与应用</a><a href="/zh-cn/solutions/">解决方案</a></nav>
+        <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">关于</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/toolplace/manual/">English</a></nav>
+      </div>
+      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是由熙联迈发起的开放协议</span></div>
+    </div>
+  </footer>
+</body>
+</html>

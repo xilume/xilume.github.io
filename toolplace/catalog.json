@@ -1,0 +1,186 @@
+{
+  "format": "toolplace-catalog/1",
+  "site": "https://xilume.co/toolplace/",
+  "tools": [
+    {
+      "id": "clothes-iron",
+      "name": {
+        "en": "Clothes iron",
+        "zh": "熨斗"
+      },
+      "does": {
+        "en": "Presses fabric flat with a heated plate.",
+        "zh": "用加热的底板把布料压平"
+      },
+      "maker": "Xilume",
+      "status": "coming next",
+      "mass_kg": 0.76,
+      "size_mm": [
+        100,
+        236,
+        124
+      ],
+      "listing": "https://xilume.co/toolplace/clothes-iron/tool.json"
+    },
+    {
+      "id": "work-light",
+      "name": {
+        "en": "Work light",
+        "zh": "工作灯"
+      },
+      "does": {
+        "en": "Lights the spot the arm is working on.",
+        "zh": "照亮机械臂正在处理的位置"
+      },
+      "maker": "Xilume",
+      "status": "coming next",
+      "mass_kg": 0.24,
+      "size_mm": [
+        62,
+        62,
+        152
+      ],
+      "listing": "https://xilume.co/toolplace/work-light/tool.json"
+    },
+    {
+      "id": "carving-knife",
+      "name": {
+        "en": "Carving knife",
+        "zh": "电动刀"
+      },
+      "does": {
+        "en": "Slices food with two blades that slide past each other.",
+        "zh": "两片刀刃来回滑动，把食物切开"
+      },
+      "maker": "Xilume",
+      "status": "coming next",
+      "mass_kg": 0.62,
+      "size_mm": [
+        60,
+        60,
+        440
+      ],
+      "listing": "https://xilume.co/toolplace/carving-knife/tool.json"
+    },
+    {
+      "id": "glue-gun",
+      "name": {
+        "en": "Glue gun",
+        "zh": "热熔胶枪"
+      },
+      "does": {
+        "en": "Melts a glue stick and lays a line of glue.",
+        "zh": "熔化胶棒，沿着路线涂出一道胶"
+      },
+      "maker": "Xilume",
+      "status": "coming next",
+      "mass_kg": 0.38,
+      "size_mm": [
+        60,
+        60,
+        200
+      ],
+      "listing": "https://xilume.co/toolplace/glue-gun/tool.json"
+    },
+    {
+      "id": "screwdriver",
+      "name": {
+        "en": "Screwdriver",
+        "zh": "电动螺丝刀"
+      },
+      "does": {
+        "en": "Turns a screw until it is tight.",
+        "zh": "把螺丝拧到紧"
+      },
+      "maker": "Xilume",
+      "status": "coming next",
+      "mass_kg": 0.41,
+      "size_mm": [
+        60,
+        60,
+        235
+      ],
+      "listing": "https://xilume.co/toolplace/screwdriver/tool.json"
+    }
+  ],
+  "briefs": [
+    {
+      "id": "gripper",
+      "name": {
+        "en": "Gripper",
+        "zh": "夹爪"
+      },
+      "does": {
+        "en": "Closes on a small part and holds it.",
+        "zh": "夹住一个小零件并拿稳"
+      },
+      "level": 2,
+      "page": "https://xilume.co/toolplace/briefs/#gripper"
+    },
+    {
+      "id": "suction-cup",
+      "name": {
+        "en": "Suction cup",
+        "zh": "吸盘"
+      },
+      "does": {
+        "en": "Lifts parts that are flat and smooth.",
+        "zh": "吸起平整光滑的零件"
+      },
+      "level": 2,
+      "page": "https://xilume.co/toolplace/briefs/#suction-cup"
+    },
+    {
+      "id": "soldering-iron",
+      "name": {
+        "en": "Soldering iron",
+        "zh": "电烙铁"
+      },
+      "does": {
+        "en": "Heats one solder joint at a time on a circuit board.",
+        "zh": "逐个加热电路板上的焊点"
+      },
+      "level": 2,
+      "page": "https://xilume.co/toolplace/briefs/#soldering-iron"
+    },
+    {
+      "id": "pipette",
+      "name": {
+        "en": "Pipette",
+        "zh": "移液器"
+      },
+      "does": {
+        "en": "Takes in a small volume of liquid and releases it.",
+        "zh": "吸取少量液体，再放到指定位置"
+      },
+      "level": 2,
+      "page": "https://xilume.co/toolplace/briefs/#pipette"
+    },
+    {
+      "id": "kitchen-turner",
+      "name": {
+        "en": "Kitchen turner",
+        "zh": "锅铲"
+      },
+      "does": {
+        "en": "Slides under food in a pan and turns it over.",
+        "zh": "伸到锅里的食物下面，把它翻面"
+      },
+      "level": 0,
+      "page": "https://xilume.co/toolplace/briefs/#kitchen-turner"
+    },
+    {
+      "id": "brush",
+      "name": {
+        "en": "Brush",
+        "zh": "刷子"
+      },
+      "does": {
+        "en": "Sweeps crumbs, dust or chips off a surface.",
+        "zh": "扫掉台面上的碎屑和灰尘"
+      },
+      "level": 0,
+      "page": "https://xilume.co/toolplace/briefs/#brush"
+    }
+  ]
+}

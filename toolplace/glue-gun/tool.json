@@ -1,0 +1,80 @@
+{
+  "format": "toolplace-listing/1",
+  "id": "glue-gun",
+  "name": {
+    "en": "Glue gun",
+    "zh": "热熔胶枪"
+  },
+  "maker": "Xilume",
+  "status": "coming next",
+  "page": "https://xilume.co/toolplace/glue-gun/",
+  "mount": "Xilume Basalt",
+  "description": {
+    "protocol": "ToolIF 1.0",
+    "level": 2,
+    "card": {
+      "what": "hot glue gun",
+      "does": "Melts a glue stick and lays a line of glue.",
+      "use": "Set heat to on and wait until ready is yes. Hold the tip 2 mm above the surface. Set feed to 50 and move along the line.",
+      "avoid": "Do not touch the tip. Do not leave feed on while the tip stands still.",
+      "done": "The line of glue has no gaps.",
+      "fail": "No glue comes out: set feed to 0 and wait until ready is yes."
+    },
+    "mass_kg": 0.38,
+    "centre_of_mass_m": [
+      0,
+      0,
+      0.08
+    ],
+    "bounds_m": [
+      [
+        -0.03,
+        -0.03,
+        0
+      ],
+      [
+        0.03,
+        0.03,
+        0.2
+      ]
+    ],
+    "working_part": {
+      "name": "tip",
+      "kind": "point",
+      "at_m": [
+        0,
+        0,
+        0.2
+      ],
+      "max_speed_mps": 0.04
+    },
+    "controls": [
+      {
+        "name": "heat",
+        "type": "on/off"
+      },
+      {
+        "name": "feed",
+        "type": "level",
+        "unit": "%",
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "readings": [
+      {
+        "name": "ready"
+      },
+      {
+        "name": "feed_now",
+        "unit": "%"
+      },
+      {
+        "name": "on_time",
+        "unit": "s",
+        "max": 600
+      }
+    ]
+  },
+  "shape": "https://xilume.co/toolplace/glue-gun/shape.ply"
+}

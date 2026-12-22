@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="How to mount Basalt on a robot arm, change a tool, and prepare your own tool: module, level, size, and the six-line card.">
+  <title>Manual: use and make robot tools | ToolPlace</title>
+  <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="application-name" content="Xilume">
+  <meta name="apple-mobile-web-app-title" content="Xilume">
+  <meta name="theme-color" content="#010611">
+  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/toolplace/toolplace.css?v=20261222-toolplace">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://xilume.co/toolplace/manual/">
+  <link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/manual/">
+  <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/manual/">
+  <link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/manual/">
+  <meta property="og:site_name" content="Xilume">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Manual: use and make robot tools | ToolPlace">
+  <meta property="og:description" content="How to mount Basalt on a robot arm, change a tool, and prepare your own tool: module, level, size, and the six-line card.">
+  <meta property="og:url" content="https://xilume.co/toolplace/manual/">
+  <meta property="og:image" content="https://xilume.co/images/toolplace/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://xilume.co/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "ToolPlace",
+          "item": "https://xilume.co/toolplace/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Manual",
+          "item": "https://xilume.co/toolplace/manual/"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "name": "Manual: use and make robot tools | ToolPlace",
+      "description": "How to mount Basalt on a robot arm, change a tool, and prepare your own tool: module, level, size, and the six-line card.",
+      "url": "https://xilume.co/toolplace/manual/",
+      "inLanguage": "en"
+    }
+  ]
+}
+  </script>
+  <script defer src="/site.js?v=20261222-toolplace"></script>
+  <script defer src="/toolplace/toolplace.js?v=20261222-toolplace"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*shop/*"}},{"not":{"href_matches":"/*downloads/*"}},{"not":{"href_matches":"/*.pdf"}},{"not":{"href_matches":"/*.json"}},{"not":{"href_matches":"/*.ply"}}]},"eagerness":"moderate"}]}</script>
+</head>
+<body class="xl">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/" aria-current="true">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <a class="site-cta btn btn--line" href="/contact/">Contact</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+    </div>
+    <div class="menu" id="site-menu" hidden>
+      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/" aria-current="true">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/manual/">简体中文</a></span><a class="btn btn--light" href="/integration/">Discuss a solution</a></div>
+    </div>
+  </header>
+  <main id="main-content">
+    <nav class="tpnav" aria-label="ToolPlace">
+      <div class="wrap">
+        <a href="/toolplace/">Tools</a>
+        <a href="/toolplace/briefs/">Open briefs</a>
+        <a href="/toolplace/arms/">Robot arms</a>
+        <a href="/toolplace/manual/" aria-current="page">Manual</a>
+        <span class="tpnav__end"><a href="/toolplace/publish/">Publish a design</a><a class="btn btn--light" href="/toolplace/request/">Request tools<b data-count hidden></b></a></span>
+      </div>
+    </nav>
+
+    <section class="ptop" aria-labelledby="top-title">
+      <div class="wrap">
+        <h1 id="top-title" class="t-display">Manual</h1>
+        <p>How to use Basalt with a tool, and how to turn your own tool into one that a robot can read.</p>
+      </div>
+    </section>
+
+    <div class="sheet">
+      <section class="band">
+        <div class="wrap man">
+          <nav class="man__nav" aria-label="Manual contents"><b>Use</b><a href="#glance">Basalt at a glance</a><a href="#mount">Mount it on the arm</a><a href="#change">Change a tool</a><a href="#read">What happens then</a><a href="#limits">Stay inside the limits</a><b>Make</b><a href="#stack">What a tool is made of</a><a href="#module">The tool module</a><a href="#level">Choose a level</a><a href="#measure">Measure the tool</a><a href="#card">Write the card</a><a href="#publish">Publish it</a></nav>
+          <div>
+            <section class="plate" id="glance" aria-labelledby="glance-t"><h2 id="glance-t">Basalt at a glance</h2><div class="fig"><svg viewBox="-420 30 1840 940" role="img" aria-label="The tool side of Basalt with its parts named."><image href="/images/toolplace/manual-face.webp" width="1000" height="1000"/><path class="lead" d="M605 500L1060 330"/><circle class="dot" cx="605" cy="500" r="4.5"/><text x="1070" y="326" text-anchor="start">10 spring contacts</text><text class="soft" x="1070" y="350" text-anchor="start">24 V, 5 V, CAN and ground</text><path class="lead" d="M371 262L-70 180"/><circle class="dot" cx="371" cy="262" r="4.5"/><text x="-80" y="176" text-anchor="end">3 locking ramps</text><text class="soft" x="-80" y="200" text-anchor="end">Hold the tool after the twist</text><path class="lead" d="M905 330L1060 560"/><circle class="dot" cx="905" cy="330" r="4.5"/><text x="1070" y="556" text-anchor="start">2 side ports</text><text class="soft" x="1070" y="580" text-anchor="start">CAN, RS&#8209;485</text></svg></div><div class="fig"><svg viewBox="-420 -40 1840 560" role="img" aria-label="Basalt from the side with its size."><image href="/images/toolplace/manual-side.webp" width="1000" height="520"/><path class="lead" d="M80 22H920M80 10V34M920 10V34"/><text x="500" y="8" text-anchor="middle">Ø70 mm</text><path class="lead" d="M20 62V440M8 62H32M8 440H32"/><text x="4" y="256" text-anchor="end">31.5 mm</text></svg></div></section>
+            <section class="plate" id="mount" aria-labelledby="mount-t"><h2 id="mount-t">Mount it on the arm</h2><div class="figs figs--2"><figure class="fig"><svg viewBox="0 0 900 900" role="img" aria-label="Four screws go up through Basalt into the flange."><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-bolt.webp" width="900" height="900"/><path class="move" d="M770 840V640" marker-end="url(#m)"/></svg><figcaption>Bolt<span>Four M6 holes on a 50 mm circle.</span></figcaption></figure><figure class="fig"><svg viewBox="0 0 900 900" role="img" aria-label="A cable plugs into a side port."><image href="/images/toolplace/manual-wire.webp" width="900" height="900"/></svg><figcaption>Connect<span>24 V and one bus, CAN or RS&#8209;485. Through the flange or a side port.</span></figcaption></figure></div><p class="warn"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 20 19H2ZM11 9v4.6M11 16.4v.1"/></svg><span>Switch the arm off before you connect the cable.</span></p></section>
+            <section class="plate" id="change" aria-labelledby="change-t"><h2 id="change-t">Change a tool</h2><p>To take a tool off, do the same in reverse.</p><div class="figs"><figure class="fig"><svg viewBox="0 0 760 900" role="img" aria-label="Press"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-press.webp" width="760" height="900"/><path class="move" d="M700 300V480" marker-end="url(#m)"/></svg><figcaption>Press<span>Basalt goes straight down onto the tool.</span></figcaption></figure><figure class="fig"><svg viewBox="0 0 760 900" role="img" aria-label="Twist 40°"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-twist.webp" width="760" height="900"/><path class="move" d="M150 700c60 56 340 60 460 4" marker-end="url(#m)"/></svg><figcaption>Twist 40°<span>The ramps pull the tool up and lock it.</span></figcaption></figure><figure class="fig"><svg viewBox="0 0 760 900" role="img" aria-label="Lift"><defs><marker id="m" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1 8 5 1 9" fill="none" stroke="#0a56d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><image href="/images/toolplace/manual-lift.webp" width="760" height="900"/><path class="move" d="M700 480V300" marker-end="url(#m)"/></svg><figcaption>Lift<span>Ground connects first. Power follows once the tool is seated.</span></figcaption></figure></div><p class="warn"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 20 19H2ZM11 9v4.6M11 16.4v.1"/></svg><span>Set every control to off before you take a tool off. A hot plate or a blade is still dangerous after that.</span></p></section>
+            <section class="plate" id="read" aria-labelledby="read-t"><h2 id="read-t">What happens then</h2><ol class="steps"><li><h3>Attach</h3><p>Power and bus connect.</p></li><li><h3>Describe</h3><p>The tool sends its description.</p></li><li><h3>Build</h3><p>The robot builds the controls and readings.</p></li><li><h3>Run</h3><p>Commands and readings share one cycle.</p></li></ol><p class="under"><a class="line-link" href="/toolif/">See it with five tools</a></p></section>
+            <section class="plate" id="limits" aria-labelledby="limits-t"><h2 id="limits-t">Stay inside the limits</h2><dl class="defs"><div><dt>Press</dt><dd>How hard the working part may push, in newtons.</dd></div><div><dt>Speed</dt><dd>How fast it may move along the work.</dd></div><div><dt>In one place</dt><dd>How long it may stay on one spot.</dd></div></dl><p class="warn"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 20 19H2ZM11 9v4.6M11 16.4v.1"/></svg><span>The limits protect the tool and the work. Safety around people is the job of whoever sets up the robot.</span></p></section>
+
+            <section class="plate" id="stack" aria-labelledby="stack-t"><h2 id="stack-t">What a tool is made of</h2><div class="fig"><svg viewBox="-360 0 1480 1560" role="img" aria-label="Robot arm, Basalt, tool module and tool, one under the other."><image href="/images/toolplace/manual-stack.webp" width="620" height="1560"/><path class="lead" d="M420 90L720 90"/><circle class="dot" cx="420" cy="90" r="4.5"/><text x="730" y="86" text-anchor="start">Robot arm</text><text class="soft" x="730" y="110" text-anchor="start">Flange with four M6 holes</text><path class="lead" d="M420 360L720 360"/><circle class="dot" cx="420" cy="360" r="4.5"/><text x="730" y="356" text-anchor="start">Basalt</text><text class="soft" x="730" y="380" text-anchor="start">Stays on the arm</text><path class="lead" d="M420 620L720 620"/><circle class="dot" cx="420" cy="620" r="4.5"/><text x="730" y="616" text-anchor="start">Tool module</text><text class="soft" x="730" y="640" text-anchor="start">Stores the description</text><path class="lead" d="M400 1000L720 1000"/><circle class="dot" cx="400" cy="1000" r="4.5"/><text x="730" y="996" text-anchor="start">Your tool</text><text class="soft" x="730" y="1020" text-anchor="start">Motor, heater, light, or nothing electric</text></svg></div></section>
+            <section class="plate" id="module" aria-labelledby="module-t"><h2 id="module-t">The tool module</h2><p>Each tool carries one. All modules run the same firmware, so you do not write any.</p><div class="fig"><svg viewBox="-400 20 1720 620" role="img" aria-label="The tool module with its parts named."><image href="/images/toolplace/manual-module.webp" width="900" height="640"/><path class="lead" d="M545 230L960 150"/><circle class="dot" cx="545" cy="230" r="4.5"/><text x="970" y="146" text-anchor="start">10 contact pads</text><text class="soft" x="970" y="170" text-anchor="start">Meet the spring contacts on Basalt</text><path class="lead" d="M620 365L960 330"/><circle class="dot" cx="620" cy="365" r="4.5"/><text x="970" y="326" text-anchor="start">3 lugs</text><text class="soft" x="970" y="350" text-anchor="start">Slide under the ramps</text><path class="lead" d="M240 520L-60 520"/><circle class="dot" cx="240" cy="520" r="4.5"/><text x="-70" y="516" text-anchor="end">Housing</text><text class="soft" x="-70" y="540" text-anchor="end">Bolts to your tool</text></svg></div><p class="under"><span>The module is coming next.</span><a class="line-link" href="/contact/">Ask about availability</a></p></section>
+            <section class="plate" id="level" aria-labelledby="level-t"><h2 id="level-t">Choose a level</h2><dl class="defs"><div><dt>0, passive</dt><dd>A brush or a turner. It only says what it is.</dd></div><div><dt>1, sensing</dt><dd>A probe or a scale. It also reports readings.</dd></div><div><dt>2, actuating</dt><dd>A screwdriver or an iron. It also takes commands.</dd></div></dl></section>
+            <section class="plate" id="measure" aria-labelledby="measure-t"><h2 id="measure-t">Measure the tool</h2><p>Every number starts at the mount face, where the tool meets Basalt.</p><div class="plate__draw"><div class="draw"><svg viewBox="0 0 285 168.7" style="--fs:5.94px" role="img" aria-label="Screwdriver, two views with sizes"><defs><marker id="a" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="3.68" markerHeight="3.68" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.6 9.6 5 0 8.4Z" fill="#4b566c"/></marker></defs><g transform="translate(20 44.25) rotate(-90)"><image href="/images/toolplace/driver-line-y.webp" x="-44" y="-8" width="88" height="253"/></g><path class="axis" d="M8 44.25H267"/><circle class="com" cx="105" cy="44.25" r="1.54375"/><g transform="translate(20 113.75) rotate(-90)"><image href="/images/toolplace/driver-line-x.webp" x="-44" y="-8" width="88" height="253"/></g><path class="axis" d="M8 113.75H267"/><circle class="com" cx="105" cy="113.75" r="1.54375"/><path class="ext" d="M20 144.75V155.656M255 117.75V155.656"/><path class="dim" d="M20 152.656H255" marker-start="url(#a)" marker-end="url(#a)"/><text x="137.5" y="160.375" text-anchor="middle">235 mm</text><path class="ext" d="M105 11.2812V44.25"/><text x="105" y="8.90625" text-anchor="middle">Centre of mass, 85 mm</text><circle class="workdot" cx="255" cy="44.25" r="1.6625"/><circle class="workdot" cx="255" cy="113.75" r="1.6625"/><text x="283" y="8.90625" text-anchor="end">Working part</text><path class="ext" d="M255 11.2812V41.2812"/></svg></div></div></section>
+            <section class="plate" id="card" aria-labelledby="card-t"><h2 id="card-t">Write the card</h2><p>Six lines, 512 bytes in all. Use plain English, because every robot has to read it.</p><div class="cardex"><dl class="card"><div><dt><em>What it is, in a few words.</em></dt><dt>what</dt><dd lang="en">electric screwdriver</dd></div><div><dt><em>What changes in the world when it works.</em></dt><dt>does</dt><dd lang="en">Turns a screw with a bit until the screw is tight.</dd></div><div><dt><em>The steps, one short sentence each.</em></dt><dt>use</dt><dd lang="en">Put the bit in the screw head. Set turn to 100. Follow the screw down until its head is flat with the surface.</dd></div><div><dt><em>What would hurt someone or break something.</em></dt><dt>avoid</dt><dd lang="en">Do not start turning before the bit is in the screw head. Do not press harder than 30 N.</dd></div><div><dt><em>What the robot should see at the end.</em></dt><dt>done</dt><dd lang="en">The screw head is flat with the surface.</dd></div><div><dt><em>One likely problem and what to do.</em></dt><dt>fail</dt><dd lang="en">The bit slips out of the head: set turn to 0, lift, and put the bit in again.</dd></div></dl></div></section>
+            <section class="plate" id="publish" aria-labelledby="publish-t"><h2 id="publish-t">Publish it</h2><p>A link, a licence and an email are enough to start. We write the description with you (first one free).</p><div class="actions"><a class="btn btn--ink" href="/toolplace/publish/">Publish a design</a><a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">Blank form, PDF</a></div></section>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer" id="site-foot">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard interface between robots and tools.</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/manual/">Manual</a></nav>
+        <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolplace/arms/">Robot arms</a><a href="/integration/">Integration solutions</a></nav>
+        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All tools</a><a href="/products/8hub/">Octant</a><a href="/products/interface-ics/">Interface ICs</a><a href="/shop/">Shop</a></nav>
+        <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/manual/">简体中文</a></nav>
+      </div>
+      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
+    </div>
+  </footer>
+</body>
+</html>

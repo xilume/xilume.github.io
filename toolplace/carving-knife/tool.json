@@ -1,0 +1,86 @@
+{
+  "format": "toolplace-listing/1",
+  "id": "carving-knife",
+  "name": {
+    "en": "Carving knife",
+    "zh": "电动刀"
+  },
+  "maker": "Xilume",
+  "status": "coming next",
+  "page": "https://xilume.co/toolplace/carving-knife/",
+  "mount": "Xilume Basalt",
+  "description": {
+    "protocol": "ToolIF 1.0",
+    "level": 2,
+    "card": {
+      "what": "electric carving knife",
+      "does": "Cuts food with two serrated blades that slide back and forth.",
+      "use": "Set speed to 60. Rest the blade on the food. Move down slowly and let the blades do the cutting.",
+      "avoid": "Do not touch the blades. Do not cut bone, metal or frozen food. Do not press harder than 20 N.",
+      "done": "The food is cut all the way through.",
+      "fail": "The motor stops after 60 s: set speed to 0, then set speed again."
+    },
+    "mass_kg": 0.62,
+    "centre_of_mass_m": [
+      0,
+      0,
+      0.12
+    ],
+    "bounds_m": [
+      [
+        -0.03,
+        -0.03,
+        0
+      ],
+      [
+        0.03,
+        0.03,
+        0.44
+      ]
+    ],
+    "working_part": {
+      "name": "blade",
+      "kind": "edge",
+      "at_m": [
+        0,
+        0.012,
+        0.34
+      ],
+      "size_m": [
+        0.2,
+        0.002
+      ],
+      "press_n": [
+        1,
+        20
+      ],
+      "max_speed_mps": 0.05,
+      "max_dwell_s": 5
+    },
+    "controls": [
+      {
+        "name": "speed",
+        "type": "level",
+        "unit": "%",
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "readings": [
+      {
+        "name": "speed_now",
+        "unit": "%"
+      },
+      {
+        "name": "supply_v",
+        "unit": "V"
+      },
+      {
+        "name": "on_time",
+        "unit": "s",
+        "max": 60
+      }
+    ]
+  },
+  "shape": "https://xilume.co/toolplace/carving-knife/shape.ply"
+}

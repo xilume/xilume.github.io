@@ -1,0 +1,78 @@
+{
+  "format": "toolplace-listing/1",
+  "id": "clothes-iron",
+  "name": {
+    "en": "Clothes iron",
+    "zh": "熨斗"
+  },
+  "maker": "Xilume",
+  "status": "coming next",
+  "page": "https://xilume.co/toolplace/clothes-iron/",
+  "mount": "Xilume Basalt",
+  "description": {
+    "protocol": "ToolIF 1.0",
+    "level": 2,
+    "card": {
+      "what": "electric clothes iron",
+      "does": "Flattens fabric with a heated flat plate.",
+      "use": "Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.",
+      "avoid": "Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.",
+      "done": "The fabric is flat and has no wrinkles.",
+      "fail": "Heat goes off after 60 s: set heat to off, then set heat to on."
+    },
+    "mass_kg": 0.76,
+    "centre_of_mass_m": [
+      0,
+      0,
+      0.09
+    ],
+    "bounds_m": [
+      [
+        -0.05,
+        -0.118,
+        0
+      ],
+      [
+        0.05,
+        0.118,
+        0.124
+      ]
+    ],
+    "working_part": {
+      "name": "sole",
+      "kind": "plane",
+      "at_m": [
+        0,
+        0,
+        0.124
+      ],
+      "size_m": [
+        0.1,
+        0.2
+      ],
+      "press_n": [
+        2,
+        15
+      ],
+      "max_speed_mps": 0.15,
+      "max_dwell_s": 3
+    },
+    "controls": [
+      {
+        "name": "heat",
+        "type": "on/off"
+      }
+    ],
+    "readings": [
+      {
+        "name": "heat_on"
+      },
+      {
+        "name": "on_time",
+        "unit": "s",
+        "max": 60
+      }
+    ]
+  },
+  "shape": "https://xilume.co/toolplace/clothes-iron/shape.ply"
+}
