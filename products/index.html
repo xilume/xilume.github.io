@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Basalt tool base and the ToolIF protocol for robot arms. Debug tools for bringing up a robot: USB and Mini PCIe CAN FD and RS-485 hardware, and interface ICs.">
-  <title>Products | Robot tool base, CAN FD and serial debug tools | Xilume</title>
+  <meta name="description" content="CAN FD and serial adapters for robot development: USB devices, Mini PCIe cards, interface ICs and drivers.">
+  <title>Debug tools | CAN FD and serial adapters | Xilume</title>
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
@@ -13,18 +13,22 @@
   <meta name="theme-color" content="#010611">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/products/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/products/">
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/products/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/products/">
   <meta property="og:site_name" content="Xilume">
+  <meta property="og:locale" content="en_GB">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Products | Robot tool base, CAN FD and serial debug tools | Xilume">
-  <meta property="og:description" content="Basalt tool base and the ToolIF protocol for robot arms. Debug tools for bringing up a robot: USB and Mini PCIe CAN FD and RS-485 hardware, and interface ICs.">
+  <meta property="og:title" content="Debug tools | CAN FD and serial adapters | Xilume">
+  <meta property="og:description" content="CAN FD and serial adapters for robot development: USB devices, Mini PCIe cards, interface ICs and drivers.">
   <meta property="og:url" content="https://xilume.co/products/">
-  <meta property="og:image" content="https://xilume.co/images/basalt/basalt-og.jpg">
+  <meta property="og:image" content="https://xilume.co/images/share/debug.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Mini PCIe CAN FD and RS-485 adapter from Xilume.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -42,7 +46,7 @@
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Products",
+          "name": "Debug tools",
           "item": "https://xilume.co/products/"
         }
       ]
@@ -52,6 +56,7 @@
   </script>
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -61,7 +66,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="page">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="page">Debug tools</a><a href="/about/">Company</a></nav>
@@ -71,45 +76,64 @@
   <nav class="subnav subnav--debug" aria-label="Debug tools"><div class="wrap"><div class="subnav__links"><a href="/products/" aria-current="page">Products</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></div></div></nav>
   <main id="main-content">
     <section class="top" aria-labelledby="top-title">
-      <div class="wrap">
-        <h1 id="top-title" class="t-display">Products</h1>
+      <div class="wrap dt-intro">
+        <div>
+          <h1 id="top-title" class="t-display">Debug tools</h1>
+          <p>CAN FD and serial adapters for bringing up robots. Basalt uses CAN and RS&#8209;485, and these adapters connect the same buses to a PC.</p>
+        </div>
+        <nav class="dt-shots" aria-label="Product families">
+          <a href="#embedded"><img src="/images/tiles/mini-pcie-canfd-rs485.webp" alt="" width="900" height="564" decoding="async"><span>Mini PCIe cards</span></a>
+          <a href="#usb"><img src="/images/tiles/octant.webp" alt="" width="900" height="563" decoding="async"><span>USB devices</span></a>
+          <a href="#ics"><img src="/images/tiles/interface-ics.webp" alt="" width="900" height="563" decoding="async"><span>Interface ICs</span></a>
+        </nav>
       </div>
     </section>
 
     <div class="sheet">
-      <section class="band" aria-labelledby="base-title">
-        <div class="wrap">
-          <div class="band__head"><h2 id="base-title" class="t-h2">Tool base</h2></div>
-          <div class="duo">
-            <a class="tile tile--photo tile--night" href="/products/basalt/"><img src="/images/basalt/basalt-float-night-900.webp" alt="" width="900" height="826" loading="lazy" decoding="async"><div><h3 class="t-h3">Basalt</h3><p>Tool base for robot arms</p></div></a>
-            <a class="tile tile--photo tile--night" href="/toolif/"><div class="tile__art" aria-hidden="true"><dl class="card" lang="en"><div><dt>what</dt><dd>electric clothes iron</dd></div><div><dt>use</dt><dd>Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt>avoid</dt><dd>Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div></dl></div><div><h3 class="t-h3">ToolIF</h3><p>Open protocol for tool descriptions.</p></div></a>
+      <div class="wrap">
+        <section class="dt-family" id="embedded" aria-labelledby="embedded-title">
+          <div>
+            <h2 id="embedded-title">Embedded communication</h2>
+            <p>Mini PCIe CAN FD and RS&#8209;485 cards for industrial PCs and robot controllers.</p>
+            <a class="line-link" href="/products/embedded-communication/">Compare internal modules</a>
           </div>
-          <p class="tiles__more links"><a class="line-link" href="/toolif/describe/">Add your tool</a><a class="line-link" href="/integration/">Integration</a></p>
-        </div>
-      </section>
+          <div>
+            <a class="rowlink" href="/products/mini-pcie-canfd-rs485/"><img src="/images/tiles/row-mini-pcie-canfd-rs485.webp" alt="" width="480" height="320" loading="lazy" decoding="async"><b>Mini PCIe CAN FD + RS&#8209;485</b><span>Two CAN FD and six RS&#8209;485 channels.</span></a>
+            <a class="rowlink" href="/products/mini-pcie-dual-can-fd/"><img src="/images/tiles/row-dual-canfd.webp" alt="" width="480" height="320" loading="lazy" decoding="async"><b>Dual Mini PCIe CAN FD</b><span>Two isolated CAN FD channels.</span></a>
+            <a class="rowlink" href="/products/8hub-embedded/"><img src="/images/tiles/row-xe826.webp" alt="" width="480" height="320" loading="lazy" decoding="async"><b>XE826</b><span>Two CAN FD and six serial channels, connected to USB inside the machine.</span></a>
+          </div>
+        </section>
+        <section class="dt-family" id="usb" aria-labelledby="usb-title">
+          <div>
+            <h2 id="usb-title">USB industrial communication</h2>
+            <p>CAN FD, RS&#8209;485 and RS&#8209;232 on one USB device. Windows and Linux.</p>
+            <a class="line-link" href="/products/test-diagnostic-interfaces/">See how it connects</a>
+          </div>
+          <div>
+            <a class="rowlink" href="/products/8hub/"><img src="/images/tiles/row-octant.webp" alt="" width="480" height="320" loading="lazy" decoding="async"><b>Octant</b><span>Two CAN FD, four RS&#8209;485 and two RS&#8209;232 channels.</span></a>
+          </div>
+        </section>
+        <section class="dt-family" id="ics" aria-labelledby="ics-title">
+          <div>
+            <h2 id="ics-title">Interface ICs</h2>
+            <p>Serial, CAN FD and mixed-interface ICs for your own PCB.</p>
+            <a class="line-link" href="/products/interface-ics/">Compare interface ICs</a>
+          </div>
+          <div>
+            <a class="rowlink" href="/products/interface-ics/xl1326/"><img src="/images/tiles/row-xl1326.webp" alt="" width="480" height="320" loading="lazy" decoding="async"><b>XL1326</b><span>Six serial and two CAN FD channels.</span></a>
+            <a class="rowlink" href="/products/interface-ics/xl1326-a/"><img src="/images/tiles/row-xl1326-a.webp" alt="" width="480" height="320" loading="lazy" decoding="async"><b>XL1326&#8209;A</b><span>Two CAN FD channels.</span></a>
+          </div>
+        </section>
+        <p class="dt-links"><a class="line-link" href="/shop/">Shop</a><a class="line-link" href="/downloads/">Software and drivers</a><a class="line-link" href="/documentation/">Documentation</a></p>
+      </div>
 
-      <section class="band" aria-labelledby="can-title">
-        <div class="wrap">
-          <div class="band__head">
-            <h2 id="can-title" class="t-h2">Debug tools</h2>
-            <p>Basalt uses CAN and RS&#8209;485. These adapters connect the same buses to a PC for development and debugging.</p>
-          </div>
-          <div class="tiles">
-            <a class="tile tile--photo" href="/products/embedded-communication/"><img src="/images/tiles/mini-pcie-canfd-rs485.webp" alt="Mini PCIe card with CAN FD and RS-485." width="900" height="564" loading="lazy" decoding="async"><div><h3 class="t-h3">Embedded communication</h3><p>Mini PCIe CAN FD and RS&#8209;485 cards for industrial PCs and robot controllers.</p></div></a>
-            <a class="tile tile--photo" href="/products/test-diagnostic-interfaces/"><img src="/images/tiles/octant.webp" alt="Octant, a black USB hub with two CAN ports and a green terminal block." width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">USB industrial communication</h3><p>CAN FD, RS&#8209;485 and RS&#8209;232 on one USB device. Windows and Linux.</p></div></a>
-            <a class="tile tile--photo" href="/products/interface-ics/"><img src="/images/tiles/interface-ics.webp" alt="An XL1326 interface IC on a circuit board." width="900" height="563" loading="lazy" decoding="async"><div><h3 class="t-h3">Interface ICs</h3><p>Serial, CAN FD and mixed-interface ICs for your own PCB.</p></div></a>
-          </div>
-          <p class="tiles__more links"><a class="line-link" href="/shop/">Shop</a><a class="line-link" href="/downloads/">Software and drivers</a><a class="line-link" href="/documentation/">Documentation</a></p>
+      <section aria-label="Help with choosing">
+        <div class="wrap dt-rows">
+          <div><h2>Not sure which adapter?</h2><p>Write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>, or use the <a href="/contact/">contact form</a>.</p></div>
+          <a class="rowlink" href="/products/basalt/"><b>Basalt</b><span>The tool base for robot arms.</span></a>
         </div>
       </section>
     </div>
-
-    <section class="band closing" aria-labelledby="close-title">
-      <div class="wrap">
-        <h2 id="close-title" class="t-h2">Need help choosing?</h2>
-        <div class="actions"><a class="btn btn--light" href="/contact/">Contact</a></div>
-      </div>
-    </section>
   </main>
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">

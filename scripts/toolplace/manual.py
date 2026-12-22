@@ -6,6 +6,7 @@ and one for a phone."""
 from html import escape
 from math import acos, atan2, cos, degrees, radians, sin
 import json
+import re
 
 from .core import ARMS, BY, NB, SITE, arm_line, kg, kv, need, page, size, steps
 from .data import listing
@@ -145,6 +146,11 @@ def ring(sheet, cx, cy, r, tilt, hide, turn, text):
 
 
 # ---------------------------------------------------------------- pieces that the briefs page uses too
+def units(html):
+    """A number and its unit stay on one line."""
+    return re.sub(r"(?<=\d) (?=(?:V|A|W|N|mm|m/s|s|kg)\b)", "&nbsp;", html)
+
+
 def mount_rows(t):
     """What every tool gets from Basalt."""
     return [(t('Power', '供电'), t('24 V, up to 3 A (72 W)', '24 V，最大 3 A（72 W）')), (t('Logic', '逻辑电源'), '5 V'),
@@ -159,9 +165,9 @@ def module_figure(t):
     """The tool module, seen from the side that meets Basalt."""
     return figure(t('The tool module: a round part with ten flat contacts inside a collar with three lugs.', '工具模块：圆柱形零件，中间一圈里有十个触点，外沿有三个凸耳'),
                   Sheet(540, 392, Put('part', 0.42, -6, 45)), [
-                      Tag(t('3 lugs', '3 个凸耳'), '', (0, 10.95, 2.6, -21.97), ('r', 380, 138), ('r', 238, 98)),
-                      Tag(t('10 contact pads', '10 个触点'), '', (0, 14.27, 1.55, 0.31), ('r', 380, 138), ('r', 238, 98), gap=1.4),
-                      Tag(t('Mount face', '安装面'), '', (0, 21.5, 0, 17.5), ('r', 380, 138), ('b', 222, 110), slim_at=(0, -9, 0, 26))],
+                      Tag(t('3 lugs', '3 个凸耳'), '', (0, 10.95, 2.6, -21.97), ('r', 374, 146), ('r', 238, 98)),
+                      Tag(t('10 contact pads', '10 个触点'), '', (0, 14.27, 1.55, 0.31), ('r', 374, 146), ('r', 238, 98), gap=1.4),
+                      Tag(t('Mount face', '安装面'), '', (0, 21.5, 0, 17.5), ('r', 374, 146), ('b', 222, 110), slim_at=(0, -9, 0, 26))],
                   Sheet(350, 262, Put('part', 0.27, -11, 24)))
 
 
@@ -174,8 +180,8 @@ def glance(t):
     slim.path('ext', 'M63 166V306M287 166V306M291 309H318M291 410H318').across(63, 287, 287, 'Ø70 mm').down(311, 309, 410, '31.5 mm', True)
     slim.word(t('Tool side', '工具侧'), 175, 20, 'view').word(t('Arm side', '机械臂侧'), 175, 430, 'view')
     return figure(t('Basalt drawn from its tool side and from its edge, both at one scale.', 'Basalt 的工具侧视图和侧面视图，比例相同'), wide, [
-        Tag(t('3 locking ramps', '3 道锁紧斜面'), t('They hold the tool after the twist.', '旋转之后锁住工具'), (0, -11.75, 0, -20.35), ('l', 28, 158), ('n', 326)),
         Tag(t('10 spring contacts', '10 个弹簧触点'), t('24 V, 5 V, CAN and ground.', '24 V、5 V、CAN 和地'), (0, -12.2, 0, 7.4), ('l', 28, 158), ('n', 24), gap=1.7),
+        Tag(t('3 locking ramps', '3 道锁紧斜面'), t('They hold the tool after the twist.', '旋转之后锁住工具'), (0, -11.75, 0, -20.35), ('l', 28, 158), ('n', 326)),
         Tag(t('2 side ports', '2 个侧面接口'), t(f'24 V with CAN or {RS}, when the flange has no wiring.', f'法兰里没有走线时，从这里接 24 V 和 CAN 或 {RS}'), (1, -14.3, -22.4, 35), ('r', 844, 164), ('n', 24), gap=5.2, slim_at=(1, 14.3, -22.4, 35))],
         slim, lazy=False)
 
@@ -210,20 +216,19 @@ def moves(t):
 
 def limits(t):
     """The clothes iron has all three limits, so it shows them. The clock is the only sign for time that needs no word."""
-    site, sole = BY['iron']['spec']['site'], Put('iron', 0.5, 0, 0).on(0, -124)[1]
+    sole = Put('iron', 0.5, 0, 0).on(0, -124)[1]
     work = lambda: Sheet(334, 252, Put('iron', 0.5, 0, 0)).path('work', f'M24 {sole + 4:.1f}H310')
-    low, high = site['press']
-    return [figure(t('A clothes iron with an arrow pressing down.', '熨斗，箭头向下压'), work().go(299, 128, DOWN).word(f'{low}–{high} N', 299, 84, 'mark')),
-            figure(t('A clothes iron with an arrow to both sides.', '熨斗，箭头指向左右两侧'), work().go(167, sole + 24, 0, True).word(f'{kg(site["speed"])} m/s', 206, sole + 24, 'mark is-start')),
-            figure(t('A clothes iron that stands still, with a clock.', '静止的熨斗，旁边是一个钟面'), work().head('go', 299, 76, 0, 'M0-15A15 15 0 1 1-.01-15M0-8V0L6 4').word(f'{kg(site["dwell"])} s', 299, 110, 'mark'))]
+    return [figure(t('A clothes iron with an arrow pressing down.', '熨斗，箭头向下压'), work().go(299, 54, DOWN)),
+            figure(t('A clothes iron with an arrow to both sides.', '熨斗，箭头指向左右两侧'), work().go(167, sole + 24, 0, True)),
+            figure(t('A clothes iron that stands still, with a clock.', '静止的熨斗，旁边是一个钟面'), work().head('go', 299, 46, 0, 'M0-15A15 15 0 1 1-.01-15M0-8V0L6 4'))]
 
 
 def stack(t):
     side = ('r', 176, 158)
     return figure(t('In one line, pulled apart: robot arm, Basalt, tool module and a screwdriver.', '沿一条轴线拆开：机械臂、Basalt、工具模块和电动螺丝刀'), Sheet(1036, 372, Put('chain', 0.5, 0, 22, 270)), [
-        Tag(t('Robot arm', '机械臂'), t('Basalt is bolted to its flange.', 'Basalt 用螺丝装在法兰上'), (0, 0, 184, 0, -33), ('b', 278, 158), side, slim_at=(0, 0, 174, 0, 33)),
+        Tag(t('Robot arm', '机械臂'), t('Basalt is bolted to its flange.', 'Basalt 装在它的法兰上'), (0, 0, 184, 0, -33), ('b', 278, 158), side, slim_at=(0, 0, 174, 0, 33)),
         Tag('Basalt', t('Stays on the arm.', '一直留在机械臂上'), (0, 0, 109, 0, -27), ('b', 278, 122), side, slim_at=(0, 0, 112, 0, 28)),
-        Tag(t('Tool module', '工具模块'), t('Fitted in the tool. It stores the description.', '装在工具里，存着它的描述'), (0, 0, 57, 0, -23), ('b', 278, 210), side, slim_at=(0, 0, 57, 0, 23)),
+        Tag(t('Tool module', '工具模块'), t('Fitted in the tool. It stores the description.', '装在工具里，存着它的描述'), (0, 0, 45.5, 0, -22), ('b', 278, 210), side, slim_at=(0, 0, 57, 0, 23)),
         Tag(t('Your tool', '你的工具'), t('A motor, a heater, a light, or nothing electric.', '电机、加热、灯，也可以不带电'), (0, 0, -52, 0, -17), ('b', 278, 240), side, slim_at=(0, 0, -30, 0, 17))],
         Sheet(350, 592, Put('chain', 0.284, 6, -4)))
 
@@ -256,10 +261,10 @@ def sizes(t, tool):
 WARN = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 20 19H2ZM11 9v4.6M11 16.4v.1"/></svg>'
 
 
-def file_row(t, address, name, what, kind):
+def file_row(t, number, address, name, what, kind):
     """One file: a link that opens it, and a button that copies its full address."""
-    return (f'<li><a class="rowlink" href="{address}"><b>{name}</b><span>{what}</span><small>{kind}</small></a>'
-            f'<button type="button" class="copybtn" data-copy="{SITE}{address}">{t("Copy link", "复制链接")}<span class="visually-hidden">{t(": ", "：")}{name}, {kind}</span></button></li>')
+    return (f'<li><a class="rowlink" id="file-{number}" href="{address}"><b>{name}</b><span>{what}</span><small>{kind}</small></a>'
+            f'<button type="button" class="copybtn" data-copy="{SITE}{address}" aria-describedby="file-{number}">{t("Copy link", "复制链接")}</button></li>')
 
 
 def key_table(t, tool):
@@ -269,6 +274,7 @@ def key_table(t, tool):
     control = s['controls'][0]
     dump = lambda value: json.dumps(value, ensure_ascii=False)
     rows = [
+        ('format', t('Name and number of the format', '格式的名称和编号'), d['format']),
         ('card', t('Six lines of text', '六行文字'), ', '.join(s['card'])),
         ('level', t('0, 1 or 2', '等级：0、1 或 2'), s['level']),
         ('mass_kg', t('Mass', '质量'), dump(s['mass_kg'])),
@@ -277,7 +283,7 @@ def key_table(t, tool):
         ('working_part', t('Name, kind, position, size and limits', '工作部位的名称、类型、位置、尺寸和限制'), f'{part["name"]}, {part["kind"]}, {dump(part["at_m"])}, {dump(part["press_n"])}'),
         ('controls', t('Name, type, range and safe value', '控制项的名称、类型、范围和安全值'), f'{control["name"]}, {control["type"]}, {control["min"]}–{control["max"]} {control["unit"]}, {control["safe"]}'),
         ('readings', t('Name, type and unit', '读数的名称、类型和单位'), ', '.join(r['name'] for r in s['readings'])),
-        ('hazards, hazards_after_off', t('What is dangerous, and what stays dangerous after switching off', '有哪些危险，关掉之后还剩哪些'), escape(t.of(d['hazards']))),
+        ('hazards, hazards_after_off', t('What is dangerous, also after switching off', '有哪些危险，关掉之后还剩哪些'), escape(t.of(d['hazards']))),
         ('frame', t('Origin, Z axis and units', '坐标系的原点、Z 轴和单位'), d['frame']['units']),
         ('revision, changed', t('Version of the listing and its date', '版次和更新日期'), f'{d["revision"]}, {d["changed"]}')]
     body = ''.join(f'<tr><th scope="row"><code>{key.replace(", ", "</code>, <code>")}</code></th><td>{what}</td><td><code>{value}</code></td></tr>' for key, what, value in rows)
@@ -286,7 +292,7 @@ def key_table(t, tool):
 
 def manual(t):
     driver = BY['driver']
-    framed = lambda drawing: f'<div class="mn-card">{drawing}</div>'
+    framed = lambda drawing: f'<div class="leadcard">{drawing}</div>'
     warn = lambda en, zh: f'<p class="mn-warn">{WARN}<span>{t(en, zh)}</span></p>'
     note = lambda en, zh: f'<p class="mn-foot">{t(en, zh)}</p>'
     under = lambda links: f'<p class="under">{links}</p>'
@@ -295,6 +301,8 @@ def manual(t):
         """Drawings side by side with a few words under each. In a numbered list each one is a step with one action."""
         return f'<{tag} class="mn-acts{cls}">' + ''.join(f'<li>{framed(d)}<div><h3>{h}</h3><p>{p}</p></div></li>' for d, (h, p) in zip(drawings, words)) + f'</{tag}>'
 
+    site = BY['iron']['spec']['site']
+    low, high = site['press']
     flange, sender = t.url('arms/') + '#flange', t.url('publish/')
     iso = f'<a href="{flange}">ISO 9409{NB}1{NB}50{NB}4{NB}M6</a>'
     small = lambda en, zh: f'<small>{t(en, zh)}</small>'
@@ -308,8 +316,8 @@ def manual(t):
         ('mount', t('Mount it on the arm', '装到机械臂上'), '',
          warn('Switch the arm off before you connect the cable.', '接线前先关掉机械臂电源')
          + acts([bolt(t), plug(t)], [
-             (t('Bolt', '上螺丝'), t(f'Four M6 screws go in on a 50 mm circle. The flange is {iso}.', f'四颗 M6 螺丝，分布在 50 mm 圆周上。法兰是 {iso}')),
-             (t('Connect', '接线'), t(f'Basalt takes 24 V and one bus, CAN or {RS}. They come through the flange or a side port.', f'接 24 V 和一路总线（CAN 或 {RS}），从法兰内部或侧面接口接入'))], cls=' mn-acts--2')
+             (t('Bolt', '上螺丝'), t(f'Fix Basalt to the flange with four M6 screws on a 50 mm circle. The pattern is {iso}.', f'用四颗 M6 螺丝把 Basalt 固定在法兰上，孔位在 50 mm 圆周上。标准是 {iso}')),
+             (t('Connect', '接线'), t(f'Connect 24 V and one bus, CAN or {RS}, through the flange or a side port.', f'接上 24 V 和一路总线（CAN 或 {RS}），从法兰内部或侧面接口走线'))], cls=' mn-acts--2')
          + under(arm_line(t))),
         ('differs', t('If your arm differs', '机械臂不一样的时候'),
          t('Another flange pattern takes an adapter plate. A wrist without 24 V or without a bus takes a cable to the side port.', '法兰孔位不同，就加一块转接板。法兰处没有 24 V 或没有总线，就走一根电缆接到侧面接口'),
@@ -317,10 +325,10 @@ def manual(t):
         ('change', t('Change a tool', '换工具'),
          t('Changing the end effector takes three moves, with no screws and no cable to plug in.', '换末端工具（末端执行器）用三个动作完成，不用拧螺丝，也不用插线'),
          acts(moves(t), [
-             (t('Press', '按下'), t('Basalt goes straight down onto the tool. Ground connects first.', 'Basalt 垂直压到工具上，地线先接通')),
-             (t('Twist 40°', '旋转 40°'), t('The ramps pull the tool in and lock it. Power follows once the tool is seated.', '斜面把工具拉紧并锁住，到位后再通电')),
-             (t('Lift', '抬起'), t('The tool comes away with the arm.', '工具随机械臂一起离开'))])
-         + note('To take a tool off, do the same in reverse.', '取下工具时，把动作反过来做一遍')
+             (t('Press', '按下'), t('Basalt and the tool are pressed together, face to face.', 'Basalt 和工具面对面压紧')),
+             (t('Twist 40°', '旋转 40°'), t('The ramps pull the tool in and lock it.', '斜面把工具拉紧并锁住')),
+             (t('Lift', '抬起'), t('The tool is now on the arm.', '工具已经装在机械臂上'))])
+         + note('Ground connects first, power follows once the tool is seated. To take the tool off, do the same in reverse.', '接地先接通，工具到位后再供电。取下工具时，把动作反过来做一遍')
          + warn('Set every control to off before you take a tool off. A hot plate or a blade is still dangerous after that.', '取下工具前先把所有控制项关掉，热底板和刀刃这时仍然危险')),
         ('read', t('After the tool is on', '装上之后'), '',
          steps([(t('Attach', '连接'), t('Power and bus connect.', '电源和总线接通')), (t('Describe', '描述'), t('The tool sends its description.', '工具发出自己的描述')),
@@ -329,9 +337,9 @@ def manual(t):
         ('limits', t('Stay inside the limits', '在限制之内使用'),
          t('Each tool&#8217;s limits are in its description. These are the clothes iron&#8217;s.', '每把工具的限制写在描述里，下面是熨斗的数值'),
          acts(limits(t), [
-             (t('Press force', '下压力'), t('How hard the working part may push.', '工作部位压在工件上的力')),
-             (t('Speed', '速度'), t('How fast it may move along the work.', '沿工件移动的最高速度')),
-             (t('Time on one spot', '单点停留'), t('How long it may stay in one place.', '在一个位置停留的最长时间'))], 'ul', ' mn-acts--plain')
+             (t('Press force', '下压力'), t(f'Between {low} and {high} N on the work.', f'压在工件上的力在 {low}–{high} N 之间')),
+             (t('Speed', '速度'), t(f'At most {kg(site["speed"])} m/s along the work.', f'沿工件移动最快 {kg(site["speed"])} m/s')),
+             (t('Time on one spot', '单点停留'), t(f'At most {kg(site["dwell"])} s in one place.', f'在一个位置最多停 {kg(site["dwell"])} s'))], 'ul', ' mn-acts--plain')
          + warn('Some tools stay dangerous after their controls are off. Each tool&#8217;s page lists this under Hazards.', '有些工具关掉以后仍然危险，每把工具的页面在“危险”一行里写明')
          + note('The limits protect the tool and the work. Whoever sets up the robot does the risk assessment for it.', '这些限制保护的是工具和工件，风险评估由负责安装调试机器人的一方来做'))]
 
@@ -347,7 +355,7 @@ def manual(t):
     make = [
         ('stack', t('What a tool is made of', '工具的组成'), '', framed(stack(t))),
         ('module', t('The tool module', '工具模块'),
-         t('Each tool carries one. All modules run the same firmware, so there is none for you to write.', '每把工具装一个，所有模块用同一份固件，不需要你写程序'),
+         t('Each tool carries one. All modules run the same firmware, so you do not write any.', '每把工具装一个，所有模块用同一份固件，不需要你写程序'),
          f'<div class="mn-duo">{framed(module_figure(t))}<div><h3>{t("What the mount gives it", "底座提供的条件")}</h3>{kv(mount_rows(t))}{under(f"<span>{t("The tool module is coming next.", "工具模块即将推出")}</span>{ask_mount(t)}")}</div></div>'),
         ('level', t('Choose a level', '选择等级'), t('There are three levels, by what the tool does on the bus.', '按工具在总线上做什么，分为三个等级'),
          kv([(t('0, passive', '0，无源'), t('Identification only. No controls.', '只有身份，没有控制项') + small(f'For example the {brief("kitchen-turner", "kitchen turner")} and the {brief("brush", "brush")}.', f'例如{brief("kitchen-turner", "锅铲")}和{brief("brush", "刷子")}')),
@@ -355,13 +363,13 @@ def manual(t):
              (t('2, actuating', '2，可控制'), t('Accepts commands.', '接受指令') + small(f'For example the <a href="{t.url()}#tools">five tools</a> from Xilume.', f'例如熙联迈的<a href="{t.url()}#tools">五把工具</a>'))], 'mn-levels')),
         ('measure', t('Measure the tool', '测量工具'),
          t('Every number starts at the centre of the mount face. Z points out of the mount, away from the arm.', '所有数字从安装面中心算起，Z 轴从安装面指向工具前端'),
-         framed(sizes(t, driver)) + note(f'Drop your STL on the <a href="{sender}">Publish page</a> and the size is measured for you.', f'在<a href="{sender}">发布页</a>拖入 STL，尺寸会自动量出')),
+         framed(sizes(t, driver)) + note(f'Drop an STL, OBJ or 3MF file on the <a href="{sender}">Publish page</a> and the size is measured for you.', f'在<a href="{sender}">发布页</a>拖入 STL、OBJ 或 3MF 文件，尺寸会自动量出')),
         ('card', t('Write the card', '写工具卡'),
          t('The card has six lines and at most 512 bytes. Write it in plain English, because the card is read by robots everywhere.', '工具卡一共六行，最多 512 字节。用简单的英文写，因为每台机器人都要读'),
          f'<dl class="mn-card6">{lines}</dl>'),
         ('data', t('The data files', '数据文件'),
          t('Every tool on ToolPlace has a tool.json and a shape.ply at a fixed address. Lengths are in metres from the mount face, mass in kilograms.', 'ToolPlace 上每把工具都有固定地址的 tool.json 和 shape.ply。长度以米为单位，从安装面算起，质量以千克为单位'),
-         f'<ul class="mn-files">{"".join(file_row(t, *f) for f in files)}</ul><h3>{t("What is in tool.json", "tool.json 里有什么")}</h3>{key_table(t, driver)}'
+         f'<ul class="mn-files">{"".join(file_row(t, i, *f) for i, f in enumerate(files, 1))}</ul><h3>{t("What is in tool.json", "tool.json 里有什么")}</h3>{key_table(t, driver)}'
          + note('Keys are only added within a format number. A change that removes a key gets a new number.', '同一格式编号内只增加字段，删除字段时换新编号')),
         ('publish', t('Publish it', '发布'),
          t('A link, a licence and an email are enough to start. We write the description with you, and the first one costs nothing.', '一个链接、一份许可、一个邮箱就能开始。描述由我们和你一起写，第一份不收费'),
@@ -369,8 +377,11 @@ def manual(t):
 
     links = lambda parts: '<ul>' + ''.join(f'<li><a href="#{p[0]}">{p[1]}</a></li>' for p in parts) + '</ul>'
     contents = f'<p>{t("Use", "使用")}</p>{links(use)}<p>{t("Make", "制作")}</p>{links(make)}'
-    text = ''.join(f'''
-            <section class="mn-part" id="{i}" aria-labelledby="{i}-t"><h2 id="{i}-t">{name}</h2>{f'<p class="mn-lead">{lead}</p>' if lead else ''}{body}</section>''' for i, name, lead, body in use + make)
+    part = lambda i, name, lead, body, fold='': f'''
+            <section class="mn-part" id="{i}"{fold} aria-labelledby="{i}-t"><h2 id="{i}-t">{name}</h2>{f'<p class="mn-lead">{lead}</p>' if lead else ''}{body}</section>'''
+    # on a phone manual.js folds the second half and shows the heading above it
+    text = ''.join(part(*p) for p in use) + f'''
+            <h2 class="mn-group" hidden>{t('Make a tool', '制作工具')}</h2>''' + ''.join(part(*p, ' data-fold') for p in make)
     title, label = t('Manual', '使用手册'), t('Manual contents', '手册目录')
     # the picture is hidden on a phone; lazy, so a phone does not load it
     body = f'''
@@ -378,7 +389,7 @@ def manual(t):
       <div class="wrap">
         <div>
           <h1 id="top-title" class="t-display">{title}</h1>
-          <p>{t('Mount Basalt on the arm, change a tool in three moves, and prepare a tool of your own.', '把 Basalt 装到机械臂上，用三个动作换末端工具，再准备一把你自己的工具')}</p>
+          <p>{t('Mount Basalt on the arm, change a tool in three moves, and prepare a tool of your own.', '把 Basalt 装到机械臂上，用三个动作换末端工具，再准备你自己的工具')}</p>
         </div>
         <img class="mn-top__art" src="/images/toolplace/manual-cover-night.webp" width="1240" height="900" alt="" loading="lazy" decoding="async">
       </div>
@@ -397,4 +408,4 @@ def manual(t):
     page(t, 'manual/', t('Manual: mount Basalt, change tools, make a tool | ToolPlace', '使用手册：安装 Basalt、换末端工具、制作工具 | ToolPlace'),
          t('How to bolt Basalt to the arm flange, change a tool in three moves, and prepare your own tool: module, level, measurements and the six-line card.',
            '怎么把 Basalt 装到机械臂法兰上、三个动作换末端工具，以及怎么准备你自己的工具：模块、等级、尺寸和六行工具卡'),
-         body, 'manual', ('/toolplace/toolplace.js', '/toolplace/manual.js'), ('leadfig', 'manual'), trail=[(title, SITE + t.url('manual/'))])
+         units(body), 'manual', ('/toolplace/toolplace.js', '/toolplace/manual.js'), ('leadfig', 'manual'), trail=[(title, SITE + t.url('manual/'))])

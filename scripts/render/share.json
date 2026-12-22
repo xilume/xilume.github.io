@@ -1,6 +1,6 @@
 [
   { "file": "images/toolplace/og.jpg", "glow": "60% 80% at 60% 12%", "size": 124, "width": 700, "art": { "kind": "lineup" },
-    "title": { "en": "ToolPlace", "zh": "ToolPlace" }, "line": { "en": "Open tool designs for robot arms", "zh": "机械臂工具的开放目录" } },
+    "title": { "en": "ToolPlace", "zh": "ToolPlace" }, "line": { "en": "Tools for robot arms, all on one mount", "zh": "机械臂末端工具，都用同一个接口" } },
   { "file": "images/toolplace/og-publish.jpg", "size": 88, "width": 680, "art": { "kind": "points", "key": "driver", "side": 44 },
     "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Publish a design", "zh": "发布设计" }, "line": { "en": "0% commission, no listing fee", "zh": "佣金 0%，没有上架费" } },
   { "file": "images/toolplace/og-iron.jpg", "size": 88, "width": 470, "art": { "kind": "poster", "key": "iron", "h": 600, "right": 24, "top": -36 },
@@ -12,5 +12,21 @@
   { "file": "images/toolplace/og-driver.jpg", "size": 88, "width": 600, "art": { "kind": "poster", "key": "driver", "h": 740, "right": 110, "top": -96 },
     "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Screwdriver", "zh": "电动螺丝刀" }, "line": { "en": "0.41 kg, 235 mm long", "zh": "0.41 kg，长 235 mm" } },
   { "file": "images/toolplace/og-knife.jpg", "size": 88, "width": 520, "art": { "kind": "poster", "key": "knife", "h": 700, "right": 150, "top": -40 },
-    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Carving knife", "zh": "电动刀" }, "line": { "en": "0.62 kg, 440 mm long", "zh": "0.62 kg，长 440 mm" } }
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Carving knife", "zh": "电动刀" }, "line": { "en": "0.62 kg, 440 mm long", "zh": "0.62 kg，长 440 mm" } },
+  { "file": "images/share/home.jpg", "size": 62, "width": 800, "glow": "70% 70% at 62% 36%", "art": { "kind": "stack", "left": -226, "top": 108, "w": 1420 },
+    "title": { "en": "The standard tool interface for robot arms", "zh": "机械臂的标准工具接口" }, "line": { "en": "Basalt, ToolIF and ToolPlace", "zh": "Basalt、ToolIF 和 ToolPlace" } },
+  { "file": "images/share/basalt.jpg", "size": 116, "width": 560, "art": { "kind": "image", "src": "/images/basalt/basalt-float-night-1700.webp", "style": "width:760px;right:-20px;top:-34px" },
+    "title": { "en": "Basalt", "zh": "Basalt" }, "line": { "en": "Tool base for robot arms", "zh": "机械臂工具底座" } },
+  { "file": "images/share/toolif.jpg", "size": 116, "width": 520, "art": { "kind": "card", "key": "iron", "h": 452, "right": 168, "top": -98, "lines": [["what", "electric clothes iron"], ["does", "Flattens fabric with a heated flat plate."], ["use", "Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes."], ["done", "The fabric is flat and has no wrinkles."]] },
+    "title": { "en": "ToolIF", "zh": "ToolIF" }, "line": { "en": "The open protocol that describes each tool", "zh": "描述每把工具的开放协议" } },
+  { "file": "images/share/integration.jpg", "size": 84, "width": 620, "art": { "kind": "stand", "bottom": -2, "from": 1200, "items": [["arm-cobot-night", 780, 560]] },
+    "title": { "en": "Integration solutions", "zh": "集成方案" }, "line": { "en": "Basalt and ToolIF on your robot arm", "zh": "把 Basalt 和 ToolIF 装上你的机械臂" } },
+  { "file": "images/toolplace/og-arms.jpg", "size": 84, "width": 560, "art": { "kind": "stand", "bottom": 74, "from": 610, "items": [["arm-desk-night", 640, 228], ["arm-scara-night", 806, 196], ["arm-cobot-night", 972, 384]] },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Check your robot arm", "zh": "核对机械臂" }, "line": { "en": "Flange, power, bus and payload", "zh": "法兰、供电、总线和负载" } },
+  { "file": "images/toolplace/og-briefs.jpg", "size": 88, "width": 620, "art": { "kind": "hang", "top": 0, "items": [["suction-night", 306, 200], ["gripper-night", 468, 258], ["brush-night", 640, 286], ["soldering-night", 776, 325], ["pipette-night", 890, 387], ["turner-night", 1004, 498]] },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Open briefs", "zh": "公开征集" }, "line": { "en": "Tools that need a designer", "zh": "等待设计者的工具" } },
+  { "file": "images/toolplace/og-manual.jpg", "size": 104, "width": 560, "art": { "kind": "image", "src": "/images/toolplace/manual-cover-night.webp", "style": "width:760px;right:-90px;bottom:-96px" },
+    "over": { "en": "ToolPlace", "zh": "ToolPlace" }, "title": { "en": "Manual", "zh": "使用手册" }, "line": { "en": "Mount Basalt, change tools, make a tool", "zh": "安装 Basalt，换工具，做工具" } },
+  { "file": "images/share/debug.jpg", "size": 104, "width": 540, "glow": "46% 74% at 78% 46%", "art": { "kind": "image", "src": "/images/home-mini-pcie-canfd-rs485-xl1326-v2.webp", "style": "height:780px;right:-316px;top:-74px;-webkit-mask-image:radial-gradient(34% 48% at 48% 50%,#000 72%,transparent 100%)" },
+    "title": { "en": "Debug tools", "zh": "调试工具" }, "line": { "en": "CAN FD and serial adapters for robot development", "zh": "调试机器人用的 CAN FD 和串口工具" } }
 ]

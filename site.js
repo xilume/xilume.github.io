@@ -41,10 +41,12 @@
     const menu = header.querySelector(".menu");
     if (!button || !menu) return;
     const labels = isSimplifiedChinese ? ["菜单", "关闭"] : ["Menu", "Close"];
+    const word = button.querySelector("span") || button;          /* beside it: the number of picked tools */
     const setMenu = (open) => {
       menu.hidden = !open;
       button.setAttribute("aria-expanded", String(open));
-      button.textContent = labels[open ? 1 : 0];
+      word.textContent = labels[open ? 1 : 0];
+      if (!open && button.dataset.said) button.setAttribute("aria-label", button.dataset.said); else button.removeAttribute("aria-label");
       document.documentElement.classList.toggle("menu-open", open);
       document.querySelectorAll("main, .site-footer").forEach((element) => { element.inert = open; });
       if (open) window.scrollTo(0, 0);
@@ -75,6 +77,18 @@
   });
 })();
 
+/* On a phone the second line of navigation is longer than the screen. It starts where the current page stands in it. */
+(() => {
+  const here = document.querySelector(".subnav__links [aria-current]");
+  if (!here) return;
+  const show = () => {
+    const line = here.parentElement, name = here.getBoundingClientRect(), view = line.getBoundingClientRect();
+    if (name.right > view.right - 36) line.scrollLeft += name.right - view.right + 60;
+  };
+  show();
+  window.addEventListener("load", show, { once: true });          /* once more when the typeface is there: its words are wider */
+})();
+
 /* What the visitor picked, kept on their own device only: the tools in their request and their robot arm.
    Every page can show it. When the browser refuses storage, everything works and nothing is remembered.
      XLRequest.list()        slugs of tools and briefs, in the order they were picked
@@ -98,7 +112,10 @@
       badge.hidden = !count;
       const link = badge.closest("a");
       if (!link) return;
-      if (count) link.setAttribute("aria-label", chinese ? `提交需求，已选 ${count} 项` : `Request tools, ${count} picked`);
+      const menu = link.classList.contains("site-menu"), name = menu ? (chinese ? "菜单" : "Menu") : chinese ? "提交需求" : "Request tools";
+      const said = count ? (chinese ? `${name}，已选 ${count} 项` : `${name}, ${count} picked`) : "";
+      if (menu) link.dataset.said = said;          /* the open menu says "Close" */
+      if (said && link.getAttribute("aria-expanded") !== "true") link.setAttribute("aria-label", said);
       else link.removeAttribute("aria-label");
     });
   };
@@ -118,7 +135,8 @@
     line(arm) {
       if (!arm) return "";
       const known = (value) => value && !["unsure", "none", "other"].includes(value), parts = [];
-      if (known(arm.flange)) parts.push(chinese ? `${arm.flange} mm 法兰` : `${arm.flange} mm flange`);
+      if (arm.flange === "50-7") parts.push(chinese ? "50 mm 七孔法兰" : "50 mm flange with 7 holes");
+      else if (known(arm.flange)) parts.push(chinese ? `${arm.flange} mm 法兰` : `${arm.flange} mm flange`);
       if (known(arm.supply)) parts.push(`${arm.supply} V`);
       if (known(arm.bus)) parts.push(arm.bus === "can" ? "CAN" : "RS-485");
       if (arm.payload) parts.push(chinese ? `负载 ${arm.payload} kg` : `${arm.payload} kg payload`);

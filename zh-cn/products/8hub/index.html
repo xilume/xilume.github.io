@@ -52,6 +52,7 @@
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl hub-site-shell">
   <a class="skip-link" href="#top">跳到正文</a>
@@ -61,7 +62,7 @@
       <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
       <a class="site-lang" data-language-link lang="en" hreflang="en" href="/products/8hub/">English</a>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>菜单</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
@@ -186,8 +187,8 @@
           </dl>
         </div>
         <figure class="hub-system-window">
-          <img src="/images/8hub/evidence/device-manager-en-v3.png" width="1340" height="980" loading="lazy" decoding="async" alt="Windows 设备管理器显示 2 个熙联迈 CAN FD COM 端点和 6 个串行 COM 口">
-          <figcaption>Windows 设备管理器视图 · 2 个 CAN FD + 6 个 Serial 命名 COM 口</figcaption>
+          <div class="dcf-device-manager" role="img" aria-label="Windows 设备管理器：两个 Xilume CAN FD 端口和六个 Xilume Serial 端口，各有自己的 COM 编号"><div class="dcf-device-tree is-ports"><div><span class="dcf-caret"></span><i></i><strong>端口（COM 和 LPT）</strong></div><div class="dcf-tree-device"><i></i><span>Xilume CAN FD 1 (COM17)</span></div><div class="dcf-tree-device"><i></i><span>Xilume CAN FD 2 (COM23)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 1 (COM18)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 2 (COM19)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 3 (COM21)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 4 (COM22)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 5 (COM24)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 6 (COM20)</span></div></div></div>
+          <figcaption>Windows 设备管理器里的八个端口</figcaption>
         </figure>
       </div>
     </section>
@@ -281,9 +282,9 @@
       <div class="hub-wide hub-resources-layout">
         <div><h2>文档、驱动与集成支持</h2></div>
         <div class="hub-resource-links">
-          <a href="/zh-cn/documentation/octant-xe826/"><span>文档</span><b>↗</b></a>
-          <a href="/zh-cn/downloads/#octant-xe826-driver"><span>软件与驱动</span><b>↗</b></a>
-          <a href="/zh-cn/contact/?product=octant&amp;intent=integration"><span>集成支持</span><b>↗</b></a>
+          <a href="/zh-cn/documentation/octant-xe826/"><span>文档</span></a>
+          <a href="/zh-cn/downloads/#octant-xe826-driver"><span>软件与驱动</span></a>
+          <a href="/zh-cn/contact/?product=octant&amp;intent=integration"><span>集成支持</span></a>
         </div>
       </div>
     </section>

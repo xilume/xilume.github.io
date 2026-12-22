@@ -55,6 +55,7 @@
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl x8-site-shell">
   <a class="skip-link" href="#top">Skip to content</a>
@@ -64,7 +65,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/8hub-embedded/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
@@ -91,7 +92,7 @@
     <section class="x8-hero" aria-labelledby="x8-title">
       <div class="x8-wide x8-hero-inner">
         <div class="x8-hero-copy">
-          <h1 id="x8-title">XE826<span>Embedded CAN FD &amp; serial</span></h1>
+          <h1 id="x8-title">XE826<span>Embedded CAN FD and serial</span></h1>
           <p class="x8-hero-lead">Add 2 CAN FD, 4 RS-485 and 2 RS-232 channels inside a robot or industrial PC through one internal USB connection, with Windows and Linux driver support.</p>
           <ul class="x8-hero-benefits" aria-label="Xilume XE826 highlights">
             <li>CAN FD up to 8 Mbit/s</li>
@@ -100,7 +101,6 @@
             <li>Internal USB and four-point mounting</li>
           </ul>
           <div class="product-commerce is-quote" aria-label="XE826 purchasing information">
-            <div class="product-commerce-price"><strong>Request pricing</strong></div>
             <div class="product-commerce-copy"><strong>Engineering samples</strong><span>Volume pricing available</span></div>
           </div>
           <div class="x8-hero-actions">
@@ -116,19 +116,21 @@
         <figure class="x8-hero-product" aria-label="Xilume XE826 embedded module interface map">
           <img src="/images/8hub/8hub-hero-v4.png" width="1122" height="1402" fetchpriority="high" decoding="async" alt="Xilume XE826 embedded 8-channel communication module with CAN, serial, internal USB, and mounting interfaces visible">
           <svg class="x8-callout-lines" viewBox="0 0 1000 760" preserveAspectRatio="none" aria-hidden="true">
-            <polyline points="176,454 150,454"></polyline>
-            <circle cx="176" cy="454" r="4"></circle>
-            <polyline points="632,110 760,110"></polyline>
-            <circle cx="632" cy="110" r="4"></circle>
-            <polyline points="584,635 500,720 430,720"></polyline>
-            <circle cx="584" cy="635" r="4"></circle>
-            <polyline points="770,684 792,684"></polyline>
-            <circle cx="770" cy="684" r="4"></circle>
+            <polyline points="228,401 204,401 204,501 222,501"></polyline>
+            <polyline points="204,451 190,451"></polyline>
+            <circle cx="228" cy="401" r="4"></circle>
+            <circle cx="222" cy="501" r="4"></circle>
+            <polyline points="684,126 778,126"></polyline>
+            <circle cx="684" cy="126" r="4"></circle>
+            <polyline points="567,604 500,714 432,714"></polyline>
+            <circle cx="567" cy="604" r="4"></circle>
+            <polyline points="728,648 782,690"></polyline>
+            <circle cx="728" cy="648" r="4"></circle>
           </svg>
           <div class="x8-callout x8-callout-can"><span>CAN 01–02</span><strong>2× CAN / CAN FD</strong><small>Up to 8 Mbit/s</small></div>
-          <div class="x8-callout x8-callout-serial"><span>Serial 01–06</span><strong>6× Serial Channels</strong><small>4 × RS-485 + 2 × RS-232</small></div>
-          <div class="x8-callout x8-callout-usb"><span>Host</span><strong>Internal USB Header</strong><small>1 × internal USB connection</small></div>
-          <div class="x8-callout x8-callout-mount"><span>Installation</span><strong>Four-Point Mounting</strong><small>4 mounting points</small></div>
+          <div class="x8-callout x8-callout-serial"><span>Serial 01–06</span><strong>6× serial channels</strong><small>4 × RS-485 + 2 × RS-232</small></div>
+          <div class="x8-callout x8-callout-usb"><span>Host</span><strong>Internal USB header</strong><small>1 × internal USB connection</small></div>
+          <div class="x8-callout x8-callout-mount"><span>Installation</span><strong>Four-point mounting</strong><small>4 mounting points</small></div>
         </figure>
       </div>
       <div class="x8-wide x8-key-facts" role="group" aria-label="Key product specifications">
@@ -179,10 +181,10 @@
           <div class="x8-installation-media x8-installation-media-result">
             <img src="/images/8hub/8hub-embedded-installed-io-v1.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Xilume XE826 embedded communication module installed inside an industrial PC with two external DB9 connectors and an accessible 18-position serial terminal">
             <svg class="x8-installation-lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-              <polyline points="290,148 470,148 638,352"></polyline><circle cx="638" cy="352" r="7"></circle>
-              <polyline points="1040,132 950,168 822,224"></polyline><circle cx="822" cy="224" r="7"></circle>
-              <polyline points="1288,168 1274,304 1254,482"></polyline><circle cx="1254" cy="482" r="7"></circle>
-              <polyline points="240,720 210,650 248,510"></polyline><circle cx="248" cy="510" r="7"></circle>
+              <polyline points="150,148 470,148 638,352"></polyline><circle cx="638" cy="352" r="7"></circle>
+              <polyline points="1000,132 900,150 796,240"></polyline><circle cx="796" cy="240" r="7"></circle>
+              <polyline points="1450,160 1320,160 1268,412"></polyline><circle cx="1268" cy="412" r="7"></circle>
+              <polyline points="150,740 250,640 338,530"></polyline><circle cx="338" cy="530" r="7"></circle>
             </svg>
             <div class="x8-install-tag x8-install-tag-board"><span>Module</span><strong>Internally mounted XE826</strong></div>
             <div class="x8-install-tag x8-install-tag-host"><span>Host</span><strong>One internal USB link</strong></div>
@@ -200,8 +202,8 @@
             <div class="x8-installation-media x8-installation-media-detail">
               <img src="/images/8hub/8hub-embedded-install-detail-v1.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Close installation view of Xilume XE826 showing the internal USB harness, two CAN ribbon headers, and the serial terminal">
               <svg class="x8-installation-lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-                <polyline points="1286,130 1170,170 1070,278"></polyline><circle cx="1070" cy="278" r="7"></circle>
-                <polyline points="1288,710 1120,700 978,698"></polyline><circle cx="978" cy="698" r="7"></circle>
+                <polyline points="1300,130 1170,170 1046,286"></polyline><circle cx="1046" cy="286" r="7"></circle>
+                <polyline points="1300,696 1130,696 1008,672 893,690"></polyline><circle cx="1008" cy="672" r="7"></circle><circle cx="893" cy="690" r="7"></circle>
               </svg>
               <div class="x8-install-tag x8-detail-tag-host"><span>Host</span><strong>Internal USB</strong></div>
               <div class="x8-install-tag x8-detail-tag-can"><span>CAN 01–02</span><strong>Two dedicated headers</strong></div>
@@ -213,8 +215,8 @@
             <div class="x8-installation-media x8-installation-media-field">
               <img src="/images/8hub/8hub-embedded-field-connected-v1.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Xilume XE826 during system commissioning with two DB9 cables and serial field wiring connected">
               <svg class="x8-installation-lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-                <polyline points="1250,140 1290,290 1272,500"></polyline><circle cx="1272" cy="500" r="7"></circle>
-                <polyline points="238,720 138,654 82,548"></polyline><circle cx="82" cy="548" r="7"></circle>
+                <polyline points="1300,140 1300,300 1240,490"></polyline><circle cx="1240" cy="490" r="7"></circle>
+                <polyline points="280,800 400,770 442,676"></polyline><circle cx="442" cy="676" r="7"></circle>
               </svg>
               <div class="x8-install-tag x8-field-tag-can"><span>CAN FD</span><strong>2 × DB9 connected</strong></div>
               <div class="x8-install-tag x8-field-tag-serial"><span>Field serial</span><strong>Six channels connected</strong></div>
@@ -266,7 +268,7 @@
       <div class="x8-wide">
         <header class="x8-section-heading">
           <div><h2>Drivers and CAN FD software</h2></div>
-          <p>Xilume provides Windows and Linux drivers and CAN FD Control Center. On Windows, the six serial endpoints are standard serial COM ports; the two CAN FD endpoints use Xilume CAN FD software and protocol. <a href="/downloads/#octant-xe826-driver">Get software &amp; drivers</a></p>
+          <p>Xilume provides Windows and Linux drivers and CAN FD Control Center. On Windows, the six serial endpoints are standard serial COM ports; the two CAN FD endpoints use Xilume CAN FD software and protocol. <a href="/downloads/#octant-xe826-driver">Get software and drivers</a></p>
         </header>
 
         <div class="x8-software-proof">
@@ -276,8 +278,8 @@
           </figure>
 
           <figure class="x8-device-manager-shot">
-            <img src="/images/8hub/evidence/device-manager-en-v3.png" width="1340" height="980" loading="lazy" decoding="async" alt="English Windows Device Manager showing Xilume CAN FD 1 and 2 plus Xilume Serial 1 through 6 with COM port numbers">
-            <figcaption>Captured Windows enumeration with Xilume driver support</figcaption>
+            <div class="dcf-device-manager" role="img" aria-label="Windows Device Manager: two Xilume CAN FD ports and six Xilume serial ports, each with its COM number"><div class="dcf-device-tree is-ports"><div><span class="dcf-caret"></span><i></i><strong>Ports (COM &amp; LPT)</strong></div><div class="dcf-tree-device"><i></i><span>Xilume CAN FD 1 (COM17)</span></div><div class="dcf-tree-device"><i></i><span>Xilume CAN FD 2 (COM23)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 1 (COM18)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 2 (COM19)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 3 (COM21)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 4 (COM22)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 5 (COM24)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 6 (COM20)</span></div></div></div>
+            <figcaption>How the eight channels appear in Windows Device Manager</figcaption>
           </figure>
         </div>
 
@@ -327,7 +329,7 @@
 
     <section class="x8-cta">
       <div class="x8-wide x8-cta-inner">
-        <div><h2>Add eight internal communication channels through one USB connection.</h2></div>
+        <div><h2>Add eight internal communication channels through one USB connection</h2></div>
         <div><p>Engineering samples and volume pricing are available.</p><a class="x8-button x8-button-primary" href="/contact/?product=xe826&amp;intent=quote">Request pricing</a></div>
       </div>
     </section>

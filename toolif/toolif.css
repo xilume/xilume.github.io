@@ -1,65 +1,245 @@
-/* ToolIF page. One tool is chosen for the whole page: data-tool on <main> decides sizes, toolif.js fills in the rest.
-   Lengths in millimetres are multiplied by --k, so everything next to each other keeps one scale. */
+/* ToolIF page. One tool is chosen for the whole page: data-tool on <main> sets the sizes, toolif.js fills in the rest.
+   Lengths in millimetres are multiplied by --k (px per mm), so whatever hangs on one arm keeps one scale.
+   --side and --len: half the width of the picture and the length of the tool. --s and --at: scale and height of the mount in a frame. */
 
-.tif-page { --side: 44; --len: 235; --s: 1.12; }
-.tif-page[data-tool="iron"] { --side: 130; --len: 124; --s: 1.18; }
-.tif-page[data-tool="knife"] { --len: 440; --s: 0.66; }
-.tif-page[data-tool="torch"] { --len: 152; --s: 1.24; }
-.tif-page[data-tool="glue"] { --len: 200; --s: 1.2; }
+/* registered, so that on a phone the scale moves with the length of the tool */
+@property --len { syntax: "<number>"; inherits: true; initial-value: 235; }
 
-/* ---------- first screen: the tool on the arm, a line from its module to the card stored in it ---------- */
-.tif { --k: min(1.2px, calc((100svh - 132px) / 640)); --mount: 142; --arm: calc(262 * var(--k)); position: relative; overflow: hidden; isolation: isolate; }
-.tif::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(38% 62% at 47% 22%, rgba(24, 58, 130, 0.42), rgba(10, 26, 64, 0) 74%); }
-.tif__in { display: grid; grid-template-columns: minmax(0, 1fr) var(--arm) minmax(0, 592px); align-items: start; min-height: clamp(600px, calc(100svh - var(--head-h) - 40px), 800px); }
-.tif__copy { padding-top: calc((var(--mount) + 11) * var(--k) - 84px); }
-.tif__copy .t-lede { max-width: 22em; margin-top: 22px; color: var(--mist); text-wrap: pretty; }
-.tif__copy .actions { margin-top: 32px; }
+.tif-page { --side: 44; --len: 235; --s: 1.06; --at: 80; }
+.tif-page[data-tool="iron"] { --side: 130; --len: 124; --s: 1.16; --at: 116; }
+.tif-page[data-tool="knife"] { --len: 440; --s: 0.62; --at: 88; }
+.tif-page[data-tool="torch"] { --len: 152; --s: 1.22; --at: 82; }
+.tif-page[data-tool="glue"] { --len: 200; --s: 1.18; --at: 78; }
+
+/* Chinese lines end where the sentence does */
+:lang(zh) .tif-page :is(.t-lede, .band__head p, .tif-steps p, .tif-open :is(dd, span), .closing h2) { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ---------- first screen: the tool on the arm, and a line from its module to the card that is stored there ----------
+   --line: where that line runs. --row: from the top of the card to the middle of its first row. --axis: the middle of the arm */
+.tif { --k: min(1.25px, 0.087vw); --axis: 50%; --row: 79px; --line: clamp(132px, calc(50svh - 232px), 318px); --mount: calc(var(--line) - 11 * var(--k)); --dark: calc(491.5 * var(--k) - var(--mount)); --fade: 120; position: relative; overflow: hidden; isolation: isolate; }
+.tif + .band { padding-top: clamp(32px, 5vh, 64px); }
+.tif__in { display: grid; grid-template-columns: minmax(0, 1fr) calc(262 * var(--k)) minmax(0, clamp(480px, 41.2vw, 592px)); align-items: start; min-height: clamp(672px, calc(100svh - var(--head-h)), 900px); }
+.tif__copy { padding-top: calc(var(--line) - var(--row) - 9px); }
+.tif__copy .t-lede { max-width: 22em; margin-top: 24px; padding-right: 12px; color: var(--mist); text-wrap: pretty; }
+.tif__copy .actions { margin-top: 34px; }
 
 .tif__arm { position: relative; align-self: stretch; }
-.tif__arm img { position: absolute; left: 50%; width: calc(88 * var(--k)); max-width: none; translate: -50% 0; }
-.tif__link { top: calc((var(--mount) - 251.5) * var(--k)); -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 48%, #000 84%); mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 48%, #000 84%); }
-.tif__base { top: calc((var(--mount) - 34.5) * var(--k)); }
-.tif__arm .tif__tool { top: calc((var(--mount) - 8) * var(--k)); width: calc(var(--side) * 2 * var(--k)); }
+.tif__arm::before { content: ""; position: absolute; left: var(--axis); top: var(--mount); z-index: -1; width: 1000px; height: 900px; translate: -50% -50%; background: radial-gradient(closest-side, rgba(24, 58, 130, 0.5), rgba(10, 26, 64, 0)); }
+.tif__arm img { position: absolute; left: var(--axis); width: calc(88 * var(--k)); max-width: none; translate: -50% 0; }
+.tif__arm .tif__tool { top: calc(var(--mount) - 8 * var(--k)); width: calc(var(--side) * 2 * var(--k)); }
+.tif__base { top: calc(var(--mount) - 34.5 * var(--k)); }
+/* the arm comes out of the dark above */
+.tif__link { top: calc(var(--mount) - 491.5 * var(--k)); -webkit-mask-image: linear-gradient(to bottom, transparent var(--dark), #000 calc(var(--dark) + var(--fade) * var(--k))); mask-image: linear-gradient(to bottom, transparent var(--dark), #000 calc(var(--dark) + var(--fade) * var(--k))); }
+.tif__line { position: absolute; left: calc(var(--axis) + 24 * var(--k)); right: 0; top: var(--line); height: 1px; background: var(--contact); }
+.tif__line::before { content: ""; position: absolute; left: -4px; top: -3.5px; width: 8px; height: 8px; border-radius: 50%; background: var(--contact); box-shadow: 0 0 14px 1px rgba(234, 182, 90, 0.75); }
 
-.tif__card { position: relative; margin-top: calc((var(--mount) + 11) * var(--k) - 92px); }
-/* the line: it starts on the tool module, where the description is stored */
-.tif__card::before { content: ""; position: absolute; right: 100%; top: 92px; width: calc(var(--arm) / 2 - 24 * var(--k)); height: 1px; background: var(--contact); transform-origin: 0 50%; }
-.tif__card::after { content: ""; position: absolute; right: calc(100% + var(--arm) / 2 - 24 * var(--k) - 3px); top: 89px; width: 7px; height: 7px; border-radius: 50%; background: var(--contact); box-shadow: 0 0 12px rgba(234, 182, 90, 0.8); }
-.tif__title { position: absolute; right: calc(100% + 14px); top: 66px; font-size: 13px; font-weight: 520; line-height: 1.4; color: var(--fog); white-space: nowrap; }
+.tif__card { position: relative; margin-top: calc(var(--line) - var(--row)); }
+.tif__title { position: absolute; right: calc(100% + 14px); top: calc(var(--row) - 27px); font-size: 13px; font-weight: 520; line-height: 20px; white-space: nowrap; }
 .tif__card .tabs { padding: 10px 10px 0; }
-.tif__card .card { padding: 10px 24px 6px; font-size: 12.5px; line-height: 1.6; }
-.tif__card .card > div { grid-template-columns: 172px minmax(0, 1fr); align-items: baseline; padding: 10px 0; }
+.tif__card .tabs button { padding-inline: clamp(7px, 4.75vw - 50px, 14px); }          /* five names fit without scrolling */
+.tif__card .card { display: grid; padding: 10px 24px 10px; font-size: 13.5px; line-height: 1.6; }
+.tif__card .card > div { grid-template-columns: 168px minmax(0, 1fr); align-items: baseline; padding: 12px 0 11px; }
 .tif__card .card dt { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: baseline; }
-.card__say { font: 400 14px/1.45 var(--sans); color: var(--mist); }
-.tif__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 14px 24px 16px; border-top: 1px solid var(--hair); font-size: 15px; }
+.tif__card .card dd { animation-duration: 0.3s; animation-delay: calc(var(--t0) + var(--i, 0) * 0.07s); }
+.tif__say { font: 400 14px/1.45 var(--sans); color: var(--mist); }
+/* how much of the 512 bytes the card uses */
+.tif__foot { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; padding: 15px 24px 17px; font-size: 15px; }
+.tif__foot::before, .tif__foot::after { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 2px; border-radius: 2px; background: rgba(168, 190, 235, 0.16); }
+.tif__foot::after { background: var(--signal-soft); transform: scaleX(var(--v)); transform-origin: 0 50%; transition: transform 0.45s var(--ease); }
 .tif__foot .mono { font-size: 11.5px; color: var(--mist); }
 
-/* ---------- how it works: four frames of one tool. The picture comes first on the page, the words first in the document ---------- */
+/* once, when the page opens: the tool goes in, then its card is read */
+.tif__tool { animation: tif-seat 0.5s var(--ease) 0.1s backwards; }
+.tif__line { animation: tif-draw 0.35s var(--ease) 0.5s backwards; }
+.tif__card .card { --t0: 0.7s; }
+.tif__card .card.is-next { --t0: 0.24s; }
+.tif__card .card.is-set dd { animation: none; }
+@keyframes tif-seat { from { opacity: 0; transform: translateY(44px); } 45% { opacity: 1; } }
+@keyframes tif-draw { from { clip-path: inset(-12px 100% -12px -12px); } to { clip-path: inset(-12px); } }
+
+/* ---------- how it works: four frames of the chosen tool. On the page the picture comes first, in the document the words do ---------- */
 .tif-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 16px; counter-reset: tif; }
 .tif-steps > li { display: flex; flex-direction: column; min-width: 0; counter-increment: tif; }
-.tif-steps h3 { font-size: 21px; line-height: 1.2; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
-.tif-steps h3::before { content: counter(tif); margin-right: 12px; font: 400 12px/1 var(--mono); font-stretch: 87.5%; letter-spacing: 0; color: var(--dim); }
+.tif-steps li > h3 { font-size: 21px; line-height: 1.2; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
+.tif-steps li > h3::before { content: counter(tif); margin-right: 12px; font: 400 13px/1 var(--mono); font-stretch: 87.5%; letter-spacing: 0; color: var(--dim); }
 .tif-steps li > p { max-width: 19em; margin-top: 8px; font-size: 16px; color: var(--mist); text-wrap: pretty; }
-.tif-shot { container-type: inline-size; position: relative; order: -1; aspect-ratio: 324 / 390; margin-bottom: 20px; border-radius: var(--r-card); background: linear-gradient(180deg, #0a1730, var(--deck)); overflow: hidden; }
-.tif-near { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.tif-cap { position: absolute; left: 16px; right: 16px; bottom: 13px; display: flex; justify-content: space-between; gap: 2px 12px; font: 400 11.5px/1.5 var(--mono); font-stretch: 87.5%; color: var(--mist); }
-/* the tool on the arm: the mount line sits 66 mm below the top edge */
-.tif-rig { --k: calc(var(--s) * 100cqw / 324); --at: calc(66 * var(--k)); position: absolute; inset: 0; }
-.tif-rig > * { position: absolute; left: 50%; max-width: none; translate: -50% 0; }
-.tif-rig__wrist, .tif-rig__base { width: calc(88 * var(--k)); }
-.tif-rig__wrist { top: calc(var(--at) - 109.5 * var(--k)); }
-.tif-rig__base { top: calc(var(--at) - 34.5 * var(--k)); }
-.tif-rig__tool { top: calc(var(--at) - 8 * var(--k)); width: calc(var(--side) * 2 * var(--k)); }
+.tif-shot { --strip: 0px; --room: 390; container-type: size; position: relative; order: -1; aspect-ratio: 324 / 390; margin-bottom: 20px; border-radius: var(--r-card); background: linear-gradient(180deg, #0b1932, var(--deck)); overflow: hidden; }
+.tif-cap { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font: 400 11.5px/1.5 var(--mono); font-stretch: 87.5%; color: var(--mist); }
+.tif-cap > span { white-space: nowrap; }
+/* 1: two layers from one camera. The tool goes up by 20 mm and is seated; the band of the base in front of its lugs comes last */
+.tif-near { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 324 / 390; translate: -50% 0; }
+.tif-near img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tif-near__tool { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 86%); mask-image: linear-gradient(to bottom, #000 58%, transparent 86%); }
+.tif-near img.tif-near__rim { inset: 37.436% auto auto 22.222%; width: 55.556%; height: auto; opacity: 0; }
+.tif-steps.is-attached .tif-near__tool img { transform: translateY(-10.26%); }
+.tif-steps.is-attached .tif-near__rim { opacity: 1; }
+.tif-cap--live > span::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--contact); vertical-align: 0.12em; }
+/* 2 and 4: the tool on the arm */
+.tif-rig { --k: calc(var(--s) * (100cqh - var(--strip)) / var(--room)); --mount: calc(var(--at) * var(--k)); position: absolute; inset: 0 0 var(--strip); overflow: hidden; }
+.tif-rig > img { position: absolute; left: 50%; max-width: none; translate: -50% 0; }
+.tif-rig > .tif-rig__wrist, .tif-rig > .tif-rig__base { width: calc(88 * var(--k)); }
+.tif-rig__wrist { top: calc(var(--mount) - 491.5 * var(--k)); }
+.tif-rig__base { top: calc(var(--mount) - 34.5 * var(--k)); }
+.tif-rig__tool, .tif-rig__work { top: calc(var(--mount) - 8 * var(--k)); }
+.tif-rig > .tif-rig__tool { width: calc(var(--side) * 2 * var(--k)); }
+.tif-rig__points { filter: brightness(1.35); }
+/* the same tool while it works. The picture is 24 mm wider on each side, for the light. The still one goes only once this one covers it */
+.tif-rig > .tif-rig__work { width: calc((var(--side) + 24) * 2 * var(--k)); opacity: var(--level, 1); }
+.tif-rig > .tif-rig__work + .tif-rig__tool { opacity: calc(1 - max(0, (var(--level, 1) - 0.6) / 0.4)); }
+/* 3: built by viewer.js */
+.tif-shot--panel { display: flex; align-items: center; }
+.tif-shot--panel .live__panel { width: 100%; padding: 0 24px; }
+.tif-shot--panel .live__panel h4 { margin: 20px 0 4px; font-size: 13px; font-weight: 520; color: var(--dim); }
+.tif-shot--panel .live__panel h4:first-child { margin-top: 0; }
+.tif-page .obs dd { white-space: nowrap; }
+@container (min-width: 291px) and (max-height: 345px) {
+  .tif-shot--panel .live__panel h4 { margin: 12px 0 2px; }
+  .tif-shot--panel .ctl { min-height: 46px; }
+  .tif-shot--panel .obs > div { padding: 7px 0; font-size: 15px; }
+}
+@container (max-width: 290px) {
+  .tif-rig { --strip: 53px; --room: 352; }
+  .tif-cap { left: 0; right: 0; bottom: 0; flex-flow: column nowrap; justify-content: center; gap: 0; height: 53px; padding: 0 14px 1px; border-top: 1px solid var(--hair); background: #0a162e; font-size: 11px; }
+  .tif-shot--panel .live__panel { padding: 0 14px; }
+  .tif-shot--panel .live__panel h4 { position: absolute; clip-path: inset(50%); }
+  .tif-shot--panel .ctl { gap: 0 10px; min-height: 48px; }
+  .tif-shot--panel .ctl:has(input) { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-top: 4px; }
+  .tif-shot--panel .ctl input { grid-area: 2 / 1 / auto / span 2; width: 100%; }
+  .tif-shot--panel .ctl__name, .tif-shot--panel .ctl output { font-size: 15px; }
+  .tif-shot--panel .seg button { min-width: 42px; padding: 0 11px; }
+  .tif-shot--panel .obs > div { gap: 6px; padding: 6px 0; font-size: 13px; }
+}
+/* 4: an arrow to the tool, an arrow from it */
+.tif-cap--io { --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7' fill='none' stroke='%23000' stroke-width='1.2'%3E%3Cpath d='M0 3.5h13M10 .6l3 2.9-3 2.9'/%3E%3C/svg%3E"); }
+.tif-cap--io > span::before { content: ""; display: inline-block; width: 14px; height: 7px; margin-right: 8px; background: currentColor; -webkit-mask: var(--arrow) center / 14px 7px no-repeat; mask: var(--arrow) center / 14px 7px no-repeat; vertical-align: 0.06em; }
+.tif-cap--io > span + span::before { transform: scaleX(-1); }
+
+/* ---------- what the robot reads: the drawing, the values, and a panel built from the description ---------- */
+/* the sentence stands over the values it speaks of */
+.tif-reads .band__head { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); align-items: end; max-width: none; }
+.tif-reads .band__head p { max-width: none; margin-top: 0; padding: 0 24px; text-wrap: balance; }
+.live { border-radius: var(--r-card); background: linear-gradient(180deg, rgba(13, 26, 51, 0.6), rgba(6, 14, 32, 0.72)); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+.live > .tabs { padding: 10px; }
+.live__body { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); border-top: 1px solid var(--hair); }
+.live__view { container-type: size; position: relative; min-height: 600px; border-right: 1px solid var(--hair); background: radial-gradient(58% 60% at 50% 46%, rgba(10, 102, 255, 0.13), rgba(10, 102, 255, 0) 72%); }
+.live__view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; visibility: hidden; }
+.live__view canvas.is-held { cursor: grabbing; }
+.live.is-live canvas { visibility: visible; }
+/* until the points are here, the same drawing as a picture. The knife lies along the screen, as in the drawing */
+.live__still { position: absolute; left: 50%; top: 50%; width: 100cqw; height: 100cqh; max-width: none; padding: 40px; object-fit: contain; translate: -50% -50%; filter: brightness(1.3); }
+.tif-page[data-tool="knife"] .live__still { width: 100cqh; height: 100cqw; rotate: -90deg; }
+.live.is-live .live__still { visibility: hidden; }
+.live__hint { position: absolute; left: 24px; right: 24px; bottom: 18px; font-size: 13px; color: var(--dim); pointer-events: none; visibility: hidden; }
+.live.is-live .live__hint { visibility: visible; }
+.live__start { display: none; position: absolute; inset: 0; place-items: end center; padding: 0 0 18px; border: 0; background: none; color: var(--fog); font: 520 15px/1 var(--sans); touch-action: pan-y; cursor: pointer; }
+.live__start span { padding: 14px 20px; border-radius: 999px; background: rgba(13, 26, 51, 0.86); box-shadow: inset 0 0 0 1px var(--hair-strong); }
+.live.is-still .live__start { display: grid; }
+.live__read { padding: 18px 24px 16px; border-bottom: 1px solid var(--hair); font: 400 12px/1.6 var(--mono); font-stretch: 87.5%; }
+.live__read > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); padding: 5px 0; }
+.live__read dt { color: var(--dim); }
+.live__side .live__panel { padding: 20px 24px 10px; }
+.live__side .note { padding: 8px 24px 20px; }
 
 /* ---------- on the sheet ---------- */
 .tif-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(32px, 5vw, 72px); align-items: start; }
 .tif-levels b { display: inline-block; width: 1.6em; font-weight: 520; }
 .tif-levels small { display: block; margin-top: 4px; font-size: 15px; color: var(--ink-2); }
-.tif-hosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.tif-hosts img { width: 100%; border-radius: var(--r-card); }
-.tif-hosts figcaption { margin-bottom: 12px; font-size: 15px; font-weight: 520; }
-.tif-open .rowlink { grid-template-columns: 220px minmax(0, 1fr) auto 20px; }
-.tif-open div.rowlink { border-bottom: 1px solid var(--rule); }
-.tif-open div.rowlink::after { display: none; }
-.tif-more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 24px; font-size: 16px; color: var(--ink-2); }
-.tif-more a { color: var(--ink); }
+.tif-levels small a { white-space: nowrap; }
+.tif-page .kv :is(dd, small), .tif-page .band__head p, .tif-open span { text-wrap: balance; }
+.tif-host .kv { margin-top: 32px; }
+.tif-host .tif-ask { margin-top: 24px; font-size: 16px; }
+.tif-ask a { text-underline-offset: 0.2em; }
+.tif-host__shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.tif-host__shots img { width: 100%; border-radius: var(--r-card); }
+.tif-host__shots figcaption { margin-bottom: 12px; font-size: 15px; font-weight: 520; }
+/* what is whose, and beside it where to look. Rows of both columns stand on the same lines */
+.tif-open :is(.kv > div, .rowlink) { min-height: 88px; padding: 16px 0; align-content: center; }
+.tif-open .kv > div { grid-template-columns: 136px minmax(0, 1fr); }
+.tif-open .kv dt { font-size: 18px; font-weight: 600; font-stretch: 106%; color: var(--ink); }
+.tif-open .kv dd { font-size: 16px; color: var(--ink-2); }
+.tif-open .rowlink { grid-template-columns: minmax(0, 1fr) auto 14px; gap: 4px 20px; }
+.tif-open .rowlink span { grid-area: 2 / 1 / auto / span 2; }
+.tif-open .rowlink::after { grid-row: 1 / span 2; }
+
+/* ---------- narrower: the arm hangs beside the card, on its right, and the line runs to the left ---------- */
+@media (max-width: 1199px) {
+  .tif { --k: min(1px, 0.098vw); --line: var(--row); --dark: calc(60 * var(--k)); --fade: 250; padding-bottom: 56px; }
+  .tif__in { grid-template-columns: minmax(0, 1fr) calc(262 * var(--k)); min-height: 0; }
+  .tif__copy { grid-area: 1 / 1; padding: 64px 0 48px; }
+  .tif__copy .t-lede { max-width: 30em; }
+  .tif__card { grid-area: 2 / 1; margin-top: 0; }
+  .tif__arm { grid-area: 2 / 2; }
+  .tif__line { left: 0; right: calc(100% - var(--axis) + 24 * var(--k)); }
+  .tif__line::before { left: auto; right: -4px; }
+  .tif__title { right: auto; left: calc(100% + 14px); }
+  .tif__card .tabs button { padding-inline: clamp(5px, 6.75vw - 41.5px, 14px); }
+  .tif-page .kv > div { grid-template-columns: 136px minmax(0, 1fr); }
+  @keyframes tif-draw { from { clip-path: inset(-12px -12px -12px 100%); } to { clip-path: inset(-12px); } }
+}
+@media (max-width: 1120px) {
+  .tif-steps { gap: 32px 12px; }
+  .tif-reads .band__head { display: block; }
+  .tif-reads .band__head p { max-width: 30em; margin-top: 14px; padding: 0; }
+  .live__body { grid-template-columns: minmax(0, 1fr); }
+  .live__view { min-height: 0; aspect-ratio: 16 / 9; border-right: 0; border-bottom: 1px solid var(--hair); }
+  .live__side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live__read { grid-row: span 2; border-right: 1px solid var(--hair); border-bottom: 0; }
+}
+@media (max-width: 900px) {
+  .tif-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 12px; }
+  .tif-shot { aspect-ratio: 5 / 4; margin-bottom: 16px; }
+  .tif-two { grid-template-columns: minmax(0, 1fr); }
+  .tif-two .kv + .kv > div:first-child { border-top: 0; }
+}
+/* here the line is shorter than its two words */
+@media (min-width: 701px) and (max-width: 820px) {
+  .tif__title:lang(en) { width: min-content; top: calc(var(--row) - 39px); line-height: 16px; white-space: normal; }
+}
+/* a phone: tabs, then the tool in a strip above its card. The page stays within eight screens: bands stand closer, a row is one line */
+@media (max-width: 700px) {
+  .tif-page .band { padding-bottom: 60px; }
+  .tif-page > .band ~ .band, .tif-page .sheet .band:first-child { padding-top: 60px; }
+  .tif-page .band__head { margin-bottom: 28px; }
+  .tif-page .split .band__head { margin-bottom: 0; }
+  .tif-page .kv > div { grid-template-columns: 102px minmax(0, 1fr); gap: 2px 14px; min-height: 0; padding: 12px 0; }
+  .tif-page .kv :is(dt, dd) { font-size: 15px; }
+  .tif { --k: min(0.62px, calc(150px / (var(--len) + 75))); --axis: calc(100% - 100px); --mount: calc(160px - var(--len) * var(--k)); --line: calc(var(--mount) + 11 * var(--k)); --dark: calc(491.5 * var(--k) - var(--mount)); --fade: 60; padding-bottom: 24px; transition: --len 0.35s var(--ease); }
+  .tif__in { grid-template-columns: minmax(0, 1fr); }
+  .tif__copy { padding: 44px 0 36px; }
+  .tif__copy .t-lede { margin-top: 16px; padding-right: 0; }
+  .tif__copy .actions { margin-top: 26px; }
+  .tif__arm::before { display: none; }
+  .tif__arm { grid-area: 2 / 1; z-index: 1; margin-top: 56px; height: 172px; align-self: start; pointer-events: none; }
+  .tif__line { left: 16px; }
+  .tif__title { left: 16px; top: calc(56px + var(--line) - 27px); }
+  .tif__card .tabs { padding: 8px 8px 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  .tif__card .tabs::after { content: ""; flex: none; width: 36px; }
+  .tif__card .tabs button, .live > .tabs button { min-height: 44px; padding-inline: 12px; }
+  .tif__card .card { padding: 178px 16px 6px; font-size: 12.5px; font-stretch: 75%; }          /* 42 letters on a line */
+  .tif__card .card > div { grid-template-columns: minmax(0, 1fr); padding: 10px 0; }
+  .tif__card .card > div:first-child { border-top: 1px solid rgba(168, 190, 235, 0.09); }
+  .tif__card .card dt { grid-template-columns: 50px minmax(0, 1fr); margin-bottom: 3px; }
+  .tif__foot { padding: 13px 16px 9px; }
+  .tif__foot::before, .tif__foot::after { left: 16px; right: 16px; }
+  .tif-steps { gap: 30px 12px; }
+  .tif-steps li > h3 { font-size: 19px; }
+  .tif-steps li > h3::before { margin-right: 8px; }
+  .tif-steps li > p { margin-top: 6px; font-size: 15px; }
+  .tif-shot { aspect-ratio: 169 / 224; margin-bottom: 14px; }
+  .live__view { aspect-ratio: 6 / 5; }
+  .live__still { padding: 28px 28px 72px; }
+  .live__side { grid-template-columns: minmax(0, 1fr); }
+  .live__read { grid-row: auto; padding: 12px 16px; font-size: 11.5px; border-right: 0; border-bottom: 1px solid var(--hair); }
+  .live__read > div { grid-template-columns: 128px minmax(0, 1fr); }
+  .live__side .live__panel { padding: 16px 16px 6px; }
+  .live__side .note { padding: 6px 16px 16px; }
+  .live .seg button { height: 40px; }
+  .tif-host .kv { display: none; }          /* the two panels right below show the same */
+  .tif-host__shots { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .tif-host__shots figcaption { margin-bottom: 10px; }
+  .tif-host__shots img { aspect-ratio: 880 / 356; object-fit: cover; object-position: 0 0; }          /* the panel alone: the table under it is too small to read here */
+  .tif-host__shots figure + figure img { aspect-ratio: 880 / 462; }
+  .tif-open :is(.kv > div, .rowlink) { min-height: 0; padding: 14px 0; }
+  .tif-open .kv > div { grid-template-columns: 102px minmax(0, 1fr); }
+  .tif-open .kv dt { font-size: 16px; }
+}

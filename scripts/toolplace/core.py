@@ -51,14 +51,17 @@ WORDS = {
     'find': ('Find a tool', '找工具'),
     'publish': ('Publish a design', '发布设计'),
     'request': ('Request tools', '提交需求'),
-    'add': ('Request this tool', '加入需求单'),
+    'add': ('Request this tool', '提交这把工具的需求'),
     'design': ('Design this tool', '设计这把工具'),
     'describe': ('Describe the job', '描述任务'),
     'check': ('Check your arm', '核对机械臂'),
     'discuss': ('Discuss a solution', '咨询方案'),
+    'send_design': ('Send design', '发送设计'),
+    'send_request': ('Send request', '发送需求'),
+    'sending': ('Sending', '正在发送'),
     'how': ('How ToolIF works', 'ToolIF 工作原理'),
     'in_request': ('In your request', '已在需求单里'),
-    'review': ('Review request', '查看需求单'),
+    'review': ('Open the request', '查看需求单'),
     'remove': ('Remove', '移除'),
     # fixed terms
     'next': ('Coming next', '即将推出'),
@@ -68,12 +71,21 @@ WORDS = {
     # whole sentences
     'reply': ('We reply within one working day.', '我们在一个工作日内回复'),
     'quote': ('The quote names who builds the tool, the price and the lead time.', '报价写明由谁制作、价格和交期'),
-    'pay': ('You pay after you agree. Nothing is paid on this site.', '你同意后再付款，网站上不收任何费用'),
+    'pay': ('You pay only after you accept a quote. Nothing is paid on ToolPlace.', '接受报价之后才付款，ToolPlace 上不收任何费用'),
+    'coming': ('This tool is coming next. Our reply says what we can quote today.', '这把工具即将推出，回复里会告诉你现在能不能报价'),
     'terms': ('ToolPlace takes 0% commission and has no listing fee. You keep all rights to your design, and you need no account.', 'ToolPlace 佣金 0%，没有上架费。设计的全部权利归你，也不用注册'),
-    'earns': ('Xilume earns from the base on the arm and the module in each tool. That is why listing a design costs the maker nothing.', '熙联迈的收入来自机械臂上的底座和每把工具里的模块，所以设计者上架不用付任何费用'),
+    'earns': ('Xilume earns from the base on the arm and the module in each tool.', '熙联迈的收入来自机械臂上的底座和每把工具里的模块'),
+    'first': ('The first description costs nothing.', '第一份描述不收费'),
     'load': ('This is the tool alone. Basalt and the workpiece add to the load.', '只算工具本身，Basalt 和工件的重量要另外加上'),
+    'diagram': ('Makers publish payload for a load close to the flange. For a long tool, check the load diagram in your arm’s manual.', '厂家公布的负载按重物靠近法兰计算，工具较长时请对照机械臂手册里的负载图'),
     'five': ('These five tools are by Xilume and are coming next. Their descriptions and shapes are public.', '这五把工具由熙联迈设计，即将推出，描述和外形已经公开'),
+    'module': ('Every tool needs a tool module from Xilume, which is coming next.', '每把工具都需要熙联迈的工具模块，工具模块即将推出'),
+    'basalt': ('The arm also needs one Basalt, which is ordered by enquiry.', '机械臂上还需要一个 Basalt，询价订购'),
+    'risk': ('The limits protect the tool and the work, not the people near it. Whoever sets up the robot does the risk assessment for the whole cell.', '这些限值保护的是工具和工件，不保护旁边的人。整个工位的风险评估由负责安装调试的人来做'),
+    'community': ('The design and its numbers come from the maker. Xilume has not run this tool on an arm.', '设计和数据由设计者提供，熙联迈没有在机械臂上运行过这把工具'),
+    'files': ('Your files stay at your link. ToolPlace shows a page, a description and a shape made of points from your design.', '文件留在你的链接里。ToolPlace 展示页面、描述，以及由你的设计生成的点云外形'),
 }
+WORDS['soon'] = WORDS['coming']
 
 
 # ---------------------------------------------------------------- one language at a time
@@ -197,17 +209,33 @@ def load_bar(tool):
 
 def marks(last):
     """Scale marks of a board: one every 50 mm below the mount face."""
-    return ''.join(f'<span class="wc__mm" style="--at:{v}">{v}{" mm" if v == 50 else ""}</span>' for v in range(50, last + 1, 50))
+    return ''.join(f'<span class="wc__mm" style="--at:{v}">{v}{"<i> mm</i>" if v == 50 else ""}</span>' for v in range(50, last + 1, 50))
+
+
+# What a robot can set, in the reader's words. The names inside the tool's own data stay English.
+SETS = {'heat': '加热', 'speed': '速度', 'turn': '转动', 'light': '亮度', 'feed': '出胶'}
+
+
+def controls(t, tool):
+    """The controls of a tool in one short line: "heat on/off, feed 0–100 %". Empty when a tool has none."""
+    line = []
+    for a in tool['spec'].get('act') or []:
+        name = SETS.get(a['name'], a['name']) if t.zh else a['name']
+        line.append(f'{name}\u00a0{t("on/off", "开/关")}' if a['kind'] == 'switch' else f'{name}\u00a0{a.get("min", 0)}–{a["max"]}\u00a0{a.get("unit", "")}'.rstrip())
+    return t(', ', '，').join(line)
 
 
 def card(t, tool, eager=False, also=''):
-    """One tool on the wall. The whole card is one link. also: more search words, used by the wall only."""
+    """One tool on the wall. The whole card is one link. also: more search words, used by the wall only.
+    data-next: the tool is coming next; the result line of the finder says so when it holds for every tool it found."""
     tall = ' wc--tall' if tool.get('tall') else ''
     words = tool['words'] + ('|' + also if also else '')
     below = t(f'{tool["len"]} mm<i> below the mount</i>', f'<i>安装面以下 </i>{tool["len"]} mm')
-    return f'''<a class="wc{tall}" data-tool="{tool['key']}" data-words="{escape(words, quote=True)}" href="{t.tool(tool)}">
+    sets = controls(t, tool)
+    sets = f'<p class="wc__nums wc__sets"><i>{t("Controls ", "控制项 ")}</i>{sets}</p>' if sets else ''
+    return f'''<a class="wc{tall}" data-tool="{tool['key']}" data-next data-words="{escape(words, quote=True)}" href="{t.tool(tool)}">
               <div class="wc__board"><div aria-hidden="true">{marks(600 if tool.get('tall') else 300)}</div>{twin(tool, 'day', t.of(tool['alt']), eager)}</div>
-              <div class="wc__text"><h3 class="t-h3">{t.of(tool['name'])}</h3><p>{t.of(tool['does'])}</p><p class="wc__nums"><span>{kg(tool['spec']['mass'])} kg</span><span>{below}</span></p>{load_bar(tool)}{asked(t, tool)}</div>
+              <div class="wc__text"><h3 class="t-h3">{t.of(tool['name'])}</h3><small class="wc__state">{t.say('next')}</small><p>{t.of(tool['does'])}</p><p class="wc__nums"><span>{kg(tool['spec']['mass'])} kg</span><span>{below}</span></p>{sets}{load_bar(tool)}{asked(t, tool)}</div>
             </a>'''
 
 
@@ -223,10 +251,11 @@ def steps(items, cls='steps'):
 
 
 def ask(t, item, cls='btn btn--light'):
-    """The request control of one tool or brief. It has two states; toolplace.js keeps every one on the page in step."""
+    """The request control of one tool or brief. It has two states; toolplace.js keeps every one on the page in step.
+    data-n: how many are in the request, as the same round badge the navigation has."""
     slug = item['slug']
     return (f'<span class="ask" data-ask="{slug}"><a class="ask__add {cls}" href="{t.url("request/")}?tool={slug}">{t.say("add")}</a>'
-            f'<span class="ask__in" hidden><b>{t.say("in_request")}</b><a class="line-link" href="{t.url("request/")}">{t.say("review")}<i data-n></i></a><button type="button" class="line-link" data-drop>{t.say("remove")}</button></span></span>')
+            f'<span class="ask__in" hidden><b>{t.say("in_request")}</b><a class="ask__go" href="{t.url("request/")}"><span class="line-link">{t.say("review")}</span><b data-n></b></a><button type="button" class="line-link" data-drop>{t.say("remove")}</button></span></span>')
 
 
 def asked(t, item):
@@ -269,12 +298,6 @@ def top(t, title, lede, trail='', actions=''):
         <div class="actions">{actions}</div>""" if actions else ''}
       </div>
     </section>'''
-
-
-GET = lambda t: [
-    (t('Send a request', '提交需求'), t('Tell us the tool, the quantity and your arm.', '告诉我们要什么工具、几把、装在哪只臂上')),
-    (t('Get a quote', '收到报价'), t('It names who builds the tool, the price and the lead time.', '写明由谁制作、价格和交期')),
-    (t('Pay after you agree', '同意后付款'), t('Nothing is charged before that.', '在此之前不收任何费用'))]
 
 
 def spec_table(rows, cls='spec'):

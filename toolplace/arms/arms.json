@@ -1,6 +1,6 @@
 {
  "format": "toolplace-arms/1",
- "about": "Robot arm data as each maker publishes it. A text is one string, or one per language. null: the maker does not state it. flange_key, supply_key and bus_key are the choices in the arm check; null leaves the choice to the reader. Being on this list is no endorsement by a maker or by Xilume.",
+ "about": "Robot arm data as each maker publishes it. A text is one string, or one per language. null: the maker does not state it. maker_zh is the name of the maker in Chinese, also holds short names people search by. flange_key, supply_key and bus_key are the choices in the arm check; null leaves the choice to the reader. Being on this list is no endorsement by a maker or by Xilume.",
  "page": "https://xilume.co/toolplace/arms/",
  "checked": "2026-12",
  "arms": [
@@ -28,6 +28,7 @@
   {
    "id": "agilex-robotics-piper",
    "maker": "AgileX Robotics",
+   "maker_zh": "松灵",
    "model": "PiPER",
    "payload_kg": 1.5,
    "reach_mm": 626.75,
@@ -49,6 +50,7 @@
   {
    "id": "aubo-i5",
    "maker": "AUBO",
+   "maker_zh": "遨博",
    "model": "i5",
    "payload_kg": 5,
    "reach_mm": 886.5,
@@ -70,6 +72,7 @@
   {
    "id": "dobot-magician-e6",
    "maker": "Dobot",
+   "maker_zh": "越疆",
    "model": "Magician E6",
    "payload_kg": 0.75,
    "reach_mm": 450,
@@ -95,6 +98,7 @@
   {
    "id": "dobot-cr5",
    "maker": "Dobot",
+   "maker_zh": "越疆",
    "model": "CR5",
    "payload_kg": 5,
    "reach_mm": 900,
@@ -113,6 +117,7 @@
   {
    "id": "dobot-cr5a",
    "maker": "Dobot",
+   "maker_zh": "越疆",
    "model": "CR5A",
    "payload_kg": 5,
    "reach_mm": 900,
@@ -131,6 +136,7 @@
   {
    "id": "dobot-nova-5",
    "maker": "Dobot",
+   "maker_zh": "越疆",
    "model": "Nova 5",
    "payload_kg": 5,
    "reach_mm": 850,
@@ -149,6 +155,7 @@
   {
    "id": "doosan-robotics-a0509",
    "maker": "Doosan Robotics",
+   "maker_zh": "斗山",
    "model": "A0509",
    "payload_kg": 5,
    "reach_mm": 900,
@@ -164,6 +171,7 @@
   {
    "id": "doosan-robotics-m0609",
    "maker": "Doosan Robotics",
+   "maker_zh": "斗山",
    "model": "M0609",
    "payload_kg": 6,
    "reach_mm": 900,
@@ -179,6 +187,7 @@
   {
    "id": "elite-robots-cs66",
    "maker": "Elite Robots",
+   "maker_zh": "艾利特",
    "model": "CS66",
    "payload_kg": 6,
    "reach_mm": 914,
@@ -197,6 +206,7 @@
   {
    "id": "elite-robots-ec66",
    "maker": "Elite Robots",
+   "maker_zh": "艾利特",
    "model": "EC66",
    "payload_kg": 6,
    "reach_mm": 914,
@@ -219,6 +229,7 @@
   {
    "id": "fanuc-crx-5ia",
    "maker": "FANUC",
+   "maker_zh": "发那科",
    "model": "CRX-5iA",
    "payload_kg": 5,
    "reach_mm": 994,
@@ -247,6 +258,7 @@
   {
    "id": "fanuc-crx-10ia",
    "maker": "FANUC",
+   "maker_zh": "发那科",
    "model": "CRX-10iA",
    "payload_kg": 10,
    "reach_mm": 1249,
@@ -275,6 +287,7 @@
   {
    "id": "flexiv-rizon-4",
    "maker": "Flexiv",
+   "maker_zh": "非夕",
    "model": "Rizon 4",
    "payload_kg": 4,
    "reach_mm": 876,
@@ -294,7 +307,9 @@
   {
    "id": "franka-robotics-franka-research-3",
    "maker": "Franka Robotics",
+   "maker_zh": "弗兰卡",
    "model": "Franka Research 3",
+   "also": "FR3",
    "payload_kg": 3,
    "reach_mm": 855,
    "flange": "ISO 9409-1-A50",
@@ -312,6 +327,7 @@
   {
    "id": "jaka-minicobo",
    "maker": "JAKA",
+   "maker_zh": "节卡",
    "model": "MiniCobo",
    "payload_kg": 1,
    "reach_mm": 580,
@@ -330,6 +346,7 @@
   {
    "id": "jaka-zu-5",
    "maker": "JAKA",
+   "maker_zh": "节卡",
    "model": "Zu 5",
    "payload_kg": 5,
    "reach_mm": 954,
@@ -348,6 +365,7 @@
   {
    "id": "jaka-zu-7",
    "maker": "JAKA",
+   "maker_zh": "节卡",
    "model": "Zu 7",
    "payload_kg": 7,
    "reach_mm": 819,
@@ -391,6 +409,7 @@
   {
    "id": "kuka-lbr-iisy-3-r760",
    "maker": "KUKA",
+   "maker_zh": "库卡",
    "model": "LBR iisy 3 R760",
    "payload_kg": 3,
    "reach_mm": 760,
@@ -416,6 +435,7 @@
   {
    "id": "kuka-lbr-iisy-6-r1300",
    "maker": "KUKA",
+   "maker_zh": "库卡",
    "model": "LBR iisy 6 R1300",
    "payload_kg": 6,
    "reach_mm": 1300,
@@ -441,6 +461,7 @@
   {
    "id": "realman-rm65-b",
    "maker": "RealMan",
+   "maker_zh": "睿尔曼",
    "model": "RM65-B",
    "payload_kg": 5,
    "reach_mm": 610,
@@ -459,6 +480,7 @@
   {
    "id": "rokae-xmate-er3",
    "maker": "ROKAE",
+   "maker_zh": "珞石",
    "model": "xMate ER3",
    "payload_kg": 3,
    "reach_mm": 1010,
@@ -477,6 +499,7 @@
   {
    "id": "rokae-xmate-cr7",
    "maker": "ROKAE",
+   "maker_zh": "珞石",
    "model": "xMate CR7",
    "payload_kg": 7,
    "reach_mm": 988,
@@ -495,6 +518,7 @@
   {
    "id": "techman-robot-tm5-900",
    "maker": "Techman Robot",
+   "maker_zh": "达明",
    "model": "TM5-900",
    "payload_kg": 4,
    "reach_mm": 946,
@@ -514,6 +538,7 @@
   {
    "id": "techman-robot-tm5s",
    "maker": "Techman Robot",
+   "maker_zh": "达明",
    "model": "TM5S",
    "payload_kg": 5,
    "reach_mm": 946,
@@ -533,6 +558,7 @@
   {
    "id": "ufactory-lite-6",
    "maker": "UFACTORY",
+   "maker_zh": "众为创造",
    "model": "Lite 6",
    "payload_kg": 0.6,
    "reach_mm": 440,
@@ -548,6 +574,7 @@
   {
    "id": "ufactory-xarm-5",
    "maker": "UFACTORY",
+   "maker_zh": "众为创造",
    "model": "xArm 5",
    "payload_kg": 3,
    "reach_mm": 700,
@@ -563,6 +590,7 @@
   {
    "id": "ufactory-xarm-7",
    "maker": "UFACTORY",
+   "maker_zh": "众为创造",
    "model": "xArm 7",
    "payload_kg": 3.5,
    "reach_mm": 700,
@@ -578,6 +606,7 @@
   {
    "id": "ufactory-850",
    "maker": "UFACTORY",
+   "maker_zh": "众为创造",
    "model": "850",
    "payload_kg": 5,
    "reach_mm": 850,
@@ -593,6 +622,7 @@
   {
    "id": "ufactory-xarm-6",
    "maker": "UFACTORY",
+   "maker_zh": "众为创造",
    "model": "xArm 6",
    "payload_kg": 5,
    "reach_mm": 700,
@@ -608,9 +638,10 @@
   {
    "id": "universal-robots-ur3e",
    "maker": "Universal Robots",
+   "maker_zh": "优傲",
    "model": "UR3e",
    "payload_kg": 3,
-   "reach_mm": 540,
+   "reach_mm": 500,
    "flange": "ISO 9409-1-50-4-M6",
    "flange_key": "50",
    "supply": "12 / 24 V",
@@ -623,6 +654,7 @@
   {
    "id": "universal-robots-ur5e",
    "maker": "Universal Robots",
+   "maker_zh": "优傲",
    "model": "UR5e",
    "payload_kg": 5,
    "reach_mm": 850,
@@ -638,6 +670,7 @@
   {
    "id": "universal-robots-ur10e",
    "maker": "Universal Robots",
+   "maker_zh": "优傲",
    "model": "UR10e",
    "payload_kg": 12.5,
    "reach_mm": 1300,
@@ -653,6 +686,7 @@
   {
    "id": "universal-robots-ur15",
    "maker": "Universal Robots",
+   "maker_zh": "优傲",
    "model": "UR15",
    "payload_kg": 15,
    "reach_mm": 1300,
@@ -668,6 +702,7 @@
   {
    "id": "universal-robots-ur20",
    "maker": "Universal Robots",
+   "maker_zh": "优傲",
    "model": "UR20",
    "payload_kg": 20,
    "reach_mm": 1750,

@@ -10,6 +10,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = 
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const TILT = 9, FOV = 14, YAW = -28 * DEG;
+const MOD = 0.0195, MOD_R = 0.030;          /* the tool module that every tool carries: drawn between Basalt and the maker's part, never lettered */
+const DENSITY = 1e5;                        /* points per square metre in the still pictures of the five tools */
 
 if (!/0\.12 \* getIBLIrradiance/.test(THREE.ShaderChunk.lights_fragment_maps)) THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\( geometryNormal \);/, 'iblIrradiance += 0.12 * getIBLIrradiance( geometryNormal );');
 
@@ -84,10 +86,10 @@ const SRGB = 'vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(0
 
 /* The screwdriver of the wall as a binary STL in millimetres, so that the example goes the same way as a maker's file. */
 export function example() {
-  const g = GEO.buildDriver(materials()), out = [], v = V(0, 0, 0);
+  const M = materials(), g = GEO.buildDriver(M), out = [], v = V(0, 0, 0);
   g.updateMatrixWorld(true);
   g.traverse((o) => {
-    if (!o.isMesh || o.name === 'mate' || o.name === 'index') return;
+    if (!o.isMesh || o.name === 'mate' || o.name === 'index' || o.material === M.module) return;          /* the module is not the maker's part */
     const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count;
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(o.matrixWorld); out.push(v.x * 1000, v.y * 1000, v.z * 1000); }
   });
@@ -112,13 +114,14 @@ export function start(canvas, opts) {
   const skin = grain(new THREE.MeshPhysicalMaterial({ color: 0xd9dde2, roughness: 0.42, clearcoat: 0.18, clearcoatRoughness: 0.34, specularIntensity: 0.9, clippingPlanes: [below, grown], clipShadows: true }), 0.035, 2600);
   const hide = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, clippingPlanes: [above] });
   const dots = new THREE.ShaderMaterial({ uniforms: { sz: { value: 1 }, y: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    vertexShader: 'attribute float site; uniform float sz, y; varying float vS, vL, vF, vN; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 w = modelMatrix * vec4(position, 1.0); vN = 1.0 - smoothstep(0.0, 0.016, w.y - y); vec4 q = viewMatrix * w; q.xyz += n * 0.0004; gl_Position = w.y < y ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL + 0.5 * vN); }',
+    vertexShader: 'attribute float site; uniform float sz, y; varying float vS, vL, vF, vN; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 w = modelMatrix * vec4(position, 1.0); vN = 1.0 - smoothstep(0.0, 0.016, w.y - y); vec4 q = viewMatrix * w; q.xyz += n * 0.0004; gl_Position = w.y < y ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL + 0.5 * vN) * (site > 0.5 ? 2.0 : 1.0); }',
     fragmentShader: 'varying float vS, vL, vF, vN; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float a = vF < 0.02 ? 0.12 : 0.5 + 0.5 * vL; vec3 c = mix(vec3(0.10, 0.26, 0.82), vec3(0.72, 0.85, 1.0), max(vL, vN)); if (vS > 0.5) { c = vec3(1.0, 0.56, 0.12); a = max(a, 0.95); } gl_FragColor = vec4(c * a, a); }' });
-  const base = GEO.buildBase(M), top = wrist(M), hold = hang(base, 90); hold.position.y = top.position.y = 0.0315;
+  const base = GEO.buildBase(M), top = wrist(M), hold = hang(base, 90), mod = hang(GEO.buildModule(M), 0); hold.position.y = top.position.y = 0.0315;
   const bodyIn = new THREE.Group(), solidIn = new THREE.Group(), dotsIn = new THREE.Group(), body = hang(bodyIn, 0), cloud = new THREE.Group();
   cloud.add(hang(solidIn, 0), hang(dotsIn, 0)); cloud.visible = body.visible = false;
-  spin.add(body, hold, top, cloud);
-  [hold, top].forEach((g) => g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }));
+  body.position.y = cloud.position.y = -MOD;          /* the maker's part begins under the module */
+  spin.add(body, hold, top, mod, cloud);
+  [hold, top, mod].forEach((g) => g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }));
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { a: { value: 0 } }, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: 'varying vec2 u; void main(){ u = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform float a; varying vec2 u; void main(){ float d = length(u); float f = smoothstep(1.0, 0.86, d) * 0.16 + smoothstep(0.05, 0.0, abs(d - 0.93)) * 0.9; gl_FragColor = vec4(vec3(0.19, 0.41, 1.0) * f * a * 1.5, f * a * 0.7); }' }));
@@ -162,7 +165,7 @@ export function start(canvas, opts) {
   const pass = (mat, to) => { quad.material = mat; r.setRenderTarget(to); r.render(qs, qc); };
 
   /* ---------- the tool ---------- */
-  let len = 0, shape = null, cloudGeo = null, robot = false, scan = 0, want = false, out = true;
+  let len = 0, area = 0, shape = null, cloudGeo = null, robot = false, scan = 0, want = false, out = true;
   function place() {
     const y = 0.004 - scan * (len + 0.012), has = !!shape;
     below.constant = scan <= 0 ? 1 : y; above.constant = -y;
@@ -180,7 +183,9 @@ export function start(canvas, opts) {
     if (!d) { len = 0; scan = 0; robot = want = false; grown.constant = 99; reach(0); place(); wake(); return; }
     shape = new THREE.BufferGeometry();
     shape.setAttribute('position', new THREE.BufferAttribute(d.positions, 3)); shape.setAttribute('normal', new THREE.BufferAttribute(d.normals, 3));
-    len = d.len; skin.side = d.closed ? THREE.FrontSide : THREE.DoubleSide; skin.needsUpdate = true;
+    len = d.len + MOD; area = 0;
+    for (let i = 0, p = d.positions, a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0); i < p.length; i += 9) { a.set(p[i], p[i + 1], p[i + 2]); b.set(p[i + 3], p[i + 4], p[i + 5]).sub(a); c.set(p[i + 6], p[i + 7], p[i + 8]).sub(a); area += b.cross(c).length() / 2; }
+    skin.side = d.closed ? THREE.FrontSide : THREE.DoubleSide; skin.needsUpdate = true;
     const m = new THREE.Mesh(shape, skin); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; bodyIn.add(m);
     const s = new THREE.Mesh(shape, hide); s.frustumCulled = false; solidIn.add(s);
     beam.scale.setScalar(d.radius + 0.02);
@@ -238,7 +243,7 @@ export function start(canvas, opts) {
     cam.position.set(0, look.y + far * Math.sin(el0), far * Math.cos(el0)); cam.lookAt(look); cam.updateMatrixWorld(); sc.updateMatrixWorld();
     /* the tool axis sits off-centre by moving the lens, so the tool is still seen from straight ahead */
     shift = (0.5 - F.ax) * W;
-    dots.uniforms.sz.value = 1.25 * F.k * W / cw;
+    dots.uniforms.sz.value = Math.min(1.25 * F.k, 2.7) * W / cw;          /* a small tool is drawn large: its points stay points */
     if (opts.onscale && Math.abs(F.k - said) > 0.002) { said = F.k; opts.onscale(F.k); }
   }
   function frame(t) {
@@ -293,21 +298,40 @@ export function start(canvas, opts) {
 
   /* ---------- the tool as a still picture of points on paper: for the line-up, the card and the picture to save ----------
      Drawn like the five on the wall: seen level from 5 degrees above, k pixels per millimetre, the mount face 8 mm under the top edge. */
+  function modulePoints() {
+    const rows = 6, cols = 61, n2 = 283, n = rows * cols + n2, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), geo = new THREE.BufferGeometry();
+    let i = 0, s = 7;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 - 0.5) * 0.7;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
+      const a = (c + 0.5 + rnd() + (r % 2) / 2) / cols * 2 * Math.PI, z = (r + 0.5 + rnd()) / rows * MOD;
+      pos.set([MOD_R * Math.cos(a), MOD_R * Math.sin(a), z], i * 3); nor.set([Math.cos(a), Math.sin(a), 0], i * 3);
+    }
+    for (let j = 0; j < n2; j++, i++) { const q = MOD_R * Math.sqrt((j + 0.5) / n2), a = j * 2.39996; pos.set([q * Math.cos(a), q * Math.sin(a), 0], i * 3); nor.set([0, 0, -1], i * 3); }
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('site', new THREE.BufferAttribute(new Float32Array(n), 1));
+    return geo;
+  }
   function picture(side, k) {
     if (!shape || !cloudGeo || dead) return null;
     const w = Math.round(side * 2000 * k), h = Math.round((len * 1000 + 18) * k), el = 5 * DEG, cy = 0.008 - h / k / 2000;
     const to = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }), ps = new THREE.Scene(), a = new THREE.Group(), b = new THREE.Group();
     const day = new THREE.ShaderMaterial({ uniforms: { sz: { value: 1.25 * k } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: 'attribute float site; uniform float sz; varying float vS, vL, vF; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = 0.3 + 0.7 * clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 q = modelViewMatrix * vec4(position, 1.0); q.xyz += n * 0.0004; gl_Position = projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL); }',
+      vertexShader: 'attribute float site; uniform float sz; varying float vS, vL, vF; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = 0.3 + 0.7 * clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 q = modelViewMatrix * vec4(position, 1.0); q.xyz += n * 0.0004; gl_Position = projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL) * (site > 0.5 ? 2.0 : 1.0); }',
       fragmentShader: SRGB + ' varying float vS, vL, vF; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float a = vF < 0.02 ? 0.10 : 0.92 - 0.42 * vL; vec3 c = mix(vec3(0.004, 0.012, 0.045), vec3(0.012, 0.09, 0.48), vL); if (vS > 0.5) { c = vec3(0.56, 0.22, 0.010); a = max(a, 0.9); } gl_FragColor = vec4(srgb(c) * a, a); }' });
     const solid = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, side: THREE.DoubleSide })), pts = new THREE.Points(cloudGeo, day);
     solid.frustumCulled = pts.frustumCulled = false; pts.renderOrder = 2; a.add(solid); b.add(pts);
-    const g = new THREE.Group(); g.add(hang(a, 0), hang(b, 0)); g.rotation.y = YAW; ps.add(g);
+    /* as many points per area as the five have, so the maker's tool does not look darker than its neighbours */
+    const all = cloudGeo.attributes.position.count, few = new THREE.BufferGeometry();
+    for (const n of ['position', 'normal', 'site']) few.setAttribute(n, cloudGeo.attributes[n]);
+    few.setDrawRange(0, Math.min(all, Math.max(300, Math.round(area * DENSITY)))); pts.geometry = few;
+    const part = new THREE.Group(); part.position.y = -MOD; part.add(hang(a, 0), hang(b, 0));
+    /* the module above it, as points like the collar of the five */
+    const mg = modulePoints(), mp = new THREE.Points(mg, day), ms = new THREE.Mesh(new THREE.CylinderGeometry(MOD_R, MOD_R, MOD, 48), solid.material); ms.position.y = -MOD / 2; mp.frustumCulled = false; mp.renderOrder = 2;
+    const g = new THREE.Group(); g.add(part, ms, hang(mp, 0)); g.rotation.y = YAW; ps.add(g);
     const oc = new THREE.OrthographicCamera(-w / k / 2000, w / k / 2000, h / k / 2000, -h / k / 2000, 0.1, 20);
     oc.position.set(0, cy + 4 * Math.sin(el), 4 * Math.cos(el)); oc.lookAt(0, cy, 0);
     r.setRenderTarget(to); r.setClearColor(0, 0); r.clear(); r.render(ps, oc);
     const px = new Uint8Array(w * h * 4); r.readRenderTargetPixels(to, 0, 0, w, h, px); r.setRenderTarget(null);
-    to.dispose(); day.dispose(); solid.material.dispose();
+    to.dispose(); day.dispose(); solid.material.dispose(); mg.dispose(); ms.geometry.dispose();
     const c = document.createElement('canvas'), im = new ImageData(w, h), o = im.data; c.width = w; c.height = h;
     for (let y = 0; y < h; y++) for (let x = 0, s = (h - 1 - y) * w * 4, t = y * w * 4; x < w; x++, s += 4, t += 4) {
       const al = px[s + 3]; if (!al) continue;

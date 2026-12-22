@@ -1,0 +1,22 @@
+{
+  "format": "toolplace-listing/1",
+  "name": {
+    "en": "bag hook"
+  },
+  "design": "https://example.net/bag-hook",
+  "licence": "Non-commercial (for example CC BY-NC)",
+  "mount": "Xilume Basalt",
+  "frame": {
+    "origin": "centre of the mount face",
+    "z": "out of the mount face, away from the arm",
+    "handedness": "right",
+    "units": "m, kg, s, N"
+  },
+  "description": {
+    "protocol": "ToolIF 1.0",
+    "card": {
+      "what": "bag hook",
+      "does": "Lifts a bag by its handle."
+    }
+  }
+}

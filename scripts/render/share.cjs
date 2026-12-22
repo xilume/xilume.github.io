@@ -15,6 +15,13 @@ const ART = {
   poster: (a) => `<img class="poster" src="${T(a.key + '-poster')}" style="height:${a.h}px;right:${a.right}px;top:${a.top}px">`,
   /* one tool under the mount, half of it as the points a robot reads */
   points: (a) => `<div class="ht big" style="--x:0;--side:${a.side}"><img class="tool" src="${T(a.key + '-night')}"><img class="tool cloud" src="${T(a.key + '-points-night')}"><img class="base" src="${T('basalt-night')}"><img class="wrist" src="${T('wrist-night')}"></div>`,
+  /* arm, Basalt and tool pulled apart along one line, as on the Company page */
+  stack: (a) => `<div class="stack" style="left:${a.left}px;top:${a.top}px;--w:${a.w}px"><img class="s-arm" src="${T('stack-arm-night')}"><img class="s-base" src="${T('stack-base-night')}"><img class="s-tool" src="${T('stack-tool-night')}"><i class="l1"></i><i class="l2"></i></div>`,
+  /* line drawings in a row: [picture, left edge, height in px], hanging from the top edge or standing on one floor line */
+  hang: (a) => a.items.map(([n, x, h]) => `<img class="image" src="${T(n)}" style="left:${x}px;top:${a.top}px;height:${h}px">`).join(''),
+  stand: (a) => a.items.map(([n, x, h]) => `<img class="image" src="${T(n)}" style="left:${x}px;bottom:${a.bottom}px;height:${h}px">`).join('') + `<i class="floor" style="bottom:${a.bottom}px;left:${a.from}px"></i>`,
+  /* a tool and the first lines of the card that it stores */
+  card: (a) => ART.poster(a) + `<dl class="card">${a.lines.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`,
   /* any other picture, placed by hand */
   image: (a) => `<img class="image" src="${a.src}" style="${a.style}">`
 };
@@ -39,6 +46,14 @@ const page = (p, lang) => `<!doctype html><html lang="${lang === 'zh' ? 'zh-CN' 
   .big .cloud { position: absolute; top: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 46%, #000 47%); }
   .poster { position: absolute; z-index: -1; width: auto; max-width: none; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%); }
   .image { position: absolute; z-index: -1; max-width: none; }
+  .stack { position: absolute; z-index: -1; width: var(--w); height: calc(var(--w) * .2389); }
+  .stack img { position: absolute; max-width: none; }
+  .s-arm { left: 0; top: 3.372%; width: 34.472%; } .s-base { left: 33.944%; top: 18.605%; width: 10.944%; } .s-tool { left: 48.25%; top: 27.441%; width: 46.944%; }
+  .stack i { position: absolute; height: 2px; background: var(--contact); transform: rotate(7.5deg); transform-origin: 0 50%; }
+  .stack .l1 { left: 30.72%; top: 37.677%; width: 7.2%; } .stack .l2 { left: 41.22%; top: 43.491%; width: 10.45%; }
+  .floor { position: absolute; z-index: -1; right: 0; height: 1.5px; background: rgba(157, 180, 232, .4); }
+  .card { position: absolute; right: 64px; bottom: 58px; width: 556px; box-sizing: border-box; margin: 0; padding: 20px 26px; display: grid; grid-template-columns: 74px 1fr; gap: 12px 0; border: 1px solid rgba(157, 180, 232, .3); border-radius: 14px; background: #081226; font-family: "Monaspace Neon", "JetBrains Mono", Consolas, monospace; font-size: 17px; line-height: 1.42; }
+  .card dt { color: #8fa0bf; } .card dd { margin: 0; color: #eef2f8; }
 </style></head><body class="xl"><div class="glow"></div>${ART[p.art.kind](p.art)}
 <img class="mark" src="/images/xilume-official-wordmark.webp"><div class="copy">${p.over ? `<small>${p.over[lang]}</small>` : ''}<h1${/[^\u0000-\u00ff]/.test(p.title[lang]) ? ' class="cjk"' : ''}>${p.title[lang]}</h1>${p.line ? `<p>${p.line[lang]}</p>` : ''}</div></body></html>`;
 

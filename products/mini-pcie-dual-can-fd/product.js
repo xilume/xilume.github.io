@@ -18,7 +18,7 @@
   const update = () => {
     frame = null;
     const marker = window.innerWidth <= 900 ? 126 : 148;
-    let active = sections[0];
+    let active = null;
 
     sections.forEach((section) => {
       if (section.getBoundingClientRect().top <= marker) active = section;
@@ -28,7 +28,7 @@
       active = sections[sections.length - 1];
     }
 
-    setCurrent(active.id);
+    setCurrent(active ? active.id : "");
   };
 
   links.forEach((link) => {

@@ -19,10 +19,12 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from toolplace.core import ARMS, BRIEFS, SITE, TOOLS, size  # noqa: E402
+from toolplace.core import ARMS, BRIEFS, SITE, TOOLS, Lang, size  # noqa: E402
+from toolplace.forms import arm_rows  # noqa: E402
 
 PLACE = sorted([*(ROOT / 'toolplace').rglob('*.html'), *(ROOT / 'zh-cn' / 'toolplace').rglob('*.html')])
 STORY = [ROOT / p / d / 'index.html' for p in ('', 'zh-cn') for d in ('', 'about', 'products/basalt', 'toolif', 'integration', 'contact')]
+BY_HAND = [ROOT / p / d / 'index.html' for p in ('', 'zh-cn') for d in ('integration', 'contact/sent')]
 
 
 class Page(HTMLParser):
@@ -205,6 +207,52 @@ class Numbers(unittest.TestCase):
                         hit = re.search(rule, main, re.I)
                         self.assertIsNone(hit, main[max(0, hit.start() - 60):hit.end() + 60] if hit else '')
 
+    def test_a_row_without_a_choice_says_what_the_maker_publishes(self):
+        """Under the name of an arm, a row that the table leaves open never shows what Basalt needs: that would read as data of the arm.
+        ABB publishes two free signal pairs for the GoFa, KUKA no supply for the LBR iisy 6. Runs toolplace/arm.js in Node.js."""
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('Node.js is not on the path')
+        text = lambda v, lang: '' if v is None else v if isinstance(v, str) else v[lang]
+        asked = [{'id': a['id'], 'arm': {k: a[f'{k}_key'] for k in ('flange', 'supply', 'bus') if a[f'{k}_key']},
+                  'en': {k: text(a[k], 'en') for k in ('flange', 'supply', 'bus')}, 'zh': {k: text(a[k], 'zh') for k in ('flange', 'supply', 'bus')}} for a in ARMS]
+        code = ('globalThis.window = globalThis; globalThis.document = { documentElement: { lang: "en" } }; require(process.argv[1]);'
+                'const out = {}; for (const a of JSON.parse(require("fs").readFileSync(0, "utf8"))) out[a.id] = { en: XLArmRows.states(a.arm, false, a.en), zh: XLArmRows.states(a.arm, true, a.zh),'
+                ' needs: XLArmRows.needs(a.arm, false), report: XLArmRows.report(a.arm, a.en) }; process.stdout.write(JSON.stringify(out));')
+        run = subprocess.run([node, '-e', code, str(ROOT / 'toolplace/arm.js')], input=json.dumps(asked), capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(run.returncode, 0, run.stderr)
+        said = json.loads(run.stdout)
+        needs = ('CAN or RS', '24 V DC', 'CAN 或', '24 V 直流', 'Ø70')
+        for a in ARMS:
+            for lang in ('en', 'zh'):
+                rows = {s['row']: s for s in said[a['id']][lang]}
+                for key in ('flange', 'supply', 'bus'):
+                    with self.subTest(arm=a['id'], lang=lang, row=key):
+                        self.assertEqual(rows[key]['state'] == 'open', a[f'{key}_key'] is None)
+                        if a[f'{key}_key'] is None:
+                            self.assertIn(text(a[key], lang) or ('Not stated by the maker' if lang == 'en' else '厂家未给出'), rows[key]['text'])
+                            self.assertFalse(any(x in rows[key]['text'] for x in needs), rows[key]['text'])
+        gofa, kuka = said['abb-gofa-crb-15000-5-0-95'], said['kuka-lbr-iisy-6-r1300']
+        self.assertEqual({s['row']: s['text'] for s in gofa['en']}['bus'], 'As published: Two free signal pairs. Choose it under “Bus at the wrist”.')
+        self.assertEqual({s['row']: s['text'] for s in kuka['en']}['supply'], 'Not stated by the maker. Choose it under “24 V at the wrist”.')
+        self.assertEqual({s['row']: s['text'] for s in kuka['zh']}['supply'], '厂家未给出，请在“法兰处有 24 V 吗”一项里选择')
+        self.assertIn('Bus: not chosen. As published: Two free signal pairs.', gofa['report'])
+        self.assertNotIn('Bus cable', ' '.join(gofa['needs']), 'no part is named for a row that has no choice yet')
+
+    def test_arms_are_found_by_either_name(self):
+        """People in China look for an arm by the Chinese name of its maker; short names such as FR3 are known as well."""
+        zh = (ROOT / 'zh-cn/toolplace/arms/index.html').read_text(encoding='utf-8')
+        en = (ROOT / 'toolplace/arms/index.html').read_text(encoding='utf-8')
+        for arm in ARMS:
+            for word in filter(None, (arm.get('maker_zh'), arm.get('also'))):
+                with self.subTest(arm=arm['id'], word=word):
+                    for html in (en, zh):
+                        self.assertRegex(html, rf'id="{arm["id"]}"[^>]* data-words="[^"]*{re.escape(word.lower())}')
+            if arm.get('maker_zh'):
+                self.assertIn(f'<span>{arm["maker"]} {arm["maker_zh"]}</span>', zh)
+        if ARMS:
+            self.assertEqual({a['maker']: a.get('maker_zh') for a in ARMS}.get('Universal Robots'), '优傲')
+
 
 class Forms(unittest.TestCase):
     def test_forms_keep_the_contact_rules(self):
@@ -229,8 +277,19 @@ class Forms(unittest.TestCase):
                 found += 1
         self.assertEqual(found, 6)
 
+    def test_integration_page_carries_the_shared_parts_as_they_are(self):
+        """The integration page is written by hand. Its arm rows are those of the arm check, and its drawing is that of the Basalt page."""
+        plain = lambda html: html.replace('\r\n', '\n').replace('&nbsp;', ' ')
+        drawing = lambda html: re.search(r'<ol class="connline">.*?</ol>', html, re.S).group(0)
+        for prefix in ('', 'zh-cn/'):
+            html = (ROOT / f'{prefix}integration/index.html').read_text(encoding='utf-8')
+            basalt = (ROOT / f'{prefix}products/basalt/index.html').read_text(encoding='utf-8')
+            with self.subTest(page=f'/{prefix}integration/'):
+                self.assertIn(arm_rows(Lang(bool(prefix)), True), html, 'paste what arm_rows(t, True) in scripts/toolplace/forms.py prints')
+                self.assertEqual(plain(drawing(html)), plain(drawing(basalt)), f'copy the list "connline" from {prefix}products/basalt/index.html')
+
     def test_no_script_sends_anything(self):
-        for script in sorted([*(ROOT / 'toolplace').glob('*.js'), *(ROOT / 'toolplace').glob('*.mjs')]):
+        for script in sorted([*(ROOT / 'toolplace').glob('*.js'), *(ROOT / 'toolplace').glob('*.mjs'), ROOT / 'integration/integration.js']):
             code = script.read_text(encoding='utf-8')
             with self.subTest(script=script.name):
                 self.assertNotRegex(code, r'XMLHttpRequest|sendBeacon|WebSocket|\.submit\(\)|formsubmit')
@@ -239,7 +298,7 @@ class Forms(unittest.TestCase):
 
     def test_sent_pages_stay_out_of_search(self):
         listed = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
-        for path in PLACE:
+        for path in PLACE + BY_HAND:
             html = path.read_text(encoding='utf-8')
             address = SITE + name(path)
             with self.subTest(page=name(path)):
@@ -299,6 +358,21 @@ class Decisions(unittest.TestCase):
     def test_a_force_is_not_shown_as_a_mass(self):
         self.absent(PLACE + STORY, [(r'\blike \d+(?:\.\d+)? kg\b', 'pressing down unloads the wrist'), (r'相当于\s*\d+(?:\.\d+)?\s*kg', 'pressing down unloads the wrist')])
 
+    def test_the_name_of_a_model_file_stays_with_the_visitor(self):
+        """The Publish page says so. Only the stage may show the name; nothing that goes into the form may know it."""
+        form = (ROOT / 'toolplace' / 'publish.js').read_text(encoding='utf-8')
+        self.assertNotIn('shape.name', form)
+
+    def test_a_file_dropped_elsewhere_comes_along(self):
+        self.assertIn('XLCarry.take()', (ROOT / 'toolplace' / 'drop.mjs').read_text(encoding='utf-8'))
+        for zh in ('', 'zh-cn/'):
+            for path in ('index.html', 'toolplace/index.html', 'toolplace/publish/index.html'):
+                with self.subTest(page=zh + path):
+                    html = (ROOT / (zh + path)).read_text(encoding='utf-8')
+                    self.assertIn('/toolplace/carry.js', html)
+                    if 'publish' not in path:
+                        self.assertIn(f'data-carry="/{zh}toolplace/publish/"', html)
+
     def test_every_form_has_a_way_out(self):
         """The verification step needs a service that some networks do not reach: each form lets the visitor copy the answers for an email."""
         found = 0
@@ -314,7 +388,7 @@ class Decisions(unittest.TestCase):
 
 class Twins(unittest.TestCase):
     def test_both_languages_have_the_same_parts_and_links(self):
-        for english in [p for p in PLACE if 'zh-cn' not in p.parts]:
+        for english in [p for p in PLACE + BY_HAND if 'zh-cn' not in p.parts]:
             chinese = ROOT / 'zh-cn' / english.relative_to(ROOT)
             with self.subTest(page=name(english)):
                 self.assertTrue(chinese.is_file())

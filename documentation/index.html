@@ -6,16 +6,21 @@
   <meta name="description" content="Xilume hardware installation guides, IC datasheets and reference circuits.">
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml"><link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/documentation/docs-support.css?v=20261222-toolplace"><script defer src="/site.js?v=20261222-toolplace"></script>
+  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <script defer src="/site.js?v=20261222-toolplace"></script>
   <link rel="canonical" href="https://xilume.co/documentation/"><meta name="robots" content="index, follow">
   <link rel="alternate" hreflang="en" href="https://xilume.co/documentation/"><link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/documentation/"><link rel="alternate" hreflang="x-default" href="https://xilume.co/documentation/">
   <meta property="og:site_name" content="Xilume"><meta property="og:type" content="website"><meta property="og:title" content="Product Documentation | Xilume"><meta property="og:description" content="Xilume hardware installation guides, IC datasheets and reference circuits."><meta property="og:url" content="https://xilume.co/documentation/">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://xilume.co/images/share/debug.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A Mini PCIe CAN FD and RS-485 adapter from Xilume.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>document.documentElement.offsetWidth</script>
 </head>
-<body class="docs-page">
+<body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-header">
     <div class="header-inner">
@@ -23,7 +28,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/documentation/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
@@ -31,7 +36,58 @@
     </div>
   </header>
   <nav class="subnav subnav--debug" aria-label="Debug tools"><div class="wrap"><div class="subnav__links"><a href="/products/">Products</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/" aria-current="page">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></div></div></nav>
-<main id="main-content"><section class="docs-hero"><div class="container"><p class="breadcrumbs"><a href="/">Home</a><span>/</span>Documentation</p><p class="section-label">Documentation</p><h1>Product documentation</h1><p class="docs-lead">Find the right guide, driver and device specification for your product.</p></div></section><div class="container docs-home"><section class="docs-section" id="product-guides"><div class="docs-section-heading"><h2>Installation &amp; operation</h2><p>Choose a product for connection, host setup and first communication.</p></div><div class="docs-guide-grid"><a class="docs-guide-card" href="/documentation/dual-canfd/"><small>01 / GUIDE</small><h3>Dual Mini PCIe CAN FD</h3><p>Host connection, two-channel recognition, Windows software and Linux SocketCAN.</p><span>Read guide →</span></a><a class="docs-guide-card" href="/documentation/octant-xe826/"><small>02 / GUIDE</small><h3>Octant &amp; XE826</h3><p>Set up six serial channels and two CAN FD channels on desktop and embedded hardware.</p><span>Read guide →</span></a><a class="docs-guide-card" href="/documentation/interface-ics/"><small>03 / GUIDE</small><h3>Interface ICs</h3><p>Pin assignments, reference circuits, host interfaces and package drawings for XL1326 and XL1326-A.</p><span>Read guide →</span></a></div></section><section class="docs-section" id="datasheets"><h2>Datasheets</h2><div class="docs-table-wrap"><table class="docs-table"><thead><tr><th scope="col">Device</th><th scope="col">Version</th><th scope="col">Length</th><th scope="col">Documents</th></tr></thead><tbody><tr><td><strong>XL1326</strong><span class="docs-cell-note">2 × CAN FD + 6 × USART</span></td><td>V1.05</td><td>28 pages</td><td><a href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_EN.pdf">English PDF</a><span class="docs-link-divider">/</span><a href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_CN.pdf">中文 PDF</a></td></tr><tr><td><strong>XL1326-A</strong><span class="docs-cell-note">2 × CAN FD</span></td><td>V1.00</td><td>25 pages</td><td><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf">English PDF</a><span class="docs-link-divider">/</span><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_CN.pdf">中文 PDF</a></td></tr></tbody></table></div></section><section class="docs-section" id="reference-designs"><h2>Reference circuits</h2><p>Open the circuit pages in the device datasheets for power, clock, USB and transceiver logic connections.</p><div class="docs-reference-links"><a href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_EN.pdf#page=24">XL1326 · page 24 ↗</a><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=22">XL1326-A · page 22 ↗</a><a href="/documentation/interface-ics/#reference-circuits">Integration notes →</a></div></section><section class="docs-section" id="software"><h2>Software &amp; drivers</h2><p>Driver packages include a Windows installer and Linux installation and verification scripts. CAN FD Control Center and TraceBox Analyzer Pro are separate downloads.</p><a href="/downloads/">Open Software &amp; Drivers →</a></section><aside class="docs-support"><div><h2>Need integration support?</h2><p>Share your product model, operating system, kernel version and verification output so we can check the configuration with you.</p></div><a href="/contact/">Contact support →</a></aside></div></main>
+<main id="main-content">
+    <section class="top" aria-labelledby="top-title">
+      <div class="wrap">
+        <h1 id="top-title" class="t-display">Documentation</h1>
+        <p>Find the right guide, driver and device specification for your product.</p>
+      </div>
+    </section>
+
+    <div class="sheet">
+      <div class="container docs-home">
+        <section class="docs-section" id="product-guides">
+          <div><h2>Installation and operation</h2><p>Choose a product for connection, host setup and first communication.</p></div>
+          <div>
+            <a class="rowlink" href="/documentation/dual-canfd/"><b>Dual Mini PCIe CAN FD</b><span>Host connection, two-channel recognition, Windows software and Linux SocketCAN.</span></a>
+            <a class="rowlink" href="/documentation/octant-xe826/"><b>Octant and XE826</b><span>Set up six serial channels and two CAN FD channels on desktop and embedded hardware.</span></a>
+            <a class="rowlink" href="/documentation/interface-ics/"><b>Interface ICs</b><span>Pin assignments, reference circuits, host interfaces and package drawings for XL1326 and XL1326-A.</span></a>
+          </div>
+        </section>
+        <section class="docs-section" id="datasheets">
+          <div><h2>Datasheets</h2></div>
+            <div class="docs-table-wrap"><table class="docs-table">
+            <thead><tr><th scope="col">Device</th><th scope="col">Version</th><th scope="col">Length</th><th scope="col">Documents</th></tr>
+            </thead>
+            <tbody>
+            <tr><td><strong>XL1326</strong><span class="docs-cell-note">2 × CAN FD + 6 × USART</span></td><td>V1.05</td><td>28 pages</td><td><a href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_EN.pdf">English PDF</a><span class="docs-link-divider">/</span><a href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_CN.pdf">中文 PDF</a></td></tr>
+            <tr><td><strong>XL1326-A</strong><span class="docs-cell-note">2 × CAN FD</span></td><td>V1.00</td><td>25 pages</td><td><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf">English PDF</a><span class="docs-link-divider">/</span><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_CN.pdf">中文 PDF</a></td></tr>
+            </tbody>
+            </table>
+            </div>
+        </section>
+        <section class="docs-section" id="reference-designs">
+          <div><h2>Reference circuits</h2><p>Open the circuit pages in the device datasheets for power, clock, USB and transceiver logic connections.</p></div>
+          <div class="docs-reference-links">
+            <a href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_EN.pdf#page=24">XL1326 · page 24</a>
+            <a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=22">XL1326-A · page 22</a>
+            <a href="/documentation/interface-ics/#reference-circuits">Integration notes</a>
+          </div>
+        </section>
+        <section class="docs-section" id="software">
+          <div><h2>Software and drivers</h2></div>
+          <div><p>Driver packages include a Windows installer and Linux installation and verification scripts. CAN FD Control Center and TraceBox Analyzer Pro are separate downloads.</p><a class="line-link" href="/downloads/">Open software and drivers</a></div>
+        </section>
+      </div>
+
+      <section aria-label="Support, and help with choosing">
+        <div class="wrap dt-rows">
+          <div><h2>Need integration support?</h2><div><p>Share your product model, operating system, kernel version and verification output so we can check the configuration with you.</p><p class="dt-links"><a class="line-link" href="/contact/">Contact support</a></p></div></div>
+          <div><h2>Not sure which adapter?</h2><p>Write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>, or use the <a href="/contact/">contact form</a>.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
 <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">

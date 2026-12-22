@@ -1,0 +1,35 @@
+{
+  "slug": "example-stripper",
+  "name": {
+    "en": "Cable stripper",
+    "zh": "剥线钳"
+  },
+  "does": {
+    "en": "Strips the insulation from the end of a cable.",
+    "zh": "剥掉电缆端头的绝缘层"
+  },
+  "alt": {
+    "en": "Line drawing of a cable stripper with two jaws, mount on top.",
+    "zh": "剥线钳的线稿，下端有两个钳口，接口在上"
+  },
+  "words": "cable stripper|stripper|wire|insulation|剥线|电线|电缆|example maker",
+  "maker": {
+    "name": "Example Maker",
+    "url": "https://example.com/example-maker"
+  },
+  "design": "https://example.com/example-maker/cable-stripper",
+  "licence": {
+    "key": "sell",
+    "name": "CERN-OHL-P-2.0",
+    "url": "https://example.com/example-maker/cable-stripper/LICENCE"
+  },
+  "build": "workshop",
+  "listed": "2027-01-15",
+  "changed": "2027-01-15",
+  "revision": 1,
+  "part": {
+    "en": "jaws",
+    "zh": "钳口"
+  },
+  "turn": 20
+}

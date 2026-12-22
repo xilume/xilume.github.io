@@ -1,13 +1,48 @@
-/* /toolplace/: the finder (search, job chips, the two views) and the wall that follows it.
+/* /toolplace/: the first screen, the finder (search, job chips, the two views), the wall that follows it, and the free place on it.
    The search words and the view are kept in the address (?q=, &view=robot), so Back, reload and the language link keep them.
    Without this file the page shows every tool and every brief. */
 (function () {
   'use strict';
   var d = document, zh = TP.zh, reduce = TP.reduce, $ = TP.$, $$ = TP.$$;
+
+  /* ---------- the first screen: every tool is built once, from the mount down (wall.css has the rest) ---------- */
+  var row = $('.th__row');
+  function build() {
+    var wait = [], begun = false;
+    function go() {
+      if (begun) return;
+      begun = true;
+      row.classList.add('is-on');
+      setTimeout(function () { row.classList.remove('is-on'); row.classList.add('is-done'); }, 760);
+    }
+    $$('.ht .twin', row).forEach(function (t) {
+      var a = $('.twin__a', t);
+      if (!a.offsetParent) return;          /* a phone shows three of the five, and no points before somebody asks for them */
+      wait.push(a);
+      if (TP.wide) wait.push(TP.load(t));
+    });
+    Promise.all(wait.map(function (i) { return i.decode ? i.decode().catch(function () { /* a picture that fails holds nothing up */ }) : null; })).then(go);
+    setTimeout(go, 1000);
+  }
+  if (row && !reduce && matchMedia('(scripting: enabled)').matches) {
+    if (d.prerendering) d.addEventListener('prerenderingchange', build, { once: true }); else build();
+  }
+
+  /* ---------- the free place: a file can be chosen as well as dropped, and goes along to Publish the same way ---------- */
+  var place = $('[data-carry]'), pick = $('[data-pick]'), file = $('[data-file]');
+  if (window.XLCarry && place && pick && file) {
+    pick.hidden = false;
+    pick.addEventListener('click', function () { file.value = ''; file.click(); });
+    file.addEventListener('change', function () {
+      function go() { location.href = place.getAttribute('data-carry'); }
+      if (file.files[0]) (window.indexedDB ? window.XLCarry.put(file.files[0]) : Promise.reject()).then(go, go);
+    });
+  }
+
   var wall = $('[data-wall]'), q = $('[data-q]');
   if (!wall || !q) return;
   var form = q.form, clear = $('[data-clear]'), out = $('[data-found]'), none = $('[data-none]');
-  var jobs = $$('[data-job]'), views = $$('input[name="view"]', form), panels = $$('.wf', wall);
+  var jobs = $$('[data-job]'), views = $$('input[name="view"]', form), panels = $$('.wf', wall), notes = $$('[data-note]');
   var said = out.textContent, tall = $('.wc--tall', wall);
 
   /* ---------- words ---------- */
@@ -27,7 +62,7 @@
   function item(el) {
     var words = el.getAttribute('data-words').split('|').map(norm).filter(Boolean), parts = [];
     words.forEach(function (w) { if (!CJK.test(w)) w.split(' ').forEach(function (p) { if (parts.indexOf(p) < 0) parts.push(p); }); });
-    return { el: el, key: el.getAttribute('data-tool'), words: words, parts: parts, joined: words.map(function (w) { return w.replace(/ /g, ''); }) };
+    return { el: el, key: el.getAttribute('data-tool'), next: el.hasAttribute('data-next'), words: words, parts: parts, joined: words.map(function (w) { return w.replace(/ /g, ''); }) };
   }
   var cards = $$('.wc', wall).map(item), briefs = $$('.rail .rb').map(item), every = cards.concat(briefs);
   /* how well does this tool answer the word? 0 is not at all. Latin words match from their start ("screw" finds "screwdriver",
@@ -63,7 +98,7 @@
     return found || t;
   }
   function soft(t) {
-    if (!CJK.test(t)) return STOP.indexOf(t) >= 0;
+    if (!CJK.test(t)) return t.length < 2 || STOP.indexOf(t) >= 0;          /* one letter names no job */
     SOFT.forEach(function (w) { t = t.split(w).join(''); });
     return !t;
   }
@@ -74,51 +109,52 @@
   }
 
   /* ---------- what is shown ---------- */
-  function quote(text) {
+  function quote(text, most) {
     text = text.replace(/\s+/g, ' ').trim();
-    return '\u201c' + (text.length > 40 ? text.slice(0, 40) + '\u2026' : text) + '\u201d';
+    return '\u201c' + (text.length > most ? text.slice(0, most).trim() + '\u2026' : text) + '\u201d';
   }
   function count(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   var NUMBER = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  /* the result in one line: how many, that they are coming next, and a way to the open briefs that match as well */
+  function tell(n, m, next, name) {
+    var parts = [], a;
+    if (m) { a = d.createElement('a'); a.href = '#briefs'; a.textContent = zh ? m + ' 项公开征集' : count(m, 'open brief', 'open briefs'); }
+    if (zh) {
+      parts.push(name + '：' + n + ' 把工具' + (next ? '，即将推出' : ''));
+      if (m) parts.push('，另有 ', a);
+    } else if (m) parts.push(count(n, 'tool', 'tools') + (next ? ', coming next, and ' : ' and '), a, ' for ' + name);
+    else parts.push(count(n, 'tool', 'tools') + ' for ' + name + (next ? ', coming next' : ''));
+    out.textContent = '';
+    parts.forEach(function (p) { out.appendChild(typeof p === 'string' ? d.createTextNode(p) : p); });
+  }
   function find() {
-    var text = q.value, on = text.trim().length > 0, want = on ? terms(text) : [];
+    var text = q.value, want = terms(text), on = want.length > 0;
     /* the tools that answer most of the words stay; a search made of small words only shows everything */
     var top = 0;
     every.forEach(function (it) { it.sum = want.reduce(function (sum, t) { return sum + score(it, t); }, 0); if (it.sum > top) top = it.sum; });
-    var hit = function (it) { return !want.length || (top > 0 && it.sum === top); };
-    var n = 0, m = 0, last = null, only = null;
-    cards.forEach(function (c) { var ok = hit(c); c.el.hidden = !ok; c.el.classList.remove('is-last'); if (ok) { n++; last = only = c; } });
-    briefs.forEach(function (b) { var ok = hit(b); b.el.classList.toggle('is-off', on && !ok); b.ok = ok; if (ok) m++; });
+    var hit = function (it) { return !on || (top > 0 && it.sum === top); };
+    var n = 0, m = 0, next = true, last = null;
+    cards.forEach(function (c) { var ok = hit(c); c.el.hidden = !ok; c.el.classList.remove('is-last'); if (ok) { n++; last = c; if (!c.next) next = false; } });
+    briefs.forEach(function (b) { b.ok = hit(b); b.el.classList.toggle('is-off', !b.ok); if (b.ok) m++; });
     /* the grid stays full: one tool gets its card text beside it, two and four stand in pairs, an odd one on a phone takes the row */
-    var long = tall && !tall.hidden && n > 1;
+    var long = !!tall && !tall.hidden && n > 1;
     if (n > 0 && n < cards.length) wall.setAttribute('data-n', n); else wall.removeAttribute('data-n');
-    wall.classList.toggle('is-odd', n % 2 === 1);
-    wall.classList.toggle('is-long', !!long);
+    wall.classList.toggle('is-long', long);
     if (n % 2 === 1 && !long && last) last.el.classList.add('is-last');
-    panels.forEach(function (p) { p.hidden = !(n === 1 && n < cards.length && only.key === p.getAttribute('data-for')); });
+    panels.forEach(function (p) { p.hidden = !(n === 1 && n < cards.length && last.key === p.getAttribute('data-for')); });
     wall.hidden = n === 0;
     none.hidden = n > 0;
     out.parentNode.classList.toggle('is-none', n === 0);
+    out.parentNode.classList.toggle('is-one', n === 1);
     clear.hidden = !text;
     jobs.forEach(function (b) { b.setAttribute('aria-pressed', String(on && norm(b.getAttribute('data-job')) === norm(text))); });
-    var name = quote(text), line;
-    if (!on) { out.textContent = said; return; }
-    if (n) {
-      out.textContent = zh ? name + '：' + n + ' 把工具' + (m ? '，' : '') : count(n, 'tool', 'tools') + (m ? ', ' : '');
-      if (m) {
-        var a = d.createElement('a');
-        a.href = '#briefs';
-        a.textContent = zh ? m + ' 项公开征集' : count(m, 'open brief', 'open briefs');
-        out.appendChild(a);
-      }
-      if (!zh) out.appendChild(d.createTextNode(' for ' + name));
-      return;
-    }
-    line = m ? (zh ? '还没有做好的' + name + '工具，有 ' + m + ' 项公开征集与它相符' : 'No finished tool for ' + name + ' yet. ' + NUMBER[m] + (m === 1 ? ' open brief matches.' : ' open briefs match.'))
+    if (!on) { if (out.textContent !== said) out.textContent = said; return; }
+    if (n) { tell(n, m, next, quote(text, 40)); return; }
+    var name = quote(text, 24);
+    out.textContent = $('[data-none-title]', none).textContent = m
+      ? (zh ? name + '还没有做好的工具，有 ' + m + ' 项相关的公开征集' : 'No finished tool for ' + name + ' yet. ' + NUMBER[m] + (m === 1 ? ' open brief matches.' : ' open briefs match.'))
       : (zh ? '还没有' + name + '的工具或征集' : 'No tool or brief for ' + name + ' yet');
-    $('[data-none-title]', none).textContent = line;
-    out.textContent = line;
-    $$('[data-brief]', none).forEach(function (row) { row.hidden = !briefs.some(function (b) { return b.ok && b.key === row.getAttribute('data-brief'); }); });
+    $$('[data-brief]', none).forEach(function (r) { r.hidden = !briefs.some(function (b) { return b.ok && b.key === r.getAttribute('data-brief'); }); });
     $('[data-none-briefs]', none).hidden = !m;
     $('.btn', $('[data-none-ask]', none)).className = m ? 'btn btn--line' : 'btn btn--ink';
   }
@@ -127,8 +163,10 @@
   function robot() { return views.some(function (v) { return v.checked && v.value === 'robot'; }); }
   function see(quick) {
     var on = robot(), i = 0;
+    wall.classList.toggle('is-still', !!quick);
+    notes.forEach(function (p) { p.hidden = (p.getAttribute('data-note') === 'robot') !== on; });
     $$('.twin', wall).forEach(function (t) {
-      TP.load(t);
+      if (on) TP.load(t);
       if (quick || reduce || t.closest('[hidden]')) { t.classList.toggle('is-robot', on); return; }
       setTimeout(function () { t.classList.toggle('is-robot', on); TP.moving(t); }, i++ * 45);
     });

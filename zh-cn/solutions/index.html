@@ -8,8 +8,8 @@
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/solutions/solutions.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/zh-cn/solutions/">
@@ -80,7 +80,7 @@
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "解决方案",
+          "name": "选型指南",
           "item": "https://xilume.co/zh-cn/solutions/"
         }
       ]
@@ -88,13 +88,9 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="/zh-cn.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/company-applications.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <script>document.documentElement.offsetWidth</script>
 </head>
-<body class="solutions-page">
+<body class="xl">
   <a class="skip-link" href="#main-content">跳到正文</a>
   <header class="site-header">
     <div class="header-inner">
@@ -102,7 +98,7 @@
       <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
       <a class="site-lang" data-language-link lang="en" hreflang="en" href="/solutions/">English</a>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>菜单</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/" aria-current="true">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
@@ -112,50 +108,62 @@
   <nav class="subnav subnav--debug" aria-label="调试工具"><div class="wrap"><div class="subnav__links"><a href="/zh-cn/products/">产品</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/" aria-current="page">选型指南</a><a href="/zh-cn/applications/">安装示例</a></div></div></nav>
 
   <main id="main-content">
-    <section class="sl-intro"><div class="sl-shell"><p class="sl-breadcrumbs"><a href="/zh-cn/">首页</a><span>/</span><span>解决方案</span></p><p class="sl-kicker">解决方案</p><h1>按安装方式和接口需求选择</h1><p class="sl-intro-lead">按主机位置、通道组合和产品形式，选择适合的集成路径</p></div></section>
+    <section class="top" aria-labelledby="top-title">
+      <div class="wrap">
+        <h1 id="top-title" class="t-display">选型指南</h1>
+        <p>按主机位置、通道组合和产品形式，选择适合的集成路径</p>
+      </div>
+    </section>
+
+    <div class="sheet">
     <section class="sl-catalog" aria-label="通信集成方案"><div class="sl-shell"><div class="sl-solution-grid">
         <article class="sl-solution-card" id="mini-pcie-multibus-expansion" aria-labelledby="solution-1-title">
-          <header class="sl-card-header"><div><p class="sl-kicker">01 / Mini PCIe · 多接口扩展</p><h2 id="solution-1-title">在工控机内同时接入 CAN FD 与六路 RS-485</h2></div><a class="sl-card-image" href="/zh-cn/products/mini-pcie-canfd-rs485/" tabindex="-1" aria-hidden="true"><img src="/images/catalog-mini-pcie-canfd-rs485-xl1326-v2.webp" alt="Mini PCIe CAN FD + RS-485" width="1584" height="993" loading="lazy" decoding="async"></a></header>
+          <header class="sl-card-header"><div><h2 id="solution-1-title">在工控机内同时接入 CAN FD 与六路 RS&#8209;485</h2><p class="sl-kicker">Mini PCIe · 多接口扩展</p></div><a class="sl-card-image" href="/zh-cn/products/mini-pcie-canfd-rs485/" tabindex="-1" aria-hidden="true"><img src="/images/catalog-mini-pcie-canfd-rs485-xl1326-v2.webp" alt="Mini PCIe CAN FD + RS-485" width="1584" height="993" loading="lazy" decoding="async"></a></header>
           <p class="sl-card-summary">通过一张 Mini PCIe 扩展卡，在工控机、机器人控制器或测试系统内部连接 CAN FD 设备与 RS-485 仪表</p>
           <ul class="sl-card-facts" aria-label="接口与安装"><li>Mini PCIe</li><li>2 × CAN FD</li><li>6 × RS-485</li></ul>
           <div class="sl-card-product"><a href="/zh-cn/products/mini-pcie-canfd-rs485/">Mini PCIe CAN FD + RS-485</a><span>US$99 · 含两条 DB9 转接线</span></div>
-          <div class="sl-card-actions"><a href="/zh-cn/products/mini-pcie-canfd-rs485/">查看产品 <span aria-hidden="true">→</span></a><a href="/zh-cn/contact/?product=mini-pcie-canfd-rs485&amp;intent=integration">咨询方案</a></div>
+          <div class="sl-card-actions"><a href="/zh-cn/products/mini-pcie-canfd-rs485/">查看产品</a><a href="/zh-cn/contact/?product=mini-pcie-canfd-rs485&amp;intent=integration">咨询方案</a></div>
           <details class="sl-card-more"><summary>主机要求与集成说明</summary><div><p>板卡采用 Mini PCIe 形式，通过 USB 通信；请确认主机插槽提供所需 USB 连接，并联系熙联迈核对操作系统、引脚与接线资料</p><p>US$99 包含一张扩展卡及两条 DB9 转接线</p></div></details>
         </article>
         <article class="sl-solution-card" id="embedded-can-fd-expansion" aria-labelledby="solution-2-title">
-          <header class="sl-card-header"><div><p class="sl-kicker">02 / 工控机接口扩展</p><h2 id="solution-2-title">在主机内部扩展双路 CAN FD 网络</h2></div><a class="sl-card-image" href="/zh-cn/products/mini-pcie-dual-can-fd/" tabindex="-1" aria-hidden="true"><img src="/images/catalog-dual-canfd-xl1326-a-263aa1-v2.webp" alt="双路 Mini PCIe CAN FD" width="1586" height="992" loading="lazy" decoding="async"></a></header>
+          <header class="sl-card-header"><div><h2 id="solution-2-title">在主机内部扩展双路 CAN FD 网络</h2><p class="sl-kicker">工控机接口扩展</p></div><a class="sl-card-image" href="/zh-cn/products/mini-pcie-dual-can-fd/" tabindex="-1" aria-hidden="true"><img src="/images/catalog-dual-canfd-xl1326-a-263aa1-v2.webp" alt="双路 Mini PCIe CAN FD" width="1586" height="992" loading="lazy" decoding="async"></a></header>
           <p class="sl-card-summary">使用兼容的 Mini PCIe 插槽，通过双路隔离 CAN/CAN FD 连接电机驱动器、控制模块或传感器，将通信接口安装在计算机内部</p>
           <ul class="sl-card-facts" aria-label="接口与安装"><li>2 × 隔离 CAN FD</li><li>Mini PCIe</li><li>Windows + Linux</li></ul>
           <div class="sl-card-product"><a href="/zh-cn/products/mini-pcie-dual-can-fd/">双路 Mini PCIe CAN FD</a><span>US$69.99</span></div>
-          <div class="sl-card-actions"><a href="/zh-cn/products/mini-pcie-dual-can-fd/">查看产品 <span aria-hidden="true">→</span></a><a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询方案</a></div>
-          <details class="sl-card-more"><summary>主机要求与集成资料</summary><div><p>Mini PCIe 插槽需提供 USB 2.0 信号，两路独立通道的 CAN FD 数据相位最高 8 Mbit/s；实际速率需匹配网络条件与连接设备</p><p><a href="/zh-cn/documentation/dual-canfd/">安装与集成指南 →</a></p></div></details>
+          <div class="sl-card-actions"><a href="/zh-cn/products/mini-pcie-dual-can-fd/">查看产品</a><a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询方案</a></div>
+          <details class="sl-card-more"><summary>主机要求与集成资料</summary><div><p>Mini PCIe 插槽需提供 USB 2.0 信号，两路独立通道的 CAN FD 数据相位最高 8 Mbit/s；实际速率需匹配网络条件与连接设备</p><p><a href="/zh-cn/documentation/dual-canfd/">安装与集成指南</a></p></div></details>
         </article>
         <article class="sl-solution-card" id="can-fd-serial-expansion" aria-labelledby="solution-3-title">
-          <header class="sl-card-header"><div><p class="sl-kicker">03 / 机器人与自动化设备</p><h2 id="solution-3-title">在一台设备中集中扩展 CAN FD 与串口</h2></div><a class="sl-card-image" href="/zh-cn/products/8hub-embedded/" tabindex="-1" aria-hidden="true"><img src="/images/catalog-xe826-studio-v1.webp" alt="XE826" width="1586" height="992" loading="lazy" decoding="async"></a></header>
+          <header class="sl-card-header"><div><h2 id="solution-3-title">在一台设备中集中扩展 CAN FD 与串口</h2><p class="sl-kicker">机器人与自动化设备</p></div><a class="sl-card-image" href="/zh-cn/products/8hub-embedded/" tabindex="-1" aria-hidden="true"><img src="/images/catalog-xe826-studio-v1.webp" alt="XE826" width="1586" height="992" loading="lazy" decoding="async"></a></header>
           <p class="sl-card-summary">将 XE826 安装在机器人或工业设备内部，通过一个内置 USB 主机连接，集中接入驱动器、仪表与传感器</p>
           <ul class="sl-card-facts" aria-label="接口与安装"><li>2 × CAN FD</li><li>4 × RS-485 + 2 × RS-232</li><li>内置 USB</li></ul>
           <div class="sl-card-product"><a href="/zh-cn/products/8hub-embedded/">XE826</a><span>获取报价</span></div>
-          <div class="sl-card-actions"><a href="/zh-cn/products/8hub-embedded/">查看产品 <span aria-hidden="true">→</span></a><a href="/zh-cn/contact/?product=xe826&amp;intent=integration">咨询方案</a></div>
-          <details class="sl-card-more"><summary>主机要求与集成资料</summary><div><p>需要内部 USB 排针与模块安装空间，提供 Windows 和 Linux 驱动，CAN FD 数据相位最高 8 Mbit/s</p><p><a href="/zh-cn/documentation/octant-xe826/">安装与集成指南 →</a></p></div></details>
+          <div class="sl-card-actions"><a href="/zh-cn/products/8hub-embedded/">查看产品</a><a href="/zh-cn/contact/?product=xe826&amp;intent=integration">咨询方案</a></div>
+          <details class="sl-card-more"><summary>主机要求与集成资料</summary><div><p>需要内部 USB 排针与模块安装空间，提供 Windows 和 Linux 驱动，CAN FD 数据相位最高 8 Mbit/s</p><p><a href="/zh-cn/documentation/octant-xe826/">安装与集成指南</a></p></div></details>
         </article>
         <article class="sl-solution-card" id="external-usb-expansion" aria-labelledby="solution-4-title">
-          <header class="sl-card-header"><div><p class="sl-kicker">04 / 现场调试与汽车电子测试</p><h2 id="solution-4-title">为移动调试电脑增加工业接口</h2></div><a class="sl-card-image" href="/zh-cn/products/8hub/" tabindex="-1" aria-hidden="true"><img src="/images/shop-octant-studio-v1.webp" alt="Octant" width="1586" height="992" loading="lazy" decoding="async"></a></header>
+          <header class="sl-card-header"><div><h2 id="solution-4-title">为移动调试电脑增加工业接口</h2><p class="sl-kicker">现场调试与汽车电子测试</p></div><a class="sl-card-image" href="/zh-cn/products/8hub/" tabindex="-1" aria-hidden="true"><img src="/images/shop-octant-studio-v1.webp" alt="Octant" width="1586" height="992" loading="lazy" decoding="async"></a></header>
           <p class="sl-card-summary">笔记本或工控机通过带外壳的 Octant 扩展坞接入 CAN FD、RS-485 与 RS-232 设备，用于现场排查、设备联调及 ECU、BMS 台架测试</p>
           <ul class="sl-card-facts" aria-label="接口与安装"><li>2 × CAN FD</li><li>4 × RS-485 + 2 × RS-232</li><li>外接 USB</li></ul>
           <div class="sl-card-product"><a href="/zh-cn/products/8hub/">Octant</a><span>US$199</span></div>
-          <div class="sl-card-actions"><a href="/zh-cn/products/8hub/">查看产品 <span aria-hidden="true">→</span></a><a href="/zh-cn/contact/?product=octant&amp;intent=integration">咨询方案</a></div>
-          <details class="sl-card-more"><summary>测试准备与软件工具</summary><div><p>提供 Windows 和 Linux 硬件驱动，CAN FD 数据相位最高 8 Mbit/s；帧格式、总线设置与发送内容需匹配设备协议</p><ul><li><a href="/zh-cn/downloads/control-center/">熙联迈 CAN FD 控制中心</a> — 单次与周期发送、实时接收、筛选及 CSV 日志（Windows）</li><li><a href="/downloads/tracebox-analyzer-pro/">TraceBox Analyzer Pro（英文）</a> — 通信趋势、异常捕获与排查报告（Windows x64，英文详情）</li><li><a href="/zh-cn/documentation/octant-xe826/">安装与集成指南 →</a></li></ul></div></details>
+          <div class="sl-card-actions"><a href="/zh-cn/products/8hub/">查看产品</a><a href="/zh-cn/contact/?product=octant&amp;intent=integration">咨询方案</a></div>
+          <details class="sl-card-more"><summary>测试准备与软件工具</summary><div><p>提供 Windows 和 Linux 硬件驱动，CAN FD 数据相位最高 8 Mbit/s；帧格式、总线设置与发送内容需匹配设备协议</p><ul><li><a href="/zh-cn/downloads/control-center/">熙联迈 CAN FD 控制中心</a> — 单次与周期发送、实时接收、筛选及 CSV 日志（Windows）</li><li><a href="/downloads/tracebox-analyzer-pro/">TraceBox Analyzer Pro（英文）</a> — 通信趋势、异常捕获与排查报告（Windows x64，英文详情）</li><li><a href="/zh-cn/documentation/octant-xe826/">安装与集成指南</a></li></ul></div></details>
         </article>
         <article class="sl-solution-card" id="interface-ic-integration" aria-labelledby="solution-5-title">
-          <header class="sl-card-header"><div><p class="sl-kicker">05 / 自研控制器与电路板</p><h2 id="solution-5-title">把通信接口集成到自己的 PCB 中</h2></div><a class="sl-card-image" href="/zh-cn/products/interface-ics/" tabindex="-1" aria-hidden="true"><img src="/images/chip-family-hero-xl1326-v4.webp" alt="XL 接口芯片" width="1586" height="992" loading="lazy" decoding="async"></a></header>
+          <header class="sl-card-header"><div><h2 id="solution-5-title">把通信接口集成到自己的 PCB 中</h2><p class="sl-kicker">自研控制器与电路板</p></div><a class="sl-card-image" href="/zh-cn/products/interface-ics/" tabindex="-1" aria-hidden="true"><img src="/images/chip-family-hero-xl1326-v4.webp" alt="XL 接口芯片" width="1586" height="992" loading="lazy" decoding="async"></a></header>
           <p class="sl-card-summary">根据自研控制器或专用设备所需的串行与 CAN FD 通道组合，选择 XL 接口芯片，并在电路板设计前核对电气参数与配套电路要求</p>
           <ul class="sl-card-facts" aria-label="接口与安装"><li>串行或 CAN FD</li><li>自有 PCB</li><li>按通道选型</li></ul>
           <div class="sl-card-product"><a href="/zh-cn/products/interface-ics/">XL 接口芯片</a><span>样品与批量采购咨询</span></div>
-          <div class="sl-card-actions"><a href="/zh-cn/products/interface-ics/">查看产品 <span aria-hidden="true">→</span></a><a href="/zh-cn/contact/?product=interface-ics&amp;intent=integration">咨询方案</a></div>
+          <div class="sl-card-actions"><a href="/zh-cn/products/interface-ics/">查看产品</a><a href="/zh-cn/contact/?product=interface-ics&amp;intent=integration">咨询方案</a></div>
           <details class="sl-card-more"><summary>比较控制器通道</summary><div><div class="sl-table-wrap" tabindex="0" role="region" aria-label="XL 控制器通道对比"><table><caption class="sr-only">XL 接口芯片控制器通道</caption><thead><tr><th scope="col">型号</th><th scope="col">串行</th><th scope="col">CAN FD</th></tr></thead><tbody><tr><th scope="row"><a href="/zh-cn/products/interface-ics/#xl1326">XL1326</a></th><td>6</td><td>2</td></tr><tr><th scope="row"><a href="/zh-cn/products/interface-ics/#xl1108">XL1108</a></th><td>8</td><td>0</td></tr><tr><th scope="row"><a href="/zh-cn/products/interface-ics/#xl1326-a">XL1326-A</a></th><td>0</td><td>2</td></tr></tbody></table></div><p>XL1326 与 XL1326-A 采用 LQFP48 封装，需外接总线收发器；请向工程团队确认当前电气参数、封装与配套电路要求</p></div></details>
         </article>
       </div></div></section>
-    <section class="sl-contact"><div class="sl-shell"><div><h2>还在比较不同方案？</h2><p>告诉我们主机型号、所需接口通道与安装空间，熙联迈可协助核对适配</p></div><a href="/zh-cn/contact/">联系熙联迈 <span aria-hidden="true">→</span></a></div></section>
+    <section aria-label="选型帮助">
+        <div class="wrap dt-rows">
+          <div><h2>不确定选哪一款？</h2><p>写信到 <a href="mailto:contact@xilume.co">contact@xilume.co</a>，或填写<a href="/zh-cn/contact/">联系表单</a>，说明主机型号、所需接口通道和安装空间</p></div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer" id="site-foot">

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="What can be listed on ToolPlace, who owns a design, what it costs, how buying works and what each label means.">
-  <title>ToolPlace rules | Xilume</title>
+  <meta name="description" content="What can be listed on ToolPlace, who owns a design, what it costs (0% commission, no listing fee), how buying works and what each label means.">
+  <title>ToolPlace rules: listing, ownership, fees, buying | Xilume</title>
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
@@ -24,8 +24,8 @@
   <meta property="og:site_name" content="Xilume">
   <meta property="og:locale" content="en_GB">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ToolPlace rules | Xilume">
-  <meta property="og:description" content="What can be listed on ToolPlace, who owns a design, what it costs, how buying works and what each label means.">
+  <meta property="og:title" content="ToolPlace rules: listing, ownership, fees, buying | Xilume">
+  <meta property="og:description" content="What can be listed on ToolPlace, who owns a design, what it costs (0% commission, no listing fee), how buying works and what each label means.">
   <meta property="og:url" content="https://xilume.co/toolplace/policy/">
   <meta property="og:image" content="https://xilume.co/images/toolplace/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -61,10 +61,11 @@
     },
     {
       "@type": "WebPage",
-      "name": "ToolPlace rules | Xilume",
-      "description": "What can be listed on ToolPlace, who owns a design, what it costs, how buying works and what each label means.",
+      "name": "ToolPlace rules: listing, ownership, fees, buying | Xilume",
+      "description": "What can be listed on ToolPlace, who owns a design, what it costs (0% commission, no listing fee), how buying works and what each label means.",
       "url": "https://xilume.co/toolplace/policy/",
-      "inLanguage": "en"
+      "inLanguage": "en",
+      "dateModified": "2026-12-22"
     }
   ]
 }
@@ -72,6 +73,7 @@
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/toolplace.js?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -81,7 +83,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/" aria-current="true">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/policy/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/" aria-current="true">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
@@ -102,29 +104,38 @@
       </div>
     </nav>
 
-    <section class="ptop" aria-labelledby="top-title">
+    <section class="ptop pl-top" aria-labelledby="top-title">
       <div class="wrap">
-        <h1 id="top-title" class="t-display">ToolPlace rules</h1>
-        <p>What can be listed, who owns it, and what the labels mean.</p>
+        <div>
+          <h1 id="top-title" class="t-display">Rules</h1>
+          <p>What can be listed, who owns&nbsp;it, and what the labels mean.</p>
+          <p class="pl-date">Last changed on <time datetime="2026-12-22">22 December 2026</time></p>
+        </div>
+        <nav class="pl-index" aria-label="Sections of the rules"><ul><li><a href="#list">What can be listed</a></li><li><a href="#own">Who owns the design</a></li><li><a href="#fees">Fees</a></li><li><a href="#buy">Buying</a></li><li><a href="#labels">What the labels mean</a></li><li><a href="#addresses">Addresses</a></li><li><a href="#safe">Safety</a></li><li><a href="#data">Your data</a></li><li><a href="#copy">If someone copied your design</a></li></ul></nav>
       </div>
     </section>
 
     <div class="sheet">
-      <section class="band" aria-label="Rules">
+      <div class="band pl-band">
         <div class="wrap">
-          <div class="rules">
-            <section class="rule" id="list"><h2>What can be listed</h2><ul><li>A tool, a holder or a sensor that a robot arm can carry.</li><li>Files or a product page that anyone can open.</li><li>No weapons and no copied designs.</li></ul></section>
-            <section class="rule" id="own"><h2>Who owns the design</h2><ul><li>You keep all rights to your design.</li><li>You choose the licence, and the tool&#8217;s page shows it.</li><li>While the tool is listed, Xilume may show the design and its description on ToolPlace.</li><li>To take it down, write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</li></ul></section>
-            <section class="rule" id="fees"><h2>Fees</h2><ul><li>0% commission and no listing fee.</li><li>If this changes, we say so here and by email before it starts.</li><li>Xilume writes the ToolIF description with you (first one free).</li></ul></section>
-            <section class="rule" id="buy"><h2>Buying</h2><ul><li>A request costs nothing and does not commit you to buy.</li><li>The quote names the seller, who builds the tool, the price and the lead time.</li><li>You pay after you accept the quote.</li></ul></section>
-            <section class="rule" id="labels"><h2>What the labels mean</h2><table><thead><tr><th>Label</th><th>Meaning</th></tr></thead><tbody><tr><td>Coming next</td><td>The description and the shape are public. The tool cannot be ordered yet.</td></tr><tr><td>Community</td><td>Designed and described by its maker. Xilume has read the description and has not run the tool.</td></tr><tr><td>Xilume tested</td><td>Run by Xilume on a real arm. The page names the arm and the date, and shows a clip.</td></tr></tbody></table></section>
-            <section class="rule" id="safe"><h2>Safety</h2><ul><li>Each tool&#8217;s limits are in its description. Keep the robot inside them.</li><li>Whoever sets up the robot does the risk assessment for it.</li><li>If a tool is unsafe, write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>. We take it down while we look into it.</li></ul></section>
-            <section class="rule" id="copy"><h2>If someone copied your design</h2><ul><li>Send a link to the original to <a href="mailto:contact@xilume.co">contact@xilume.co</a>. We take the copy down while we check.</li></ul></section>
-          </div>
-          <p class="note rules__date">Last changed on 22 December 2026</p>
+          <section class="rule" id="list" aria-labelledby="list-t"><h2 id="list-t">What can be listed</h2><ul><li>A tool, a holder or a sensor that a robot arm can carry.</li><li>Files or a product page that anyone can open.</li><li>No weapons and no copied designs.</li></ul></section>
+          <section class="rule" id="own" aria-labelledby="own-t"><h2 id="own-t">Who owns the design</h2><ul><li>You keep all rights to your design.</li><li>You choose the licence, and the tool&#8217;s page shows it.</li><li>Your files stay at your link. ToolPlace links to them and does not copy them.</li><li>We send you the page before it is public. It goes live when you say yes.</li><li>To take it down, write to <a href="mailto:contact@xilume.co">contact@xilume.co</a> and the page is removed.</li></ul></section>
+          <section class="rule" id="fees" aria-labelledby="fees-t"><h2 id="fees-t">Fees</h2><ul><li>ToolPlace takes 0% commission and has no listing fee.</li><li>Xilume earns from the base on the arm and the module in each tool.</li><li>If this changes, we say so here and by email before it starts.</li><li>Xilume writes the ToolIF description with you. The first one costs nothing.</li></ul></section>
+          <section class="rule" id="buy" aria-labelledby="buy-t"><h2 id="buy-t">Buying</h2><ul><li>A request costs nothing and does not commit you to buy.</li><li>Requests come to Xilume first. We write to the maker before a quote goes out.</li><li>The quote names who builds the tool, the price and the lead time.</li><li>You pay after you accept the quote. Nothing is paid on this site.</li></ul></section>
+          <section class="rule" id="labels" aria-labelledby="labels-t"><h2 id="labels-t">What the labels mean</h2><dl class="kv rule__labels"><div><dt>Coming next</dt><dd>The description and the shape are public. The tool cannot be ordered yet.<small>The <a href="/toolplace/#tools">five tools</a> from Xilume carry this label today.</small></dd></div><div><dt>Community</dt><dd>Designed and described by its maker. Xilume has read the description and has not run the tool.</dd></div><div><dt>Run on an arm</dt><dd>Xilume has run the tool on a real arm. The page gives the date and shows a clip.</dd></div></dl></section>
+          <section class="rule" id="addresses" aria-labelledby="addresses-t"><h2 id="addresses-t">Addresses</h2><ul><li>A listing keeps its address.</li><li>The address of each file stays the same when the tool is updated.</li><li>A listing that was taken down leaves a short page at its address that says so.</li></ul></section>
+          <section class="rule" id="safe" aria-labelledby="safe-t"><h2 id="safe-t">Safety</h2><ul><li>Each tool&#8217;s limits are in its description. Keep the robot inside them.</li><li>Whoever sets up the robot does the risk assessment for it.</li><li>If a tool is unsafe, write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>. We take it down while we look into it.</li></ul></section>
+          <section class="rule" id="data" aria-labelledby="data-t"><h2 id="data-t">Your data</h2><ul><li>The pages set no cookies. Cloudflare hosts the site and counts page views without cookies.</li><li>The tools you pick and the arm you enter are saved in this browser only.</li><li>A model file you open on the Publish page stays on your device. Neither the file nor its name is sent.</li><li>A form goes to <a href="mailto:contact@xilume.co">contact@xilume.co</a> through FormSubmit, which keeps it for 30 days. A Google reCAPTCHA check comes before it is sent.</li><li>We use it to answer you. To have it deleted, write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</li></ul></section>
+          <section class="rule" id="copy" aria-labelledby="copy-t"><h2 id="copy-t">If someone copied your design</h2><ul><li>Send a link to the original to <a href="mailto:contact@xilume.co">contact@xilume.co</a>. We take the copy down while we check.</li></ul></section>
         </div>
-      </section>
+      </div>
     </div>
+    <section class="band closing" aria-labelledby="close-title">
+      <div class="wrap">
+        <h2 id="close-title" class="t-h2">Need a tool that is not here?</h2>
+        <div class="actions"><a class="btn btn--light" href="/toolplace/request/#job">Describe the job</a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">

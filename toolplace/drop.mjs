@@ -42,7 +42,7 @@ function init() {
     if (!viewing) viewing = import('./drop-view.mjs').then((m) => {
       canvas.hidden = false;
       view = m.start(canvas, { frame: framing, onscale: ruler,
-        onlive: () => { stage.classList.add('is-live'); scale.hidden = false; },
+        onlive: () => { stage.classList.add('is-live'); scale.hidden = false; },          /* publish.css shows the ruler only beside a tool */
         onlost: () => { stage.classList.remove('is-live'); view = null; noGL = true; scale.hidden = true; flip.hidden = true; if (cur && cur.points) flatStage(); },
         onview: (robot) => $$('[data-view]', flip).forEach((b) => b.setAttribute('aria-pressed', String((b.getAttribute('data-view') === 'robot') === robot))) });
       view.example = m.example;
@@ -92,7 +92,7 @@ function init() {
     if (next === 'busy') wait = setTimeout(() => { busy.hidden = false; }, 300); else busy.hidden = true;      /* a small file is read before the bar would show */
     const on = next === 'placed';
     flip.hidden = !(on && view);
-    intro.hidden = on; bench.hidden = !on; read.hidden = !on;
+    bench.hidden = !on; read.hidden = !on;          /* publish.css takes the introduction away while a tool hangs there */
     grid.classList.toggle('is-placed', on);
     canvas.setAttribute('aria-label', on ? T('Your tool under Basalt on the end of a robot arm. Drag it or use the arrow keys to turn it.', '你的工具挂在机械臂末端的 Basalt 下方，拖动或用方向键可以转动') : label);
     if (!on) { lineup.hidden = true; stage.classList.remove('is-flat'); }
@@ -319,5 +319,7 @@ function init() {
     take(f, f.name);
     if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
+  /* a file let go on the home page or on the tools page comes along (carry.js) */
+  if (window.XLCarry) window.XLCarry.take().then((f) => { if (f && state === 'empty') take(f, f.name); });
   addEventListener('resize', () => { if (state === 'placed' && !view && cur && cur.points) flatStage(); });
 }

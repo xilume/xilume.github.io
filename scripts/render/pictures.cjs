@@ -55,4 +55,24 @@ for (const [k, [turn, len, w, h]] of Object.entries(P)) {
   shot(`${k}-poster`, 88, { mode: 'night', W: Math.round(w * s), H: Math.round(h * s), n: 240, ring: false, front: k === 'knife' ? 5 : 1.6, lamp: 1.5, look: [0, mid, 0], az: 0, el: 9, high: h / 1000, fov: 14, reach: Math.max(w, h) / 1000 * 0.62,
     items: [{ key: k, turn, base: true }, { make: 'forearm', paint: { all: 'shell', hole: 'rubber' }, at: [0, 0.0315, 0] }] }, 'shot');
 }
+/* the company page: arm, base and tool pulled apart along one lying axis. Three layers of one field; render.cjs prints where each one sits, and the page needs these places */
+const shell = { all: 'shell', hole: 'rubber' }, gap = 0.085, end = -0.074 - 0.0315 - gap;
+const lying = (x) => [{ make: 'forearm', paint: shell, at: [x, 0, 0] }, { make: 'forearm', paint: shell, at: [x - 0.27, 0, 0] }];
+const low = { mode: 'night', n: 260, ring: false, front: 2.6, reach: 0.5, tint: { ramp: 0xf2f4f8, anodized: 0x5a5f69 } };
+const sun = (z, key, rim) => ({ key: { at: [0.3, 1.5, z], size: 0.6, k: key, c: 0xffffff }, rim: { at: [-0.9, 0.7, -6 * z], size: 0.5, k: rim, c: 0xa9c4ff }, sky: { k: 0.25, top: 0xc4d4ff, low: 0x2c3f66 } });
+const apart = (name, items) => shot(`stack-${name}-night`, 86, Object.assign({ items, W: 3600, H: 940, high: 0.154, fov: 16, az: 40, el: 10, look: [-0.012, -0.009, 0], lens: 0.0014, focus: [-gap, 0, 0.03], light: sun(0.2, 2.4, 3.6) }, low), 'row', { trim: true });
+apart('arm', [...lying(end), { make: 'wrist', hide: ['arm'], paint: { all: 'rubber' }, at: [end, 0, 0] }]);
+apart('base', [{ key: 'basalt', turn: 90, at: [-0.0315 - gap, 0, 0] }]);
+apart('tool', [{ key: 'driver', turn: 20, at: [0, 0, 0] }]);
+/* the three things that are paid for, by daylight: 116 x 98 mm each, one scale, one line to stand on */
+const day = { key: { at: [-0.75, 1.6, 0.55], size: 0.55, k: 3.0, c: 0xffffff }, rim: { at: [0.7, 1.5, -0.7], size: 0.5, k: 1.3, c: 0xffffff }, sky: { k: 1.9, top: 0xffffff, low: 0xe9ebf0 } };
+const earn = (name, items, y, el, more) => shot(`earn-${name}-day`, 84, Object.assign({ items, mode: 'day', W: 812, H: 686, high: 0.098, n: 260, ring: false, fov: 12, el, az: 0, look: [0, y, 0], reach: 0.16 }, more), 'shot');
+const floor = { ground: 0, shadowK: 0.36, shadow: 0x0e1628, fade: [0.028, 0.055], light: day };
+earn('basalt', [{ key: 'basalt', turn: 20, tilt: [180, 0, 0] }], 0.0190, 34, floor);
+earn('module', [{ key: 'module', turn: 30, at: [0, 0.0195, 0] }], 0.0224, 34, floor);
+earn('arm', [{ make: 'forearm', paint: shell, at: [0, 0.0315, 0] }, { key: 'basalt', turn: 75, at: [0, 0.0315, 0] }], 0.0281, -18);
+/* the page that is not here: an arm with an empty base, and the outline of the missing tool. One field of 430 x 145 mm, 4 px per mm */
+const gone = { W: 1720, H: 580, az: 138, el: 14, look: [0.0265, 0.0265, 0] };
+shot('missing-arm-night', 86, Object.assign({ items: [...lying(-0.0955), { key: 'basalt', turn: 90, at: [-0.0955, 0, 0] }], high: 0.145, fov: 1.6, light: sun(-0.2, 2.2, 3.2) }, low, gone), 'row', { trim: true });
+shot('missing-tool-night', 80, Object.assign({ items: [{ key: 'driver', turn: 20, tilt: [0, 0, 90], at: [0, 0, 0] }], k: 4, n: 64, outer: 1.4, inner: 0.75, thin: 0.42, color: '#86a3dd' }, gone), 'line', { trim: true });
 module.exports = jobs;

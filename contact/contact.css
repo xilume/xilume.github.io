@@ -1,80 +1,69 @@
-/* Contact form, shared by the English and Chinese contact pages. Tokens come from /xl.css.
-   The markup and contact.js are unchanged; this file only gives them the 2026-12 look. */
-.contact-form-card { min-width: 0; }
-.contact-noscript { margin: 0 0 18px; font-size: 14px; color: var(--ink-2); }
-.contact-noscript a, .contact-privacy a, .contact-context a { color: var(--signal-ink); text-underline-offset: 4px; }
-.contact-email-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 22px; }
-.contact-email-tools:has(button[hidden]) { display: none; }
-.contact-email-tools button {
-  height: 36px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  box-shadow: inset 0 0 0 1px rgba(11, 19, 38, 0.28);
-  color: var(--ink);
-  font: 520 14px/1 var(--sans);
-  cursor: pointer;
+/* The contact pages, both languages. Fields, chips and buttons come from /xl.css. The page hangs from the same two lines as
+   the company page, the left edge and one third: .co-grid, .co-rows, --c and --g are in /xl-pages.css. */
+.ct-top { padding: clamp(40px, 7vh, 80px) 0 clamp(52px, 8vh, 84px); }
+.ct-top .co-grid { align-items: last baseline; }
+.ct-top .t-lede { max-width: none; margin: 0; text-wrap: balance; }
+.ct-top .t-lede span { display: inline-block; }          /* one line where both parts fit, otherwise each part starts its own */
+.ct-direct { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 28px; margin-top: 14px; }
+.ct-mail { text-decoration: none; }
+.ct-mail:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+/* the answer of the button stands under it, so nothing beside it moves */
+.ct-copy { position: relative; }
+.ct-copy [role="status"] { position: absolute; left: 0; top: calc(100% + 8px); width: max-content; max-width: 280px; font-size: 14px; color: var(--mist); }
+
+/* two ways that do not need this form */
+.ct-doors { margin-top: 0; }
+.ct-doors .rowlink small { padding-left: 0; font-weight: 580; }
+.ct-doors .rowlink small::before { display: none; }
+
+/* the form is read like a ledger: what is asked on the left, the answer on the right */
+.ct-form { margin-top: clamp(28px, 4.4vh, 44px); }
+.ct-row { display: grid; grid-template-columns: var(--c) minmax(0, 1fr); gap: 16px var(--g); align-items: baseline; min-width: 0; margin: 0; padding: 28px 0; border: 0; border-top: 1px solid var(--rule); }
+.ct-row[hidden] { display: none; }
+.ct-row--text { align-items: start; }
+.ct-row--text .ct-name { padding-top: 11px; }
+.ct-row--send { padding: 0; border-top: 0; }
+.ct-row--send > .ct-send { grid-column: 2; }
+/* a legend that floats takes part in the grid of its fieldset */
+.ct-name { float: left; padding: 0; font-size: 17px; font-weight: 600; font-stretch: 106%; line-height: 1.4; }
+/* a field that is brought into view brings its label along */
+.ct-row :is(input, textarea) { scroll-margin: 110px 0 140px; }
+.ct-row textarea { min-height: 176px; max-height: 70vh; field-sizing: content; }
+.ct-about p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.ct-about b { font-size: 21px; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
+.ct-about span { color: var(--ink-2); }
+.ct-about .field__hint { margin-top: 6px; font-size: 15px; }
+/* one line for the chosen topic. All lines share one place, so the form does not move when the choice changes */
+.ct-hints { display: grid; margin-top: 12px; font-size: 15px; color: var(--ink-2); }
+.ct-hints p { grid-area: 1 / 1; visibility: hidden; }
+.ct-form:has([value="price"]:checked) [data-topic="price"],
+.ct-form:has([value="samples"]:checked) [data-topic="samples"],
+.ct-form:has([value="selection"]:checked) [data-topic="selection"],
+.ct-form:has([value="support"]:checked) [data-topic="support"],
+.ct-form:has([value="other"]:checked) [data-topic="other"] { visibility: visible; }
+.ct-hints a, .ct-send a { color: var(--ink); text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
+.ct-hints a:hover, .ct-send a:hover { text-decoration-color: currentColor; }
+.ct-send { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 32px; align-items: start; }
+.ct-send > div { display: grid; gap: 6px; max-width: 43em; padding-top: 4px; }
+.ct-send .btn { justify-self: start; }
+.ct-send .note { margin: 0; }
+.ct-send .note a { white-space: nowrap; }
+
+/* the phone number moves to a second line here, so the heading stands beside the first */
+@media (max-width: 1260px) { .ct-top .co-grid { align-items: baseline; } }
+@media (max-width: 900px) {
+  .ct-top .co-grid { row-gap: 18px; }
+  .ct-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; }
+  .ct-row--text .ct-name { padding-top: 0; }
+  .ct-row--send { padding: 0; }
+  .ct-row--send > .ct-send { grid-column: 1; }
 }
-.contact-email-tools button:hover { box-shadow: inset 0 0 0 1px var(--ink); }
-.contact-email-tools span { font-size: 14px; color: var(--ink-2); }
-.contact-form { display: grid; gap: 22px; }
-.contact-field { display: grid; gap: 8px; }
-.contact-field label, .contact-topic legend { padding: 0; font-size: 14px; font-weight: 520; color: var(--ink); }
-.contact-field label span { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
-.contact-field input, .contact-field textarea {
-  width: 100%;
-  min-height: 48px;
-  padding: 11px 14px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.4;
+@media (max-width: 700px) {
+  .ct-direct { margin-top: 18px; }
+  .ct-mail { flex-basis: 100%; margin: -7px 0; padding: 7px 0; }
+  .ct-doors .rowlink { grid-template-columns: minmax(0, 1fr) 14px; }
+  .ct-doors .rowlink > span { grid-column: 1; }
+  .ct-doors .rowlink small { grid-column: 1; grid-row: 3; margin-top: 4px; font-size: 17px; }
+  .ct-doors .rowlink::after { grid-row: 1 / span 3; }
+  .ct-send { grid-template-columns: minmax(0, 1fr); }
 }
-.contact-field textarea { min-height: 150px; resize: vertical; }
-.contact-field input:focus-visible, .contact-field textarea:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 1px; border-color: var(--signal-ink); border-radius: 10px; }
-.contact-field ::placeholder { color: #8a93a5; }
-.contact-field [aria-invalid="true"] { border-color: var(--alert); }
-.contact-field-help { margin: 0; font-size: 13px; color: var(--ink-2); }
-.contact-field-error { margin: 0; font-size: 14px; color: var(--alert); }
-.contact-field-error:empty { display: none; }
-.contact-topic { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.contact-topic-options { display: flex; flex-wrap: wrap; gap: 8px; }
-.contact-topic-option { position: relative; display: inline-flex; }
-.contact-topic-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.contact-topic-option span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); font-size: 15px; color: var(--ink); transition: box-shadow 0.15s, background-color 0.15s, color 0.15s; }
-.contact-topic-option input:hover + span { box-shadow: inset 0 0 0 1px var(--ink-2); }
-.contact-topic-option input:checked + span { background: var(--ink); color: #fff; box-shadow: none; }
-.contact-topic-option input:focus-visible + span { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.contact-context { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); font-size: 15px; }
-.contact-context[hidden] { display: none; }
-.contact-context p { margin: 0; }
-.contact-context strong { font-weight: 600; }
-.contact-context span { margin-left: 8px; color: var(--ink-2); }
-.contact-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.contact-submit {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 28px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font: 580 16px/1 var(--sans);
-  font-stretch: 106%;
-  cursor: pointer;
-  transition: background-color 0.2s, box-shadow 0.25s;
-}
-.contact-submit:hover { background: #000a1f; box-shadow: 0 0 0 6px rgba(11, 19, 38, 0.1); }
-.contact-submit[disabled] { opacity: 0.55; cursor: default; }
-.contact-submit svg { display: none; }
-.contact-status { margin: 0; font-size: 14px; color: var(--ink-2); }
-.contact-status:empty { display: none; }
-.contact-status[data-state="error"] { color: var(--alert); }
-.contact-privacy { margin: 0; font-size: 13px; color: var(--ink-2); }

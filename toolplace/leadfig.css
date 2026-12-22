@@ -1,5 +1,6 @@
 /* A line drawing with names on leaders: figure() in scripts/toolplace/manual.py, used by the manual and the open briefs.
    The drawing scales with the page; lines, arrowheads and type keep their size. A drawing can have a second layout for a phone (--s...). */
+.leadcard { border-radius: var(--r-card); background: var(--paper); overflow: hidden; }
 .leadfig { position: relative; }
 .leadfig__sheet { position: relative; aspect-ratio: var(--ar); }
 .leadfig__sheet > img { position: absolute; left: var(--x); top: var(--y); width: var(--w); max-width: none; height: auto; transform: var(--t); transform-origin: 0 0; }

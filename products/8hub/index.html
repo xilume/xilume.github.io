@@ -52,6 +52,7 @@
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl hub-site-shell">
   <a class="skip-link" href="#top">Skip to content</a>
@@ -61,7 +62,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/8hub/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
@@ -90,7 +91,7 @@
       </picture>
       <div class="hub-wide hub-hero-inner">
         <div class="hub-hero-copy">
-          <h1 id="hub-title">Octant<span>USB CAN FD &amp; serial hub</span></h1>
+          <h1 id="hub-title">Octant<span>USB CAN FD and serial hub</span></h1>
           <p>Connect a Windows or Linux test computer to 2 CAN FD, 4 RS-485 and 2 RS-232 channels through one USB interface hub, for robot bring-up, bench tests and field diagnostics.</p>
           <div class="product-commerce" aria-label="Octant price">
             <div class="product-commerce-price"><small>US$</small><strong>199</strong></div>
@@ -186,8 +187,8 @@
           </dl>
         </div>
         <figure class="hub-system-window">
-            <img src="/images/8hub/evidence/device-manager-en-v3.png" width="1340" height="980" loading="lazy" decoding="async" alt="Windows Device Manager showing two Xilume CAN FD COM endpoints and six Xilume serial COM ports">
-          <figcaption>Windows Device Manager view · 2 named CAN FD + 6 named Serial COM ports</figcaption>
+            <div class="dcf-device-manager" role="img" aria-label="Windows Device Manager: two Xilume CAN FD ports and six Xilume serial ports, each with its COM number"><div class="dcf-device-tree is-ports"><div><span class="dcf-caret"></span><i></i><strong>Ports (COM &amp; LPT)</strong></div><div class="dcf-tree-device"><i></i><span>Xilume CAN FD 1 (COM17)</span></div><div class="dcf-tree-device"><i></i><span>Xilume CAN FD 2 (COM23)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 1 (COM18)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 2 (COM19)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 3 (COM21)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 4 (COM22)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 5 (COM24)</span></div><div class="dcf-tree-device"><i></i><span>Xilume Serial 6 (COM20)</span></div></div></div>
+          <figcaption>How the eight ports appear in Windows Device Manager</figcaption>
         </figure>
       </div>
     </section>
@@ -201,7 +202,7 @@
 
         <div class="hub-use-case-grid">
           <article class="hub-use-case hub-use-case-wide">
-            <h3>Robot &amp; AGV bring-up</h3>
+            <h3>Robot and AGV bring-up</h3>
             <p>Connect CAN FD to the BMS or chassis, RS-485 to sensors and drives, and RS-232 to configuration ports, all from one computer.</p>
           </article>
           <article class="hub-use-case hub-use-case-wide">
@@ -281,9 +282,9 @@
       <div class="hub-wide hub-resources-layout">
         <div><h2>Drivers and documentation</h2></div>
         <div class="hub-resource-links">
-          <a href="/documentation/octant-xe826/"><span>Documentation</span><b>↗</b></a>
-          <a href="/downloads/#octant-xe826-driver"><span>Software &amp; drivers</span><b>↗</b></a>
-          <a href="/contact/?product=octant&amp;intent=integration"><span>Integration support</span><b>↗</b></a>
+          <a href="/documentation/octant-xe826/"><span>Documentation</span></a>
+          <a href="/downloads/#octant-xe826-driver"><span>Software and drivers</span></a>
+          <a href="/contact/?product=octant&amp;intent=integration"><span>Integration support</span></a>
         </div>
       </div>
     </section>
@@ -304,7 +305,7 @@
 
     <section class="hub-final-cta">
       <div class="hub-wide">
-        <h2>Connect one computer to two CAN FD and six serial channels.</h2>
+        <h2>Connect one computer to two CAN FD and six serial channels</h2>
         <a class="hub-button hub-button-light" href="/shop/checkout/?product=octant">Purchase options · US$199 <span aria-hidden="true">↗</span></a>
       </div>
     </section>

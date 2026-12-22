@@ -274,12 +274,14 @@
         g.fillStyle = RAMP[b]; sz = 1.2 + b * 0.16;
         for (i = 0; i < bins[b].length; i++) { k = bins[b][i]; g.fillRect(s3.sx[k] - sz / 2, s3.sy[k] - sz / 2, sz, sz); }
       }
-      /* working part: its points light up while the tool works */
+      /* working part: its points light up while the tool works. On the labelled drawing they are marked at rest as well */
       g.save();
       if (hot) { g.shadowColor = 'rgba(234,182,90,' + (0.8 * hot * pulse).toFixed(3) + ')'; g.shadowBlur = 10; }
       for (i = 0; i < siteBin.length; i++) {
         k = siteBin[i];
-        g.fillStyle = hot ? (s3.sz[k] > 0.12 ? 'rgba(234,182,90,0.5)' : '#f6cf86') : (s3.sz[k] > 0.12 ? 'rgba(120,172,255,0.34)' : '#8fb9ff');
+        b = s3.sz[k] > 0.12;
+        g.fillStyle = hot ? (b ? 'rgba(234,182,90,0.5)' : this.labels ? '#ffe0a3' : '#f6cf86')
+          : this.labels ? (b ? 'rgba(234,182,90,0.3)' : 'rgba(234,182,90,0.86)') : (b ? 'rgba(120,172,255,0.34)' : '#8fb9ff');
         g.fillRect(s3.sx[k] - 0.85, s3.sy[k] - 0.85, 1.7, 1.7);
       }
       g.restore();
@@ -316,7 +318,7 @@
         var from = site.kind === 'edge' ? P([a[0], a[1] + 0.004, a[2]]) : sp0;
         var tip = P([a[0] + dir[0] * len, a[1] + dir[1] * len, a[2] + dir[2] * len]);
         var ang = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
-        g.strokeStyle = hot ? C.gold : C.soft; g.fillStyle = g.strokeStyle; g.lineWidth = 1.3;
+        g.strokeStyle = g.fillStyle = C.gold; g.lineWidth = 1.3;
         g.beginPath(); g.moveTo(from[0], from[1]); g.lineTo(tip[0], tip[1]); g.stroke();
         g.beginPath(); g.moveTo(tip[0], tip[1]);
         g.lineTo(tip[0] - 9 * Math.cos(ang - 0.4), tip[1] - 9 * Math.sin(ang - 0.4));
@@ -330,25 +332,48 @@
 
     /* centre of mass */
     var cm = tool.com && this.labels ? P(tool.com) : null;
-    if (cm) {
-      g.lineWidth = 1;
-      g.strokeStyle = 'rgba(234,182,90,0.5)';
-      g.beginPath(); g.arc(cm[0], cm[1], 8.5, 0, 6.2832); g.stroke();
-      g.beginPath(); g.moveTo(cm[0] - 13, cm[1]); g.lineTo(cm[0] + 13, cm[1]); g.moveTo(cm[0], cm[1] - 13); g.lineTo(cm[0], cm[1] + 13); g.stroke();
-      g.beginPath(); g.arc(cm[0], cm[1], 3.2, 0, 6.2832); g.fillStyle = C.gold; g.fill();
+    function massMark(x, y) {
+      g.beginPath(); g.arc(x, y, 8, 0, 6.2832); g.fillStyle = '#010611'; g.fill();
+      g.beginPath(); g.moveTo(x, y); g.arc(x, y, 8, 0, 1.5708); g.closePath(); g.moveTo(x, y); g.arc(x, y, 8, 3.1416, 4.7124); g.closePath(); g.fillStyle = C.fog; g.fill();
+      g.beginPath(); g.arc(x, y, 8, 0, 6.2832); g.strokeStyle = C.fog; g.lineWidth = 1.4; g.stroke();
     }
 
     g.font = '500 11px ' + MONO;
     g.textBaseline = 'middle';
     var taken = [];
+    /* where the drawing ends on the screen: long labels stand outside of it */
+    var ex0 = Infinity, ex1 = -Infinity, ey0 = Infinity, ey1 = -Infinity;
+    corners.concat(ring(rb, zb - 0.018).map(P)).forEach(function (q) { ex0 = Math.min(ex0, q[0]); ex1 = Math.max(ex1, q[0]); ey0 = Math.min(ey0, q[1]); ey1 = Math.max(ey1, q[1]); });
+    function clear(x0, w, y) {
+      taken.forEach(function (t) { if (x0 < t[0] + t[2] + 6 && x0 + w + 6 > t[0] && Math.abs(y - t[1]) < 15) y = t[1] + (y < t[1] ? -15 : 15); });
+      return y;
+    }
+    function leader(x0, y0, x1, y1) {
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
+      g.strokeStyle = 'rgba(237,241,247,0.42)'; g.lineWidth = 1; g.stroke();
+    }
+    /* one point, with its coordinates: the one under the pointer, or one picked in turn. They stand to the left of the drawing, or above
+       it where the left has no room. The line is drawn first, so that every label stays readable on top of it */
+    var ti = !s3 || !this.tags ? -1 : this.hot >= 0 ? this.hot : this.tag.t > 0 ? this.tag.i : -1, tag = null;
+    if (ti >= 0 && ti < Math.floor(this.shown)) {
+      tag = { x: s3.sx[ti], y: s3.sy[ti], a: this.hot >= 0 ? 1 : Math.max(0, Math.min(1, this.tag.t / 0.35, (2.1 - this.tag.t) / 0.25)),
+        text: 'x ' + (s3.p[ti * 3] / 10).toFixed(1) + '  y ' + (s3.p[ti * 3 + 1] / 10).toFixed(1) + '  z ' + (s3.p[ti * 3 + 2] / 10).toFixed(1) + ' mm' };
+      if (this.labels) {
+        tag.left = ex0 - 62 - g.measureText(tag.text).width > 6;
+        tag.lx = tag.left ? ex0 - 62 : tag.x;
+        tag.ly = tag.left ? Math.max(14, Math.min(H - 14, tag.y)) : Math.max(18, ey0 - 34);
+        g.globalAlpha = tag.a;
+        if (tag.left) leader(tag.x - 5, tag.y, tag.lx + 7, tag.ly); else leader(tag.x, tag.y - 5, tag.x, tag.ly + 9);
+        g.globalAlpha = 1;
+      }
+    }
     function label(x, y, text, color, align, soft) {
-      var w = g.measureText(text).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, i, t;
+      var w = g.measureText(text).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, y1;
       if (x0 < 6) { x += 6 - x0; x0 = 6; }
       if (x0 + w > W - 6) { x -= x0 + w - (W - 6); x0 = W - 6 - w; }
-      for (i = 0; i < taken.length; i++) {
-        t = taken[i];
-        if (x0 < t[0] + t[2] + 6 && x0 + w + 6 > t[0] && Math.abs(y - t[1]) < 15) { if (soft) return false; y = t[1] + (y < t[1] ? -15 : 15); }
-      }
+      y1 = clear(x0, w, y);
+      if (soft && y1 !== y) return false;
+      y = y1;
       taken.push([x0, y, w]);
       g.textAlign = align || 'center';
       g.lineWidth = 4; g.strokeStyle = '#010611'; g.strokeText(text, x, y);
@@ -356,6 +381,13 @@
       return true;
     }
     if (this.labels) {
+      if (cm) {
+        var kg = tool.mass ? tool.mass + ' kg' : '', kw = g.measureText(kg).width;
+        if (kg && flat) { leader(cm[0], cm[1], cm[0], ey1 + 14); label(cm[0], ey1 + 25, kg, C.fog); }
+        else if (kg && ex1 - cm[0] < 110 && ex1 + 20 + kw < W - 6) { leader(cm[0], cm[1], ex1 + 14, cm[1]); label(ex1 + 20, cm[1], kg, C.fog, 'left'); }
+        else if (kg) label(cm[0] + 17, cm[1] - 13, kg, C.fog, 'left');
+        massMark(cm[0], cm[1]);
+      }
       /* one size per axis, written beside the outermost edge that is not hidden */
       [[1, dx], [2, dy], [4, dz]].forEach(function (k) {
         if (!(k[1] > 0)) return;
@@ -365,6 +397,7 @@
           if (i2 === far || (i2 | k[0]) === far) continue;
           a2 = corners[i2]; b2 = corners[i2 | k[0]];
           mx = (a2[0] + b2[0]) / 2; my = (a2[1] + b2[1]) / 2;
+          if (press && !flat && k[0] < 4 && my > oy) continue;          /* the arrow is down there */
           dist = (mx - ox) * (mx - ox) + (my - oy) * (my - oy);
           if (!best || dist > best.d) best = { x: mx, y: my, d: dist };
         }
@@ -372,36 +405,26 @@
         var vx2 = best.x - ox, vy2 = best.y - oy, n2 = Math.sqrt(vx2 * vx2 + vy2 * vy2) || 1;
         label(best.x + vx2 / n2 * 26, best.y + vy2 / n2 * 15, mm(k[1]) + ' mm', C.mist);
       });
-      if (cm && tool.mass) label(cm[0] + 18, cm[1] - 15, tool.mass + ' kg', C.gold, 'left');
       if (sp0 && site.name && !s3) label(sp0[0] - (site.kind === 'plane' ? 0 : 12), sp0[1] + (site.kind === 'plane' ? 18 : 0), site.name, hot ? C.gold : C.soft, site.kind === 'plane' ? 'center' : 'right');
-      if (press) label(press.x, press.y, press.text, hot ? C.gold : C.soft);
+      if (press) label(press.x, press.y, press.text, C.gold);
       var tagb = null;
       ring(rb, zb - 0.009).forEach(function (q0) { var q1 = P(q0); if (!tagb || q1[0] > tagb[0]) tagb = q1; });
       if (flat) { tagb = P([0, -rb, zb - 0.009]); label(tagb[0], tagb[1] - 16, 'Basalt', C.dim, 'center', true); }
       else label(tagb[0] + 12, tagb[1], 'Basalt', C.dim, 'left', true);
     }
 
-    /* one point, with its coordinates: the one under the pointer, or one picked in turn */
-    if (s3 && this.tags) {
-      var ti = this.hot >= 0 ? this.hot : (this.tag.t > 0 ? this.tag.i : -1);
-      if (ti >= 0 && ti < Math.floor(this.shown)) {
-        var al = this.hot >= 0 ? 1 : Math.max(0, Math.min(1, this.tag.t / 0.35, (2.1 - this.tag.t) / 0.25));
-        var tx = s3.sx[ti], ty = s3.sy[ti], right = tx < W * 0.56, ex = tx + (right ? 26 : -26), ey = ty - 20;
-        var txt = 'x ' + (s3.p[ti * 3] / 10).toFixed(1) + '  y ' + (s3.p[ti * 3 + 1] / 10).toFixed(1) + '  z ' + (s3.p[ti * 3 + 2] / 10).toFixed(1) + ' mm';
-        g.globalAlpha = al;
-        g.strokeStyle = C.gold; g.lineWidth = 1;
-        g.beginPath(); g.arc(tx, ty, 4.5, 0, 6.2832); g.stroke();
-        g.fillStyle = '#fff'; g.fillRect(tx - 1.2, ty - 1.2, 2.4, 2.4);
-        if (this.labels) {
-          g.beginPath(); g.moveTo(tx + (right ? 3.4 : -3.4), ty - 3); g.lineTo(ex, ey); g.lineTo(ex + (right ? 8 : -8), ey); g.stroke();
-          label(ex + (right ? 12 : -12), ey, txt, C.fog, right ? 'left' : 'right');
-        } else {
-          /* a small drawing: the numbers stay in the corner, clear of the points */
-          g.beginPath(); g.moveTo(tx, ty - 5); g.lineTo(tx, 17); g.strokeStyle = 'rgba(234,182,90,0.45)'; g.stroke();
-          label(Math.max(8, Math.min(W - 8, tx)), 9, txt, C.fog, tx < W / 2 ? 'left' : 'right');
-        }
-        g.globalAlpha = 1;
+    if (tag) {
+      g.globalAlpha = tag.a;
+      g.strokeStyle = this.labels ? C.fog : C.gold; g.lineWidth = 1;
+      g.beginPath(); g.arc(tag.x, tag.y, 4.5, 0, 6.2832); g.stroke();
+      g.fillStyle = '#fff'; g.fillRect(tag.x - 1.2, tag.y - 1.2, 2.4, 2.4);
+      if (this.labels) label(tag.lx, tag.ly, tag.text, C.fog, tag.left ? 'right' : 'center');
+      else {
+        /* a small drawing: the numbers stay in the corner, clear of the points */
+        g.beginPath(); g.moveTo(tag.x, tag.y - 5); g.lineTo(tag.x, 17); g.strokeStyle = 'rgba(234,182,90,0.45)'; g.stroke();
+        label(Math.max(8, Math.min(W - 8, tag.x)), 9, tag.text, C.fog, tag.x < W / 2 ? 'left' : 'right');
       }
+      g.globalAlpha = 1;
     }
   };
 

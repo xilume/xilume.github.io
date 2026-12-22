@@ -26,11 +26,15 @@ const server = http.createServer((q, s) => {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction('window.lab && window.lab.ready', null, { timeout: 20000 });
   for (const j of jobs) {
-    let image = sharp(Buffer.from(await page.evaluate(([fn, spec]) => window.lab[fn](spec), [j.fn, j.spec]), 'base64'));
-    if (j.trim) image = sharp(await image.trim({ threshold: 2 }).toBuffer());
+    let image = sharp(Buffer.from(await page.evaluate(([fn, spec]) => window.lab[fn](spec), [j.fn, j.spec]), 'base64')), place = '';
+    if (j.trim) {
+      const cut = await image.trim({ threshold: 2 }).toBuffer({ resolveWithObject: true });
+      image = sharp(cut.data);
+      if (j.spec.W) place = `at ${-cut.info.trimOffsetLeft},${-cut.info.trimOffsetTop} of ${j.spec.W}x${j.spec.H}`;
+    }
     if (j.width) image = image.resize({ width: j.width, kernel: 'lanczos3' });
     const info = await image.webp({ quality: j.quality, alphaQuality: 92, effort: 5 }).toFile(path.join(out, `${j.name}.webp`));
-    console.log(`${j.name}.webp`, `${info.width}x${info.height}`, `${Math.round(info.size / 1024)} KB`);
+    console.log(`${j.name}.webp`, `${info.width}x${info.height}`, `${Math.round(info.size / 1024)} KB`, place);
   }
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

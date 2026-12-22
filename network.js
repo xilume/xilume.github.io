@@ -11,14 +11,14 @@
     en: {
       arms: 'Arms', tools: 'Tools', less: { arms: 'One arm fewer', tools: 'One tool fewer' }, more: { arms: 'One arm more', tools: 'One tool more' },
       now: 'Today', one: 'With one interface', bar: 'Basalt + ToolIF',
-      nowText: 'Each line is a bracket, wiring and a driver.', oneText: 'Each arm gets one Basalt. Each tool gets one module.',
+      nowText: 'Each line is a bracket, wiring and a driver.', oneText: 'Each arm model is integrated once. Each tool is described once.',
       n: function (k, name) { return k + ' ' + (k === 1 ? name.slice(0, -1) : name); }, arm: 'arms', tool: 'tools', unit: function (k) { return k === 1 ? 'integration' : 'integrations'; },
       say: function (a, t) { return WORDS.en.n(a, 'arms') + ' and ' + WORDS.en.n(t, 'tools') + ': ' + a * t + ' ' + WORDS.en.unit(a * t) + ' today, ' + (a + t) + ' with one interface.'; }
     },
     zh: {
       arms: '机械臂', tools: '工具', less: { arms: '减少一款机械臂', tools: '减少一把工具' }, more: { arms: '增加一款机械臂', tools: '增加一把工具' },
       now: '现在', one: '用同一个接口', bar: 'Basalt + ToolIF',
-      nowText: '每条线都是一次支架、接线和驱动', oneText: '每款机械臂装一个 Basalt，每把工具装一个模块',
+      nowText: '每条线都要单独做一套支架、接线和驱动', oneText: '每款机械臂只集成一次，每把工具只描述一次',
       n: function (k, name) { return k + (name === 'arms' ? ' 款机械臂' : ' 把工具'); }, arm: 'arms', tool: 'tools', unit: function () { return '次集成'; },
       say: function (a, t) { return a + ' 款机械臂、' + t + ' 把工具：现在要 ' + a * t + ' 次集成，用同一个接口要 ' + (a + t) + ' 次'; }
     }
@@ -27,7 +27,7 @@
   function r(v) { return Math.round(v * 10) / 10; }
   /* one half as SVG. one: on one interface. add: 'arms' or 'tools' when the last of them has just been added */
   function plot(one, a, t, narrow, add) {
-    var W = narrow ? 326 : 588, armH = narrow ? 88 : 132, toolH = narrow ? 38 : 56, n1 = armH + (narrow ? 15 : 20), n2 = n1 + (narrow ? 104 : 132);
+    var W = narrow ? 326 : 588, armH = narrow ? 82 : 132, toolH = narrow ? 38 : 56, n1 = armH + (narrow ? 15 : 20), n2 = n1 + (narrow ? 90 : 132);
     var H = n2 + toolH + (narrow ? 14 : 18), mode = one ? 'night' : 'day', bar = narrow ? 32 : 40, b1 = (n1 + n2 - bar) / 2, out = [], i, j;
     function ax(k) { return r(W * (k + 0.5) / a); }
     function tx(k) { return r(W * (k + 0.5) / t); }
@@ -92,17 +92,18 @@
     clearTimeout(timer);
     if (change) timer = setTimeout(function () { say.textContent = words.say(now.arms, now.tools); }, 400);
   }
+  /* at the end of its range a button stays a button: "disabled" would take the focus away from somebody who steps by keyboard */
   function limits() {
     [].forEach.call(fig.querySelectorAll('[data-step]'), function (b) {
       var of = b.getAttribute('data-of'), up = b.getAttribute('data-step') === '1';
-      b.disabled = up ? now[of] >= MAX[of] : now[of] <= 1;
+      if (up ? now[of] >= MAX[of] : now[of] <= 1) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       b.parentNode.querySelector('output').textContent = now[of];
     });
   }
   fig.querySelector('.net__ctl').hidden = false;
   fig.addEventListener('click', function (e) {
     var b = e.target.closest('[data-step]');
-    if (!b) return;
+    if (!b || b.getAttribute('aria-disabled')) return;
     var of = b.getAttribute('data-of'), by = Number(b.getAttribute('data-step')), was = [now.arms * now.tools, now.arms + now.tools];
     now[of] = Math.min(MAX[of], Math.max(1, now[of] + by));
     fig.classList.remove('is-run');
@@ -114,20 +115,16 @@
   if (narrow.matches) draw();
   limits();
 
-  /* the lines are drawn once, when the figure comes into view */
-  if (quiet || !('IntersectionObserver' in window) || fig.getBoundingClientRect().top < window.innerHeight * 0.8) return;
-  fig.classList.add('is-wait');
-  new IntersectionObserver(function (seen, io) {
-    if (!seen.some(function (s) { return s.isIntersecting; })) return;
-    io.disconnect();
-    fig.classList.remove('is-wait'); fig.classList.add('is-run');
-    var t0 = 0, ends = [now.arms * now.tools, now.arms + now.tools], bs = halves.map(function (el) { return el.querySelector('.net__sum b'); });
-    requestAnimationFrame(function step(at) {
-      if (!fig.classList.contains('is-run')) return;
-      t0 = t0 || at;
-      var done = true;
-      bs.forEach(function (b, k) { var p = Math.min(1, (at - t0) / (ends[k] * 48 + 200)); b.textContent = Math.max(1, Math.round(ends[k] * p)); if (p < 1) done = false; });
-      if (!done) requestAnimationFrame(step);
-    });
-  }, { threshold: 0.35 }).observe(fig.querySelector('.net__halves'));
+  /* The lines are drawn once, when the figure comes into view. The sums stand from the first frame: no wrong number is ever on screen.
+     A page the browser has loaded ahead waits until somebody looks at it */
+  function watch() {
+    if (quiet || !('IntersectionObserver' in window) || fig.getBoundingClientRect().top < window.innerHeight * 0.8) return;
+    fig.classList.add('is-wait');
+    new IntersectionObserver(function (seen, io) {
+      if (!seen.some(function (s) { return s.isIntersecting; })) return;
+      io.disconnect();
+      fig.classList.remove('is-wait'); fig.classList.add('is-run');
+    }, { threshold: 0.35 }).observe(fig.querySelector('.net__halves'));
+  }
+  if (document.prerendering) document.addEventListener('prerenderingchange', watch, { once: true }); else watch();
 })();

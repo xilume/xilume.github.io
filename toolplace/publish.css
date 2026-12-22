@@ -9,7 +9,7 @@
 .dropstage { grid-area: 1 / 2 / span 2; }
 .dropread { grid-area: 3 / 2; }
 .pubtop__intro { display: grid; gap: 30px; justify-items: start; margin-top: 22px; }
-.pubtop__intro[hidden], .bench[hidden], .dropread[hidden] { display: none; }
+.bench[hidden], .dropread[hidden], .is-placed > .pubtop__intro { display: none; }
 .pubtop__lede { max-width: 27em; font-size: clamp(17px, 1.42vw, 20px); line-height: 1.45; color: var(--mist); }
 .pubfacts { width: 100%; max-width: 30em; }
 .pubfacts > div { grid-template-columns: 124px minmax(0, 1fr); min-height: 52px; padding: 13px 0; }
@@ -41,7 +41,7 @@
 
 /* what the stage asks for */
 .dropstage__empty { position: absolute; z-index: 2; left: clamp(22px, 5.4cqw, 36px); bottom: clamp(22px, 5.2cqw, 34px); display: grid; gap: 10px; width: min(306px, 50cqw); }
-.dropstage__empty[hidden], .dropstage__busy[hidden], .dropstage__flip[hidden], .dropstage__scale[hidden], .dropstage[data-state="busy"] .dropstage__scale { display: none; }
+.dropstage__empty[hidden], .dropstage__busy[hidden], .dropstage__flip[hidden], .dropstage__scale[hidden], .dropstage:not([data-state="placed"]) .dropstage__scale { display: none; }
 .dropstage__empty h2 { font-size: clamp(23px, 4.6cqw, 29px); line-height: 1.1; font-weight: 620; font-stretch: 112%; letter-spacing: -0.014em; text-wrap: balance; }
 :lang(zh) .dropstage__empty h2 { font-size: clamp(21px, 4.2cqw, 26px); line-height: 1.26; font-weight: 600; letter-spacing: 0; }
 .dropstage__line { font-size: 16px; line-height: 1.45; color: var(--mist); }
@@ -106,7 +106,7 @@
 .lineup__frame { --k: 0.92px; position: relative; height: var(--tall, 470px); border-radius: var(--r-card); background: var(--paper); overflow: hidden; }
 .lineup__frame:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--r-card); }
 .lineup__frame { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); background-attachment: local; }
-.lineup__marks i { position: absolute; z-index: 1; left: 16px; top: calc(var(--at) * var(--k)); padding-right: 6px; background: var(--paper); font: 400 10.5px/1 var(--mono); font-stretch: 80%; font-style: normal; color: #7b8598; transform: translateY(-50%); }
+.lineup__marks i { position: absolute; z-index: 1; left: 16px; top: calc(var(--at) * var(--k)); padding-right: 6px; background: var(--paper); font: 400 10.5px/1 var(--mono); font-stretch: 80%; font-style: normal; color: #7b8598; white-space: nowrap; transform: translateY(-50%); }
 .lineup__row { position: relative; display: flex; justify-content: space-between; align-items: flex-start; height: 100%; padding: 0 clamp(48px, 7vw, 112px) 0 clamp(72px, 8vw, 128px); }
 .lineup__tool { position: relative; flex: none; width: calc(var(--side) * 2 * var(--k)); color: var(--ink-2); text-decoration: none; }
 .lineup__tool img, .lineup__tool canvas { display: block; width: 100%; max-width: none; margin-top: calc(-8 * var(--k)); }
@@ -166,7 +166,7 @@ a.lineup__tool[style*="--len:440"] span { left: calc(50% - 30 * var(--k)); top: 
 .pub-next > p .line-link { margin-left: 4px; color: var(--ink); white-space: nowrap; }
 
 /* the listing: the card for the wall, and what the robot reads */
-.pv { grid-area: 1 / 2 / span 2; position: sticky; top: 78px; min-width: 0; }
+.pv { grid-area: 1 / 2 / span 2; position: sticky; top: 78px; min-width: 0; max-height: calc(100vh - 96px); overflow-y: auto; scrollbar-width: thin; }
 .pv > summary { display: block; list-style: none; cursor: default; }
 .pv > summary::-webkit-details-marker { display: none; }
 .pv h2 { font-size: 21px; line-height: 1.2; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
@@ -210,17 +210,22 @@ a.lineup__tool[style*="--len:440"] span { left: calc(50% - 30 * var(--k)); top: 
 @media (max-width: 900px) {
   .pubtop { padding-top: 28px; }
   .pubtop__grid { display: flex; flex-direction: column; align-items: stretch; }
-  .pubtop__intro { order: 1; margin-top: 14px; gap: 22px; }
-  .dropstage { order: 2; margin-top: 26px; }
+  /* the stage comes straight after the first sentence; the three facts follow it */
+  .pubtop__intro, .is-placed > .pubtop__intro { display: contents; }
+  .pubtop__lede { order: 1; margin-top: 12px; }
+  .dropstage { order: 2; margin-top: 22px; }
   .dropread { order: 3; }
   .bench { order: 4; margin-top: 26px; }
-  .pubtop__grid.is-placed .dropstage { margin-top: 20px; }
+  .pubtop__intro > .pubfacts { order: 5; margin-top: 26px; }
+  .pubtop__intro > p:last-child { order: 6; margin-top: 22px; }
+  .is-placed > .pubtop__intro > :not(.pubtop__lede) { display: none; }
+  .bench__say { min-height: 0; }
   .lineup__frame { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .lineup__frame::-webkit-scrollbar { display: none; }
   .lineup__marks { position: sticky; left: 0; z-index: 1; width: 0; height: 0; }
   .lineup__row { width: 880px; padding: 0 56px 0 64px; }
   .pub { grid-template-columns: minmax(0, 1fr); }
-  .pv { grid-area: auto; position: static; margin-top: 30px; }
+  .pv { grid-area: auto; position: static; margin-top: 30px; max-height: none; overflow: visible; }
   .pv > summary { display: flex; align-items: center; min-height: 56px; padding: 0 18px; border-radius: 14px; background: var(--paper); cursor: pointer; }
   .pv > summary:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; }
   .pv h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -238,7 +243,10 @@ a.lineup__tool[style*="--len:440"] span { left: calc(50% - 30 * var(--k)); top: 
   .dropstage__go { margin-top: 4px; gap: 2px 20px; }
   .dropstage__go .btn { height: 48px; padding: 0 22px; }
   .dropstage__ghost i { display: none; }
-  .dropread dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dropstage__still img[data-brief-art] { opacity: 0.45; }
+  .dropstage__scale { top: 18px; right: 18px; bottom: auto; }
+  .dropread dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+  .dropread dd { font-size: 16px; }
   .bench__acts { gap: 10px; }
   .bench__acts .btn--light { flex: 1 0 100%; margin: 0; }
   .bench__acts .btn--line { flex: 1 1 auto; }

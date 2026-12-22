@@ -9,10 +9,10 @@
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
   var ver = ((d.currentScript && d.currentScript.src || '').match(/\?v=[\w.-]+/) || [''])[0];
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)', PIC = '/images/toolplace/';
-  var lists = $$('[role="tablist"]', main), about = {}, first = main.getAttribute('data-tool'), cur = first, sim = null;
+  var lists = $$('[role="tablist"]', main), about = {}, first = main.getAttribute('data-tool'), cur = first;
   $$('[data-slug]', main).forEach(function (b) { about[b.getAttribute('data-tool')] = { slug: b.getAttribute('data-slug'), points: +b.getAttribute('data-points'), name: b.textContent }; });
   function bytes(tool) { return Object.keys(tool.card).reduce(function (n, k) { return n + new TextEncoder().encode(tool.card[k]).length; }, 0); }
-  function inView(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }
+  function put(el, text) { if (el.textContent !== text) el.textContent = text; }
 
   /* ---------- the address ---------- */
   function asked() {
@@ -29,7 +29,7 @@
   addEventListener('popstate', function () { if (asked() !== cur) pick(asked()); });
 
   /* ---------- the tabs, here and above the drawing ---------- */
-  function mark() {
+  function mark(moves) {
     lists.forEach(function (list) {
       $$('[role="tab"]', list).forEach(function (b) {
         var on = b.getAttribute('data-tool') === cur;
@@ -39,7 +39,7 @@
         $('#' + b.getAttribute('aria-controls')).setAttribute('aria-labelledby', b.id);
         /* a narrow strip scrolls sideways: only the strip moves, never the page */
         var to = list.scrollLeft + b.getBoundingClientRect().left - list.getBoundingClientRect().left - (list.clientWidth - b.offsetWidth) / 2;
-        if (list.scrollWidth > list.clientWidth + 2) list.scrollTo({ left: Math.max(0, to), behavior: reduce ? 'auto' : 'smooth' });
+        if (list.scrollWidth > list.clientWidth + 2) list.scrollTo({ left: Math.max(0, to), behavior: moves && !reduce ? 'smooth' : 'auto' });
       });
     });
   }
@@ -61,16 +61,18 @@
   });
 
   /* ---------- first screen ---------- */
-  var card = $('.tif__card .card'), foot = $('.tif__foot'), lines = $$('[data-line]', card), page = $('[data-toolpage]'), arm = $('.tif__arm'), tool = $('.tif__tool', arm), line = $('.tif__line', arm), turn = 0;
-  function write(key) { lines.forEach(function (n) { n.textContent = TOOLS[key].card[n.getAttribute('data-line')]; }); }
+  var card = $('.tif__card .card'), foot = $('.tif__foot'), lines = $$('[data-line]', card), page = $('[data-toolpage]'), arm = $('.tif__arm'), held = $('.tif__tool', arm), line = $('.tif__line', arm), turn = 0;
+  function write(key) { lines.forEach(function (n) { put(n, TOOLS[key].card[n.getAttribute('data-line')]); }); }
   function read(moves) {
     var n = bytes(TOOLS[cur]);
-    card.classList.add('is-set');
+    if (moves) card.classList.add('is-set');
     write(cur);
-    void card.offsetWidth;
-    card.classList.toggle('is-next', moves);
-    card.classList.remove('is-set');
-    $('[data-bytes]', foot).textContent = n;
+    if (moves) {          /* printed again, line by line */
+      void card.offsetWidth;
+      card.classList.add('is-next');
+      card.classList.remove('is-set');
+    }
+    put($('[data-bytes]', foot), String(n));
     foot.style.setProperty('--v', (n / 512).toFixed(3));
     page.href = page.getAttribute('href').replace(/[^/]+\/$/, about[cur].slug + '/');
   }
@@ -79,61 +81,45 @@
   function level() {
     if (width === card.clientWidth) return;
     width = card.clientWidth;
-    card.classList.add('is-set');
     card.style.minHeight = '';
     var top = 0;
     Object.keys(about).forEach(function (k) { write(k); top = Math.max(top, card.offsetHeight); });
     write(cur);
     card.style.minHeight = top + 'px';
-    void card.offsetWidth;
-    if (!card.classList.contains('is-next')) card.classList.remove('is-set');
   }
   function hang(was, moves) {
-    var alt = tool.getAttribute('data-alt').replace('{tool}', about[cur].name), src = PIC + cur + '-night.webp', mine = ++turn;
-    if (!moves || reduce || !tool.animate || !inView(arm)) { tool.src = src; tool.alt = alt; return; }
-    var old = tool.cloneNode();
+    var alt = held.getAttribute('data-alt').replace('{tool}', about[cur].name), src = PIC + cur + '-night.webp', mine = ++turn, box = arm.getBoundingClientRect();
+    if (!moves || reduce || !held.animate || box.bottom < 0 || box.top > innerHeight) { held.src = src; held.alt = alt; return; }
+    var old = held.cloneNode();
     old.alt = '';
     old.style.setProperty('--side', was === 'iron' ? 130 : 44);
     old.style.animation = 'none';
-    arm.insertBefore(old, tool);
+    arm.insertBefore(old, held);
     old.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(36px)' }], { duration: 190, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)', fill: 'forwards' }).onfinish = function () { old.remove(); };
-    tool.src = src;
-    tool.alt = alt;
-    tool.style.visibility = 'hidden';
-    (tool.decode ? tool.decode() : Promise.resolve()).catch(function () {}).then(function () {
+    held.src = src;
+    held.alt = alt;
+    held.style.visibility = 'hidden';
+    (held.decode ? held.decode() : Promise.resolve()).catch(function () {}).then(function () {
       if (mine !== turn) return;
-      tool.style.visibility = '';
-      tool.animate([{ opacity: 0, transform: 'translateY(44px)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 110, easing: EASE, fill: 'backwards' });
+      held.style.visibility = '';
+      held.animate([{ opacity: 0, transform: 'translateY(44px)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 110, easing: EASE, fill: 'backwards' });
     });
-    line.animate([{ clipPath: 'inset(-12px 100% -12px -12px)' }, { clipPath: 'inset(-12px -12px -12px -12px)' }], { duration: 260, delay: 200, easing: EASE, fill: 'backwards' });
+    line.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 460, easing: 'ease-out' });
   }
 
-  /* ---------- the four frames ----------
-     They wait until they have been in view for a moment, then tell the sequence once: in, described, built, running. */
+  /* ---------- one tool runs in both panels. The clock stands still when nothing runs or nobody looks ---------- */
   var steps = $('[data-steps]'), items = $$(':scope > li', steps), build = $('[data-build]', steps), sent = $('[data-sent]', steps), back = $('[data-back]', steps), size = $('[data-bytes]', steps), dots = $('[data-points]', steps);
-  var made = null, beside = null, view = null, timers = [], seen = {}, told = '';
-  /* what the card says to set: "Set speed to 60" */
-  function orders(t) {
-    var out = [];
-    t.card.use.replace(/\bset (\w+) to (\w+)/gi, function (all, name, value) {
-      t.act.forEach(function (a) { if (a.name === name) out.push([a, a.kind === 'level' ? +value : a.labels.indexOf(value)]); });
-    });
-    return out;
-  }
-  function order(a, v) { told = a.name + ' ' + (a.kind === 'level' ? v + ' ' + a.unit : a.labels[v]); }
-  function stop() { timers.forEach(clearTimeout); timers = []; }
-  function after(ms, f) { timers.push(setTimeout(f, ms)); }
+  var live = $('[data-live]'), rows = $('.live__read', live), pan = $('.live__panel', live), still = $('.live__still', live), canvas = $('canvas', live), start = $('.live__start', live);
+  var sim = null, given = {}, made = null, beside = null, view = null, seen = { steps: false, live: false }, raf = 0, last = 0;
+  function order(a, v) { given[a.name] = v; put(sent, a.name + ' ' + (a.kind === 'level' ? v + ' ' + a.unit : a.labels[v])); }
   function show() {
-    var t = TOOLS[cur], o = t.obs.filter(function (x) { return x.kind === 'follow'; })[0] || t.obs.filter(function (x) { return x.kind === 'timer'; })[0];
+    var obs = TOOLS[cur].obs, o = obs.filter(function (x) { return x.kind === 'follow'; })[0] || obs.filter(function (x) { return x.kind === 'timer'; })[0];
     if (made) made.tick(0);
     if (beside) beside.tick(0);
-    items[3].style.setProperty('--level', sim.level.toFixed(3));
-    sent.textContent = told;
-    back.textContent = o.name + ' ' + sim.text(o);
+    items[3].style.setProperty('--level', Math.min(1, sim.level * 1.7).toFixed(3));          /* a tool at 60 % is plainly at work */
+    put(back, o.name + ' ' + sim.text(o));
     if (view) { view.act = sim.level; view.kick(); }
   }
-  /* one clock for both panels. It stands still when nothing runs or nobody looks */
-  var raf = 0, last = 0;
   function tick(now) {
     raf = 0;
     sim.step(Math.min(0.05, (now - (last || now)) / 1000));
@@ -144,18 +130,31 @@
   function kick() { show(); if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
   function changed() {          /* someone took over */
     stop();
-    TOOLS[cur].act.forEach(function (a) { if (sim.cmd[a.name] !== seen[a.name]) order(a, sim.cmd[a.name]); seen[a.name] = sim.cmd[a.name]; });
+    TOOLS[cur].act.forEach(function (a) { if (sim.cmd[a.name] !== given[a.name]) order(a, sim.cmd[a.name]); });
     kick();
+  }
+
+  /* ---------- the four frames ----------
+     They wait until they have been in view for a moment, then tell the sequence once: in, described, built, running. */
+  var timers = [];
+  function stop() { timers.forEach(clearTimeout); timers = []; }
+  function after(ms, f) { timers.push(setTimeout(f, ms)); }
+  /* what the card says to set: "Set speed to 60" */
+  function orders(t) {
+    var out = [];
+    t.card.use.replace(/\bset (\w+) to (\w+)/gi, function (all, name, value) {
+      t.act.forEach(function (a) { if (a.name === name) out.push([a, a.kind === 'level' ? +value : a.labels.indexOf(value)]); });
+    });
+    return out;
   }
   function frames() {
     var t = TOOLS[cur];
     stop();
     sim = LIVE.sim(t);
-    order(t.act[0], 0);
-    t.act.forEach(function (a) { seen[a.name] = 0; });
+    t.act.slice().reverse().forEach(function (a) { order(a, 0); });
     $$('[data-pic]', steps).forEach(function (n) { n.src = PIC + n.getAttribute('data-pic').replace('*', cur) + '.webp'; });
-    size.textContent = bytes(t);
-    dots.textContent = LIVE.num(about[cur].points);
+    put(size, String(bytes(t)));
+    put(dots, LIVE.num(about[cur].points));
     made = LIVE.panel(build, t, { sim: sim, head: 'h4', onchange: changed });
     if (reduce) { orders(t).forEach(function (o) { sim.set(o[0].name, o[1]); order(o[0], o[1]); }); sim.step(4.2); }
     else steps.classList.remove('is-attached');
@@ -176,11 +175,11 @@
       $('.tif-rig__points', steps).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 760, easing: 'cubic-bezier(0.3, 0, 0.5, 1)' });
       var t0 = performance.now();
       (function count(now) {
+        if (TOOLS[cur] !== t) return;
         var u = Math.min(1, Math.max(0, (now - t0) / 760));
-        size.textContent = Math.round(n * u);
-        dots.textContent = LIVE.num(Math.round(p * u));
-        if (u < 1 && TOOLS[cur] === t) requestAnimationFrame(count);
-        else if (TOOLS[cur] === t) { size.textContent = n; dots.textContent = LIVE.num(p); }
+        put(size, String(Math.round(n * u)));
+        put(dots, LIVE.num(Math.round(p * u)));
+        if (u < 1) requestAnimationFrame(count);
       })(t0);
     });
     /* 3 */
@@ -188,45 +187,48 @@
       $$('h4, .ctl, .obs > div', build).forEach(function (el, i) { el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: i * 80, easing: EASE, fill: 'backwards' }); });
     });
     /* 4: the host does what the card says */
-    orders(t).forEach(function (o, i) { after(at[3] + i * 800, function () { sim.set(o[0].name, o[1]); seen[o[0].name] = o[1]; order(o[0], o[1]); kick(); }); });
+    orders(t).forEach(function (o, i) { after(at[3] + i * 800, function () { sim.set(o[0].name, o[1]); order(o[0], o[1]); kick(); }); });
   }
 
   /* ---------- the drawing. The points are the largest file of the page: fetched when the drawing comes near, on a phone when it is touched ---------- */
-  var live = $('[data-live]'), rows = $('.live__read', live), pan = $('.live__panel', live), still = $('.live__still', live), canvas = $('canvas', live), start = $('.live__start', live), fetched = false;
+  var small = matchMedia('(max-width: 700px)').matches || !!(navigator.connection && navigator.connection.saveData), fetched = false, label = $('span', start);
   function drawing(moves) {
-    var t = TOOLS[cur];
+    var t = TOOLS[cur], box = live.getBoundingClientRect();
     LIVE.readout(rows, t, about[cur].points);
     beside = LIVE.panel(pan, t, { sim: sim, onchange: changed });
     still.src = PIC + cur + '-points-night.webp';
-    if (view) view.set(t, moves && inView(live));
+    if (view) view.set(t, moves && box.bottom > 0 && box.top < innerHeight);
   }
   function load() {
     if (fetched) return;
     fetched = true;
-    live.classList.add('is-loading');
+    label.textContent = start.getAttribute('data-wait');
     var s = d.createElement('script');
     s.src = '/toolif/shapes.js' + ver;
     s.onload = function () {
-      live.classList.remove('is-loading', 'is-still');
+      var here = d.activeElement === start;
+      live.classList.remove('is-still');
       live.classList.add('is-live');
       view = new LIVE.Viewer(canvas);
       view.set(TOOLS[cur], true);
+      if (here) canvas.focus({ preventScroll: true });
       show();
     };
-    s.onerror = function () { fetched = false; live.classList.remove('is-loading'); live.classList.add('is-still'); };
+    s.onerror = function () { fetched = false; s.remove(); label.textContent = start.getAttribute('data-again'); live.classList.add('is-still'); };
     d.head.appendChild(s);
   }
-  var small = matchMedia('(max-width: 700px)').matches || !!(navigator.connection && navigator.connection.saveData);
-  live.classList.add(small ? 'is-still' : 'is-near');
+  if (small) live.classList.add('is-still');
   start.addEventListener('click', load);
+  start.addEventListener('pointerup', load);          /* a sideways drag ends without a click */
 
   function pick(key, quiet) {
     var was = cur;
-    if (!TOOLS[key] || (key === cur && !quiet)) return;
+    if (!about[key] || (key === cur && !quiet)) return;
     cur = key;
     main.setAttribute('data-tool', key);
-    mark();
-    if (!quiet || key !== first) { read(!quiet); hang(was, !quiet); }
+    mark(!quiet);
+    read(!quiet);
+    if (!quiet || key !== first) hang(was, !quiet);
     frames();
     drawing(!quiet);
     if (!quiet) address();
@@ -236,13 +238,12 @@
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { width = 0; level(); });
   addEventListener('resize', level);
 
-  if (window.IntersectionObserver) {
-    new IntersectionObserver(function (e) {
-      e = e[e.length - 1];
-      seen.steps = e.isIntersecting && (e.intersectionRatio > 0.5 || e.intersectionRect.height > innerHeight * 0.5);
-      if (seen.steps) { wait(); kick(); } else if (!steps.classList.contains('is-attached')) stop();
-    }, { threshold: [0, 0.25, 0.5, 0.75] }).observe(steps);
-    new IntersectionObserver(function (e) { seen.live = e[e.length - 1].isIntersecting; if (seen.live) kick(); }).observe(live);
-    if (!small) new IntersectionObserver(function (e, io) { if (e[e.length - 1].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '700px 0px' }).observe(live);
-  } else load();
+  if (!window.IntersectionObserver) { load(); return; }
+  new IntersectionObserver(function (e) {
+    e = e[e.length - 1];
+    seen.steps = e.isIntersecting && (e.intersectionRatio > 0.5 || e.intersectionRect.height > innerHeight * 0.5);
+    if (seen.steps) { wait(); kick(); } else if (!steps.classList.contains('is-attached')) stop();
+  }, { threshold: [0, 0.25, 0.5, 0.75] }).observe(steps);
+  new IntersectionObserver(function (e) { seen.live = e[e.length - 1].isIntersecting; if (seen.live) kick(); }).observe(live);
+  if (!small) new IntersectionObserver(function (e, io) { if (e[e.length - 1].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '700px 0px' }).observe(live);
 })();

@@ -1,25 +1,84 @@
-/* ToolPlace: open briefs. */
+/* ToolPlace: open briefs. The drawing of the tool module is in leadfig.css. */
 
-/* ---------- briefs page ---------- */
-.brief { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr); gap: clamp(20px, 3.4vw, 56px); padding: 0 0 clamp(36px, 6vh, 60px); border-top: 2px solid var(--ink); scroll-margin-top: 54px; }
-.brief + .brief { margin-top: clamp(20px, 3vh, 32px); }
-.brief__art { --k: 1.18px; overflow: hidden; }
-.brief__art img { width: calc(var(--side) * 2 * var(--k)); max-width: none; margin: calc(-8 * var(--k)) 0 0; }
-.brief__body { padding-top: clamp(24px, 4vh, 40px); }
-.brief__body h2 { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.08; font-weight: 620; font-stretch: 112%; letter-spacing: -0.016em; }
-:lang(zh) .brief__body h2 { letter-spacing: 0; font-weight: 600; }
-.brief__body > p { max-width: 26em; margin-top: 12px; font-size: 18px; color: var(--ink-2); }
-.brief__body .actions { margin-top: 28px; }
-.brief .spec { margin-top: clamp(20px, 3.4vh, 34px); font-size: 15px; }
-.brief .spec th { width: 38%; }
-.brief .spec th, .brief .spec td { padding: 11px 0; }
-.brief .spec tr:first-child th, .brief .spec tr:first-child td { border-top: 0; }
-@media (max-width: 900px) {
-  .brief { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-  .brief .spec { grid-column: 1 / -1; margin-top: 0; }
+/* ---------- top: the six tools hang from the bar above, all at one scale. Each is a link to its brief ---------- */
+.bf-top { padding: 0; }
+.bf-top .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(24px, 4vw, 56px); }
+.bf-top .wrap > div { padding: clamp(40px, 7vh, 80px) 0 clamp(40px, 6.4vh, 68px); }
+.bf-top p { max-width: 24em; text-wrap: pretty; }
+.hang { --k: min(0.94px, 0.0653vw); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: 32px; }
+.hang a { color: var(--mist); font-size: 15px; line-height: 1.3; text-decoration: none; transition: color 0.2s; }
+.hang i { display: block; height: calc((var(--len) + 12) * var(--k)); margin-bottom: 14px; overflow: hidden; }
+.hang img { width: calc(var(--side) * 2 * var(--k)); max-width: none; margin: calc(-8 * var(--k)) 0 0 calc((60 - var(--side)) * var(--k)); transition: transform 0.4s var(--ease); }
+.hang span { display: block; margin: 0 -10px 0 calc(30 * var(--k)); }          /* under the edge of the mount, which every tool has at the same place */
+.hang a:hover { color: var(--fog); }
+.hang a:hover img { transform: translateY(calc(4 * var(--k))); }
+
+/* ---------- the same limits for all six ---------- */
+.bf-band { padding: clamp(56px, 8vh, 88px) 0 clamp(64px, 9vh, 104px); }
+.bf-gives { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.bf-gives h2, .brief h2 { font-size: clamp(27px, 2.5vw, 36px); line-height: 1.08; font-weight: 620; font-stretch: 114%; letter-spacing: -0.018em; text-wrap: balance; }
+:lang(zh) :is(.bf-gives, .brief) h2 { letter-spacing: 0; font-weight: 600; line-height: 1.22; }
+.bf-gives h2 + p { max-width: 34em; margin-top: 12px; color: var(--ink-2); text-wrap: pretty; }
+.bf-gives .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 28px; }
+.bf-gives .kv > div { grid-template-columns: 84px minmax(0, 1fr); gap: 2px 16px; }
+.bf-gives .kv > div:nth-last-child(2) { border-bottom: 1px solid var(--rule); }
+
+/* ---------- one brief: the drawing hangs from its line, the words stand beside it ---------- */
+.bf-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(56px, 9vh, 88px) clamp(40px, 5vw, 72px); }
+.brief { --k: 1.85px; display: grid; grid-template-columns: calc(120 * var(--k)) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 32px; border-top: 1px solid var(--ink); scroll-margin-top: 120px; }
+.brief__art { grid-row: 1 / span 3; overflow: hidden; }
+.brief__art img { width: calc(var(--side) * 2 * var(--k)); max-width: none; margin: calc(-8 * var(--k)) auto 0; }
+.brief__text { padding-top: 26px; }
+.brief__text > p { margin-top: 8px; color: var(--ink-2); text-wrap: pretty; }
+.brief .actions { gap: 8px 24px; margin-top: 22px; }
+.brief .ask__in { gap: 4px 16px; font-size: 15px; }
+.brief .kv { margin-top: 26px; }
+.brief .kv > div { grid-template-columns: 104px minmax(0, 1fr); min-height: 0; padding: 10px 0; font-size: 15px; }
+.brief dd a { text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(11, 19, 38, 0.3); transition: text-decoration-color 0.2s; }
+.brief dd a:hover { text-decoration-color: currentColor; }
+.brief__copy { justify-self: start; align-self: start; margin-top: 12px; padding: 8px 0; border: 0; background: none; font: 520 15px/1.5 var(--sans); color: var(--ink-2); cursor: pointer; }
+
+/* Chinese lines end at a comma or a space, not inside a word. A narrower screen cannot hold the longest part in one line */
+@media (min-width: 375px) {
+  :lang(zh) :is(.bf-top p, .bf-gives p, .brief p) { word-break: keep-all; overflow-wrap: anywhere; }
 }
-@media (max-width: 700px) {
-  .brief { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .brief__body { padding-top: 6px; }
-  .brief .spec { margin-top: 20px; }
+
+@media (max-width: 1180px) {
+  .bf-gives { grid-template-columns: minmax(0, 1fr) 440px; gap: clamp(28px, 4vw, 48px); }
+  .bf-gives .kv { grid-template-columns: minmax(0, 1fr); }
+  .bf-gives .kv > div:nth-last-child(2) { border-bottom: 0; }
+  .bf-gives .kv > div { min-height: 50px; padding: 12px 0; }
+  /* one column: drawing, words, table */
+  .bf-list { grid-template-columns: minmax(0, 1fr); gap: clamp(44px, 7vh, 64px); }
+  .brief { --k: 1.5px; grid-template-columns: calc(120 * var(--k)) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 clamp(24px, 4vw, 48px); }
+  .brief__art { grid-row: 1 / span 2; }
+  .brief .kv { grid-column: 3; grid-row: 1 / span 2; margin-top: 18px; }
+  .brief .kv > div:first-child { border-top: 0; }
+}
+@media (max-width: 860px) {
+  .bf-top .wrap { display: block; }
+  .bf-top .wrap > div { padding-bottom: 28px; }
+  .hang { --k: calc((100vw - 2 * var(--gutter)) / 6 / 124); padding-bottom: 30px; border-top: 1px solid var(--hair); }
+  .bf-gives { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .brief { --k: 0.96px; grid-template-columns: calc(120 * var(--k)) minmax(0, 1fr); grid-template-rows: auto; gap: 0 18px; }
+  .brief__art { grid-row: 1; }
+  .brief .kv { grid-column: 1 / -1; grid-row: auto; margin-top: 20px; }
+  .brief .kv > div:first-child { border-top: 1px solid var(--rule); }
+  .brief__copy { grid-column: 1 / -1; padding: 11px 0; }
+}
+@media (max-width: 620px) {
+  /* six drawings in one row: the names are read out, and stand on the briefs below */
+  .hang i { margin-bottom: 0; }
+  .hang span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bf-gives .kv { margin-top: 22px; }
+  .brief__text { padding-top: 18px; }
+}
+@media (max-width: 359px) {
+  .brief { --k: 0.8px; gap: 0 14px; }
+  .brief .actions .btn { padding-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hang img { transition: none; }
 }

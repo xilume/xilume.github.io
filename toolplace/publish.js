@@ -134,7 +134,7 @@
     out.push('design: ' + (link.disabled ? 'files by email' : val('design_link')));
     out.push('licence: ' + val('licence'));
     if (val('build')) out.push('build: ' + val('build'));
-    KEYS.forEach(function (k) { out.push(k + ': ' + t.card[k]); total += bytes(t.card[k]); });
+    KEYS.forEach(function (k) { if (t.card[k]) out.push(k + ': ' + t.card[k]); total += bytes(t.card[k]); });
     out.push('card_bytes: ' + total + ' of 512');
     if (t.level !== null) out.push('level: ' + t.level + ' (' + LEVELS[t.level] + ')');
     if (t.mass) out.push('mass_kg: ' + t.mass);
@@ -152,7 +152,7 @@
     }
     if (t.amp) out.push('max_current_a: ' + t.amp);
     if (t.hazards.length) out.push('hazards: ' + t.hazards.join(', '));
-    if (shape && !shape.example) out.push('shape: ' + shape.points + ' points from ' + shape.name + ', ' + shape.size_mm.map(mm).join(' x ') + ' mm');
+    if (shape && !shape.example) out.push('shape: ' + shape.points + ' points, ' + shape.size_mm.map(mm).join(' x ') + ' mm');
     if (val('notes')) out.push('notes: ' + val('notes'));
     return out.join('\n');
   }
@@ -230,7 +230,7 @@
   }
   function nolink(on) {
     link.disabled = on;
-    linkNote.value = on ? 'files by email' : '';
+    linkNote.checked = on;          /* a checkbox, because the browser puts its state back after Back; a hidden field it does not */
     gate();
   }
   $('[data-nolink-on]', form).addEventListener('click', function () { nolink(true); $('[data-nolink-off]', form).focus(); });
@@ -283,7 +283,7 @@
     $('[data-com-help]', form).hidden = !marked.com_z_mm;
     $$('[data-shape]', form).forEach(function (h) {
       var k = h.getAttribute('data-shape');
-      h.value = !real ? '' : k === 'points' ? shape.points + ' points from ' + shape.name : k === 'centre' ? (shape.centre_mm ? shape.centre_mm.map(mm).join(', ') : '') : shape.work.at_mm.map(mm).join(', ') + ' (' + shape.work.kind + ')';
+      h.value = !real ? '' : k === 'points' ? shape.points + ' points' : k === 'centre' ? (shape.centre_mm ? shape.centre_mm.map(mm).join(', ') : '') : shape.work.at_mm.map(mm).join(', ') + ' (' + shape.work.kind + ')';
     });
   }
   form.addEventListener('input', function (e) {
@@ -346,7 +346,7 @@
     var b = BRIEFS[brief], strip = $('[data-brief-strip]', form);
     strip.hidden = false;
     $('[data-brief-name]', strip).textContent = b.name;
-    $('[data-brief-img]', strip).src = '/images/toolplace/' + b.key + '-day.webp';
+    $('[data-brief-img]', strip).src = b.art;
     $('[data-brief]', form).value = brief;
     form.elements._subject.value = form.elements._subject.value.replace(' — ', ', brief: ' + b.what + ' — ');
     fold.open = true;
@@ -354,7 +354,7 @@
   function prefill() {          /* only into fields that are still empty: after Back the maker's own text is there */
     if (brief) {
       var b = BRIEFS[brief];
-      if (!val('tool_what')) set('tool_what', b.what);
+      if (!val('tool_what')) set('tool_what', zh ? b.name : b.what);
       if (!val('level')) set('level', b.level);
       Object.keys(b.fields).forEach(function (k) { if (!val(k)) set(k, b.fields[k]); });
     }
@@ -370,7 +370,7 @@
   if (window.ResizeObserver && board) new ResizeObserver(function () { picture(gather()); }).observe(board.parentNode);
 
   function sync() { nolinkState(); rows(); gate(); render(); }
-  function nolinkState() { if (linkNote.value && !link.disabled) link.disabled = true; }
+  function nolinkState() { link.disabled = linkNote.checked; }
   var save1 = $('[data-save]', form);
   save1.hidden = false; $('[data-save-note]', form).hidden = false;
   save1.addEventListener('click', save);
@@ -382,10 +382,10 @@
     XLForm.email(form.elements.email)
   ], function () {
     $('[data-compiled]', form).value = compile(gather());
-    /* empty extras stay out of the email */
-    $$('input[type="hidden"]', form).forEach(function (h) { if (!/^_/.test(h.name) && h.name !== 'language') h.disabled = !h.value; });
+    /* what was left empty stays out of the email */
+    $$('input, textarea, select', form).forEach(function (el) { if (el.name && !/^_/.test(el.name) && el.name !== 'language' && el.type !== 'radio' && el.type !== 'checkbox' && !el.value && !el.disabled) { el.disabled = true; el.xlEmpty = true; } });
   });
   /* back from the verification page, or a reload: the browser has put the answers back */
-  window.addEventListener('pageshow', function () { $$('input[type="hidden"]', form).forEach(function (h) { h.disabled = false; }); prefill(); column(); sync(); });
+  window.addEventListener('pageshow', function () { $$('input, textarea, select', form).forEach(function (el) { if (el.xlEmpty) { el.disabled = el.xlEmpty = false; } }); prefill(); column(); sync(); if (/^[1-9]/.test($('[data-count-filled]', form).textContent.replace(/\D*/, ''))) fold.open = true; });
   prefill(); column(); sync();
 })();

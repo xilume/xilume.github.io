@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="This page does not exist. Go to the Xilume home page, products or contact.">
   <title>Page not found | Xilume</title>
   <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
@@ -16,6 +15,11 @@
   <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
   <meta name="robots" content="noindex, follow">
   <script defer src="/site.js?v=20261222-toolplace"></script>
+  <meta property="og:image" content="https://xilume.co/images/share/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A robot arm, Basalt and a screwdriver with its tool module, pulled apart along one line.">
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -25,7 +29,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
@@ -33,13 +37,49 @@
     </div>
   </header>
   <main id="main-content">
-    <section class="nf" aria-labelledby="nf-title">
-      <div class="wrap">
-        <h1 id="nf-title" class="t-display">Page not found</h1>
-        <p lang="zh-CN">页面不存在</p>
-        <div class="actions"><a class="btn btn--light" href="/">Home</a><a class="line-link" href="/products/">Products</a><a class="line-link" href="/contact/">Contact</a><a class="line-link" href="/zh-cn/" lang="zh-CN">简体中文</a></div>
+    <div class="nf">
+      <div class="wrap nf__say">
+        <section data-nf="en" aria-labelledby="nf-title-en">
+          <h1 id="nf-title-en" class="t-display">This page is not here</h1>
+          <div data-place="no">
+            <p>The address may be old or mistyped.</p>
+            <div class="actions"><a class="btn btn--light" href="/">Home</a><nav class="nf__go" aria-label="Main pages"><a class="line-link" href="/toolplace/">ToolPlace</a><a class="line-link" href="/products/">Debug tools</a><a class="line-link" href="/contact/">Contact</a></nav></div>
+          </div>
+          <div data-place="yes" hidden>
+            <p>The address may be old or mistyped. Search the tools or pick one below.</p>
+            <form class="nf__find" role="search" action="/toolplace/#find"><label class="visually-hidden" for="nf-q-en">What should the arm do?</label><input id="nf-q-en" name="q" type="search" placeholder="What should the arm do?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="btn btn--ink" type="submit"><span>Search tools</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg></button></form>
+            <nav class="nf__go" aria-label="Tools"><a class="line-link" href="/toolplace/clothes-iron/">Clothes iron</a><a class="line-link" href="/toolplace/carving-knife/">Carving knife</a><a class="line-link" href="/toolplace/screwdriver/">Screwdriver</a><a class="line-link" href="/toolplace/work-light/">Work light</a><a class="line-link" href="/toolplace/glue-gun/">Glue gun</a></nav>
+            <div class="actions"><a class="btn btn--line" href="/toolplace/request/">Request tools</a></div>
+          </div>
+        </section>
+        <section data-nf="zh" lang="zh-CN" aria-labelledby="nf-title-zh">
+          <h1 id="nf-title-zh" class="t-display">没有找到这个页面</h1>
+          <div data-place="no">
+            <p>地址可能已经更换或输入有误</p>
+            <div class="actions"><a class="btn btn--light" href="/zh-cn/">首页</a><nav class="nf__go" aria-label="主要页面"><a class="line-link" href="/zh-cn/toolplace/">ToolPlace</a><a class="line-link" href="/zh-cn/products/">调试工具</a><a class="line-link" href="/zh-cn/contact/">联系</a></nav></div>
+          </div>
+          <div data-place="yes" hidden>
+            <p>地址可能已经更换或输入有误，可以搜索工具，或从下面选择</p>
+            <form class="nf__find" role="search" action="/zh-cn/toolplace/#find"><label class="visually-hidden" for="nf-q-zh">机械臂要做什么？</label><input id="nf-q-zh" name="q" type="search" placeholder="机械臂要做什么？" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="btn btn--ink" type="submit"><span>搜索工具</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg></button></form>
+            <nav class="nf__go" aria-label="工具"><a class="line-link" href="/zh-cn/toolplace/clothes-iron/">熨斗</a><a class="line-link" href="/zh-cn/toolplace/carving-knife/">电动刀</a><a class="line-link" href="/zh-cn/toolplace/screwdriver/">电动螺丝刀</a><a class="line-link" href="/zh-cn/toolplace/work-light/">工作灯</a><a class="line-link" href="/zh-cn/toolplace/glue-gun/">热熔胶枪</a></nav>
+            <div class="actions"><a class="btn btn--line" href="/zh-cn/toolplace/request/">提交需求</a></div>
+          </div>
+        </section>
       </div>
-    </section>
+      <div class="nf__pic">
+        <img class="nf__arm" src="/images/toolplace/missing-arm-night.webp" width="685" height="431" alt="A robot arm with an empty Basalt. The missing screwdriver is drawn as an outline.">
+        <img class="nf__tool" src="/images/toolplace/missing-tool-night.webp" width="781" height="294" alt="">
+      </div>
+    </div>
+    <script>
+      /* The host takes zh-cn/404.html for Chinese addresses. A server that knows one 404 page sends this file for all of them,
+         so the language that does not match the address leaves. An address in ToolPlace gets the search. */
+      (function () {
+        var path = location.pathname, all = document.querySelectorAll('[data-place]');
+        document.querySelector('[data-nf="' + (/^\/zh-cn(\/|$)/.test(path) ? 'en' : 'zh') + '"]').remove();
+        if (path.indexOf('/toolplace/') >= 0) for (var i = 0; i < all.length; i++) all[i].hidden = all[i].getAttribute('data-place') === 'no';
+      })();
+    </script>
   </main>
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">

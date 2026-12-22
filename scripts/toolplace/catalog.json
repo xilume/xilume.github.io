@@ -13,7 +13,7 @@
       "maker": "Xilume", "steps": 2, "revision": 1, "changed": "2026-12-22", "data": "97f1385a441e",
       "does": { "en": "Lights the spot the arm is working on.", "zh": "照亮机械臂正在处理的位置" },
       "alt": { "en": "A slim work light. The mount is on top and the round lens points down.", "zh": "细长的工作灯，接口在上，圆形镜头朝下" },
-      "words": "light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|see|camera|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|拍照|相机|暗处"
+      "words": "light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|暗处"
     },
     {
       "key": "knife", "slug": "carving-knife", "side": 44, "len": 440, "turn": 76, "w": 300, "h": 580, "front": 5, "tall": true,

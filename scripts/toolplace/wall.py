@@ -1,12 +1,13 @@
 """/toolplace/: the first screen, the finder, the wall of tools, the place for makers, open briefs, how it works and the two sides."""
 from html import escape
 
-from .core import BRIEFS, BY, CATALOG, SITE, TOOLS, arm_line, ask, card, img, kg, marks, need, page, rail, twin
+from .core import BRIEFS, BY, CATALOG, NB, SITE, TOOLS, arm_line, ask, card, controls, img, kg, kv, marks, need, page, rail, size, twin
+from .tool import LEVELS
 
 # Words people type that the catalogue's own lists do not hold. They are search words only and are never shown.
 ALSO = {
     'iron': 'steam|linen|sewing|tailor|crease|熨衣|烫|烫衣|压平|布|面料|缝纫',
-    'torch': 'led|lights|worklight|flash light|spotlight|shine|vision|照|照亮一处|灯光|光源|视觉|补光灯',
+    'torch': 'led|lights|worklight|flash light|spotlight|shine|照亮一处|灯光|光源|补光灯',
     'knife': 'knives|blade|blades|cutter|chop|chopping|slicer|刀具|刀片|切东西|切开|切面包|裁',
     'glue': 'gluegun|hot melt|hotmelt|glue stick|sealant|胶水|热熔胶|上胶|粘东西|胶棒',
     'driver': 'driver|screw driver|screwdriving|drive screws|bit|unscrew|螺钉|上螺丝|打螺钉|起子|电批|螺丝批|批头',
@@ -22,23 +23,46 @@ ANY = ('end of arm tooling|end of arm tool|end of arm|end effectors|end effector
        'attachments|attachment|tooling|everything|all|末端执行器|末端工具|末端快换|工具快换|快换装置|换末端|换工具|机械臂工具|执行器|末端|快换|工具|全部|所有')
 
 ORDER = ['iron', 'torch', 'glue', 'driver', 'knife']          # the first screen, short to long
+FLANGE = f'ISO 9409{NB}1{NB}50{NB}4{NB}M6'
 
 
 def focus(t, tool):
-    """What stands beside a tool when it is the only one a search finds: its own card text and the request control."""
-    s = tool['spec']
+    """What stands beside a tool when it is the only one a search finds: its own card text, its numbers and the request control."""
+    s, x = tool['spec'], size(tool)
     used = sum(len(v.encode()) for v in s['card'].values())
     rows = ''.join(f'<div><dt>{k}</dt><dd>{escape(s["card"][k])}</dd></div>' for k in ('what', 'does', 'use', 'avoid', 'done', 'fail'))
-    return f'''<div class="wf" data-for="{tool['key']}" hidden>
+    numbers = [(t('Mass', '质量'), f'{kg(s["mass"])} kg'),
+               (t('Below the mount', '安装面以下'), f'{tool["len"]} mm'),
+               (t('Size', '尺寸'), f'{x[0]} × {x[1]} × {x[2]} mm')]
+    if s.get('act'):
+        numbers.append((t('Controls', '控制项'), controls(t, tool)))
+    numbers.append((t('Level', '等级'), f'{s["level"]}{t(", ", "，")}{LEVELS[s["level"]][1 if t.zh else 0]}'))
+    return f'''<div class="wf{' wf--tall' if tool.get('tall') else ''}" data-for="{tool['key']}" hidden>
               <div class="wf__head"><h3 class="t-h3">{t('What the robot reads', '机器人读到的内容')}</h3><p>{t(f'Six lines stored in the tool, {used} of 512 bytes.', f'存在工具里的六行文字，按协议用英文书写，{used} / 512 字节')}</p></div>
               <dl class="wf__card" lang="en">{rows}</dl>
-              <div class="actions">{ask(t, tool, 'btn btn--ink')}<a class="line-link" href="{t.tool(tool)}">{t('Size, limits and files', '尺寸、限值和文件')}</a></div>
+              <div class="wf__data">{kv(numbers)}<p data-load-note hidden>{t.say('load')}</p></div>
+              <div class="wf__end"><p>{t.say('soon')}</p><div class="actions">{ask(t, tool, 'btn btn--ink')}<a class="line-link" href="{t.tool(tool)}">{t('Size, limits and files', '尺寸、限制和文件')}</a></div></div>
             </div>'''
 
 
 def close_brief(t, b):
     """One open brief inside the panel that stands in for the wall when no finished tool matches."""
     return f'''<li data-brief="{b['key']}" hidden>{img(f"mini-{b['key']}-day", 220, 220, '', ' loading="lazy"')}<div><h4><a href="{t.tool(b)}">{t.of(b['name'])}</a></h4><p>{t.of(b['does'])}</p></div><div class="actions">{ask(t, b, 'btn btn--ink')}<a class="line-link" href="{t.url('publish/')}?brief={b['slug']}">{t.say('design')}</a></div></li>'''
+
+
+def place(t):
+    """The place on the wall that is still free. A file dropped on the page goes along to Publish (toolplace/carry.js);
+    without a script nothing takes a file, so the words that ask for one appear with the script."""
+    return f'''<div class="yours" data-carry="{t.url('publish/')}">
+            <div class="yours__board"><div aria-hidden="true">{marks(300)}</div>{img('driver-day', 282, 810, '', ' loading="lazy"')}
+              <div class="yours__place"><i aria-hidden="true"></i>
+                <button type="button" class="yours__pick" data-pick hidden><b>{t('Drop an STL, OBJ or 3MF file here', '把 STL、OBJ 或 3MF 文件拖到这里')}</b><span class="line-link">{t('or choose one', '或者选择文件')}</span><span class="line-link yours__tap">{t('Choose an STL, OBJ or 3MF file', '选择 STL、OBJ 或 3MF 文件')}</span></button>
+                <p class="yours__over" aria-hidden="true">{t('Release to see it on an arm', '松开就能看到它装在机械臂上')}</p>
+              </div>
+              <input class="visually-hidden" type="file" accept=".stl,.obj,.3mf,model/stl,model/obj,model/3mf" tabindex="-1" aria-hidden="true" data-file>
+            </div>
+            <div class="yours__text"><h3>{t('Your tool', '你的工具')}</h3><p>{t('See it on the arm before you decide. The file stays on your device.', '先看它装在机械臂上的样子，再决定是否发布。文件只留在你的设备上')}</p><a class="btn btn--ink" href="{t.url('publish/')}">{t.say('publish')}</a></div>
+          </div>'''
 
 
 def home(t):
@@ -48,6 +72,7 @@ def home(t):
     cards = '\n            '.join(card(t, tool, False, ALSO[tool['key']]) for tool in TOOLS)
     panels = '\n            '.join(focus(t, tool) for tool in TOOLS)
     close = ''.join(close_brief(t, b) for b in BRIEFS)
+    basalt = f'<a href="{t.p}/products/basalt/">Basalt</a>'
     path = [
         ('driver-line-night', t('Design', '设计'), t('A maker shares the files and picks a licence.', '设计者公开文件，并选好许可')),
         ('driver-points-night', t('Description', '描述'), t('Xilume writes the ToolIF description with the maker: shape, limits and controls.', '熙联迈和设计者一起写 ToolIF 描述，包括外形、限制和控制项')),
@@ -59,14 +84,14 @@ def home(t):
     q = t('What should the arm do?', '机械臂要做什么？')
     body = f'''
     <section class="th" aria-labelledby="tp-title">
-      <div class="th__row">{hero}
-      </div>
       <div class="th__copy">
         <div class="wrap">
           <h1 id="tp-title">ToolPlace</h1>
           <p>{t('Open tool designs for robot arms, all on one mount. Find an end effector for your arm, or publish your own design.', '机械臂末端工具（末端执行器）的开放目录，所有工具用同一个接口。可以为你的机械臂找工具，也可以发布自己的设计')}</p>
           <div class="actions"><a class="btn btn--light" href="#find" data-find>{t.say('find')}</a><a class="line-link" href="{t.url('publish/')}">{t.say('publish')}</a></div>
         </div>
+      </div>
+      <div class="th__row">{hero}
       </div>
     </section>
 
@@ -76,11 +101,11 @@ def home(t):
           <h2 id="tools-title" class="visually-hidden">{t('Tools', '工具')}</h2>
           <form class="find" id="find" role="search" action="{t.url()}">
             <div class="find__q"><label class="visually-hidden" for="q">{q}</label><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg><input id="q" name="q" type="search" placeholder="{q}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" data-q data-any="{escape(ANY, quote=True)}"><button type="button" class="find__clear" data-clear hidden>{t('Clear search', '清除搜索')}</button></div>
-            {arm_line(t, 'find__arm')}
             <fieldset class="flip"><legend class="visually-hidden">{t('View', '视图')}</legend><label><input type="radio" name="view" value="look" checked><span>{t.say('look')}</span></label><label><input type="radio" name="view" value="robot"><span>{t.say('robot')}</span></label></fieldset>
+            <div class="jobs" role="group" aria-label="{t('Common jobs', '常见任务')}">{jobs}</div>
           </form>
-          <div class="jobs" role="group" aria-label="{t('Common jobs', '常见任务')}">{jobs}</div>
-          <div class="found"><p data-found role="status" tabindex="-1">{t.say('five')}</p><p>{t('All tools are drawn at one scale. Lines are 50 mm apart.', '所有工具按同一比例绘制，刻度线间隔 50 mm')}</p></div>
+          <div class="mountrow"><p>{t(f'Every tool goes on {basalt}, the base on your arm', f'所有工具都装在 {basalt} 上，Basalt 装在机械臂法兰上')}</p><ul><li>{t(f'Flange {FLANGE}', f'法兰 {FLANGE}')}</li><li>{t('24 V DC', '24 V 直流')}</li><li>{t(f'CAN or RS{NB}485', f'CAN 或 RS{NB}485')}</li></ul>{arm_line(t)}</div>
+          <div class="found"><p data-found role="status" tabindex="-1">{t.say('five')}</p><p class="found__note" data-note="look">{t('All tools are drawn at one scale. Lines are 50 mm apart.', '所有工具按同一比例绘制，刻度线间隔 50 mm')}</p><p class="found__note" data-note="robot" hidden>{t('The shape each tool stores, as points. Amber marks the working part.', '每把工具存的外形，用点表示，琥珀色是工作部位')}</p><p class="found__load" data-load-note hidden><i aria-hidden="true"></i>{t.say('load')}</p></div>
           <div class="wall" data-wall>
             {cards}
             {panels}
@@ -96,16 +121,14 @@ def home(t):
       <section class="band" id="makers" aria-labelledby="makers-title">
         <div class="wrap makers">
           <div class="makers__text">
-            <h2 id="makers-title" class="t-h2">{t('From makers', '来自设计者')}</h2>
-            <p class="makers__lead">{t('No maker\'s design is listed yet. Yours can be the first.', '目前还没有其他设计者的作品上架，你的可以是第一个')}</p>
+            <h2 id="makers-title" class="t-h2">{t('Put your tool on ToolPlace', '把你的工具放到 ToolPlace')}</h2>
+            <p class="makers__lead">{t('ToolPlace adds a page, a description that robots can read, and requests from people with arms. Your files stay where they are.', 'ToolPlace 为你的设计加上页面、机器人能读的描述，以及来自机械臂用户的需求，文件留在原处')}</p>
             <p>{t.say('terms')}</p>
             <p>{t.say('earns')}</p>
-            <a class="line-link" href="{t.url('policy/')}">{t('ToolPlace rules', 'ToolPlace 规则')}</a>
+            <p class="makers__first">{t('The five tools above are by Xilume. Yours can be the first from another maker.', '上面的五把工具由熙联迈设计，你的可以是第一把来自其他设计者的工具')}</p>
+            <div class="actions"><a class="line-link" href="{t.tool(BY['driver'])}">{t('See what a listing looks like', '看看上架后的页面')}</a><a class="line-link" href="{t.url('policy/')}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></div>
           </div>
-          <div class="yours">
-            <div class="yours__board" aria-hidden="true"><div>{marks(250)}</div>{img('driver-day', 282, 810, '', ' loading="lazy"')}<i></i></div>
-            <div class="yours__text"><h3>{t('Your tool', '你的工具')}</h3><p>{t('Drop an STL file and see it on the arm before you decide.', '拖入 STL 文件，先看它装在机械臂上的样子，再决定是否发布')}</p><a class="btn btn--ink" href="{t.url('publish/')}">{t.say('publish')}</a></div>
-          </div>
+          {place(t)}
         </div>
       </section>
 
@@ -134,15 +157,15 @@ def home(t):
         <h2 id="sides-title" class="visually-hidden">{t('Who it is for', '适合谁')}</h2>
         <div class="sides">
           <div class="side">
-            <div><h3>{t('You have a robot arm', '你有机械臂')}</h3>
+            <h3>{t('You have a robot arm', '你有机械臂')}</h3>
             <p>{t('Fit Basalt to the flange once. After that, every tool on ToolPlace goes on with the same twist.', '在法兰上装一次 Basalt。之后 ToolPlace 上的工具都用同一个动作装上')}</p>
-            <a class="btn btn--light" href="{t.url('arms/')}">{t.say('check')}</a></div>
+            <a class="btn btn--light" href="{t.url('arms/')}">{t.say('check')}</a>
             {img('arm-cobot-night', 540, 1065, '', ' loading="lazy"')}
           </div>
           <div class="side">
-            <div><h3>{t('You design tools', '你设计工具')}</h3>
-            <p>{t('Keep your files where they are. ToolPlace adds a page, a description that robots can read, and requests from people with arms.', '文件留在原处。ToolPlace 为你的设计加上页面、机器人能读的描述，以及来自机械臂用户的需求')}</p>
-            <a class="btn btn--light" href="{t.url('publish/')}">{t.say('publish')}</a></div>
+            <h3>{t('You design tools', '你设计工具')}</h3>
+            <p>{t('A link to your files, a licence and an email are enough to publish.', '有文件链接、许可和邮箱，就可以发布')}</p>
+            <a class="btn btn--light" href="{t.url('publish/')}">{t.say('publish')}</a>
             {img('gripper-night', 384, 538, '', ' loading="lazy"')}
           </div>
         </div>
@@ -154,5 +177,5 @@ def home(t):
     page(t, '', t('ToolPlace: open end effector designs for robot arms | Xilume', 'ToolPlace：机械臂末端工具开放设计目录 | 熙联迈'),
          t('Open tool designs for the end of a robot arm. Every tool uses the same mount and stores its own description. Find a tool, request it, or publish yours.',
            '机械臂末端工具（末端执行器）的开放设计目录。每把工具用同一个接口，并存有自己的描述。可以找工具、提交需求，或发布你的设计'),
-         body, 'home', ('/toolplace/toolplace.js', '/toolplace/wall.js'), ('wall',), kind='CollectionPage', extra={'mainEntity': listing},
+         body, 'home', ('/toolplace/toolplace.js', '/toolplace/carry.js', '/toolplace/wall.js'), ('wall',), kind='CollectionPage', extra={'mainEntity': listing},
          head='\n  <link rel="alternate" type="application/json" href="/toolplace/catalog.json" title="ToolPlace catalogue">')

@@ -1,0 +1,33 @@
+{
+  "slug": "example-hook",
+  "name": {
+    "en": "Bag hook",
+    "zh": "提袋钩"
+  },
+  "does": {
+    "en": "Lifts a bag by its handle.",
+    "zh": "钩住提手把袋子提起来"
+  },
+  "alt": {
+    "en": "",
+    "zh": ""
+  },
+  "words": "bag hook|hook|bag|挂钩|袋子|example workshop",
+  "maker": {
+    "name": "Example Workshop"
+  },
+  "design": "https://example.net/bag-hook",
+  "licence": {
+    "key": "ask",
+    "name": ""
+  },
+  "build": "ask",
+  "listed": "2027-01-20",
+  "changed": "2027-01-20",
+  "revision": 1,
+  "part": {
+    "en": "",
+    "zh": ""
+  },
+  "turn": 20
+}

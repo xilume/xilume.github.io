@@ -30,13 +30,13 @@
         meta:["2 × DE9","Independent channels"]
       },
       serial: {
-        kicker:"SERIAL 1–6",
+        kicker:"Serial 1–6",
         title:"Six serial channels in one terminal",
         copy:"The 2×9 / 3.5 mm terminal block keeps every serial connection together and clearly routed.",
         meta:["18 positions","4 × RS-485 + 2 × RS-232"]
       },
       usb: {
-        kicker:"HOST",
+        kicker:"Host",
         title:"One USB connection to the computer",
         copy:"One USB adds all eight communication channels to the Windows or Linux computer.",
         meta:["USB 2.0 Full-Speed","Windows + Linux"]
@@ -66,7 +66,10 @@
     };
 
     const setView = (view) => {
-      viewButtons.forEach((button) => button.setAttribute("aria-selected", String(button.dataset.hubView === view)));
+      viewButtons.forEach((button) => {
+        button.setAttribute("aria-selected", String(button.dataset.hubView === view));
+        button.tabIndex = button.dataset.hubView === view ? 0 : -1;
+      });
       images.forEach((image) => {
         const active = image.dataset.hubImage === view;
         image.hidden = !active;
@@ -76,7 +79,16 @@
     };
 
     markers.forEach((marker) => marker.addEventListener("click", () => setPort(marker.dataset.hubPort)));
-    viewButtons.forEach((button) => button.addEventListener("click", () => setView(button.dataset.hubView)));
+    viewButtons.forEach((button, index) => {
+      button.addEventListener("click", () => setView(button.dataset.hubView));
+      button.tabIndex = button.getAttribute("aria-selected") === "true" ? 0 : -1;
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const next = viewButtons[(index + (event.key === "ArrowRight" ? 1 : viewButtons.length - 1)) % viewButtons.length];
+        setView(next.dataset.hubView);
+        next.focus();
+      });
+    });
   }
 
   const localLinks = Array.from(document.querySelectorAll(".hub-local-links a[href^='#']"));
@@ -87,13 +99,13 @@
     const updateCurrentSection = () => {
       frame = null;
       const marker = window.innerWidth <= 860 ? 112 : 132;
-      let active = localSections[0];
+      let active = null;
       localSections.forEach((section) => {
         if (section.getBoundingClientRect().top <= marker) active = section;
       });
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) active = localSections[localSections.length - 1];
       localLinks.forEach((link) => {
-        if (link.getAttribute("href") === `#${active.id}`) link.setAttribute("aria-current", "true");
+        if (active && link.getAttribute("href") === `#${active.id}`) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
       });
     };

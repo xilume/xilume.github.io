@@ -44,6 +44,9 @@
 /* the picker of the request form is in request.css */
 .qty { display: flex; align-items: center; gap: 12px; }
 .qty input { width: 110px !important; }
+/* the button and the address inside the line under a form get a place to touch that is 44 px high; the lines do not move */
+.form__status [data-copy-form] { padding-block: 12px; margin-block: -12px; }
+.form__status a { padding-block: 12px; }
 @media (max-width: 900px) {
   .two { grid-template-columns: minmax(0, 1fr); }
   .stick { position: static; }

@@ -13,50 +13,55 @@
 .twin__a { -webkit-mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); }
 .twin__b { -webkit-mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); }
 .twin::after { content: ""; position: absolute; left: 0; right: 0; top: var(--scan); height: 1.5px; background: linear-gradient(90deg, transparent, var(--signal-soft) 18%, var(--signal-soft) 82%, transparent); opacity: 0; }
-.twin.is-robot { --scan: 100%; }
-.twin.is-moving::after { opacity: 1; }
+.twin.is-ready.is-robot { --scan: 100%; }
+.twin.is-ready.is-moving::after { opacity: 1; }
 @media (hover: hover) {
-  :is(.ht, .wc):hover .twin { --scan: 100%; }
+  :is(.ht, .wc):hover .twin.is-ready { --scan: 100%; }
 }
-:is(.ht, .wc):focus-visible .twin { --scan: 100%; }
+:is(.ht, .wc):focus-visible .twin.is-ready { --scan: 100%; }
 
-/* ---------- controls: the arm, and which view ---------- */
-.pickarm { display: grid; gap: 6px; }
-.pickarm label { font-size: 13px; color: var(--ink-2); }
-.pickarm select, .sel { height: 60px; padding: 0 46px 0 22px; border: 0; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230b1326' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 20px center; box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); font: 520 16px/1 var(--sans); -webkit-appearance: none; appearance: none; cursor: pointer; }
-.pickarm label.visually-hidden + select { grid-row: 1; }
+/* ---------- which of the two views ---------- */
 .flip { display: inline-flex; padding: 4px; border-radius: 999px; background: #dde1e9; }
 /* on the wall the two views are two radio buttons */
 .flip label { position: relative; display: flex; flex: 1; }
 .flip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.flip span { display: flex; flex: 1; align-items: center; justify-content: center; height: 52px; padding: 0 20px; border-radius: 999px; color: var(--ink-2); font: 520 15px/1 var(--sans); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+.flip span { display: flex; flex: 1; align-items: center; justify-content: center; height: 52px; padding: 0 20px; border-radius: 999px; color: var(--ink-2); font: 520 16px/1 var(--sans); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
 .flip label:hover span { color: var(--ink); }
 .flip input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(11, 19, 38, 0.14); }
 .flip input:focus-visible + span { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.flip button { height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 520 15px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.flip button { height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 520 16px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .flip button:hover { color: var(--ink); }
 .flip button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(11, 19, 38, 0.14); }
 .flip--night { background: rgba(168, 190, 235, 0.13); }
-.flip--night button { height: 40px; padding: 0 18px; color: var(--mist); }
+.flip--night button { height: 40px; padding: 0 18px; color: var(--mist); font-size: 14px; }
 .flip--night button:hover { color: var(--fog); }
 .flip--night button[aria-pressed="true"] { background: var(--fog); color: var(--night); box-shadow: none; }
 
-/* ---------- a tool on its card. It plugs into the top edge, every card has the same scale, a line every 50 mm ---------- */
-.wc { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: calc(244 * var(--k) + 138px); border-radius: var(--r-card); background: var(--paper); color: var(--ink); text-decoration: none; overflow: hidden; transition: box-shadow 0.25s var(--ease); }
+/* ---------- a tool on its card. It plugs into the top edge, every card has the same scale, a line every 50 mm.
+   The board has a height of its own (254 mm hold the longest of the short tools), so the names of a row stand on one line
+   whatever is written under them ---------- */
+.wc { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; border-radius: var(--r-card); background: var(--paper); color: var(--ink); text-decoration: none; overflow: hidden; transition: box-shadow 0.25s var(--ease); }
 .wc[hidden] { display: none; }
-.wc--tall { grid-row: span 2; }
 a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--r-card); }
-.wc__board { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); min-height: calc((var(--len) + 12) * var(--k)); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
+.wc__board { position: relative; min-height: calc(254 * var(--k)); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
+.wc--tall .wc__board { min-height: calc(456 * var(--k)); }
 .wc__board .twin { position: absolute; left: 50%; top: calc(-8 * var(--k)); width: calc(var(--side) * 2 * var(--k)); transform: translateX(-50%); }
-.wc__mm { position: absolute; left: 14px; top: calc(var(--at) * var(--k)); padding-right: 6px; background: var(--paper); font: 400 10.5px/1 var(--mono); font-stretch: 80%; color: #5b667c; transform: translateY(-50%); }
-.wc__text { position: relative; display: grid; gap: 5px; padding: 18px 22px 20px; background: linear-gradient(to bottom, rgba(248, 249, 251, 0), var(--paper) 14px); }
-.wc__text p { font-size: 15px; line-height: 1.42; color: var(--ink-2); }
-/* stored numbers, so mono: the mass and how far the tool reaches below the mount face */
-.wc__text .wc__nums { margin-top: 5px; font: 400 12px/1.6 var(--mono); font-stretch: 87.5%; color: var(--ink); }
+.wc__mm { position: absolute; left: 10px; top: calc(var(--at) * var(--k)); padding: 0 5px 0 4px; background: var(--paper); font: 400 11px/1 var(--mono); font-stretch: 80%; color: #5b667c; transform: translateY(-50%); }
+.wc__mm i { font-style: normal; }
+.wc__text { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: baseline; gap: 5px 14px; padding: 14px 22px 20px; }
+.wc__text > * { grid-column: 1 / -1; }
+.wc__text > h3 { grid-column: 1; }
+.wc__text > .wc__state { grid-column: 2; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+.wc__text p { font-size: 16px; line-height: 1.42; color: var(--ink-2); text-wrap: balance; }
+/* stored numbers, so mono: the mass, how far the tool reaches below the mount face, and what a robot can set */
+.wc__text .wc__nums { margin-top: 5px; font: 400 12px/1.6 var(--mono); font-stretch: 87.5%; color: var(--ink); text-wrap: wrap; }
+.wc__text .wc__sets { margin-top: -5px; }
 .wc__nums span + span::before { content: "\00b7"; margin: 0 0.6em; color: var(--ink-2); }
 .wc__nums i { font-style: normal; color: var(--ink-2); }
-.wc__text .asked { margin-top: 6px; font-size: 14px; color: var(--ink); }
+/* the mono face has no Chinese: digits keep it, the words around them come from the text face */
+:lang(zh) .wc__text .wc__nums { font-family: "Martian Mono", var(--sans); }
+.wc__text .asked { margin-top: 6px; color: var(--ink); }
 .wc[data-tool="iron"] { --side: 130; --len: 124; }
 .wc[data-tool="torch"] { --side: 44; --len: 152; }
 .wc[data-tool="glue"] { --side: 44; --len: 200; }
@@ -64,7 +69,7 @@ a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; 
 .wc[data-tool="knife"] { --side: 44; --len: 440; }
 
 /* how much of the chosen arm's payload a tool uses */
-.load { display: grid; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.load { display: grid; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 .load[hidden] { display: none; }
 .load i { position: relative; display: block; height: 5px; border-radius: 5px; background: #dfe3ea; overflow: hidden; }
 .load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); border-radius: 5px; background: #c98a1b; transition: width 0.5s var(--ease); }
@@ -74,10 +79,14 @@ a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; 
 .ask { display: inline-flex; min-height: 48px; align-items: center; }
 .ask [hidden] { display: none; }
 .ask__in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
-.ask__in b, .asked { display: inline-flex; align-items: center; gap: 9px; font-weight: 580; }
-.ask__in b::before, .asked::before { content: ""; flex: none; width: 11px; height: 6px; margin-top: -3px; border: solid var(--contact); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-.sheet :is(.ask__in b, .asked)::before { border-color: #c98a1b; }
-.ask__in i { font-style: normal; }
+.ask__in > b, .asked { display: inline-flex; align-items: center; gap: 9px; font-weight: 580; }
+.ask__in > b::before, .asked::before { content: ""; flex: none; width: 11px; height: 6px; margin-top: -3px; border: solid var(--contact); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.sheet :is(.ask__in > b, .asked)::before { border-color: #c98a1b; }
+/* the number of picks: the round badge of the navigation, dark on a sheet and light on the night */
+.ask__go { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; white-space: nowrap; }
+.ask__go:hover .line-link { text-decoration-color: currentColor; }
+.ask__go b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--fog); color: var(--night); font-size: 12px; font-weight: 620; line-height: 1; }
+.sheet .ask__go b { background: var(--ink); color: #fff; }
 .ask__in button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .asked { font-size: 14px; }
 .asked[hidden] { display: none; }
@@ -109,16 +118,18 @@ a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; 
 .draw .com { fill: var(--signal-ink); }
 .draw .soft { fill: var(--ink-2); font-weight: 400; }
 @media (max-width: 1040px) {
-  .pickarm select { width: 100%; }
   .flip { justify-self: stretch; }
 }
 @media (max-width: 700px) {
-  .wc { min-height: calc(244 * var(--k) + 128px); }
-  .wc__mm { left: 8px; padding-right: 4px; font-size: 9.5px; }
-  .wc__text { padding: 14px 14px 16px; }
-  .wc__nums i, :lang(zh) .wc__nums span { display: block; }
+  /* a card is half a phone wide: the scale stands at the right edge, above the picture, where no tool reaches it */
+  .wc__mm { z-index: 1; left: auto; right: 6px; padding: 0 2px 0 3px; }
+  .wc__mm i { display: none; }
+  .wc__text { gap: 4px; padding: 10px 14px 16px; }
+  .wc__text > .wc__state { grid-column: 1 / -1; margin: -3px 0 2px; }
+  .wc__nums:not(.wc__sets) i, :lang(zh) .wc__nums span { display: block; }
   :lang(zh) .wc__nums i { display: inline; }
   :lang(zh) .wc__nums span + span::before { content: none; }
+  .wc__sets i { display: none; }
   .wc__text p { font-size: 14px; }
   .wc__text .t-h3 { font-size: 18px; }
 }

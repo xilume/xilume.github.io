@@ -37,8 +37,15 @@ window.XLForm = (function () {
         if (text) { e.preventDefault(); show(rules[i].at, text, rules[i].under); return; }
       }
       if (before) before();
+      /* after the verification step the visitor comes back to the address this form stands on, also when that is a preview */
+      var next = form.elements._next;
+      if (next) {
+        next.value = location.origin + new URL(next.value).pathname;
+        /* a mark for that page: this browser sent a form. Without it the page only shows its text, for example when it is opened from the history */
+        try { sessionStorage.setItem('xl-sent', next.value.split('/').slice(-3)[0]); } catch (e) { /* private mode */ }
+      }
       send.disabled = true;
-      send.textContent = zh ? '正在发出' : 'Sending';
+      send.textContent = zh ? '正在发送' : 'Sending';
     });
     /* back from the verification page: the form is still filled in and can be sent again */
     window.addEventListener('pageshow', function () { send.disabled = false; send.textContent = label; });

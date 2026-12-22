@@ -30,7 +30,7 @@
 
 ## 实施与验证
 
-共享导航、页头、页脚、favicon 与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单及语言切换在 `site.js`。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261221-stage3`。先读脚本，再按获批任务运行和审查 diff。
+共享导航、页头、页脚、favicon 与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单在 `site.js`；页头的语言链接由同步脚本写进 HTML，`site.js` 只给它补上查询参数和锚点。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261222-toolplace`。先读脚本，再按获批任务运行和审查 diff。
 
 使用 Python 3.12+ 和 Node.js 24，在仓库根目录按影响运行：
 

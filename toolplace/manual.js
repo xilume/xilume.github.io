@@ -1,13 +1,57 @@
-/* /toolplace/manual/: the contents follow the reader. Beside the text a mark moves down the list; on a small screen one row names the part being read. */
+/* /toolplace/manual/: the contents follow the reader. Beside the text a mark moves down the list; on a small screen one row names the part being read.
+   On a phone the parts about making a tool are folded: a tap opens one, and so does every link that leads to it. */
 (function () {
   'use strict';
   var d = document, toc = d.querySelector('.mn-toc'), drop = d.querySelector('.mn-drop'), here = d.querySelector('[data-here]');
   if (!toc || !drop) return;
   var parts = [].slice.call(d.querySelectorAll('.mn-part')), lists = [toc, drop], now = '', due = false;
+  var folds = [].slice.call(d.querySelectorAll('[data-fold]')), group = d.querySelector('.mn-group'), phone = window.matchMedia('(max-width: 699px)');
   var mark = toc.appendChild(d.createElement('i'));
   mark.className = 'mn-toc__mark';
   mark.setAttribute('aria-hidden', 'true');
 
+  /* ---- the folded half. Which parts are open is kept with this visit of the page, so Back and a reload find the same height ---- */
+  function box(part) { return part && part.querySelector('details'); }
+  function keep() {
+    var state = Object.assign({}, history.state);
+    state.open = folds.filter(function (p) { return box(p) && box(p).open; }).map(function (p) { return p.id; });
+    history.replaceState(state, '');
+  }
+  function fold() {
+    var open = (history.state && history.state.open) || [];
+    group.hidden = !phone.matches;
+    folds.forEach(function (p) {
+      var b = box(p), head;
+      if (phone.matches === !!b) return;
+      p.classList.toggle('is-fold', phone.matches);
+      if (!b) {
+        b = d.createElement('details');
+        head = b.appendChild(d.createElement('summary'));
+        head.appendChild(p.firstElementChild);
+        while (p.firstChild) b.appendChild(p.firstChild);
+        b.open = open.indexOf(p.id) > -1;
+        b.addEventListener('toggle', keep);
+        p.appendChild(b);
+      } else {
+        p.appendChild(b.firstElementChild.firstElementChild);
+        while (b.children[1]) p.appendChild(b.children[1]);
+        b.remove();
+      }
+    });
+  }
+  function reach(hash, jump) {
+    var part = hash.length > 1 && d.getElementById(hash.slice(1)), b = box(part);
+    if (!b) return;
+    b.open = true;
+    if (jump) part.scrollIntoView();
+  }
+  fold();
+  reach(location.hash, true);                                        /* the browser went there before the parts above were folded */
+  phone.addEventListener('change', fold);
+  window.addEventListener('hashchange', function () { reach(location.hash, true); });
+  window.addEventListener('beforeprint', function () { folds.forEach(function (p) { if (box(p)) box(p).open = true; }); });
+
+  /* ---- the contents ---- */
   function place() {
     var a = toc.querySelector('[aria-current]'), top;
     if (!a || !a.offsetParent) return;
@@ -39,7 +83,10 @@
   read();
 
   /* the small-screen row closes after a choice, a tap beside it, or Escape */
-  drop.addEventListener('click', function (e) { if (e.target.closest('a')) drop.open = false; });
+  drop.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (a) { reach(a.hash); drop.open = false; }
+  });
   d.addEventListener('click', function (e) { if (drop.open && !drop.contains(e.target)) drop.open = false; });
   d.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !drop.open) return;

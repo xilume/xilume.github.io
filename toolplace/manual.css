@@ -4,7 +4,7 @@
 .mn-top { padding: 0; }
 .mn-top .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 0 clamp(24px, 4vw, 64px); }
 .mn-top .wrap > div { padding: clamp(40px, 7vh, 80px) 0 clamp(40px, 6.4vh, 68px); }
-.mn-top p { max-width: 27em; }
+.mn-top p { max-width: 27em; text-wrap: balance; }
 .mn-top__art { align-self: end; justify-self: end; width: min(100%, 496px); height: auto; margin-top: 14px; }
 
 /* ---------- contents beside the text, the text, and one row of contents on a small screen ---------- */
@@ -19,21 +19,26 @@
 .mn-drop { display: none; }
 
 .mn-part { scroll-margin-top: 120px; }
-.mn-part + .mn-part { margin-top: clamp(76px, 12vh, 124px); }
-.mn-part h2 { font-size: clamp(27px, 2.5vw, 36px); line-height: 1.08; font-weight: 620; font-stretch: 114%; letter-spacing: -0.018em; }
+.mn-part ~ .mn-part { margin-top: clamp(76px, 12vh, 124px); }
+.mn-part h2, .mn-group { font-size: clamp(27px, 2.5vw, 36px); line-height: 1.08; font-weight: 620; font-stretch: 114%; letter-spacing: -0.018em; text-wrap: balance; }
 .mn-part h3 { font-size: 17px; line-height: 1.35; font-weight: 600; font-stretch: 104%; letter-spacing: 0; }
-:lang(zh) .mn-part h2 { letter-spacing: 0; font-weight: 600; line-height: 1.22; }
+:lang(zh) :is(.mn-part h2, .mn-group) { letter-spacing: 0; font-weight: 600; line-height: 1.22; }
 .mn-lead, .mn-foot, .mn-warn { font-size: 17px; line-height: 1.5; color: var(--ink-2); }
-.mn-lead { max-width: 37em; margin-top: 12px; text-wrap: pretty; }
+.mn-lead { max-width: 41em; margin-top: 12px; text-wrap: pretty; }
+:lang(zh) .mn-lead { max-width: 45em; }
 .mn-foot { max-width: 40em; margin-top: 22px; text-wrap: pretty; }
 .mn-foot a, .mn-acts p a, .mn-levels small a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.mn-part .under { margin-top: 20px; }
+.mn-part .under { align-items: baseline; margin-top: 20px; }
 .mn-warn { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 14px; margin-top: 22px; padding: 15px 0; border-block: 1px solid var(--rule); color: var(--ink); }
 .mn-warn svg { width: 22px; height: 22px; margin-top: 1px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Chinese lines end at a comma or a space, not inside a word. A narrower screen cannot hold the longest part in one line */
+@media (min-width: 375px) {
+  :lang(zh) :is(.mn-top p, .mn-lead, .mn-foot, .mn-warn span, .mn-acts p, .steps p, .leadfig__tags li) { word-break: keep-all; overflow-wrap: anywhere; }
+}
+
 /* ---------- drawings ---------- */
-.mn-card { border-radius: var(--r-card); background: var(--paper); overflow: hidden; }
-.mn-part > :is(.mn-card, .mn-duo, .mn-card6, .mn-files, .kv, .steps, .actions, .mn-acts) { margin-top: 28px; }
+:is(.mn-part, .mn-part details) > :is(.leadcard, .mn-duo, .mn-card6, .mn-files, .kv, .steps, .actions, .mn-acts) { margin-top: 28px; }
 /* one action per drawing. The number belongs to the words under it */
 .mn-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; counter-reset: act; }
 .mn-acts--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -57,7 +62,7 @@
 
 /* ---------- the card: what is stored in mono, what it is for in the page's own face ---------- */
 .mn-card6 { padding: 14px clamp(20px, 2.6vw, 32px); border-radius: var(--r-card); background: var(--night); color: var(--fog); font: 400 13px/1.7 var(--mono); font-stretch: 87.5%; }
-.mn-card6 > div { display: grid; grid-template-columns: 60px 236px minmax(0, 1fr); gap: 0 20px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hair); }
+.mn-card6 > div { display: grid; grid-template-columns: 60px 264px minmax(0, 1fr); gap: 0 20px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--hair); }
 .mn-card6 > div:first-child { border-top: 0; }
 .mn-card6 dt { color: var(--signal-soft); }
 .mn-card6 .mn-card6__why { font: 400 15px/1.45 var(--sans); color: var(--mist); }
@@ -70,9 +75,11 @@
 .mn-files .rowlink b { font-size: 17px; }
 .mn-files .rowlink :is(span, small) { font-size: 15px; }
 #data h3 { margin-top: 48px; }
-.mn-keys { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 15px; line-height: 1.45; text-align: left; }
+.mn-keys { width: 100%; margin-top: 10px; border-collapse: collapse; table-layout: fixed; font-size: 15px; line-height: 1.45; text-align: left; }
 .mn-keys :is(th, td) { padding: 11px 24px 11px 0; border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: baseline; }
 .mn-keys thead th { color: var(--ink-2); }
+.mn-keys thead th:first-child { width: 25%; }
+.mn-keys thead th:last-child { width: 37%; }
 .mn-keys td:last-child { padding-right: 0; color: var(--ink-2); }
 .mn-keys code { font: 400 13px/1.5 var(--mono); font-stretch: 87.5%; }
 
@@ -85,8 +92,8 @@
   .mn-drop summary::-webkit-details-marker { display: none; }
   .mn-drop summary b { font-weight: 580; }
   .mn-drop summary span { min-width: 0; overflow: hidden; color: var(--ink-2); white-space: nowrap; text-overflow: ellipsis; }
-  .mn-drop summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 auto; border: solid var(--ink); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform 0.2s var(--ease); }
-  .mn-drop[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+  :is(.mn-drop, .is-fold) summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 auto; border: solid var(--ink); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform 0.2s var(--ease); }
+  :is(.mn-drop, .is-fold details)[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
   .mn-drop nav { position: absolute; left: 0; right: 0; top: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; grid-auto-flow: column; gap: 0 32px; max-height: calc(100vh - 126px); max-height: calc(100dvh - 126px); padding: 14px var(--gutter) 20px; border-bottom: 1px solid var(--rule); background: var(--sheet); overflow-y: auto; overscroll-behavior: contain; }
   .mn-drop nav p { padding: 8px 0 4px; font-size: 15px; }
   .mn-drop nav a { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 15px; text-decoration: none; }
@@ -102,15 +109,29 @@
   .mn-card6 > div { grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; }
   .mn-card6 dd:last-child { grid-column: 1 / -1; }
 }
+@media (max-width: 699px) {
+  /* the second half as rows that open on a tap (manual.js) */
+  .mn-group { margin: 76px 0 18px; }
+  .mn-part ~ .mn-part.is-fold { margin-top: 0; border-top: 1px solid var(--rule); }
+  .mn-part.is-fold:last-child { border-bottom: 1px solid var(--rule); }
+  .is-fold summary { display: flex; align-items: center; gap: 16px; min-height: 60px; list-style: none; cursor: pointer; }
+  .is-fold summary::-webkit-details-marker { display: none; }
+  .mn-part.is-fold h2 { font-size: 17px; line-height: 1.35; font-weight: 600; font-stretch: 104%; letter-spacing: 0; }
+  .is-fold .mn-lead { margin-top: 0; }
+  .is-fold details[open] { padding-bottom: 40px; }
+}
 @media (max-width: 620px) {
   .mn-drop { margin-bottom: 28px; }
   .mn-drop nav { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
-  .mn-part + .mn-part { margin-top: 72px; }
-  .mn-part > :is(.mn-card, .mn-duo, .mn-card6, .mn-files, .kv, .steps, .actions, .mn-acts) { margin-top: 22px; }
+  .mn-part ~ .mn-part { margin-top: 72px; }
+  :is(.mn-part, .mn-part details) > :is(.leadcard, .mn-duo, .mn-card6, .mn-files, .kv, .steps, .actions, .mn-acts) { margin-top: 22px; }
   /* three small actions read faster as rows: the drawing left, the words right */
   .mn-acts:not(.mn-acts--2) { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .mn-acts:not(.mn-acts--2) > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: center; }
   .mn-acts:not(.mn-acts--2) > li > div + div { margin-top: 0; padding-right: 0; }
+  /* the drawing is small here: smaller arrows, and the heading beside it says the 40° */
+  .mn-acts:not(.mn-acts--2) .go path { scale: 0.72; }
+  .mn-acts .leadfig__mark { display: none; }
   .mn-part .steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .mn-part .steps li { padding: 14px 0 14px 26px; }
   .mn-part .steps li::before { left: 2px; top: 14px; }
@@ -119,20 +140,21 @@
   .mn-files .rowlink::after { content: none; }
   .mn-files .rowlink span { grid-column: 1 / -1; }
   .mn-keys :is(th, td) { padding: 9px 14px 9px 0; }
+  .mn-keys thead th:first-child { width: 45%; }
   .mn-keys tr > :last-child { display: none; }
   .mn-keys tr > :nth-child(2) { padding-right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mn-toc__mark, .mn-drop summary::after { transition: none; }
+  .mn-toc__mark, :is(.mn-drop, .is-fold) summary::after { transition: none; }
 }
 /* a manual is something people print */
 @media print {
   .site-header, .subnav, .mn-toc, .mn-drop, .closing, footer, .mn-top__art, .copybtn, .skip-link { display: none !important; }
-  body.xl, .sheet, .mn-card, .leadfig__dim { background: #fff; color: #000; }
+  body.xl, .sheet, .leadcard, .leadfig__dim { background: #fff; color: #000; }
   .mn { display: block; }
   .ptop h1, .ptop p { color: #000; }
-  .mn-card { border: 1px solid #b4bccb; }
-  .mn-part + .mn-part { margin-top: 32px; }
+  .leadcard { border: 1px solid #b4bccb; }
+  .mn-part ~ .mn-part { margin-top: 32px; }
   .mn-part h2, .mn-lead { break-after: avoid; }
-  .mn-card, .mn-acts, .mn-warn, .mn-card6 { break-inside: avoid; }
+  .leadcard, .mn-acts, .mn-warn, .mn-card6 { break-inside: avoid; }
 }

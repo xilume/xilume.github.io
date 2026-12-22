@@ -78,6 +78,7 @@
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/request.js?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">跳到正文</a>
@@ -87,7 +88,7 @@
       <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
       <a class="site-lang" data-language-link lang="en" hreflang="en" href="/toolplace/request/sent/">English</a>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">菜单</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>菜单</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/" aria-current="true">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
@@ -116,11 +117,10 @@
     </section>
 
     <div class="sheet">
-      <section class="band band--tight" aria-label="接下来会发生什么">
+      <section class="band band--tight" aria-label="提交之后">
         <div class="wrap reqsent" data-request-sent>
           <div class="statusline"><ol><li class="is-done">已发出</li><li>一个工作日内回复</li><li>收到报价</li><li>同意后再付款</li></ol></div>
-          <p class="reqsent__line">一个工作日后还没收到回复，请写信到 <a href="mailto:contact@xilume.co">contact@xilume.co</a></p>
-          <p class="reqsent__line" data-sent-arm hidden>你的机械臂数据还留在这台设备上，下次提交时不用再填</p>
+          <dl class="kv"><div><dt>确认邮件</dt><dd>确认邮件由 FormSubmit 发出，没看到时请查看垃圾邮件。要补充图纸，直接回复那封邮件即可</dd></div><div><dt>没有收到回复</dt><dd>一个工作日后还没收到回复，请写信到 <a href="mailto:contact@xilume.co">contact@xilume.co</a></dd></div><div data-sent-arm hidden><dt>你的机械臂</dt><dd><span data-sent-arm-line></span> <a class="line-link" href="/zh-cn/toolplace/arms/">修改</a><small>保存在这个浏览器里，下次提交时不用再填</small></dd></div></dl>
           <div class="actions"><a class="btn btn--ink" href="/zh-cn/toolplace/#tools">回到工具</a><a class="btn btn--line" href="/zh-cn/toolplace/manual/">看使用手册</a></div>
         </div>
       </section>

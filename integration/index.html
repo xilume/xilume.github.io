@@ -25,10 +25,10 @@
   <meta property="og:title" content="Integration solutions | Basalt on your robot arm | Xilume">
   <meta property="og:description" content="What Basalt needs from a robot arm: an ISO 9409-1-50-4-M6 flange, 24 V DC and CAN or RS-485. Send your arm&#x27;s data to discuss a solution.">
   <meta property="og:url" content="https://xilume.co/integration/">
-  <meta property="og:image" content="https://xilume.co/images/basalt/basalt-og.jpg">
+  <meta property="og:image" content="https://xilume.co/images/share/integration.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Basalt, the tool base for robot arms.">
+  <meta property="og:image:alt" content="Line drawing of a robot arm with Basalt on its flange.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -56,7 +56,18 @@
       "name": "Integration solutions | Basalt on your robot arm | Xilume",
       "description": "What Basalt needs from a robot arm: an ISO 9409-1-50-4-M6 flange, 24 V DC and CAN or RS-485. Send your arm's data to discuss a solution.",
       "url": "https://xilume.co/integration/",
-      "inLanguage": "en"
+      "inLanguage": "en",
+      "mainEntity": {
+        "@type": "Service",
+        "name": "Integration solutions",
+        "serviceType": "Robot arm integration",
+        "description": "Basalt is mounted on a robot arm, connected to 24 V and the bus, and brought up.",
+        "provider": {
+          "@type": "Organization",
+          "name": "Xilume",
+          "url": "https://xilume.co/"
+        }
+      }
     }
   ]
 }
@@ -66,6 +77,7 @@
   <script defer src="/toolplace/forms.js?v=20261222-toolplace"></script>
   <script defer src="/integration/integration.js?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -75,7 +87,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/" aria-current="page">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/integration/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/" aria-current="page">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
@@ -87,12 +99,12 @@
       <div class="wrap split">
         <div class="intg-top__say">
           <h1 id="top-title" class="t-display">Integration solutions</h1>
-          <p class="t-lede">We help arm makers and integrators mount Basalt, connect it and bring it up. Start by sending the flange, supply and bus of your arm.</p>
+          <p class="t-lede">We help robot arm makers and integrators mount Basalt, connect it and bring it up. Start by sending the flange, supply and bus of your arm.</p>
           <div class="actions"><a class="btn btn--light" href="#start">Discuss a solution</a><a class="line-link" href="/toolplace/arms/">Check your arm</a></div>
         </div>
         <div class="intg-mount">
-          <figure><img src="/images/toolplace/integration-bolt.webp" width="588" height="966" alt="Basalt under the flange of a robot arm, with four screws below it." fetchpriority="high" decoding="async"><figcaption>Bolt<span>Four M6 screws on a 50 mm circle.</span></figcaption></figure>
-          <figure><img src="/images/toolplace/integration-wire.webp" width="666" height="966" alt="Basalt on the flange. A cable runs along the arm to its side port." fetchpriority="high" decoding="async"><figcaption>Connect<span>24 V and one bus, CAN or RS&#8209;485.</span></figcaption></figure>
+          <figure><img src="/images/toolplace/integration-bolt.webp" width="588" height="966" alt="Basalt under the flange of a robot arm, with four screws below it." fetchpriority="high" decoding="async"><figcaption>Bolt<span>Four M6 screws on a 50&nbsp;mm circle.</span></figcaption></figure>
+          <figure><img src="/images/toolplace/integration-wire.webp" width="666" height="966" alt="Basalt on the flange. A cable runs along the arm to its side port." fetchpriority="high" decoding="async"><figcaption>Connect<span>24&nbsp;V and one bus, CAN or RS&#8209;485.</span></figcaption></figure>
         </div>
       </div>
     </section>
@@ -100,36 +112,52 @@
     <div class="sheet">
       <section class="band" aria-labelledby="need-title">
         <div class="wrap split">
-          <div class="band__head">
+          <div class="band__head intg-need">
             <h2 id="need-title" class="t-h2">What Basalt needs</h2>
-            <p>Another flange takes an adapter plate. A wrist without 24 V or without a bus takes a cable to the side port.</p>
-            <a class="line-link" href="/toolplace/manual/#differs">If your arm differs</a>
+            <p>If one of these differs on your arm, send its details all the same. We go through it with you.</p>
+            <a class="line-link" href="/toolplace/manual/#differs">When the arm differs</a>
           </div>
           <div>
             <dl class="kv">
               <div><dt>Flange</dt><dd><a class="line-link" href="/toolplace/arms/#flange">ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</a></dd></div>
-              <div><dt>Supply</dt><dd>24 V DC</dd></div>
+              <div><dt>Supply</dt><dd>24&nbsp;V DC</dd></div>
               <div><dt>Bus</dt><dd>CAN or RS&#8209;485</dd></div>
-              <div><dt>Space at the flange</dt><dd>Ø70 × 31.5 mm</dd></div>
+              <div><dt>Space at the flange</dt><dd>Ø70&nbsp;×&nbsp;31.5&nbsp;mm</dd></div>
             </dl>
             <p class="intg-more"><a class="line-link" href="/products/basalt/#spec">Full specification</a></p>
           </div>
         </div>
       </section>
 
-      <section class="band" aria-labelledby="wires-title">
+      <section class="band" id="connections" aria-labelledby="wires-title">
         <div class="wrap">
-          <div class="band__head"><h2 id="wires-title" class="t-h2">Connections</h2></div>
+          <div class="band__head"><h2 id="wires-title" class="t-h2">Connections</h2><p>The arm supplies 24&nbsp;V and one bus. Basalt supplies 24&nbsp;V, 5&nbsp;V and CAN to the tool.</p></div>
+          <ol class="connline">
+            <li class="connline__node">
+              <div class="connline__pic" style="--l:128"><svg viewBox="0 -43 128 86" aria-hidden="true"><path d="M66-29H5C1-18 9-9 5 0s-4 18 0 29h61Z"/><path d="M64-36.5h53.5a2 2 0 0 1 2 2v69a2 2 0 0 1-2 2H64Z"/><circle cx="65" cy="0" r="41"/><circle class="cl-fine" cx="65" cy="0" r="32"/><path class="cl-fine" d="M111-36.5v73"/><rect x="119.5" y="-35" width="8.5" height="70" rx=".8"/><path class="cl-axis" d="M5 0h123"/></svg></div>
+              <div class="connline__text"><h3>Robot arm</h3><p>Flange ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</p><a class="line-link" href="/toolplace/arms/">Check your arm</a></div>
+            </li>
+            <li class="connline__wire"><b>24&nbsp;V + CAN or RS&#8209;485</b><span>through the flange or a side port</span></li>
+            <li class="connline__node">
+              <div class="connline__pic" style="--l:31.5"><svg viewBox="0 -43 31.5 86" aria-hidden="true"><path class="cl-base" d="M0-31.6 2-34.1h5.9V-35h23l.6.6v68.8l-.6.6h-23v-.9H2L0 31.6Z"/><path class="cl-cut" d="M7.9-34v68M9.3-35v25.4h9.8V-35M9.3 35V9.6h9.8V35M24.3-35v70"/><path class="cl-axis" d="M0 0h31.5"/></svg></div>
+              <div class="connline__text"><h3>Basalt</h3><p>On the flange, Ø70&nbsp;×&nbsp;31.5&nbsp;mm</p></div>
+            </li>
+            <li class="connline__wire"><b>24&nbsp;V · 5&nbsp;V · CAN</b><span>10 spring contacts, up to 3&nbsp;A</span></li>
+            <li class="connline__node">
+              <div class="connline__pic" style="--l:240"><svg viewBox="0 -43 240 86" aria-hidden="true"><path class="cl-shade" d="M0-19.5h5v39H0Z"/><rect class="cl-shade" x="5" y="-30" width="19.5" height="60" rx="1.4"/><path d="M24.5-18H36v36H24.5Z"/><path d="M31-20.5c3-.4 5-1.7 5.5-3H111c12 .1 39 4.1 49.5 6.6l3.3 1.1v31.6l-3.3 1.1C150 19.4 123 23.4 111 23.5H36.5c-.5-1.3-2.5-2.6-5.5-3Z"/><rect class="cl-shade" x="55" y="-25.2" width="56" height="50.4" rx="2.6"/><path class="cl-fine" d="M65-25v50M74-25v50M83-25v50M92-25v50M101-25v50M142.5-21v42M145.2-20.5v41"/><path d="M163.8-12.5H181l12 4v17l-12 4h-17.2Z"/><path d="M193-3.4h35.5l7.5.9 3.8 1.6v1.8l-3.8 1.6-7.5.9H193Z"/><path class="cl-axis" d="M0 0h232"/><path class="cl-tip" d="M230 0h9.5"/></svg></div>
+              <div class="connline__text"><h3>Any ToolIF tool</h3><p>Fitted with a tool module</p><a class="line-link" href="/toolplace/">See the tools</a></div>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <section class="band" aria-labelledby="how-title">
+      <section class="band intg-how" aria-labelledby="how-title">
         <div class="wrap">
           <div class="band__head"><h2 id="how-title" class="t-h2">How it goes</h2></div>
           <ol class="steps">
             <li><h3>Send your arm’s details</h3><p>Flange, supply, bus and payload.</p></li>
             <li><h3>We go through it with you</h3><p>Mounting, power and bus, and what is needed if one differs.</p></li>
-            <li><h3>Bring-up</h3><p>Basalt goes on the arm and runs with tools attached.</p></li>
+            <li><h3>Bring-up</h3><p>Basalt goes on the arm, and we check power and bus with you.</p></li>
           </ol>
         </div>
       </section>
@@ -141,14 +169,16 @@
             <p>We reply within one working day.</p>
             <div class="channels"><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a></div>
             <div class="intg-rig" data-rig aria-hidden="true">
-              <img class="intg-rig__base" src="/images/toolplace/integration-base.webp" width="594" height="576" alt="" loading="lazy" decoding="async">
-              <img class="intg-rig__cable" src="/images/toolplace/integration-cable.webp" width="594" height="576" alt="" loading="lazy" decoding="async">
-              <img class="intg-rig__plate" src="/images/toolplace/integration-plate.webp" width="594" height="576" alt="" loading="lazy" decoding="async">
-              <img class="intg-rig__arm" src="/images/toolplace/integration-arm.webp" width="594" height="576" alt="" loading="lazy" decoding="async">
+              <img class="intg-rig__base" src="/images/toolplace/integration-base.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
+              <img class="intg-rig__cable" src="/images/toolplace/integration-cable.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
+              <img class="intg-rig__plate" src="/images/toolplace/integration-plate.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
+              <img class="intg-rig__arm" src="/images/toolplace/integration-arm.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
               <span class="intg-rig__tag intg-rig__tag--arm">Your arm<i></i></span>
+              <span class="intg-rig__own"><span data-rig-own="flange"></span><span data-rig-own="supply"></span><span data-rig-own="bus"></span></span>
               <span class="intg-rig__tag intg-rig__tag--plate">Adapter plate<i></i></span>
               <span class="intg-rig__tag intg-rig__tag--base">Basalt<i></i></span>
-              <span class="intg-rig__wire"><i></i><b data-rig-wire>24 V cable</b></span>
+              <span class="intg-rig__own intg-rig__own--base"><span>50&nbsp;mm, 4 × M6</span><span>24&nbsp;V DC</span><span>CAN or RS&#8209;485</span></span>
+              <span class="intg-rig__wire"><i></i><b data-rig-wire>24&nbsp;V cable</b></span>
             </div>
           </div>
           <form class="form intg-form" method="post" action="https://formsubmit.co/contact@xilume.co" data-integration-form>
@@ -159,7 +189,6 @@
             <input type="hidden" name="language" value="en">
             <input type="hidden" name="_captcha" value="true">
             <input type="hidden" name="_autoresponse" value="Thank you for contacting Xilume&#10;&#10;Hello,&#10;We have received your integration enquiry and will reply by email.&#10;To add drawings or datasheets, simply reply to this email.&#10;&#10;Best regards,&#10;Xilume Team&#10;contact@xilume.co&#10;xilume.co&#10;&#10;This is an automated confirmation email.">
-            <input type="hidden" name="arm_check" value="">
             <div class="group">
               <div class="form__row">
                 <div class="field"><label for="i-email">Email</label><input id="i-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="254" required></div>
@@ -173,11 +202,12 @@
             <div class="group">
               <div class="field"><label for="i-msg">What do you want the arm to do?<small>Optional</small></label><textarea id="i-msg" name="message" rows="4" maxlength="5000" placeholder="For example: drive screws, then apply glue. 20 arms, from June."></textarea></div>
             </div>
+            <input type="hidden" name="arm_check" value="" data-say="Arm check">
             <div class="honey" aria-hidden="true"><label for="i-web">Leave this field empty</label><input id="i-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             <div class="intg-send">
               <button class="btn btn--ink" type="submit">Send enquiry</button>
               <p class="form__status">Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy your answers</button> and email them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
-              <p class="note">Used only to reply to you. Sent via <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a>.</p>
+              <p class="note">Your details are used to reply to you. <a href="/toolplace/policy/#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a></p>
             </div>
           </form>
         </div>

@@ -25,10 +25,10 @@
   <meta property="og:title" content="ToolIF | Open protocol for robot end effectors | Xilume">
   <meta property="og:description" content="ToolIF is an open protocol started by Xilume. Each tool stores its own description: what it is, how to use it, shape, mass, limits, controls and readings.">
   <meta property="og:url" content="https://xilume.co/toolif/">
-  <meta property="og:image" content="https://xilume.co/images/basalt/basalt-og.jpg">
+  <meta property="og:image" content="https://xilume.co/images/share/toolif.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Basalt tool base for robot arms">
+  <meta property="og:image:alt" content="A clothes iron on a robot arm, next to the card that it stores.">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
@@ -57,10 +57,10 @@
   </script>
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script defer src="/toolif/tools.js?v=20261222-toolplace"></script>
-  <script defer src="/toolif/shapes.js?v=20261222-toolplace"></script>
   <script defer src="/toolif/viewer.js?v=20261222-toolplace"></script>
   <script defer src="/toolif/toolif.js?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -70,7 +70,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/" aria-current="page">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolif/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/" aria-current="page">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
@@ -85,13 +85,13 @@
           <p class="t-lede">An open protocol, version 1.0. Each tool stores a description of what it is and how to use it, and the robot reads it when the tool is attached.</p>
           <div class="actions"><a class="btn btn--light" href="/toolplace/publish/">Publish a design</a><a class="line-link" href="/toolplace/manual/">Read the Manual</a></div>
         </div>
-        <div class="tif__arm"><img src="/images/toolplace/forearm-night.webp" width="282" height="714" alt="" class="tif__link" decoding="async"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="Clothes iron on the wrist of a robot arm" class="tif__tool" data-alt="{tool} on the wrist of a robot arm" fetchpriority="high" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif__base" decoding="async"></div>
+        <div class="tif__arm"><img src="/images/toolplace/forearm-night.webp" width="282" height="1482" alt="" class="tif__link" decoding="async"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="Clothes iron on the wrist of a robot arm" class="tif__tool" data-alt="{tool} on the wrist of a robot arm" fetchpriority="high" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif__base" decoding="async"><i class="tif__line"></i></div>
         <section class="readout tif__card" aria-labelledby="card-title">
           <h2 id="card-title" class="tif__title">Tool card</h2>
-          <div class="tabs" role="tablist" aria-label="Tools"><button type="button" role="tab" id="ct-iron" aria-selected="true" aria-controls="card-full" data-tool="iron">Clothes iron</button><button type="button" role="tab" id="ct-knife" aria-selected="false" aria-controls="card-full" data-tool="knife" tabindex="-1">Carving knife</button><button type="button" role="tab" id="ct-driver" aria-selected="false" aria-controls="card-full" data-tool="driver" tabindex="-1">Screwdriver</button><button type="button" role="tab" id="ct-torch" aria-selected="false" aria-controls="card-full" data-tool="torch" tabindex="-1">Work light</button><button type="button" role="tab" id="ct-glue" aria-selected="false" aria-controls="card-full" data-tool="glue" tabindex="-1">Glue gun</button></div>
-          <div id="card-full" role="tabpanel" aria-labelledby="ct-iron" tabindex="0">
-            <dl class="card"><div><dt><span lang="en">what</span><span class="card__say">What it is</span></dt><dd lang="en" data-line="what">electric clothes iron</dd></div><div><dt><span lang="en">does</span><span class="card__say">What it does</span></dt><dd lang="en" data-line="does">Flattens fabric with a heated flat plate.</dd></div><div><dt><span lang="en">use</span><span class="card__say">How to use it</span></dt><dd lang="en" data-line="use">Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt><span lang="en">avoid</span><span class="card__say">What to avoid</span></dt><dd lang="en" data-line="avoid">Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div><div><dt><span lang="en">done</span><span class="card__say">Done when</span></dt><dd lang="en" data-line="done">The fabric is flat and has no wrinkles.</dd></div><div><dt><span lang="en">fail</span><span class="card__say">If it fails</span></dt><dd lang="en" data-line="fail">Heat goes off after 60 s: set heat to off, then set heat to on.</dd></div></dl>
-            <p class="tif__foot"><span class="mono"><span data-bytes>342</span> / 512 bytes · 6 lines · English only</span><a class="line-link" data-toolpage href="/toolplace/clothes-iron/">Open this tool's page</a></p>
+          <div class="tabs" role="tablist" aria-label="Tools"><button type="button" role="tab" id="ct-iron" aria-selected="true" aria-controls="card-full" data-tool="iron" data-slug="clothes-iron" data-points="5188">Clothes iron</button><button type="button" role="tab" id="ct-knife" aria-selected="false" aria-controls="card-full" data-tool="knife" data-slug="carving-knife" data-points="3391" tabindex="-1">Carving knife</button><button type="button" role="tab" id="ct-driver" aria-selected="false" aria-controls="card-full" data-tool="driver" data-slug="screwdriver" data-points="2600" tabindex="-1">Screwdriver</button><button type="button" role="tab" id="ct-torch" aria-selected="false" aria-controls="card-full" data-tool="torch" data-slug="work-light" data-points="2391" tabindex="-1">Work light</button><button type="button" role="tab" id="ct-glue" aria-selected="false" aria-controls="card-full" data-tool="glue" data-slug="glue-gun" data-points="2625" tabindex="-1">Glue gun</button></div>
+          <div id="card-full" role="tabpanel" aria-labelledby="ct-iron">
+            <dl class="card"><div><dt><span lang="en">what</span><span class="tif__say">What it is</span></dt><dd lang="en" data-line="what">electric clothes iron</dd></div><div><dt><span lang="en">does</span><span class="tif__say">What it does</span></dt><dd lang="en" data-line="does">Flattens fabric with a heated flat plate.</dd></div><div><dt><span lang="en">use</span><span class="tif__say">How to use it</span></dt><dd lang="en" data-line="use">Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.</dd></div><div><dt><span lang="en">avoid</span><span class="tif__say">What to avoid</span></dt><dd lang="en" data-line="avoid">Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.</dd></div><div><dt><span lang="en">done</span><span class="tif__say">Done when</span></dt><dd lang="en" data-line="done">The fabric is flat and has no wrinkles.</dd></div><div><dt><span lang="en">fail</span><span class="tif__say">If it fails</span></dt><dd lang="en" data-line="fail">Heat goes off after 60 s: set heat to off, then set heat to on.</dd></div></dl>
+            <p class="tif__foot" style="--v:0.668"><span class="mono"><span data-bytes>342</span> / 512 bytes · 6 lines · English only</span><a class="line-link" data-toolpage href="/toolplace/clothes-iron/">Open this tool’s page</a></p>
           </div>
         </section>
       </div>
@@ -100,28 +100,28 @@
     <section class="band" aria-labelledby="flow-title">
       <div class="wrap">
         <div class="band__head"><h2 id="flow-title" class="t-h2">How it works</h2></div>
-        <ol class="tif-steps" data-steps>
+        <ol class="tif-steps is-attached" data-steps>
           <li>
             <h3>Attach</h3><p>Power and bus connect.</p>
-            <div class="tif-shot"><img src="/images/toolplace/attach-iron-night.webp" width="648" height="780" alt="" class="tif-near tif-near--tool" data-pic="attach-*-night" loading="lazy" decoding="async"><img src="/images/toolplace/attach-arm-night.webp" width="648" height="780" alt="The Basalt base on a robot's wrist with its gold contacts, and the mount of the tool just below it" class="tif-near" loading="lazy" decoding="async"><p class="tif-cap" lang="en"><span>24 V</span><span>CAN</span></p></div>
+            <div class="tif-shot"><div class="tif-near"><img src="/images/toolplace/attach-arm-night.webp" width="648" height="780" alt="The tool seated in the Basalt base on a robot’s wrist" loading="lazy" decoding="async"><div class="tif-near__tool"><img src="/images/toolplace/attach-iron-night.webp" width="648" height="780" alt="" data-pic="attach-*-night" loading="lazy" decoding="async"></div><img src="/images/toolplace/attach-seated-night.webp" width="360" height="104" alt="" class="tif-near__rim" loading="lazy" decoding="async"></div><p class="tif-cap tif-cap--live" lang="en"><span>24 V</span><span>CAN</span></p></div>
           </li>
           <li>
             <h3>Describe</h3><p>The tool sends its description.</p>
-            <div class="tif-shot"><div class="tif-rig"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="tif-rig__wrist" loading="lazy" decoding="async"><img src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="The same tool drawn as the points in its description" class="tif-rig__tool tif-rig__points" data-pic="*-points-night" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif-rig__base" loading="lazy" decoding="async"></div><p class="tif-cap"><span><span data-bytes>342</span>-byte card</span><span><span data-points>5,188</span> points</span></p></div>
+            <div class="tif-shot"><div class="tif-rig"><img src="/images/toolplace/forearm-night.webp" width="282" height="1482" alt="" class="tif-rig__wrist" loading="lazy" decoding="async"><img src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="The same tool drawn as the points in its description" class="tif-rig__tool tif-rig__points" data-pic="*-points-night" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif-rig__base" loading="lazy" decoding="async"></div><p class="tif-cap"><span><span data-bytes>342</span>-byte card</span><span><span data-points>5,188</span> points</span></p></div>
           </li>
           <li>
             <h3>Build</h3><p>The host builds controls and readings from the description.</p>
-            <div class="tif-shot tif-shot--panel"><div class="live__panel" data-build><h4>Controls</h4><div class="ctl"><span class="ctl__name">Heat</span><span class="seg"><button type="button" disabled aria-pressed="true">off</button><button type="button" disabled aria-pressed="false">on</button></span></div><h4>Readings</h4><dl class="obs"><div><dt>Heat on</dt><dd>off</dd></div><div><dt>On time</dt><dd>0.0 s</dd></div></dl></div></div>
+            <div class="tif-shot tif-shot--panel"><div class="live__panel" data-build><h4>Controls</h4><div class="ctl"><span class="ctl__name">Heat</span><span class="seg"><button type="button" disabled data-v="0" aria-pressed="false">off</button><button type="button" disabled data-v="1" aria-pressed="true">on</button></span></div><h4>Readings</h4><dl class="obs"><div><dt>Heat on</dt><dd>on</dd></div><div><dt>On time</dt><dd>4.2 s</dd></div></dl></div></div>
           </li>
           <li>
             <h3>Run</h3><p>The host sends commands and receives readings.</p>
-            <div class="tif-shot"><div class="tif-rig"><img src="/images/toolplace/wrist-night.webp" width="282" height="259" alt="" class="tif-rig__wrist" loading="lazy" decoding="async"><i class="tif-rig__beam"></i><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="The tool at work on the arm, its working part lit" class="tif-rig__tool" data-pic="*-night" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif-rig__base" loading="lazy" decoding="async"><i class="tif-rig__glow"></i></div><p class="tif-cap tif-cap--io" lang="en"><span data-sent>heat on</span><span data-back>heat_on on</span></p></div>
+            <div class="tif-shot"><div class="tif-rig"><img src="/images/toolplace/forearm-night.webp" width="282" height="1482" alt="" class="tif-rig__wrist" loading="lazy" decoding="async"><img src="/images/toolplace/iron-work-night.webp" width="739" height="427" alt="The tool at work on the arm, its working part lit" class="tif-rig__work" data-pic="*-work-night" loading="lazy" decoding="async"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="" class="tif-rig__tool" data-pic="*-night" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif-rig__base" loading="lazy" decoding="async"></div><p class="tif-cap tif-cap--io" lang="en"><span data-sent>heat on</span><span data-back>on_time 4.2 s</span></p></div>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="band band--tight reads" aria-labelledby="reads-title">
+    <section class="band band--tight tif-reads" aria-labelledby="reads-title">
       <div class="wrap">
         <div class="band__head">
           <h2 id="reads-title" class="t-h2">What the robot reads</h2>
@@ -132,12 +132,14 @@
           <div class="live__body" id="live-body" role="tabpanel" aria-labelledby="live-iron">
             <div class="live__view">
               <canvas tabindex="0" role="img" aria-label="The tool as the robot reads it: its shape as points, its centre of mass and its working part. Arrow keys turn it."></canvas>
-              <noscript><img src="/images/toolplace/iron-points-night.webp" alt="The shape of the tool as points" width="832" height="454" loading="lazy" decoding="async"></noscript>
-              <p class="live__hint"><span>Drag to turn</span></p>
+              <img src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="The shape of the tool as points" class="live__still" loading="lazy" decoding="async">
+              <button type="button" class="live__start" data-wait="Loading the points" data-again="The points did not load. Try again"><span>Drag to turn</span></button>
+              <p class="live__hint">Drag to turn</p>
             </div>
             <div class="live__side">
-              <dl class="live__read"></dl>
-              <div class="live__panel" data-panel></div>
+              <dl class="live__read"><div><dt>Shape</dt><dd>5,188 points</dd></div><div><dt>Size</dt><dd>100 × 236 × 124 mm</dd></div><div><dt>Mass</dt><dd>0.76 kg</dd></div><div><dt>Centre of mass</dt><dd>(0, 0, 90) mm</dd></div><div><dt>Working part</dt><dd>sole · plane 100 × 200 mm</dd></div><div><dt>Press force</dt><dd>2–15 N</dd></div><div><dt>Speed</dt><dd>up to 0.15 m/s</dd></div><div><dt>Time on one spot</dt><dd>up to 3 s</dd></div></dl>
+              <div class="live__panel"><h3>Controls</h3><div class="ctl"><span class="ctl__name">Heat</span><span class="seg"><button type="button" disabled data-v="0" aria-pressed="false">off</button><button type="button" disabled data-v="1" aria-pressed="true">on</button></span></div><h3>Readings</h3><dl class="obs"><div><dt>Heat on</dt><dd>on</dd></div><div><dt>On time</dt><dd>4.2 s</dd></div></dl></div>
+              <p class="note">The readings here are computed in this page.</p>
             </div>
           </div>
         </div>
@@ -148,7 +150,7 @@
       <section class="band" aria-labelledby="carries-title">
         <div class="wrap">
           <div class="band__head"><h2 id="carries-title" class="t-h2">What a tool carries</h2></div>
-          <div class="tif-two"><dl class="kv"><div><dt>Identity</dt><dd>Maker, model, version</dd></div><div><dt>Level</dt><dd>Passive, sensing or actuating</dd></div><div><dt>Body</dt><dd>Mass, centre of mass and shape</dd></div><div><dt>Working parts</dt><dd>Where the tool meets the work, and its limits</dd></div><div><dt>Controls</dt><dd>Name, unit, range, safe value</dd></div></dl><dl class="kv"><div><dt>Readings</dt><dd>Name, unit, range</dd></div><div><dt>Events</dt><dd>Faults the tool reports</dd></div><div><dt>Power</dt><dd>Voltage range, current</dd></div><div><dt>Card</dt><dd>Six short lines of text</dd></div></dl></div>
+          <div class="tif-two"><dl class="kv"><div><dt>Identity</dt><dd>Maker, model, version</dd></div><div><dt>Level</dt><dd>Passive, sensing or actuating</dd></div><div><dt>Body</dt><dd>Mass, centre of mass and shape</dd></div><div><dt>Working parts</dt><dd>Where the tool meets the work, and its limits</dd></div><div><dt>Controls</dt><dd>Name, unit, range, off value</dd></div></dl><dl class="kv"><div><dt>Readings</dt><dd>Name, unit, range</dd></div><div><dt>Events</dt><dd>Faults the tool reports</dd></div><div><dt>Power</dt><dd>Voltage range, current</dd></div><div><dt>Card</dt><dd>Six short lines of text</dd></div></dl></div>
         </div>
       </section>
 
@@ -164,12 +166,14 @@
       </section>
 
       <section class="band" aria-labelledby="host-title">
-        <div class="wrap split">
+        <div class="wrap split tif-host">
           <div class="band__head">
             <h2 id="host-title" class="t-h2">One host program</h2>
-            <p>One host program serves every tool. Its control panel is generated from each tool's description.</p>
+            <p>One host program serves every tool. Its control panel is generated from each tool’s description.</p>
+            <dl class="kv"><div><dt>Control (on/off)</dt><dd>Switch</dd></div><div><dt>Control (level)</dt><dd>Slider</dd></div><div><dt>Reading</dt><dd>Value with its unit</dd></div></dl>
+            <p class="tif-ask">The host runs on the robot’s side. <a href="/contact/">Ask us about it</a>.</p>
           </div>
-          <div class="tif-hosts">
+          <div class="tif-host__shots">
             <figure><figcaption>Clothes iron</figcaption><img src="/images/toolif/host-iron.webp" alt="Host panel for the iron: a heat switch set to on, readings for heat and on time, and a live table with one row per tick." width="880" height="1022" loading="lazy" decoding="async"></figure>
             <figure><figcaption>Carving knife</figcaption><img src="/images/toolif/host-knife.webp" alt="Host panel for the knife: a speed slider at 60 percent, readings for speed, supply and on time, and a live table with one row per tick." width="880" height="1130" loading="lazy" decoding="async"></figure>
           </div>
@@ -178,13 +182,19 @@
 
       <section class="band" aria-labelledby="open-title">
         <div class="wrap">
-          <div class="band__head"><h2 id="open-title" class="t-h2">What is open today</h2></div>
-          <div class="tif-open">
-            <a class="rowlink" href="/toolplace/screwdriver/tool.json"><b>Description file</b><span>Every tool on ToolPlace has a public description in ToolIF 1.0 format.</span><small>Open the screwdriver's file</small></a>
-            <a class="rowlink" href="/toolplace/screwdriver/shape.ply"><b>Shape file</b><span>The shape the robot plans with, as points.</span><small>Open the screwdriver's shape</small></a>
-            <div class="rowlink"><b>Open and owned</b><span>The protocol and the description format are open. The Basalt design and the tool module firmware belong to Xilume.</span></div>
+          <div class="band__head"><h2 id="open-title" class="t-h2">Open, public and owned</h2><p>Version 1.0 · Initiated by Xilume</p></div>
+          <div class="tif-two tif-open">
+            <dl class="kv">
+              <div><dt>Open</dt><dd>The ToolIF protocol and the description format.</dd></div>
+              <div><dt>Public</dt><dd>The description and the shape of every tool on ToolPlace.</dd></div>
+              <div><dt>Xilume’s</dt><dd>The Basalt design and the tool module firmware.</dd></div>
+            </dl>
+            <div>
+              <a class="rowlink" href="/toolplace/screwdriver/tool.json"><b>Description file</b><span>Card, size, mass, limits, controls and readings.</span><small>Open the screwdriver’s file</small></a>
+              <a class="rowlink" href="/toolplace/screwdriver/shape.ply"><b>Shape file</b><span>The shape of the tool, as points.</span><small>Open the screwdriver’s shape</small></a>
+              <a class="rowlink" href="/toolplace/manual/#data"><b>Manual</b><span>What each field means, with its unit.</span><small>The data files in the Manual</small></a>
+            </div>
           </div>
-          <p class="tif-more"><a class="line-link" href="/toolplace/manual/#data">The data files in the Manual</a><span>Version 1.0 · Initiated by Xilume</span></p>
         </div>
       </section>
     </div>

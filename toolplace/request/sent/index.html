@@ -78,6 +78,7 @@
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <script defer src="/toolplace/request.js?v=20261222-toolplace"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -87,7 +88,7 @@
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/" aria-current="true">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolplace/request/sent/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="Primary navigation, small screens"><a href="/toolplace/" aria-current="true">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
@@ -119,8 +120,7 @@
       <section class="band band--tight" aria-label="What happens next">
         <div class="wrap reqsent" data-request-sent>
           <div class="statusline"><ol><li class="is-done">Sent</li><li>We reply within one working day</li><li>You get a quote</li><li>You pay after you agree</li></ol></div>
-          <p class="reqsent__line">No reply after one working day? Write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
-          <p class="reqsent__line" data-sent-arm hidden>Your arm stays on this device, so the next request starts with it.</p>
+          <dl class="kv"><div><dt>Confirmation</dt><dd>The confirmation is sent by FormSubmit. Look in the spam folder if it is missing; to add a drawing, reply to it.</dd></div><div><dt>No reply</dt><dd>After one working day without a reply, write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</dd></div><div data-sent-arm hidden><dt>Your arm</dt><dd><span data-sent-arm-line></span> <a class="line-link" href="/toolplace/arms/">Change</a><small>Kept in this browser, so the next request starts with it.</small></dd></div></dl>
           <div class="actions"><a class="btn btn--ink" href="/toolplace/#tools">Back to the tools</a><a class="btn btn--line" href="/toolplace/manual/">Read the Manual</a></div>
         </div>
       </section>
