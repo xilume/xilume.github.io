@@ -16,6 +16,10 @@
   <meta name="robots" content="noindex, follow">
   <link rel="alternate" hreflang="en" href="https://xilume.co/">
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/">
+  <script>
+    /* sent here by /404.html: put the visitor's own address back */
+    if (location.hash.indexOf('#/zh-cn') === 0) history.replaceState(null, '', location.hash.slice(1));
+  </script>
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <meta property="og:image" content="https://xilume.co/images/share/home-zh.jpg">
   <meta property="og:image:width" content="1200">
@@ -41,15 +45,15 @@
   <main id="main-content">
     <div class="nf">
       <div class="wrap nf__say">
-        <section data-nf="zh" aria-labelledby="nf-title-zh">
-          <h1 id="nf-title-zh" class="t-display">没有找到这个页面</h1>
+        <section aria-labelledby="nf-title">
+          <h1 id="nf-title" class="t-display">没有找到这个页面</h1>
           <div data-place="no">
             <p>地址可能已经更换或输入有误</p>
             <div class="actions"><a class="btn btn--light" href="/zh-cn/">首页</a><nav class="nf__go" aria-label="主要页面"><a class="line-link" href="/zh-cn/toolplace/">ToolPlace</a><a class="line-link" href="/zh-cn/products/">调试工具</a><a class="line-link" href="/zh-cn/contact/">联系</a></nav></div>
           </div>
           <div data-place="yes" hidden>
             <p>地址可能已经更换或输入有误，可以搜索工具，或从下面选择</p>
-            <form class="nf__find" role="search" action="/zh-cn/toolplace/#find"><label class="visually-hidden" for="nf-q-zh">机械臂要做什么？</label><input id="nf-q-zh" name="q" type="search" placeholder="机械臂要做什么？" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="btn btn--ink" type="submit"><span>搜索工具</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg></button></form>
+            <form class="nf__find" role="search" action="/zh-cn/toolplace/#find"><label class="visually-hidden" for="nf-q">机械臂要做什么？</label><input id="nf-q" name="q" type="search" placeholder="机械臂要做什么？" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="btn btn--ink" type="submit"><span>找工具</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg></button></form>
             <nav class="nf__go" aria-label="工具"><a class="line-link" href="/zh-cn/toolplace/clothes-iron/">熨斗</a><a class="line-link" href="/zh-cn/toolplace/carving-knife/">电动刀</a><a class="line-link" href="/zh-cn/toolplace/screwdriver/">电动螺丝刀</a><a class="line-link" href="/zh-cn/toolplace/work-light/">工作灯</a><a class="line-link" href="/zh-cn/toolplace/glue-gun/">热熔胶枪</a></nav>
             <div class="actions"><a class="btn btn--line" href="/zh-cn/toolplace/request/">提交需求</a></div>
           </div>
@@ -61,11 +65,8 @@
       </div>
     </div>
     <script>
-      /* An address in ToolPlace gets the search. */
-      (function () {
-        var path = location.pathname, all = document.querySelectorAll('[data-place]');
-        if (path.indexOf('/toolplace/') >= 0) for (var i = 0; i < all.length; i++) all[i].hidden = all[i].getAttribute('data-place') === 'no';
-      })();
+      /* an address in ToolPlace gets the search */
+      if (location.pathname.indexOf('/toolplace/') >= 0) document.querySelectorAll('[data-place]').forEach(function (e) { e.hidden = e.getAttribute('data-place') === 'no'; });
     </script>
   </main>
   <footer class="site-footer" id="site-foot">
@@ -77,7 +78,7 @@
         <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部调试工具</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></nav>
         <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">公司</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/">English</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是熙联迈发起的开放协议</span></div>
+      <div class="footer-end"><span>© 2026 熙联迈 <a href="/zh-cn/toolplace/policy/#data">隐私</a></span> <span>ToolIF 是熙联迈发起的开放协议</span></div>
     </div>
   </footer>
 </body>

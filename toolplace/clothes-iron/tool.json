@@ -1,7 +1,7 @@
 {
   "format": "toolplace-listing/1",
   "id": "clothes-iron",
-  "revision": 1,
+  "revision": 2,
   "changed": "2026-12-22",
   "name": {
     "en": "Clothes iron",
@@ -69,7 +69,7 @@
       {
         "name": "heat",
         "type": "on/off",
-        "safe": "off"
+        "off": "off"
       }
     ],
     "readings": [
@@ -96,8 +96,8 @@
     "zh": "高温表面"
   },
   "hazards_after_off": {
-    "en": "It stays hot after heat is off.",
-    "zh": "关闭加热后仍然烫"
+    "en": "It stays hot after heat is off. Can set fire to what it touches.",
+    "zh": "关闭加热后仍然烫，可能引燃接触到的东西"
   },
   "shape": "https://xilume.co/toolplace/clothes-iron/shape.ply"
 }

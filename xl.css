@@ -338,6 +338,7 @@ body.xl {
 /* a legend sits outside the grid of its fieldset */
 .field > legend { margin-bottom: 8px; }
 .field > label small, .field > legend small { margin-left: 8px; font-size: 13px; font-weight: 400; line-height: 1; color: var(--ink-2); }
+:lang(zh) .field > :is(label, legend) { font-weight: 450; }          /* Chinese fonts have no 520: "24 V" stood out bold between regular characters */
 .field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]),
 .field select,
 .field textarea {
@@ -393,6 +394,20 @@ body.xl {
 .form__status button:hover { text-decoration-color: currentColor; }
 .form__status[data-state="error"] { color: var(--alert); }
 .form__status:empty { display: none; }
+/* the lines under a Send button: a link stays in one piece, and a Chinese line ends at a mark or a space */
+.form .note a { white-space: nowrap; }
+:lang(zh) .form :is(.form__status, .note) { word-break: keep-all; overflow-wrap: anywhere; }
+.form__status span { display: inline-block; }          /* a clause goes to the next line as a whole, and a comma stays with the button before it */
+/* a finger needs more than one line of small text. Each link takes the room on the side where no other link stands: the button and the first link of the note
+   upwards, the address and the last link downwards. So none covers another when they stand under each other on a phone */
+@media (pointer: coarse) {
+  .form__status a, .form__status button, .form__status + .note a { position: relative; }
+  .form__status a, .form__status button { z-index: 1; }
+  .form__status a::after, .form__status button::after, .form__status + .note a::after { content: ""; position: absolute; inset: -14px 0 0; }
+  .form__status button::after { top: -23px; }
+  .form__status a::after { inset: 0 0 -10px; }
+  .form__status + .note a:last-of-type::after { inset: 0 0 -25px; }
+}
 .honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- proof: a real screen, framed ---------- */
@@ -446,13 +461,22 @@ a.tile--night:hover { box-shadow: 0 0 0 1px var(--signal-soft); }
 .footer-cols a:hover { color: var(--fog); }
 .footer-cols p { margin: 14px 0 0; max-width: 18em; font-size: 14px; color: var(--dim); text-wrap: balance; }
 .footer-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; font-size: 13px; color: var(--dim); }
+.footer-end a { display: inline-block; margin: -12px 0 -12px 12px; padding: 12px 6px; color: inherit; text-decoration: none; }
+.footer-end a:hover { color: var(--fog); }
 
 @media (max-width: 1080px) {
   .site-nav { gap: 22px; margin-left: 6px; }
   .header-inner { gap: 22px; }
 }
-/* the header folds into a menu a little earlier than the page layout does */
 @media (max-width: 1040px) {
+  .site-nav, .header-inner { gap: 16px; }
+}
+/* on a ToolPlace page wider than a phone "Request tools" keeps the number in the second line: the menu button does not repeat it */
+@media (min-width: 701px) {
+  body:has(.subnav [data-request]) .site-menu [data-count] { display: none; }
+}
+/* below this the six names, the language and Contact no longer stand on one line, so the header folds into a menu */
+@media (max-width: 980px) {
   :root { --head-h: 64px; }
   .site-nav, .site-lang, .header-inner > .site-cta { display: none; }
   .site-brand img { height: 46px; }
@@ -530,7 +554,9 @@ a.tile--night:hover { box-shadow: 0 0 0 1px var(--signal-soft); }
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-cols > :first-child { grid-column: 1 / -1; }
   .footer-cols a { padding: 10px 0; }
-  .line-link, .readout__foot a { display: inline-flex; align-items: center; min-height: 40px; }
+  .line-link, .readout__foot a { display: inline-flex; align-items: center; min-height: 44px; }
+  .copybtn { height: 44px; }
+  .kv dd > .line-link:only-child { margin-block: -9px; }          /* easy to tap, and the row stays as high as its neighbours */
   .tabs button { min-height: 40px; }
   .readout__foot { padding-block: 2px 4px; }
 }

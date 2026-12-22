@@ -31,18 +31,18 @@ LEVELS = ['0 passive', '1 sensing', '2 actuating']
 
 def stage(t):
     """The file stage. Before the 3D code is there it is a still picture; every size in it is millimetres times --k."""
-    ghost = ''.join(f'<i style="--at:{v}">{v}{" mm" if v == 50 else ""}</i>' for v in (50, 100, 150))
+    ghost = ''.join(f'<i style="--at:{v}">{v}{" mm" if v == 50 else ""}</i>' for v in (50, 100))
     drawings = ''.join(f'<img data-brief-art="{b["slug"]}" data-src="/images/toolplace/{b["key"]}-night.webp" style="--side:{b["side"]}" width="{round(b["side"] * 6.4)}" height="{round((b["len"] + 18) * 3.2)}" alt="" hidden>' for b in BRIEFS)
     return f'''<div class="dropstage" data-stage data-state="empty">
           <div class="dropstage__still" aria-hidden="true">
-            {img('wrist-night', 282, 259, '', ' class="dropstage__wrist"')}
             {img('module-night', 282, 83, '', ' class="dropstage__mod"')}
             {img('basalt-night', 282, 131, '', ' class="dropstage__base" fetchpriority="high"')}
+            {img('wrist-night', 282, 259, '', ' class="dropstage__wrist"')}
             <div class="dropstage__ghost">{ghost}</div>
             {drawings}
           </div>
           <canvas class="dropstage__view" tabindex="-1" role="img" aria-label="{t('The end of a robot arm with Basalt and the tool module. Your tool will hang under them.', '机械臂末端、Basalt 和工具模块，你的工具会挂在它们下方')}" hidden></canvas>
-          <p class="dropstage__cap">{t('The tool module sits between Basalt and your design.', 'Basalt 和你的设计之间是工具模块')}</p>
+          <p class="dropstage__cap">{t('The tool module sits between Basalt and your design.', '<span class="nb">Basalt 和<wbr>你的设计</span><span class="nb">之间是<wbr>工具模块</span>')}</p>
           <p class="dropstage__scale" aria-hidden="true" hidden><i></i><span>50 mm</span></p>
           <div class="dropstage__empty" data-empty>
             <h2 data-title data-brief-title="{t('This is the place for your {n}', '这里留给你的{n}')}">{t('See your tool on a robot arm', '看看你的工具装在机械臂上的样子')}</h2>
@@ -52,6 +52,7 @@ def stage(t):
           </div>
           <div class="dropstage__busy" data-busy hidden><i></i><span data-busy-text></span><button type="button" class="line-link" data-stop>{t('Stop', '停止')}</button></div>
           <p class="dropstage__over" aria-hidden="true">{t('Release to read the file', '松开即可读取')}</p>
+          <p class="visually-hidden" role="status" data-status></p>
           <div class="flip flip--night dropstage__flip" role="group" aria-label="{t('View', '视图')}" data-flip hidden><button type="button" data-view="look" aria-pressed="false">{t.say('look')}</button><button type="button" data-view="robot" aria-pressed="true">{t.say('robot')}</button></div>
           <input class="visually-hidden" type="file" accept=".stl,.obj,.3mf,model/stl,model/obj,model/3mf" tabindex="-1" aria-hidden="true" data-file>
         </div>'''
@@ -62,25 +63,26 @@ def bench(t):
     night = lambda name, items: chips(name, items).replace('class="chips"', 'class="chips chips--night"')
     return f'''<div class="bench" data-bench hidden>
           <div class="bench__top">
-            <h2 class="t-h3">{t('Your file', '你的文件')}</h2>
+            <h2 class="t-h3" data-bench-title>{t('Your file', '你的文件')}</h2>
             <p class="bench__name" data-file-name></p>
           </div>
-          <p class="bench__say" role="status" data-say></p>
+          <p class="bench__say" data-say></p>
           <details class="bench__unit" data-unit>
             <summary>{t('Wrong size? Change the unit', '尺寸不对？换一个单位')}</summary>
             <div role="group" aria-label="{t('Unit of the file', '文件单位')}">{night('file_unit', [(u, u) for u in ('mm', 'cm', 'm', 'in')])}</div>
             <p class="bench__note" data-unit-note hidden></p>
           </details>
           <div class="bench__turn">
-            <div class="bench__row"><button type="button" class="btn btn--line" data-over>{t('Turn it over', '翻面')}</button><button type="button" class="btn btn--line" data-turn>{t('Turn 90°', '旋转 90°')}</button><span class="bench__side" aria-live="polite" data-side data-text="{t('Side {n} of 6', '第 {n} / 6 面')}"></span></div>
+            <div class="bench__row"><button type="button" class="btn btn--line" data-over>{t('Turn it over', '翻面')}</button><button type="button" class="btn btn--line" data-turn>{t('Turn 90°', '旋转 90°')}</button><span class="bench__side" data-side data-text="{t('Side {n} of 6', '第 {n} / 6 面')}"></span></div>
             <p class="bench__note">{t('The side that meets the tool module is up.', '朝上的一面贴着工具模块')}</p>
           </div>
           <div class="bench__acts">
-            <button type="button" class="btn btn--light" data-fill>{t('Fill in the form', '填入表单')}</button>
-            <button type="button" class="btn btn--line" data-save-png>{t('Save picture', '保存图片')}</button>
-            <button type="button" class="btn btn--line" data-save-ply>{t('Save the shape', '保存外形')}</button>
+            <button type="button" class="btn btn--light" data-own hidden>{t('Choose a file', '选择文件')}</button>
+            <button type="button" class="btn btn--light" data-fill data-mine-only>{t('Fill in the form', '填入表单')}</button>
+            <button type="button" class="btn btn--line" data-save-png data-mine-only>{t('Save picture', '保存图片')}</button>
+            <button type="button" class="btn btn--line" data-save-ply data-mine-only>{t('Save the shape', '保存外形')}</button>
           </div>
-          <div class="bench__notes" data-keep>
+          <div class="bench__notes" data-mine-only>
             <p class="bench__note">{t('Only the numbers go into the form. The file and its name stay on this device.', '表单里只有数字，文件和文件名都留在这台设备上')}</p>
             <p class="bench__note">{t('Put the saved shape next to your design files. We use it for the picture on your page.', '把保存的外形文件和设计文件放在一起，我们用它做页面上的外形图')}</p>
           </div>
@@ -91,7 +93,7 @@ def bench(t):
 def lineup(t):
     """The maker's tool beside the five, all hanging from one line at one scale. The first place is drawn by drop.mjs."""
     five = ''.join(f'''
-              <a class="lineup__tool" href="{t.tool(x)}" style="--side:{x['side']};--len:{x['len']}">{img(f"{x['key']}-points-day", round(x['side'] * 6.4), round((x['len'] + 18) * 3.2), '', ' loading="lazy"')}<span><b>{t.of(x['name'])}</b>{size(x)[2]} mm</span></a>''' for x in sorted(TOOLS, key=lambda x: x['len']))
+              <a class="lineup__tool" href="{t.tool(x)}" style="--side:{x['side']};--len:{x['len']}">{img(f"{x['key']}-points-day", round(x['side'] * 6.4), round((x['len'] + 18) * 3.2), '', ' loading="lazy"')}<span><b>{t.of(x['name'])}</b>{size(x)[2]} mm</span></a>''' for x in sorted(TOOLS, key=lambda x: -x['len']))          # the longest first: on a phone it stands beside the maker's tool
     marks = ''.join(f'<i style="--at:{v}">{v}{" mm" if v == 50 else ""}</i>' for v in range(50, 601, 50))
     return f'''
       <section class="band lineup" aria-labelledby="lineup-title" data-lineup hidden>
@@ -120,7 +122,7 @@ def publish(t):
 
     questions = f'''<div class="pub__q">
               <p class="pub-brief" data-brief-strip hidden><span class="pub-brief__art"><img alt="" width="64" height="64" data-brief-img></span><span>{t('You are answering the open brief:', '你正在回应公开征集：')} <b data-brief-name></b></span><a class="line-link" href="{t.url('publish/')}">{t('Not this one', '不是这个')}</a></p>
-              <p class="pub-filled" data-filled tabindex="-1" hidden>{t(f'The size is filled in from your file. It is in “{fold_name}”.', f'尺寸已从文件填好，在“{fold_name}”里')}</p>
+              <p class="pub-filled" data-filled tabindex="-1" hidden>{t(f'The size is filled in from your file. It is in “{fold_name}”.', f'<span class="nb">尺寸已从文件填好，</span><span class="nb">在“{fold_name}”里</span>')}</p>
               <div class="group">
                 <div class="field big"><label for="f-what">{t('What is the tool?', '这是什么工具？')}</label><input id="f-what" name="tool_what" type="text" placeholder="{t('cable stripper', '剥线钳')}" maxlength="80" required data-k="what"></div>
                 <div class="field big" data-link-field><label for="f-link">{t('Link to the design', '设计的链接')}<small data-link-opt hidden>{t.say('optional')}</small></label><input id="f-link" name="design_link" type="url" placeholder="https://" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" required data-link data-none="{t('Files by email', '文件通过邮件发送')}">
@@ -153,8 +155,8 @@ def publish(t):
                     <div class="field"><label for="f-use">{t('Use', '怎么用')}</label><textarea id="f-use" name="card_use" rows="2" maxlength="300" data-k="use" placeholder="Put the cable end in the slot. Set grip to on. Pull back 30 mm."></textarea></div>
                     <div class="field"><label for="f-avoid">{t('Avoid', '不能做什么')}</label><textarea id="f-avoid" name="card_avoid" rows="2" maxlength="300" data-k="avoid" placeholder="Do not use it on a live cable."></textarea></div>
                     <div class="form__row">
-                      <div class="field"><label for="f-done">{t('Done', '怎样算完成')}</label><input id="f-done" name="card_done" type="text" placeholder="The copper is bare." maxlength="160" data-k="done"></div>
-                      <div class="field"><label for="f-fail">{t('Fail', '出错时怎么办')}</label><input id="f-fail" name="card_fail" type="text" placeholder="The jacket slips: set grip to off and try again." maxlength="160" data-k="fail"></div>
+                      <div class="field"><label for="f-done">{t('Done', '怎样算完成')}</label><textarea id="f-done" name="card_done" rows="2" maxlength="160" data-k="done" placeholder="The copper is bare."></textarea></div>
+                      <div class="field"><label for="f-fail">{t('Fail', '出错时怎么办')}</label><textarea id="f-fail" name="card_fail" rows="2" maxlength="160" data-k="fail" placeholder="The jacket slips: set grip to off and try again."></textarea></div>
                     </div>
                     <p class="field__hint pub-over" data-over hidden></p>
                   </div>
@@ -176,7 +178,7 @@ def publish(t):
                   </div>
                   <div class="group">
                     <h3>{t('Working part', '工作部位')}<small>{t('The part that touches the work.', '接触工件的部位')}</small></h3>
-                    <div class="form__row form__row--3">
+                    <div class="form__row form__row--3 form__row--site">
                       <div class="field"><label for="f-site">{t('Name', '名称')}</label><input id="f-site" name="working_part" type="text" placeholder="{t('blade', '英文，如 blade')}" maxlength="40"></div>
                       {unit('f-press0', 'press_min_n', t('Press force, from', '下压力，最小'), 'N', '2')}
                       {unit('f-press', 'press_max_n', t('to', '最大'), 'N', '30')}
@@ -241,8 +243,8 @@ def publish(t):
               {own}
               <p class="pub-allow">{t('Sending allows Xilume to show your design on ToolPlace with its description and its shape.', '发送即表示同意熙联迈在 ToolPlace 上展示你的设计及其描述和外形')} <a class="line-link" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
               {end_of_form(t, t('Send design', '发送设计'),
-                           f'Your details are used to list your tool and to pass requests for it to you. <a href="{policy}#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a>',
-                           f'你的信息用于上架工具，以及把相关需求转给你。<a href="{policy}#data">你的数据怎么处理</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit 隐私政策</a>',
+                           f'Your details are used to list your tool and to pass requests for it to you. <span class="pub-part"><a href="{policy}#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a></span>',
+                           f'你的信息用于上架工具，以及把相关需求转给你。<span class="pub-part"><a href="{policy}#data">你的数据怎么处理</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit 隐私政策</a></span>',
                            f'<a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">{t("Download blank form (PDF)", "下载空白表格（PDF，英文）")}</a>')}
               <div class="pub-next">
                 <h2 class="t-h3">{t('What happens next', '接下来会发生什么')}</h2>
@@ -266,14 +268,14 @@ def publish(t):
             {end}
           </form>'''
 
-    facts = kv([('0%', t('commission, and no listing fee', '佣金，也没有上架费')), (t('All rights', '全部权利'), t('stay with you', '都归你')), (t('No account', '不用注册'), t('an email address is enough', '有邮箱就行'))], 'pubfacts')
+    facts = kv([(t('0%', '佣金 0%'), t('commission, and no listing fee', '没有上架费')), (t('All rights', '全部权利'), t('stay with you', '归你')), (t('No account', '不用注册'), t('an email address is enough', '有邮箱就行'))], 'pubfacts')
     body = f'''
     <section class="pubtop" aria-labelledby="top-title">
       <div class="wrap pubtop__grid" data-publish>
         <h1 id="top-title" class="t-display">{t.say('publish')}</h1>
         <div class="pubtop__intro" data-intro>
           <p class="pubtop__lede" data-lede>{t('Keep your files where they are. ToolPlace adds a page, a description that robots can read, and requests from people who use robot arms.', '文件留在原处。ToolPlace 为你的设计加上页面、机器人能读的描述，以及用机械臂的人提交的需求')}</p>
-          <p class="pubtop__lede" data-lede-brief hidden>{t('You are answering the open brief: <b data-brief-name></b>. Without a design yet, send the form now and we reply within one working day.', '你正在回应公开征集：<b data-brief-name></b>。还没有设计也可以先发送表单，我们在一个工作日内回复')} <a class="line-link" href="{t.url('publish/')}">{t('Not this one', '不是这个')}</a></p>
+          <p class="pubtop__lede" data-lede-brief hidden>{t('You are answering the open brief: <b data-brief-name></b>. No design yet? Send the form now, and we reply within one working day.', '你正在回应公开征集：<b data-brief-name></b>。还没有设计？可以先发送表单，我们在一个工作日内回复')} <a class="line-link" href="{t.url('publish/')}">{t('Not this one', '不是这个')}</a></p>
           <div class="pubtop__facts">
             {facts}
             <p><a class="line-link" href="{t.url('screwdriver/')}">{t('See what a tool page looks like', '看看工具页的样子')}</a></p>

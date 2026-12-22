@@ -18,7 +18,7 @@ def publish_sent(t):
           <h1 id="top-title" class="t-display">{t('Design sent', '设计已发送')}</h1>
           <p>{t('If you completed the verification step, your design is on its way to contact@xilume.co and you get an automatic reply. We answer within one working day.', '完成验证后，设计会发到 contact@xilume.co，你会收到一封自动回复。我们在一个工作日内答复')}</p>
         </div>
-        <div class="pubsent-top__art" aria-hidden="true">{img('wrist-night', 282, 259)}{img('module-night', 282, 83)}{img('basalt-night', 282, 131)}<i></i></div>
+        <div class="pubsent-top__art" aria-hidden="true">{img('module-night', 282, 83, '', ' class="is-module"')}{img('basalt-night', 282, 131, '', ' class="is-base"')}{img('wrist-night', 282, 259, '', ' class="is-wrist"')}</div>
       </div>
     </section>
 

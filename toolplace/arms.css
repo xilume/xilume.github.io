@@ -1,24 +1,23 @@
-/* ToolPlace: the arm check. Four values of an arm, what it takes, the flange, and the table of published arm data.
+/* ToolPlace: the arm check. Four values of an arm next to what Basalt needs, the flange, and the table of published arm data.
    Text on this page has two sizes below the headings: 17 px to read, 14 px for notes, hints, labels and the table. */
 
-/* ---------- top: four kinds of arm on one floor line, at one scale ---------- */
-.armtop .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: end; }
-.armtop__row { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 3%; border-bottom: 1px solid var(--hair-strong); }
-.armtop__row img { flex: none; width: calc(var(--w) / 2420 * 100%); }
+/* ---------- top: short, so that the first field of the check stands on the first screen of a phone ---------- */
+.armtop { padding: clamp(34px, 5.4vh, 56px) 0 clamp(34px, 5vh, 48px); }
+.armtop p { max-width: 45em; text-wrap: pretty; }
 
 /* ---------- the check: the arm on the left, the answer on the right ---------- */
 .chk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
-.chk__in[hidden] { display: none; }
-.chk:has(> .chk__in[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.chk__in { display: grid; gap: 22px; }          /* the rows of a form, as on the request page */
+.chk__in > [hidden] { display: none; }
 #check, #flange, #arms, .chk__out { scroll-margin-top: 78px; }
 .chk__in :is(input, fieldset) { scroll-margin-top: 120px; }
-.chk__clear { margin-top: 12px; }
+.chk__clear { margin-top: -6px; }
 .chk__clear button { min-height: 44px; }
 .chk__clear button, .armnone button { padding: 0; border: 0; background: none; font: inherit; font-weight: 520; color: inherit; cursor: pointer; }
 
 /* find the arm by name */
 .finder .field { position: relative; }
-.finder .field input { min-height: 58px; padding-left: 18px; font-size: 17px; }
+.finder .field #arm-find { min-height: 58px; padding-left: 18px; font-size: 17px; }          /* the first field of the page */
 .finder__list { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 6px); padding: 6px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--ink); }
 .finder__list[hidden] { display: none; }
 .finder__list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
@@ -27,11 +26,16 @@
 .finder__list li:hover, .finder__list li[aria-selected="true"] { background: var(--sheet); }
 .finder__say { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .finder__say .line-link { display: inline; min-height: 0; color: var(--ink); }
-.finder__or { display: flex; align-items: center; gap: 16px; margin: 28px 0 24px; font-size: 14px; color: var(--ink-2); }
+.finder__or { display: flex; align-items: center; gap: 16px; margin: 28px 0 2px; font-size: 14px; color: var(--ink-2); }
 .finder__or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
-.armrow__help { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.armrow__help svg { width: 64px; height: 64px; }
+.armrow__help { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.armrow__help svg { width: 96px; height: 96px; }
 .armrow__help .line-link { display: inline; min-height: 0; color: var(--ink); white-space: nowrap; }
+/* eight flange patterns stand in even columns: no pattern is left alone on a line */
+.chk__in .chips:has([name="arm_flange"]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.chk__in .chips:has([name="arm_flange"]) label { display: grid; }
+.chk__in .chips:has([name="arm_flange"]) span { justify-content: center; padding: 0 8px; }
+.finder__say .line-link { white-space: nowrap; }
 .armrow__says { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .armrow__says[hidden] { display: none; }
 .chk__in .field > :is(label, legend) small, .chk__in .field--unit > i { font-size: 14px; }
@@ -40,18 +44,23 @@
 .chk__out { padding: clamp(24px, 2.8vw, 40px); border-radius: var(--r-card); background: var(--paper); }
 .chk__out > h2 { font-size: clamp(30px, 2.5vw, 36px); text-wrap: balance; word-break: keep-all; }          /* a Chinese name of a maker is not cut in two */
 .chk__out > h2:focus-visible { outline: 0; }
+:is(.chk__lede, .chk__src, .chk__out .kv dd, .armrow__says, .fl__text p) { text-wrap: pretty; }
 .chk__lede { margin-top: 12px; color: var(--ink-2); }
-.chk__lede[hidden] { display: none; }
+.chk__src { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.chk__src[hidden] { display: none; }
+.chk__src a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
+.chk__src a:hover { text-decoration-color: currentColor; }
 .chk__out .kv { margin-top: 24px; }
 .chk__out .kv dt { font-size: 14px; }
 .chk__out .kv dd b { font-weight: 620; }
+.chk__out .kv dd b + a, .chk__out .kv dd a:not(:only-child) { white-space: nowrap; }          /* the way to the manual at the end of a row stays whole */
 .chk__out .kv a { text-underline-offset: 4px; text-decoration-color: rgba(11, 19, 38, 0.3); }
 .chk__out .kv a:hover { text-decoration-color: currentColor; }
 .chk__out h3 { margin: 34px 0 12px; font-size: 17px; line-height: 1.3; font-weight: 640; font-stretch: 108%; }
 .needlist { display: grid; gap: 6px; }
-.needlist li { display: grid; grid-template-columns: 18px minmax(0, 1fr); }
+.needlist li { display: grid; grid-template-columns: 18px minmax(0, 1fr); text-wrap: pretty; }
 .needlist li::before { content: ""; width: 5px; height: 5px; margin-top: 0.66em; border-radius: 50%; background: var(--ink); }
-.chk__out .actions { margin-top: 24px; }
+.chk__out .actions { margin-top: 30px; }
 .chk__out .btn [data-count] { background: #fff; color: var(--ink); }
 
 /* the five tools: name, share of the payload, and a way into the request */
@@ -59,19 +68,20 @@
 .pays li:last-child { border-bottom: 1px solid var(--rule); }
 .pays a { grid-column: 1; grid-row: 1 / span 2; justify-self: start; font-weight: 520; text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
 .pays a:hover { text-decoration-color: currentColor; }
-.pays a small { display: inline-block; width: 100%; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.pays a small { display: inline-block; width: 100%; font-size: 14px; font-weight: 400; color: var(--ink-2); text-wrap: balance; }
 .pays b { grid-column: 2; grid-row: 1 / span 2; font-weight: 400; }
 .pays [hidden] { display: none; }
 .pays .paybar { grid-column: 2; grid-row: 1; align-self: end; }
 .pays p { grid-column: 2; grid-row: 2; align-self: start; display: grid; gap: 1px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .pays p .is-over { font-weight: 580; color: var(--ink); }
 .pays__add { grid-column: 3; grid-row: 1 / span 2; }
-.pays__add span { justify-content: center; min-width: 126px; font-size: 14px; }          /* both states are equally wide, so the bars are equally long */
-:lang(zh) .pays__add span { min-width: 104px; }
+.pays__add span { justify-content: center; min-width: 132px; font-size: 14px; }          /* both states are equally wide, so the bars are equally long */
+:lang(zh) .pays__add span { min-width: 118px; }
 /* the whole bar is the payload, the filled part is the tool alone */
 .paybar { position: relative; height: 10px; margin: 5px 0 4px; border-radius: 5px; background: #dfe3ea; }
 .paybar i { position: absolute; inset: 0 auto 0 0; width: var(--m, 0%); min-width: 4px; border-radius: 5px; background: #c98a1b; transition: width 0.4s var(--ease); }
-.chk__note { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.chk__note { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.chk__note + .chk__note { margin-top: 6px; }
 .chk__note[hidden] { display: none; }
 .chk__out :is(dd, li).is-new { animation: chk-new 0.25s ease-out; }
 .chk__out.is-filled { animation: chk-filled 0.9s 0.2s ease-out backwards; }
@@ -83,16 +93,16 @@
 .fl__draw { padding: clamp(20px, 3vw, 44px); border-radius: var(--r-card); background: var(--paper); }
 .fl__draw svg { display: block; width: 100%; height: auto; }
 .fl__draw svg, .armrow__help svg { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.armrow__help svg { stroke-width: 2.6; }
+.armrow__help svg { stroke-width: 2; }
 .fl__ring { stroke: var(--ink-2); stroke-dasharray: 7 4 1.5 4; stroke-width: 1; }
-.armrow__help .fl__ring { stroke-width: 1.8; }
+.armrow__help .fl__ring { stroke-width: 1.4; }
 .fl__dim, .fl__thread { stroke: var(--ink-2); stroke-width: 1; }
 .fl__tip { fill: var(--ink-2); stroke: none; }
-.armrow__help .fl__dim { stroke-width: 1.8; }
+.armrow__help .fl__dim { stroke-width: 1.4; }
 .fl__draw text { fill: var(--ink); stroke: none; font: 560 14px var(--sans); }
 .fl__draw [data-part] * { transition: stroke 0.2s, fill 0.2s, stroke-width 0.2s; }
 .fl__text > p { max-width: 34em; margin-top: 18px; color: var(--ink-2); }
-.fl__text > p:last-child { margin-top: 24px; }
+.fl__text > p:last-child { margin-top: 24px; color: var(--ink); }
 .fl h2 { margin-top: -0.1em; white-space: nowrap; }          /* the top of the letters meets the top of the drawing */
 .fl h2 span { cursor: pointer; text-decoration: underline dotted 2px rgba(11, 19, 38, 0.36); text-underline-offset: 0.16em; transition: color 0.2s; }
 /* each part of the designation is a row that can be pressed */
@@ -105,8 +115,11 @@
 .fl__draw g.is-on :is(circle, path) { stroke: var(--signal-ink); stroke-width: 2.4; }
 .fl__draw g.is-on :is(text, .fl__tip) { fill: var(--signal-ink); stroke: none; }
 
+/* a Chinese line ends at a mark or a space, not inside a word */
+:lang(zh) :is(.armtop p, .finder__say, .armrow__says, .chk__lede, .chk__src, .chk__out .kv dd, .needlist li, .chk__note, .fl__text p, #arms .band__head p, .armfoot p) { word-break: keep-all; overflow-wrap: anywhere; }
+
 /* ---------- the table of published data ---------- */
-#arms .band__head p { font-size: 17px; }
+#arms .band__head p { font-size: 17px; text-wrap: balance; }
 .armbar { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr) auto; gap: 12px 20px; align-items: center; margin-bottom: 26px; }
 .armbar[hidden] { display: none; }
 .armbar__n { font-size: 14px; color: var(--ink-2); text-align: right; }
@@ -115,6 +128,7 @@
 .armtable th, .armtable td { padding: 17px 20px 17px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .armtable thead th { padding: 0 20px 12px 0; border: 0; font-weight: 520; font-stretch: 94%; color: var(--ink-2); vertical-align: bottom; }
 .armtable tbody tr:last-child > * { border-bottom: 1px solid var(--rule); }
+.armtable tbody tr { scroll-margin-top: 90px; }
 .armtable tbody th { width: 17%; font-weight: 400; }
 .armtable tbody th button { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; pointer-events: none; }
 .armtable tbody th b { display: block; font-size: 17px; line-height: 1.3; font-weight: 600; font-stretch: 104%; }
@@ -122,8 +136,10 @@
 .armtable small { display: block; margin-top: 2px; font-size: inherit; color: var(--ink-2); }
 .armtable :is([data-col="kg"], [data-col="reach"]) { white-space: nowrap; }
 .armtable [data-col="kg"] small { white-space: normal; }
-.armtable [data-col="flange"] { width: 19%; }
+.armtable [data-col="flange"] { width: 20.5%; }
+.armtable [data-col="supply"] { width: 13%; }
 .armtable [data-col="source"] { width: 15%; }
+.armtable :is([data-col="flange"], [data-col="supply"], [data-col="bus"]) > div { text-wrap: balance; }
 .armtable [data-col="source"] a { white-space: nowrap; }
 .armtable [data-col="use"] { width: 1%; padding-right: 0; padding-top: 10px; padding-bottom: 10px; white-space: nowrap; text-align: right; vertical-align: middle; }
 .armtable a { color: inherit; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
@@ -169,16 +185,18 @@
   .pays .paybar, .pays p { grid-column: 1 / -1; grid-row: auto; }
 }
 @media (max-width: 900px) {
-  .armtop .wrap, .chk, .fl { grid-template-columns: minmax(0, 1fr); }
-  .armtop__row { max-width: 560px; }
+  .chk, .fl { grid-template-columns: minmax(0, 1fr); }
   .armbar { grid-template-columns: minmax(0, 1fr); }
   .armbar__n { text-align: left; }
   .fl__draw { max-width: 520px; }
   .fl h2 { margin-top: 0; }
 }
 @media (max-width: 700px) {
-  .armtop__row { padding: 0 1%; }
   .chk__out { margin: 0 -8px; padding: 26px 20px; }
+  .chk__out .kv > div { grid-template-columns: 122px minmax(0, 1fr); column-gap: 14px; }          /* the designation of the flange stays on one line */
+  .chk__out.is-told .kv > div { grid-template-columns: minmax(0, 1fr); }          /* the answers are sentences: they go below their names, as on the page after sending */
+  .chk__src a, .chk__out .kv dd a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+  .armtable.is-short tbody tr:nth-child(n+7):not(.is-used) { display: none; }          /* a phone shows six arms first */
   .fl h2 { font-size: clamp(24px, 7.4vw, 30px); }
   /* links inside a sentence get a taller place to touch; the lines do not move */
   .finder__say .line-link, .armrow__help .line-link, .armnone .line-link, .armfoot p:not(.armfoot__links) a { padding-block: 13px; }

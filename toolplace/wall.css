@@ -20,6 +20,7 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
   --l: calc((100cqw - var(--i)) / 2);
   --s: calc(var(--i) - 174 * var(--k));
   --y: calc(84 * var(--k));
+  --name: 82px;
   position: absolute;
   inset: 0;
 }
@@ -32,7 +33,8 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .ht__name b { font-weight: 560; color: var(--fog); transition: color 0.2s; }
 .ht:hover .ht__name b { color: #fff; }
 .ht:focus-visible { outline-offset: 6px; border-radius: 10px; }
-.ht[data-tool="iron"] { --f: 0; --side: 130; }
+/* the iron's name stands left of its wrist: where the screen is narrow the iron moves in, so the name keeps to the page column */
+.ht[data-tool="iron"] { --f: 0; --side: 130; left: calc(var(--l) + 130 * var(--k) + max(0px, var(--name) + 14px - 95 * var(--k))); }
 .ht[data-tool="torch"] { --f: 0.27; --side: 44; }
 .ht[data-tool="glue"] { --f: 0.513; --side: 44; }
 .ht[data-tool="driver"] { --f: 0.757; --side: 44; }
@@ -41,12 +43,15 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .th__copy { position: absolute; z-index: 1; inset: auto 0 clamp(26px, 5.4svh, 56px); pointer-events: none; }
 .th__copy a { pointer-events: auto; }
 .th h1 { font-size: clamp(58px, min(8vw, 13.6svh), 124px); line-height: 0.9; font-weight: 640; font-stretch: 118%; letter-spacing: -0.046em; margin-left: -0.05em; }
+:lang(zh) .th__row { --name: 48px; }
 :lang(zh) .th h1 { letter-spacing: -0.046em; font-weight: 640; line-height: 0.9; }
-.th__copy p { max-width: 27em; margin-top: clamp(14px, 2.4svh, 24px); font-size: var(--lead); line-height: 1.42; color: var(--mist); text-wrap: pretty; }
-:lang(zh) .th__copy p { max-width: 25em; text-wrap: balance; }
+.th__copy p { max-width: 27em; margin-top: clamp(14px, 2.4svh, 24px); font-size: var(--lead); line-height: 1.42; color: var(--mist); text-wrap: balance; }
+.th__copy p span { display: inline-block; text-wrap: balance; }          /* each sentence has a line of its own */
+/* a line of Chinese ends at a comma, at a space or at a <wbr>, never inside a word */
+:lang(zh) :is(.th__copy p, .mountrow p, .mountrow .line-link, .found p, .loadnote p, .wc__text p, .wf p, .nothing h3, .nothing p, .makers h2, .makers p, .yours :is(b, .yours__over), .rb > span, .rail__note, .path p, .path__note, .side p, .band__head p, .rowlink span) { word-break: keep-all; overflow-wrap: anywhere; }
 .th__copy .actions { margin-top: clamp(18px, 3svh, 30px); }
 @media (max-height: 760px) and (min-width: 901px) {
-  .th__copy p, :lang(zh) .th__copy p { max-width: 36em; }
+  .th__copy p { max-width: 36em; }
 }
 
 /* On first load each tool is built once, from the mount downwards: its points run ahead and the tool follows close behind.
@@ -71,7 +76,7 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 28px; align-items: center; scroll-margin-top: 86px; }
 .find__q { position: relative; }
 .find__q input { width: 100%; height: 60px; padding: 0 22px 0 56px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink); font: 460 var(--lead)/1 var(--sans); -webkit-appearance: none; appearance: none; transition: box-shadow 0.2s; }
-.find__q input:hover { box-shadow: inset 0 0 0 1px #9aa3b5; }
+.find__q input:hover { box-shadow: inset 0 0 0 1px var(--ink-2); }
 .find__q input:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 1px; border-radius: 999px; }
 .find__q input::placeholder { color: #68728a; }
 .find__q input::-webkit-search-cancel-button { display: none; }
@@ -79,29 +84,26 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .find__q svg { position: absolute; left: 22px; top: 20px; width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
 .find__clear { position: absolute; right: 8px; top: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 520 var(--small)/1 var(--sans); white-space: nowrap; cursor: pointer; transition: color 0.2s, background-color 0.2s; }
 .find__clear:hover { background: var(--sheet); color: var(--ink); }
-.find__clear:focus-visible, .jobs button:focus-visible, .wc:focus-visible, .rb:focus-visible, .nothing a:focus-visible, .wf a:focus-visible, .yours :is(a, button):focus-visible, .makers a:focus-visible, .found a:focus-visible, .mountrow a:focus-visible { outline-color: var(--signal-ink); }
+.find__clear:focus-visible, .jobs button:focus-visible, .wc:focus-visible, .nothing a:focus-visible, .wf a:focus-visible, .yours :is(a, button):focus-visible, .makers a:focus-visible, .found a:focus-visible, .mountrow a:focus-visible { outline-color: var(--signal-ink); }
 .find__clear[hidden] { display: none; }
 .jobs { grid-column: 1 / -1; display: flex; gap: 8px; min-width: 0; }
 .jobs button { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); font: 460 var(--small)/1 var(--sans); white-space: nowrap; cursor: pointer; transition: box-shadow 0.2s, color 0.2s, background-color 0.2s; }
 .jobs button:hover { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
 .jobs button[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
 
-/* the base under every tool, what it takes from an arm, and the visitor's own arm */
-.mountrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px clamp(28px, 3.4vw, 48px); align-items: baseline; margin: clamp(22px, 3.4vh, 30px) 0; padding: 15px 0 16px; border: solid var(--rule); border-width: 1px 0; font-size: 16px; }
-.mountrow ul { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2.6vw, 40px); color: var(--ink-2); }
+/* the base under every tool, what it takes from an arm, and the visitor's own arm. An arm from the table brings its whole name:
+   where that is too long for the line it takes a line of its own, and the facts stay together */
+.mountrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px clamp(28px, 3.4vw, 48px); align-items: baseline; margin: clamp(22px, 3.4vh, 30px) 0; padding: 15px 0 16px; border: solid var(--rule); border-width: 1px 0; font-size: 16px; }
+.mountrow ul { display: flex; flex-wrap: wrap; gap: 4px clamp(20px, 2.6vw, 40px); margin-right: auto; color: var(--ink-2); }
 .mountrow p a, .found a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(11, 19, 38, 0.3); transition: text-decoration-color 0.2s; }
 .mountrow p a:hover, .found a:hover { text-decoration-color: currentColor; }
 
 .found { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 28px; margin-bottom: 16px; font-size: 16px; }
-.found p { min-width: 0; text-wrap: pretty; }
+.mountrow p, .found p { min-width: 0; text-wrap: balance; }
 .found [data-found] { color: var(--ink); overflow-wrap: anywhere; }
 .found [data-found]:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 4px; }
-.found .found__note, .found .found__load { font-size: var(--small); color: var(--ink-2); }
-/* the bar in front of the sentence is the bar of the cards: the sentence speaks about that share */
-.found__load { flex: 1 0 100%; display: flex; align-items: baseline; gap: 12px; }
-.found__load i { flex: none; width: 44px; height: 5px; border-radius: 5px; background: linear-gradient(90deg, #c98a1b 42%, #cfd5df 42%); transform: translateY(-3px); }
+.found .found__note { font-size: var(--small); letter-spacing: -0.012em; color: var(--ink-2); }
 .found [hidden] { display: none; }
-.found.is-one .found__load { display: none; }          /* one tool: the sentence stands beside its mass */
 .found.is-none { height: 0; margin: 0; overflow: hidden; }
 
 /* ---------- the wall: tools plug into the top edge of their card, every card at the same scale, a line every 50 mm.
@@ -128,10 +130,11 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .wf__card > div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 4px 18px; padding: 11px 0; border-top: 1px solid var(--rule); font: 400 12px/1.7 var(--mono); font-stretch: 87.5%; }
 .wf__card > div:last-child { border-bottom: 1px solid var(--rule); }
 .wf__card dt { color: var(--ink-2); }
+.wf__card dd { text-wrap: pretty; }          /* no word alone on a last line */
 .wf .kv > div { grid-template-columns: auto minmax(0, 1fr); min-height: 0; padding: 11px 0; font-size: var(--small); line-height: 1.457; }
 .wf .kv dt { font-size: var(--small); }
 .wf .kv dd { text-align: right; }
-.wf__data > p { margin-top: 12px; font-size: var(--small); color: var(--ink-2); text-wrap: pretty; }
+
 .wf__end { display: grid; gap: 14px; align-self: end; }
 /* beside the long knife there is room for everything in one column */
 .wf--tall { grid-template: auto auto auto auto / minmax(0, 1fr); align-content: space-between; }
@@ -139,7 +142,13 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .wf--tall .kv dd { text-align: left; }
 .wf--tall .kv > div { grid-template-columns: 10em minmax(0, 1fr); }
 
-/* no finished tool: the open briefs that are close, and a way to ask */
+/* what a share of the payload counts, while the cards show one. The bar in front is the bar of the cards */
+.loadnote { display: grid; grid-template-columns: 44px minmax(0, auto) minmax(0, auto); justify-content: start; gap: 6px clamp(16px, 2.4vw, 36px); align-items: baseline; margin-top: 18px; font-size: var(--small); color: var(--ink-2); }
+.loadnote[hidden], .wall[hidden] + .loadnote { display: none; }
+.loadnote i { height: 5px; border-radius: 5px; background: linear-gradient(90deg, #c98a1b 42%, var(--rule) 42%); transform: translateY(-3px); }
+.loadnote p { text-wrap: balance; }
+
+/* no tool: the open briefs that are close, and a way to ask */
 .nothing { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vh, 28px); padding: clamp(26px, 4vw, 52px); border-radius: var(--r-card); background: var(--paper); }
 .nothing[hidden], .nothing [hidden] { display: none; }
 .nothing > h3 { max-width: 32em; font-size: var(--big); line-height: 1.14; text-wrap: balance; overflow-wrap: anywhere; }
@@ -151,37 +160,38 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 :lang(zh) .nothing__briefs h4 { font-weight: 600; letter-spacing: 0; }
 .nothing__briefs h4 a { text-decoration: none; }
 .nothing__briefs h4 a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-.nothing__briefs p { margin-top: 4px; font-size: 16px; color: var(--ink-2); }
+.nothing__briefs p { margin-top: 4px; font-size: 16px; color: var(--ink-2); text-wrap: balance; }
 .nothing__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-.nothing__ask p { max-width: 34em; font-size: 16px; color: var(--ink-2); }
+.nothing__ask p { max-width: 34em; font-size: 16px; color: var(--ink-2); text-wrap: balance; }
 
 /* ---------- for makers: what a listing gives them, and the place on the wall that is still free ---------- */
-.makers { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; container-type: inline-size; }
-.makers__text { display: grid; justify-items: start; gap: 14px; }
-.makers__text h2 { text-wrap: balance; }
-.makers__text p { max-width: 31em; font-size: 16px; color: var(--ink-2); text-wrap: pretty; }
+.makers { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); container-type: inline-size; }
+.makers__text { display: grid; align-content: start; justify-items: start; gap: 14px; }
+.t-h2 { text-wrap: balance; }
+.makers__text p { max-width: 31em; font-size: 16px; color: var(--ink-2); text-wrap: balance; }
 .makers__text .makers__lead { max-width: 26em; margin: 6px 0 4px; font-size: var(--lead); line-height: 1.42; color: var(--ink); }
-.makers__text .makers__first { font-size: var(--small); }
-.makers__text .actions { margin-top: 6px; font-size: 16px; }
-.yours { --k: calc((100cqw - 32px) / 3 / 284); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(284 * var(--k)); border-radius: var(--r-card); background: var(--paper); overflow: hidden; }
-.yours__board { position: relative; min-height: calc(230 * var(--k)); overflow: hidden; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
-/* only the mount of a tool is drawn: the top 26 mm of a tool picture */
-.yours__board > img { position: absolute; left: 50%; top: calc(-8 * var(--k)); width: calc(88 * var(--k)); max-width: none; transform: translateX(-50%); clip-path: inset(0 0 calc(100% - 34.2 * var(--k)) 0); }
+.makers__text .actions { row-gap: 2px; margin-top: 10px; font-size: 16px; }
+.yours { --k: calc((100cqw - 32px) / 3 / 284); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(244 * var(--k)); border-radius: var(--r-card); background: var(--paper); overflow: hidden; }
+.yours__board { position: relative; min-height: calc(230 * var(--k)); overflow: hidden; }
+/* the scale of the cards (toolplace.css); beside the words its lines run out to the right */
+.yours__scale { --out: linear-gradient(90deg, #000 calc(100% - 60px), transparent); position: absolute; inset: 0 0 auto; height: calc(100% - 14px); height: calc(round(down, 100% - 22px, 50 * var(--k)) + 8px); overflow: hidden; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); -webkit-mask-image: var(--out); mask-image: var(--out); }
+/* the tool module and nothing below it: the top 19.5 mm of a tool picture, and the front of its round lower edge */
+.yours__board > img { --cut: calc(27.5 * var(--k)); --mod: linear-gradient(#000 0 0) 0 0 / 100% var(--cut) no-repeat, radial-gradient(calc(30.4 * var(--k)) calc(2.3 * var(--k)) at 50% var(--cut), #000 96%, transparent); position: absolute; left: 50%; top: calc(-8 * var(--k)); width: calc(88 * var(--k)); max-width: none; transform: translateX(-50%); -webkit-mask: var(--mod); mask: var(--mod); }
 /* the room under it, where a file is dropped or chosen */
-.yours__place { position: absolute; inset: calc(33 * var(--k)) 24px 24px; background: var(--paper); border-radius: var(--r-card); }
-.yours__place > i { position: absolute; inset: 0; border: 1px dashed #8f9ab0; border-radius: var(--r-card); transition: border-color 0.2s, background-color 0.2s; }
+.yours__place { position: absolute; inset: calc(27 * var(--k)) 60px 26px; background: var(--paper); border-radius: var(--r-card); }
+.yours__place > i { position: absolute; inset: 0; border: 1px dashed var(--dim); border-radius: var(--r-card); transition: border-color 0.2s, background-color 0.2s; }
 .yours__pick { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; width: 100%; padding: 0 12%; border: 0; border-radius: var(--r-card); background: none; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.4; text-align: center; cursor: pointer; transition: opacity 0.2s; }
 .yours__pick[hidden] { display: none; }
 .yours__pick b { font-weight: 560; text-wrap: balance; }
-.yours__pick .line-link { min-height: 0; }
+.yours__pick .line-link { min-height: 0; text-wrap: balance; }
 .yours__pick:hover .line-link { text-decoration-color: currentColor; }
 .yours__place:has(.yours__pick:hover) > i { border-color: var(--ink); }
 .yours__tap { display: none; }
-.yours__over { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 12%; font-size: 16px; font-weight: 560; color: var(--signal-ink); text-align: center; text-wrap: balance; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-/* a file is held over the page: toolplace/carry.js sets .is-over */
+.yours__over { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 12%; font-size: 16px; font-weight: 560; color: var(--signal-ink); text-align: center; text-wrap: balance; opacity: 0; pointer-events: none; }
+/* a file is held over the page: toolplace/carry.js sets .is-over. The old words go at once and the new ones fade in, so the two never lie on each other */
 .yours.is-over .yours__place > i { border: 2px solid var(--signal-ink); background: rgba(10, 86, 216, 0.05); }
-.yours.is-over .yours__pick { opacity: 0; }
-.yours.is-over .yours__over { opacity: 1; }
+.yours.is-over .yours__pick { opacity: 0; transition: none; }
+.yours.is-over .yours__over { opacity: 1; transition: opacity 0.2s; }
 @media (hover: none) {
   .yours__pick :is(b, .line-link) { display: none; }
   .yours__pick .yours__tap { display: inline; }
@@ -189,13 +199,13 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .yours__text { display: grid; align-content: center; justify-items: start; gap: 12px; padding: clamp(24px, 3vw, 44px); }
 .yours__text h3, .side h3 { font-size: var(--big); line-height: 1.08; font-weight: 620; font-stretch: 114%; letter-spacing: -0.018em; }
 :lang(zh) :is(.yours__text, .side) h3 { letter-spacing: 0; font-weight: 600; line-height: 1.25; }
-.yours__text p { max-width: 22em; font-size: 16px; color: var(--ink-2); text-wrap: pretty; }
+.yours__text p { max-width: 22em; font-size: 16px; color: var(--ink-2); text-wrap: balance; }
 .yours__text .btn { margin-top: 14px; }
 
 /* ---------- open briefs: line drawings from one line, at 70% of the wall's scale. Each name stands under its own drawing ---------- */
 #briefs .band__head p { font-size: var(--lead); line-height: 1.42; text-wrap: balance; }
 .rail { --k: calc(0.7 * (100cqw - 32px) / 3 / 284); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
-.rb { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 0 18px 0 0; color: var(--ink); text-decoration: none; transition: opacity 0.2s; }
+.rb { position: relative; display: flex; flex-direction: column; align-items: flex-start; align-self: start; gap: 4px; min-width: 0; padding: 0 18px 0 0; color: var(--ink); text-decoration: none; transition: opacity 0.2s; }
 .rb__art { display: block; height: calc((var(--len) + 10) * var(--k)); margin: 0 0 16px calc((60 - var(--side)) * var(--k)); }
 .rb__art img { width: calc(var(--side) * 2 * var(--k)); max-width: none; margin-top: calc(-8 * var(--k)); transition: transform 0.5s var(--ease); }
 .rb:hover .rb__art img { transform: translateY(calc(3 * var(--k))); }
@@ -203,6 +213,9 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .rb:hover b { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 .rb > span:last-child { max-width: 15em; font-size: var(--small); line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
 .rb.is-off { opacity: 0.3; }
+/* the columns touch, so the ring of one brief is drawn clear of the name beside it */
+.rb:focus-visible { outline: none; border-radius: 0; }
+.rb:focus-visible::after { content: ""; position: absolute; inset: -6px 10px calc(var(--down, 0px) - 10px) -10px; border-radius: 10px; outline: 2px solid var(--signal-ink); }
 .rail__note { margin-top: 28px; font-size: var(--small); color: var(--ink-2); }
 
 /* ---------- one tool, four states: drawn, described, built, on the arm. --over: millimetres kept free above the mount line ---------- */
@@ -216,34 +229,36 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .path__base { top: calc((var(--over) - 34.5) * var(--k)); }
 .path__wrist { top: calc((var(--over) - 109.5) * var(--k)); -webkit-mask-image: linear-gradient(to bottom, transparent 28%, #000 92%); mask-image: linear-gradient(to bottom, transparent 28%, #000 92%); }
 .path h3 { font-size: 21px; font-weight: 620; font-stretch: 108%; line-height: 1.2; }
-.path p { max-width: 21em; margin-top: 8px; font-size: 16px; color: var(--mist); text-wrap: pretty; }
+.path p { max-width: 21em; margin-top: 8px; font-size: 16px; color: var(--mist); text-wrap: balance; }
+.path__note { margin-top: 34px; font-size: var(--small); color: var(--mist); text-wrap: balance; }
 
-/* ---------- the two people this is for: two columns and a hairline. Headings, texts and buttons share their rows ---------- */
-.sides { display: grid; grid-template: auto auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
-.side { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr) auto; gap: 0 clamp(24px, 3vw, 48px); padding: clamp(40px, 6vh, 64px) 0; }
+/* ---------- where to start: two columns and a hairline. Headings, texts and buttons share their rows ---------- */
+.sides { display: grid; grid-template: auto auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); margin-top: clamp(28px, 4.4vh, 44px); border-top: 1px solid var(--hair); }
+.side { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr) auto; gap: 0 clamp(24px, 3vw, 48px); padding: clamp(36px, 5vh, 52px) 0; }
 .side:first-child { padding-right: clamp(24px, 4vw, 64px); }
 .side + .side { padding-left: clamp(24px, 4vw, 64px); border-left: 1px solid var(--hair); }
 .side > * { grid-column: 1; }
 .side > h3 { padding-top: clamp(0px, 1.6vw, 24px); }
-.side p { max-width: 24em; margin: 16px 0 28px; font-size: 16px; color: var(--mist); text-wrap: pretty; }
-.side .btn { place-self: start; }
+.side p { max-width: 24em; margin: 16px 0 28px; font-size: 16px; color: var(--mist); text-wrap: balance; }
+.side .actions { align-self: start; }
 .side img { grid-area: 1 / 2 / -1 / -1; place-self: center; width: auto; height: clamp(220px, 21vw, 288px); }
 .sides + .rowlink { grid-template-columns: auto auto minmax(0, 1fr) 20px; }
 .sides + .rowlink b { font-size: 21px; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
 
 @media (max-width: 1180px) {
-  .mountrow { grid-template: "say arm" "facts facts" / minmax(0, 1fr) auto; }
+  .mountrow:where(:not(:has(.is-own))) { display: grid; grid-template: "say arm" "facts facts" / minmax(0, 1fr) auto; }
   .mountrow p { grid-area: say; }
   .mountrow ul { grid-area: facts; }
   .mountrow .line-link { grid-area: arm; }
   .wf, .wf--tall { grid-template: auto auto 1fr auto / minmax(0, 1fr); padding: 22px 26px 26px; }
-  .makers { align-items: stretch; }
   .yours { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .yours__text { padding-top: 6px; }
+  .yours__scale { --out: linear-gradient(#000, #000); }
+  .yours__place { bottom: 4px; }
+  .yours__text { padding-top: 22px; }
 }
 @media (max-width: 1040px) {
-  .rail { --k: 0.9px; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 36px; border-top: 0; }
-  .rb { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 4px; justify-items: start; border-top: 2px solid var(--ink); }
+  .rail { --down: 34px; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; margin-bottom: calc(-1 * var(--down)); border-top: 0; }
+  .rb { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-self: stretch; row-gap: 4px; justify-items: start; padding-bottom: var(--down); border-top: 2px solid var(--ink); }
 }
 @media (max-width: 900px) {
   .ht[data-tool="glue"] { display: none; }
@@ -259,7 +274,8 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
   .makers { grid-template-columns: minmax(0, 1fr); }
   .makers__text .makers__lead, .makers__text p { max-width: 40em; }
   .yours { --k: calc((100cqw - 16px) / 2 / 284); grid-template: auto / repeat(2, minmax(0, 1fr)); }
-  .yours__text { padding-top: 24px; }
+  .yours__place { bottom: 26px; }
+  .rail { --k: calc(0.7 * (100cqw - 16px) / 2 / 284); }
   .path { --k: 0.86px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 20px; }
   .path li:nth-child(-n+2) { --over: 10; }          /* only the last picture has a wrist above the line */
   .path__art::before { right: -20px; }
@@ -274,17 +290,21 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
   .th { display: flex; flex-direction: column; min-height: 0; }
   .th__row { --k: min(calc(100cqw / 650), 0.66px); --y: calc(36px + 73 * var(--k)); order: -1; position: relative; inset: auto; height: calc(36px + 522 * var(--k)); }
   .th__row.is-on .twin { --band: 0%; }
+  .ht[data-tool="iron"] { left: calc(var(--l) + 130 * var(--k)); }          /* its name stands above it here */
   .ht[data-tool="torch"] { display: none; }
   .ht[data-tool="driver"] { --f: 0.5; }
   .ht__wrist { -webkit-mask-image: linear-gradient(to bottom, transparent 45%, #000 96%); mask-image: linear-gradient(to bottom, transparent 45%, #000 96%); }
   .ht__name { right: auto; left: 50%; top: calc(-73 * var(--k) - 21px); transform: translateX(-50%); font-size: clamp(12px, 3.6vw, 14px); text-align: center; }
   .ht__name span { display: none; }
   .ht[data-tool="knife"] .ht__name { left: auto; right: calc(50% - 44 * var(--k)); transform: none; }
-  .th__copy { position: relative; inset: auto; padding: 22px 0 40px; }
+  .th__copy { position: relative; inset: auto; padding: 16px 0 34px; }
   .th h1 { font-size: clamp(50px, 15.4vw, 84px); }
   .th__copy p { max-width: none; margin-top: 14px; }
+  .th__copy p span { display: inline; }
   .th__copy .actions { margin-top: 22px; }
-  .band--find { padding-top: 28px; }
+  .band { padding-bottom: 64px; }
+  .sheet + .band { padding-top: 64px; }
+  .band--find { padding-top: 26px; }
   .find { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .find__q input { height: 56px; }
   .find__q input:not(:placeholder-shown) { padding-right: 126px; }
@@ -293,34 +313,56 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
   /* the shortcuts belong to the field, so on a phone they come before the switch */
   .find .jobs { grid-row: 2; }
   .find .flip { justify-self: stretch; margin-top: 4px; }
+  .find .flip span { height: 44px; }
   .jobs button { height: 44px; }
-  .mountrow { grid-template: none / minmax(0, 1fr); gap: 4px; margin: 18px 0; padding: 14px 0 6px; }
-  .mountrow :is(p, ul, .line-link) { grid-area: auto; }
-  .mountrow ul { gap: 2px 0; font-size: var(--small); }
-  .mountrow li + li::before { content: "\00b7"; margin: 0 0.5em; }
-  .mountrow .line-link { justify-self: start; min-height: 44px; }
+  /* the link stands at the right of the facts; the line of a saved arm is longer and takes a row of its own */
+  .mountrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; margin: 16px 0 14px; padding: 12px 0; }
+  .mountrow p { flex: 0 0 100%; }
+  .mountrow ul { display: block; font-size: var(--small); }
+  .mountrow li:nth-child(n+2) { display: inline; }
+  .mountrow li:last-child::before { content: "\00b7"; margin: 0 0.5em; }
+  .mountrow .line-link { min-height: 44px; text-wrap: balance; }
   .found { margin-bottom: 14px; }
   .wall { gap: 12px; --k: calc((100cqw - 12px) / 2 / 268); }
   .wf, .wf--tall { gap: 20px; padding: 20px 18px 22px; }
   .wf__card > div { grid-template-columns: minmax(0, 1fr); }
   .wf--tall .kv > div { grid-template-columns: auto minmax(0, 1fr); padding: 11px 0; }
   .wf--tall .kv dd { text-align: right; }
+  .loadnote { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 14px; }
+  .loadnote p { grid-column: 2; }
   .nothing__briefs li { grid-template-columns: 72px minmax(0, 1fr); }
   .nothing__briefs img { width: 72px; height: 72px; }
   .nothing__briefs .actions { grid-column: 1 / -1; }
+  :is(.wf, .nothing) .ask__in > b { flex: 0 0 100%; }          /* the state, then the two links under it */
   .yours { --k: calc((100cqw - 12px) / 2 / 268); grid-template: auto / minmax(0, 1fr); min-height: 0; }
   .yours__board { min-height: calc(254 * var(--k)); }
-  .yours__place { inset: calc(33 * var(--k)) 18px 8px; }
-  .yours__text { padding: 14px 18px 24px; }
-  .rail { --k: 0.72px; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
-  .rb__art { margin-bottom: 12px; }
-  .side { grid-template: none / minmax(0, 1fr); padding: 36px 0; }
-  .side > h3 { padding-top: 20px; }
-  .side img { grid-area: auto; order: -1; justify-self: start; height: 160px; }
-  .side p { margin: 12px 0 22px; }
+  .yours__place { inset: calc(29 * var(--k)) 40px 4px; }
+  .yours__text { padding: 16px 18px 22px; }
+  .makers { gap: 22px; }
+  /* the link stands beside the heading, not in a row of its own */
+  #briefs .headrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: baseline; margin-bottom: 26px; }
+  #briefs .band__head { display: contents; }
+  #briefs .band__head p { grid-area: 2 / 1 / auto / -1; margin: 0; }
+  #briefs .headrow .line-link { grid-area: 1 / 2; }
+  .rail { --k: calc(0.7 * (100cqw - 12px) / 2 / 268); --down: 26px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rb__art { margin-bottom: 10px; }
+  .rail__note { margin-top: 20px; }
+  .path { --k: 0.7px; row-gap: 24px; margin-top: 18px; }
+  .path__note { margin-top: 22px; }
+  /* the drawing stands beside the words, so neither half of the screen is empty */
+  .sides { margin-top: 22px; }
+  .side { grid-template: auto 1fr auto / minmax(0, 1fr) auto; column-gap: 18px; padding: 24px 0; }
+  .side > h3 { padding-top: 0; text-wrap: balance; }
+  .side img { grid-area: 1 / 2 / span 2; place-self: start end; height: 152px; }
+  .side p { margin: 12px 0 20px; }
+  .side .actions { grid-column: 1 / -1; }
   .sides + .rowlink { grid-template-columns: auto minmax(0, 1fr) 20px; }
   .sides + .rowlink span { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rb__art img { transition: none; }
+}
+/* searching and the second view need the script; without it every tool and every brief is on the page, and #find stays as a place to go to */
+@media (scripting: none) {
+  .find > * { display: none; }
 }

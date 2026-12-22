@@ -27,13 +27,15 @@ const server = http.createServer((q, s) => {
   await page.waitForFunction('window.lab && window.lab.ready', null, { timeout: 20000 });
   for (const j of jobs) {
     let image = sharp(Buffer.from(await page.evaluate(([fn, spec]) => window.lab[fn](spec), [j.fn, j.spec]), 'base64')), place = '';
+    if (j.crop) image = sharp(await image.extract(j.crop).toBuffer());          /* a picture whose middle is not where the lens points */
     if (j.trim) {
       const cut = await image.trim({ threshold: 2 }).toBuffer({ resolveWithObject: true });
       image = sharp(cut.data);
       if (j.spec.W) place = `at ${-cut.info.trimOffsetLeft},${-cut.info.trimOffsetTop} of ${j.spec.W}x${j.spec.H}`;
     }
     if (j.width) image = image.resize({ width: j.width, kernel: 'lanczos3' });
-    const info = await image.webp({ quality: j.quality, alphaQuality: 92, effort: 5 }).toFile(path.join(out, `${j.name}.webp`));
+    if (j.finish) image = await j.finish(image, sharp);
+    const info = await image.webp({ quality: j.quality, alphaQuality: j.alpha || 92, effort: 5 }).toFile(path.join(out, `${j.name}.webp`));
     console.log(`${j.name}.webp`, `${info.width}x${info.height}`, `${Math.round(info.size / 1024)} KB`, place);
   }
   await browser.close(); server.close();

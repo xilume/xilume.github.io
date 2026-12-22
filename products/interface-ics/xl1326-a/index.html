@@ -46,12 +46,12 @@
       <div class="pd-shell">
         <div class="pd-category-hero-grid">
           <div class="pd-category-hero-copy">
-            <h1 id="device-title">XL1326-A <span class="ic-device-subtitle">USB to dual <span class="ic-bus-term">CAN FD</span> controller IC</span></h1>
-            <p>Bring two CAN FD controller channels onto your own PCB through one USB connection. For host-interface designs that need dual CAN/CAN FD without additional serial channels.</p>
+            <h1 id="device-title"><span class="dt-name">XL1326-A</span> <span class="ic-device-subtitle">USB to dual <span class="ic-bus-term">CAN&nbsp;FD</span> controller IC</span></h1>
+            <p>Bring two CAN&nbsp;FD controller channels onto your own PCB through one USB connection. For host-interface designs that need dual <span class="dt-name">CAN/CAN FD</span> without additional serial channels.</p>
             <div class="ic-hero-actions"><a class="ic-button-primary" href="/contact/?product=xl1326-a&amp;intent=samples">Ask about samples &amp; volume pricing</a><a class="ic-text-link" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf">Datasheet PDF</a></div>
-            <p class="ic-comparison-note">Each CAN FD channel requires an external CAN FD transceiver. Connect CANH/CANL through the transceiver, not directly to the IC logic pins. <a class="ic-text-link" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=22">Open reference circuit</a></p>
+            <p class="ic-comparison-note">Each CAN&nbsp;FD channel requires an external CAN&nbsp;FD transceiver. Connect <span class="dt-name">CANH/CANL</span> through the transceiver, not directly to the IC logic pins. <a class="ic-text-link" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=22">Open reference circuit</a></p>
           </div>
-          <figure class="pd-category-hero-visual is-contained"><img src="/images/chip-family-hero-xl1326-v4.webp" alt="Xilume XL interface IC family including XL1326 and XL1326-A" fetchpriority="high"><figcaption>XL interface IC family · see the device datasheet for package details</figcaption></figure>
+          <figure class="pd-category-hero-visual is-contained"><img src="/images/chip-family-hero-xl1326-v4.webp" width="1672" height="941" alt="Xilume XL interface IC family including XL1326 and XL1326-A" fetchpriority="high"><figcaption>XL interface IC family · see the device datasheet for package details</figcaption></figure>
         </div>
       </div>
     </section>
@@ -59,12 +59,12 @@
     <section class="ic-comparison-section" id="configuration" aria-labelledby="configuration-title">
       <div class="pd-shell">
         <div class="pd-section-heading"><div><h2 id="configuration-title">Check the configuration for your system</h2></div><p>Use the separate driver package matching the IC marking and validate installation and communication on your target host.</p></div>
-        <div class="docs-table-wrap"><table class="docs-table"><caption class="sr-only">XL1326-A Device and host interfaces</caption><thead><tr><th scope="col">Configuration</th><th scope="col">Details</th></tr></thead><tbody><tr><th scope="row">Device</th><td>XL1326-A</td></tr>
+        <div class="docs-table-wrap"><table class="docs-table"><caption class="sr-only"><span class="dt-name">XL1326-A</span> Device and host interfaces</caption><thead><tr><th scope="col">Configuration</th><th scope="col">Details</th></tr></thead><tbody><tr><th scope="row">Device</th><td><span class="dt-name">XL1326-A</span></td></tr>
 <tr><th scope="row">USB host interface</th><td>USB Full-Speed; shared by all channels</td></tr>
-<tr><th scope="row">Controller channels</th><td>2 CAN FD; no serial controller channels</td></tr>
+<tr><th scope="row">Controller channels</th><td>2&nbsp;CAN&nbsp;FD; no serial controller channels</td></tr>
 <tr><th scope="row">Package</th><td>48-pin LQFP</td></tr>
-<tr><th scope="row">Windows with Xilume driver</th><td>2 CAN FD protocol COM endpoints</td></tr>
-<tr><th scope="row">Linux with Xilume driver</th><td>2 × SocketCAN</td></tr>
+<tr><th scope="row">Windows with Xilume driver</th><td>2&nbsp;CAN&nbsp;FD protocol COM endpoints</td></tr>
+<tr><th scope="row">Linux with Xilume driver</th><td>2&nbsp;×&nbsp;SocketCAN</td></tr>
 <tr><th scope="row">Field connections</th><td>External bus transceivers required</td></tr></tbody></table></div>
       </div>
     </section>
@@ -74,11 +74,11 @@
         <div class="pd-architecture-flow">
           <div class="pd-flow-node"><small>Host system</small><strong>Windows / Linux</strong><span>USB Full-Speed</span></div>
           <div class="pd-flow-arrow" aria-hidden="true"></div>
-          <div class="pd-flow-node is-xilume"><small>Controller IC</small><strong>XL1326-A</strong><span>2 CAN FD</span></div>
+          <div class="pd-flow-node is-xilume"><small>Controller IC</small><strong><span class="dt-name">XL1326-A</span></strong><span>2&nbsp;CAN&nbsp;FD</span></div>
           <div class="pd-flow-arrow" aria-hidden="true"></div>
           <div class="pd-flow-node"><small>External components</small><strong>Bus transceivers</strong><span>Electrical levels · power · protection · connectors</span></div>
         </div>
-        <section class="docs-section" aria-label="Design checks"><ol class="docs-steps"><li><strong>Start with the dual CAN FD reference circuit</strong><p>Map each CAN FD controller channel to its external transceiver. Use the independent XL1326-A pin diagram for a design that does not need serial channels.</p></li>
+        <section class="docs-section" aria-label="Design checks"><ol class="docs-steps"><li><strong>Start with the dual CAN&nbsp;FD reference circuit</strong><p>Map each CAN&nbsp;FD controller channel to its external transceiver. Use the independent <span class="dt-name">XL1326-A</span> pin diagram for a design that does not need serial channels.</p></li>
 <li><strong>Check power, clock and package</strong><p>Check the device-specific power, reset, 8.000 MHz main clock, reserved-pin bias and NC-pin handling. Verify LQFP48 package geometry against the assembly process.</p></li>
 <li><strong>Validate concurrency and recovery</strong><p>Exercise concurrent channels, USB reconnection, host reboot and power recovery on the target system. Measure aggregate USB Full-Speed throughput under the intended workload.</p></li></ol><a href="/contact/?product=xl1326-a&amp;intent=integration">Discuss an OEM design-in</a></section>
       </div>
@@ -86,20 +86,20 @@
     <section class="pd-lineup-section" id="software" aria-labelledby="software-title">
       <div class="pd-shell">
         <div class="pd-section-heading"><div><h2 id="software-title">Drivers and validation</h2></div><p>Choose the interface for your host OS and application.</p></div>
-        <div class="docs-guide-grid docs-guide-grid-two"><a class="docs-guide-card" href="/documentation/interface-ics/#host-interfaces"><small>Windows</small><h3>CAN FD protocol endpoints</h3><p>Two named COM endpoints carry the Xilume CAN FD software and command protocol. They are not general-purpose serial ports.</p><span>Review host interfaces</span></a>
-<a class="docs-guide-card" href="/downloads/#xl1326-a-driver"><small>Linux</small><h3>Two SocketCAN interfaces</h3><p>Install the XL1326-A driver package for two SocketCAN interfaces. XL1326 and XL1326-A have separate driver packages; select by the actual IC marking.</p><span>View driver downloads</span></a></div>
-        <section class="docs-section" id="protocol"><h3>Host protocol and validation requirements</h3><p>The current host protocol supports Classical CAN and CAN FD data frames with BRS. RTR remote frames are not represented; extended frames with numeric IDs at or below 0x7FF cannot be distinguished from standard frames, and ESI is not encoded in the receive format. Check these requirements before design-in.</p><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=17">XL1326-A · Protocol documentation · p17</a></section>
+        <div class="docs-guide-grid docs-guide-grid-two"><a class="docs-guide-card" href="/documentation/interface-ics/#host-interfaces"><small>Windows</small><h3>CAN&nbsp;FD protocol endpoints</h3><p>Two named COM endpoints carry the Xilume CAN&nbsp;FD software and command protocol. They are not general-purpose serial ports.</p><span>Review host interfaces</span></a>
+<a class="docs-guide-card" href="/downloads/#xl1326-a-driver"><small>Linux</small><h3>Two SocketCAN interfaces</h3><p>Install the <span class="dt-name">XL1326-A</span> driver package for two SocketCAN interfaces. XL1326 and <span class="dt-name">XL1326-A</span> have separate driver packages; select by the actual IC marking.</p><span>View driver downloads</span></a></div>
+        <section class="docs-section" id="protocol"><h3>Host protocol and validation requirements</h3><p>The current host protocol supports Classical CAN and CAN&nbsp;FD data frames with BRS. RTR remote frames are not represented; extended frames with numeric IDs at or below 0x7FF cannot be distinguished from standard frames, and ESI is not encoded in the receive format. Check these requirements before <span class="dt-name">design-in</span>.</p><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=17"><span class="dt-name">XL1326-A</span> · Protocol documentation · p17</a></section>
       </div>
     </section>
     <section class="pd-next-section" id="resources" aria-labelledby="resources-title">
       <div class="pd-shell">
-        <div class="pd-section-heading"><div><h2 id="resources-title">Design with the XL1326-A documents</h2></div><p>Direct links into the original V1.00 datasheet.</p></div>
-        <div class="docs-guide-grid"><a class="docs-guide-card" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf"><small>XL1326-A</small><h3>Complete datasheet</h3><p>XL1326-A · V1.00</p><span>Download PDF</span></a>
-<a class="docs-guide-card" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=22"><small>XL1326-A</small><h3>Reference circuit</h3><p>USB, clock, reset and transceiver logic connections</p><span>Open page 22</span></a>
-<a class="docs-guide-card" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=6"><small>XL1326-A</small><h3>Pins and package</h3><p>Pin configuration p6 · package drawing p23</p><span>Open pin configuration</span></a></div>
+        <div class="pd-section-heading"><div><h2 id="resources-title">Design with the <span class="dt-name">XL1326-A</span> documents</h2></div><p>Direct links into the original V1.00 datasheet.</p></div>
+        <div class="docs-guide-grid"><a class="docs-guide-card" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf"><small><span class="dt-name">XL1326-A</span></small><h3>Complete datasheet</h3><p><span class="dt-name">XL1326-A</span> · V1.00</p><span>Download PDF</span></a>
+<a class="docs-guide-card" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=22"><small><span class="dt-name">XL1326-A</span></small><h3>Reference circuit</h3><p>USB, clock, reset and transceiver logic connections</p><span>Open page 22</span></a>
+<a class="docs-guide-card" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=6"><small><span class="dt-name">XL1326-A</span></small><h3>Pins and package</h3><p>Pin configuration p6 · package drawing p23</p><span>Open pin configuration</span></a></div>
         <div class="docs-reference-links"><a href="/documentation/interface-ics/">Complete IC integration guide</a><a href="/downloads/#xl1326-a-driver">Download the matching driver</a></div>
-        <div class="pd-landing-note"><span>Need serial channels too? Compare XL1326 with six serial and two CAN FD controller channels.</span><a href="/products/interface-ics/xl1326/">XL1326</a></div>
-        <div class="pd-contact-band"><div><h2>Design XL1326-A into your product</h2><p>Start with the host OS and required channels. Electrical standards, target workload and expected volume can follow in the conversation.</p></div><a href="/contact/?product=xl1326-a&amp;intent=integration">Discuss an OEM design-in</a></div>
+        <div class="pd-landing-note"><span>Need serial channels too? Compare XL1326 with six serial and two CAN&nbsp;FD controller channels.</span><a href="/products/interface-ics/xl1326/">XL1326</a></div>
+        <div class="pd-contact-band"><div><h2>Design <span class="dt-name">XL1326-A</span> <wbr>into your product</h2><p>Start with the host OS and required channels. Electrical standards, target workload and expected volume can follow in the conversation.</p></div><a href="/contact/?product=xl1326-a&amp;intent=integration">Discuss an OEM design-in</a></div>
       </div>
     </section>
   
@@ -114,7 +114,7 @@
         <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/interface-ics/xl1326-a/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume <a href="/toolplace/policy/#data">Privacy</a></span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

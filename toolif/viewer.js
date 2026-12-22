@@ -1,6 +1,6 @@
 /* What a robot reads from a tool, drawn: the tool's shape as coordinate points (or its box), the mount face,
    centre of mass and working part, plus a panel built from the tool's controls and readings.
-   Used on the home page, the ToolIF page and the publish page. Tools come from tools.js, shapes from shapes.js. */
+   Used on the home page, the ToolIF page, the publish page and the form at /toolif/describe/. Tools come from tools.js, shapes from shapes.js. */
 (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
@@ -49,6 +49,10 @@
     this.g = canvas.getContext('2d');
     this.labels = opt.labels !== false;      /* sizes, mass and names written on the drawing */
     this.tags = opt.tags !== false;          /* coordinates beside single points */
+    this.calm = !!opt.calm;                  /* turns into place once and then rests, with one point called out. Otherwise it sways while it is seen */
+    this.turn = 0;                           /* calm: 1 where that turn begins, 0 at rest */
+    this.drawn = null;                       /* the shape whose places on the screen are up to date */
+    this.out = null;                         /* what stands around the drawing: its left end, the width of a column of coordinates, the labels */
     this.tool = null;
     this.shape = null;
     this.shown = 0;                          /* points revealed so far */
@@ -72,11 +76,37 @@
       self.step(dt);
       self.draw();
       if (self.onframe) self.onframe(dt);
-      if (self.seen && (!reduce || self.act > 0 || self.busy || self.revealing())) self.raf = requestAnimationFrame(self.frame);
+      if (self.seen && (self.calm ? self.awake() : !reduce || self.act > 0 || self.busy || self.revealing())) self.raf = requestAnimationFrame(self.frame);
     };
     this.bind();
   }
   Viewer.prototype.revealing = function () { return !!(this.shape && this.shown < this.shape.n); };
+  Viewer.prototype.awake = function () { return this.busy || this.turn > 0 || this.revealing() || !!(this.shape && this.tags && (this.tag.i === -1 || this.tag.t < 0.25)); };
+  /* the point that is called out at rest: one that faces the viewer, on the side where its coordinates stand, and whose line crosses no label.
+     -1: the drawing is not up to date yet, -2: there is no such point */
+  Viewer.prototype.rest = function () {
+    var s = this.shape, o = this.out, W = this.c.width / (this.dpr || 1), H = this.c.height / (this.dpr || 1), goal = H * 0.56, best = -2, least = Infinity, i, x, y, cost;
+    if (this.drawn !== s || !o) return -1;
+    var flat = this.tool.flat, beside = !flat && o.left - 16 - o.column > 6, room = Math.max(44, H * 0.11);
+    if (beside) o.marks.forEach(function (m) { if (m[0] < o.left && Math.abs(m[1] - goal) < room) goal = m[1] + room; });
+    function crosses(m) { return m[1] < y && x > m[0] - 5 && x < m[0] + m[2] + 5; }
+    for (i = 0; i < s.n; i++) {
+      if (s.sz[i] > -0.2) continue;
+      x = s.sx[i]; y = s.sy[i];
+      cost = flat ? y + Math.abs(x - W * 0.6) * 0.6 : x + Math.abs(y - goal) * (beside ? 2 : 0.5);
+      if (cost < least && (beside || !o.marks.some(crosses))) { least = cost; best = i; }
+    }
+    return best;
+  };
+  /* the drawing has changed: the point is picked again. t: how far its label had come up */
+  Viewer.prototype.again = function (t) { this.drawn = null; this.tag = { i: -1, t: t }; this.kick(); };
+  /* scrolled past: no half drawing stays behind */
+  Viewer.prototype.finish = function () {
+    this.shown = this.shape.n;
+    if (this.turn) { this.turn = 0; this.yaw = this.base; }
+    this.draw();
+    if (this.calm && this.tags) { this.tag = { i: this.rest(), t: 1 }; this.draw(); }
+  };
   Viewer.prototype.kick = function () {
     if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.frame); }
   };
@@ -86,6 +116,8 @@
     this.tool = tool;
     this.shape = shapeOf(tool);
     this.shown = this.shape ? (reveal && !reduce ? 0 : this.shape.n) : 0;
+    this.turn = this.calm && reveal && !reduce ? 1 : 0;
+    this.drawn = null;
     this.act = 0;
     this.hot = -1;
     this.tag = { i: -1, t: 0 };
@@ -101,19 +133,23 @@
       c.height = Math.round(r.height * d);
       self.dpr = d;
       self.draw();
+      if (self.calm) self.again(self.tag.t);
     }
     if ('ResizeObserver' in window) new ResizeObserver(size).observe(c); else window.addEventListener('resize', size);
     size();
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (e) {
-        self.seen = e[0].isIntersecting;
+        var was = self.seen;
+        self.seen = e[e.length - 1].isIntersecting;
         if (self.seen) self.kick();
+        else if (was && (self.revealing() || self.turn)) self.finish();
       }, { rootMargin: '80px' }).observe(c);
     } else { this.seen = true; }
     c.addEventListener('pointerdown', function (e) {
       down = { x: e.clientX, y: e.clientY, yaw: self.yaw, pitch: self.pitch };
       self.busy = true;
       self.hot = -1;
+      if (self.calm) { self.turn = 0; self.base = self.yaw; self.again(0); }
       c.setPointerCapture(e.pointerId);
       c.classList.add('is-held');
       self.kick();
@@ -137,7 +173,7 @@
       if (best !== self.hot) { self.hot = best; if (best >= 0) self.idle = -1.2; self.kick(); if (reduce) self.draw(); }
     });
     c.addEventListener('pointerleave', function () { if (self.hot >= 0) { self.hot = -1; self.draw(); } });
-    function up() { down = null; self.busy = false; c.classList.remove('is-held'); }
+    function up() { down = null; self.busy = false; self.drawn = null; c.classList.remove('is-held'); }
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
     c.addEventListener('keydown', function (e) {
@@ -147,6 +183,7 @@
       self.base = self.yaw = self.yaw + d * 0.2;
       self.phase = 0;
       self.idle = 0;
+      if (self.calm) { self.turn = 0; self.again(0); }
       self.kick();
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { self.draw(); });
@@ -154,7 +191,15 @@
   Viewer.prototype.step = function (dt) {
     this.t += dt;
     var s = this.shape;
-    if (s && this.shown < s.n) this.shown = Math.min(s.n, this.shown + Math.max(8, s.n * dt / 1.5));
+    if (s && this.shown < s.n) this.shown = Math.min(s.n, this.shown + Math.max(8, s.n * dt / (this.calm ? 0.9 : 1.5)));
+    if (this.calm) {
+      if (this.busy) return;
+      if (this.turn > 0) { this.turn = Math.max(0, this.turn - dt / 1.2); this.yaw = this.base - 0.5 * this.turn * this.turn * this.turn; this.drawn = null; }
+      else if (s && this.tags && !this.revealing()) {
+        if (this.tag.i === -1) this.tag = { i: this.rest(), t: reduce ? 1 : this.tag.t }; else this.tag.t = Math.min(1, this.tag.t + dt);
+      }
+      return;
+    }
     if (reduce) return;
     if (!this.busy) {
       this.idle += dt;
@@ -189,7 +234,7 @@
       : Math.min(W * 0.92 / across, H * 0.9 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.02));
     var s = fit;
     var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    var ox = W / 2 + (flat ? s * 0.009 : 0), oy = H / 2 + (this.labels ? 4 : 0);
+    var ox = W / 2 + (flat ? s * 0.009 : 0), oy = H / 2 + (!this.labels ? 0 : !flat && tool.site && tool.site.press ? H * -0.03 : 4);          /* the arrow below counts as part of the drawing */
     /* a hanging tool: z runs down the screen. a flat one: z runs across it and the working edge faces down */
     function P(p) {
       var x = p[0] - mid[0], y = p[1] - mid[1], z = p[2] - mid[2], t;
@@ -246,7 +291,7 @@
     }
 
     var site = tool.site, sp0 = null, hot = this.act, press = null;
-    var pulse = hot ? 0.82 + 0.18 * Math.sin(this.t * 3.2) : 0;
+    var pulse = hot ? (this.calm ? 1 : 0.82 + 0.18 * Math.sin(this.t * 3.2)) : 0;
 
     /* the shape, point by point */
     if (s3) {
@@ -268,6 +313,7 @@
         b = 0.16 + 0.84 * (lit < 0 ? 0 : lit);
         bins[Math.min(5, Math.floor(b * b * 5.4) + 1)].push(k);
       }
+      if (n === s3.n) this.drawn = s3;
       g.fillStyle = 'rgba(112,142,210,0.17)';
       for (i = 0; i < backBin.length; i++) { k = backBin[i]; g.fillRect(s3.sx[k] - 0.55, s3.sy[k] - 0.55, 1.1, 1.1); }
       for (b = 1; b < 6; b++) {
@@ -352,18 +398,18 @@
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
       g.strokeStyle = 'rgba(237,241,247,0.42)'; g.lineWidth = 1; g.stroke();
     }
-    /* one point, with its coordinates: the one under the pointer, or one picked in turn. They stand to the left of the drawing, or above
-       it where the left has no room. The line is drawn first, so that every label stays readable on top of it */
-    var ti = !s3 || !this.tags ? -1 : this.hot >= 0 ? this.hot : this.tag.t > 0 ? this.tag.i : -1, tag = null;
+    /* one point, with its coordinates: the one under the pointer, or one picked in turn. Beside the drawing they stand in a column, above
+       it in a row. The line is drawn first, so that every label stays readable on top of it */
+    var co = g.measureText('z -000.0 mm').width, ti = !s3 || !this.tags ? -1 : this.hot >= 0 ? this.hot : this.calm || this.tag.t > 0 ? this.tag.i : -1, tag = null;
     if (ti >= 0 && ti < Math.floor(this.shown)) {
-      tag = { x: s3.sx[ti], y: s3.sy[ti], a: this.hot >= 0 ? 1 : Math.max(0, Math.min(1, this.tag.t / 0.35, (2.1 - this.tag.t) / 0.25)),
+      tag = { x: s3.sx[ti], y: s3.sy[ti], a: this.hot >= 0 ? 1 : this.calm ? Math.min(1, this.tag.t / 0.25) : Math.max(0, Math.min(1, this.tag.t / 0.35, (2.1 - this.tag.t) / 0.25)),
         text: 'x ' + (s3.p[ti * 3] / 10).toFixed(1) + '  y ' + (s3.p[ti * 3 + 1] / 10).toFixed(1) + '  z ' + (s3.p[ti * 3 + 2] / 10).toFixed(1) + ' mm' };
       if (this.labels) {
-        tag.left = ex0 - 62 - g.measureText(tag.text).width > 6;
-        tag.lx = tag.left ? ex0 - 62 : tag.x;
-        tag.ly = tag.left ? Math.max(14, Math.min(H - 14, tag.y)) : Math.max(18, ey0 - 34);
+        tag.lx = ex0 - co - (this.out && this.out.marks.some(function (m) { return m[0] < ex0 && Math.abs(m[1] - tag.y) < 30; }) ? 62 : 16);          /* a size stands there: further out */
+        tag.left = tag.lx > 6;
+        tag.ly = tag.left ? Math.max(24, Math.min(H - 24, tag.y)) : Math.max(18, ey0 - 34);
         g.globalAlpha = tag.a;
-        if (tag.left) leader(tag.x - 5, tag.y, tag.lx + 7, tag.ly); else leader(tag.x, tag.y - 5, tag.x, tag.ly + 9);
+        if (tag.left) leader(tag.x - 5, tag.y, tag.lx + co * 8 / 11 + 8, tag.ly); else leader(tag.x, tag.y - 5, tag.x, tag.ly + 9);
         g.globalAlpha = 1;
       }
     }
@@ -381,6 +427,7 @@
       return true;
     }
     if (this.labels) {
+      if (this.turn) g.globalAlpha = 1 - Math.min(1, this.turn / 0.35);          /* the words come when the drawing has nearly stopped */
       if (cm) {
         var kg = tool.mass ? tool.mass + ' kg' : '', kw = g.measureText(kg).width;
         if (kg && flat) { leader(cm[0], cm[1], cm[0], ey1 + 14); label(cm[0], ey1 + 25, kg, C.fog); }
@@ -402,8 +449,9 @@
           if (!best || dist > best.d) best = { x: mx, y: my, d: dist };
         }
         if (!best) return;
-        var vx2 = best.x - ox, vy2 = best.y - oy, n2 = Math.sqrt(vx2 * vx2 + vy2 * vy2) || 1;
-        label(best.x + vx2 / n2 * 26, best.y + vy2 / n2 * 15, mm(k[1]) + ' mm', C.mist);
+        var vx2 = best.x - ox, vy2 = best.y - oy, n2 = Math.sqrt(vx2 * vx2 + vy2 * vy2) || 1, lx2 = best.x + vx2 / n2 * 26, half = g.measureText(mm(k[1]) + ' mm').width / 2 + 4;
+        if (!flat && k[0] < 4 && dz > 1.5 * Math.max(dx, dy)) lx2 = vx2 < 0 ? Math.min(lx2, ox - half) : Math.max(lx2, ox + half);          /* a slim tool: one size on each side of its axis */
+        label(lx2, best.y + vy2 / n2 * 15, mm(k[1]) + ' mm', C.mist);
       });
       if (sp0 && site.name && !s3) label(sp0[0] - (site.kind === 'plane' ? 0 : 12), sp0[1] + (site.kind === 'plane' ? 18 : 0), site.name, hot ? C.gold : C.soft, site.kind === 'plane' ? 'center' : 'right');
       if (press) label(press.x, press.y, press.text, C.gold);
@@ -411,6 +459,8 @@
       ring(rb, zb - 0.009).forEach(function (q0) { var q1 = P(q0); if (!tagb || q1[0] > tagb[0]) tagb = q1; });
       if (flat) { tagb = P([0, -rb, zb - 0.009]); label(tagb[0], tagb[1] - 16, 'Basalt', C.dim, 'center', true); }
       else label(tagb[0] + 12, tagb[1], 'Basalt', C.dim, 'left', true);
+      g.globalAlpha = 1;
+      this.out = { left: ex0, column: co, marks: taken.slice() };
     }
 
     if (tag) {
@@ -418,7 +468,12 @@
       g.strokeStyle = this.labels ? C.fog : C.gold; g.lineWidth = 1;
       g.beginPath(); g.arc(tag.x, tag.y, 4.5, 0, 6.2832); g.stroke();
       g.fillStyle = '#fff'; g.fillRect(tag.x - 1.2, tag.y - 1.2, 2.4, 2.4);
-      if (this.labels) label(tag.lx, tag.ly, tag.text, C.fog, tag.left ? 'right' : 'center');
+      if (this.labels && tag.left) ['x', 'y', 'z'].forEach(function (axis, j) {
+        var line = axis + ' ' + ('     ' + (s3.p[ti * 3 + j] / 10).toFixed(1)).slice(-6) + (j > 1 ? ' mm' : '');
+        g.textAlign = 'left'; g.lineWidth = 4; g.strokeStyle = '#010611'; g.strokeText(line, tag.lx, tag.ly + (j - 1) * 15);
+        g.fillStyle = C.fog; g.fillText(line, tag.lx, tag.ly + (j - 1) * 15);
+      });
+      else if (this.labels) label(tag.x, tag.ly, tag.text, C.fog, 'center');
       else {
         /* a small drawing: the numbers stay in the corner, clear of the points */
         g.beginPath(); g.moveTo(tag.x, tag.y - 5); g.lineTo(tag.x, 17); g.strokeStyle = 'rgba(234,182,90,0.45)'; g.stroke();

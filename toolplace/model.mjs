@@ -2,7 +2,7 @@
    While it turns it is drawn once per frame. At rest, samples are added up (soft shadows, dark corners, clean edges)
    until it is as clean as the still again, and then nothing is drawn until someone touches it.
    Robot view: a sheet of light passes down the tool and leaves the points a robot reads, from the tool's own shape.ply.
-   tool.js fetches this file when the page has loaded and calls start(). */
+   tool.js fetches this file and calls start(). opts: robot (begin in Robot view), hello (one small swing at the start), onlive, onlost. */
 import * as THREE from '../vendor/three/three.module.min.mjs';
 import * as GEO from '../stage/geo.mjs';
 
@@ -114,7 +114,7 @@ const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position
 const LIGHT = { key: { at: [1.3, 1.15, 0.6], size: 0.5, k: 2.9, c: 0xffffff }, rim: { at: [-1.5, 0.35, -0.7], size: 0.4, k: 4.2, c: 0xa9c4ff }, sky: { k: 0.4, top: new THREE.Color(0xc4d4ff), low: new THREE.Color(0x2c3f66) } };
 
 export function start(el, opts = {}) {
-  const canvas = el.querySelector('canvas'), D = el.dataset, key = D.model, front = parseFloat(D.front || '1.6');
+  const canvas = el.querySelector('canvas'), still = el.querySelector('.tl__still'), D = el.dataset, key = D.model, front = parseFloat(D.front || '1.6');
   const turn = +D.turn, boxW = +D.w, boxH = +D.h, len = +D.len;
   const look = V(0, (97.5 - len - (boxH - len - 97.5) / 2) / 2000, 0), far = boxH / 2000 / Math.tan(FOV / 2 * DEG), reach = Math.max(boxW, boxH) / 1000 * 0.62;
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
@@ -187,29 +187,45 @@ export function start(el, opts = {}) {
     if (cloud) { cloud.group.visible = scan > 0; cloud.mat.uniforms.y.value = scan >= 1 ? -9 : y; if (scan >= 1) above.constant = 9; beam.position.y = y; beam.visible = scan > 0 && scan < 1; beam.material.uniforms.a.value = Math.min(1, scan * 14, (1 - scan) * 14); }
   }
 
-  /* ---------- names on the drawing ---------- */
-  const tags = [...el.querySelectorAll('[data-at]')].map((n) => ({ n, p: V(...n.dataset.at.split(',').map(Number)), left: null }));
-  const at = V(0, 0, 0);
+  /* ---------- the two names in Robot view: each stands beside the points and has a line to the exact place it names ---------- */
+  const all = (q) => [...el.querySelectorAll(q)], bar = el.querySelector('.tl__bar'), lines = all('.tl__tags path'), dots = all('.tl__tags circle');
+  const tags = all('[data-at]').map((n) => ({ n, p: V(...n.dataset.at.split(',').map(Number)), out: +(n.dataset.out || 0), over: +(n.dataset.over || 0), under: +(n.dataset.under || 0), w: 0, h: 0 }));
+  const at = V(0, 0, 0), zero = V(0, 0, 0);
+  const seen = (p) => { at.copy(p).applyMatrix4(tool.matrixWorld).project(cam); return [(at.x + 1) / 2 * cw, (1 - at.y) / 2 * ch]; };
   function names() {
-    for (const t of tags) {
-      at.copy(t.p).applyMatrix4(tool.matrixWorld).project(cam);
-      const x = (at.x + 1) / 2 * cw, y = (1 - at.y) / 2 * ch, w = t.w || (t.w = t.n.offsetWidth), left = x + w + 14 > cw;
-      if (left !== t.left) { t.left = left; t.n.classList.toggle('is-left', left); }
-      t.n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` + (left ? ' translateX(-100%)' : '');
-    }
+    const cx = cw / 2, room = cw < 500 ? 14 : 24, mount = seen(zero)[1];
+    tags.forEach((t, i) => {
+      const [x, y] = seen(t.p), rim = t.out * k;
+      if (!t.w) { t.w = t.n.offsetWidth; t.h = t.n.offsetHeight; }
+      let lx, ly = t.over ? mount - t.over * k : y, side = 1;
+      if (t.under) { lx = Math.min(Math.max(cx, x) + 24, cw - 8 - t.w); ly = y + t.under * k * Math.abs(Math.sin(el0)) + 14 + t.h / 2; }
+      else {
+        lx = Math.min(cx + rim + room, cw - 8 - t.w);
+        if (lx < cx + rim + 10) { lx = cx - rim - room - t.w; side = -1; }
+      }
+      /* the switch stands at the bottom left: a name beside it stays clear of it */
+      if (lx < bar.offsetLeft + bar.offsetWidth + 16) ly = Math.min(ly, bar.offsetTop - 16 - t.h / 2);
+      lx = Math.round(lx); ly = Math.round(ly);
+      const edge = side > 0 ? lx : lx + t.w, f = (v) => v.toFixed(1);
+      t.n.style.transform = `translate(${lx}px, ${Math.round(ly - t.h / 2)}px)`;
+      lines[i].setAttribute('d', t.under ? `M${f(x)} ${f(y)}V${ly + 0.5}H${edge}` : Math.abs(ly - y) < 1 ? `M${f(x)} ${f(y)}H${edge}` : `M${edge} ${ly + 0.5}h${-14 * side}L${f(x)} ${f(y)}`);
+      dots[i].setAttribute('cx', f(x)); dots[i].setAttribute('cy', f(y));
+    });
   }
 
   /* ---------- turning ---------- */
-  let cw = 0, ch = 0, W = 0, H = 0, yaw = turn * DEG, el0 = TILT * DEG, vel = 0, held = null, move = true, count = 0, per = 2, raf = 0, last = 0, tween = null, live = false, dead = false;
+  let cw = 0, ch = 0, k = 1, W = 0, H = 0, oy = 0, yaw = turn * DEG, el0 = TILT * DEG, vel = 0, held = null, move = true, count = 0, per = 2, raf = 0, last = 0, tween = null, live = false, wait = false, dead = false;
   function fit() {
     const b = canvas.getBoundingClientRect(); if (!b.width || !b.height) return;
     cw = b.width; ch = b.height;
     const dpr = Math.min(window.devicePixelRatio || 1, 2), q = Math.min(1, Math.sqrt((coarse ? 1.5e6 : 3e6) / (cw * ch * dpr * dpr)));
     W = Math.max(2, Math.round(cw * dpr * q)); H = Math.max(2, Math.round(ch * dpr * q));
     r.setSize(W, H, false); for (const t of [now, one, sumA, sumB]) t.setSize(W, H);
-    const px = Math.min(cw / boxW, ch / boxH);
-    cam.aspect = cw / ch; cam.fov = 2 * Math.atan(Math.tan(FOV / 2 * DEG) * ch / px / boxH) / DEG;
-    if (cloud) cloud.mat.uniforms.sz.value = 1.25 * px * W / cw;
+    /* the still says where the tool stands: k pixels to a millimetre, and how far its middle is from the middle of the canvas */
+    const s = still.getBoundingClientRect(); k = s.width / boxW;
+    oy = (ch / 2 - (s.bottom - b.top - boxH * k / 2)) * H / ch;
+    cam.aspect = cw / ch; cam.fov = 2 * Math.atan(Math.tan(FOV / 2 * DEG) * ch / (boxH * k)) / DEG;
+    if (cloud) cloud.mat.uniforms.sz.value = 1.25 * k * W / cw;
     tags.forEach((t) => { t.w = 0; });
     wake();
   }
@@ -223,10 +239,10 @@ export function start(el, opts = {}) {
     const gap = last ? t - last : 16, dt = Math.min(0.05, gap / 1000); last = t;
     let moving = move || !!held; move = false;
     if (!held && Math.abs(vel) > 0.03) { yaw += vel * dt; vel *= Math.exp(-dt * 4.4); moving = true; }
-    if (tween) { tween.t += dt / tween.s; const k = Math.min(1, tween.t); tween.f(k); if (k >= 1) { const d = tween.done; tween = null; if (d) d(); } moving = true; }
+    if (tween) { tween.t += dt / tween.s; const v = Math.min(1, tween.t); tween.f(v); if (v >= 1) { const d = tween.done; tween = null; if (d) d(); } moving = true; }
     if (moving) {
       count = 0; pose();
-      cam.clearViewOffset(); cam.updateProjectionMatrix(); aim(0);
+      cam.setViewOffset(W, H, 0, oy, W, H); aim(0);
       r.setRenderTarget(now); r.render(sc, cam);
       show.uniforms.t.value = now.texture; show.uniforms.s.value = sumA.texture; show.uniforms.m.value = 0; pass(show, null);
       if (tags.length) names();
@@ -234,7 +250,7 @@ export function start(el, opts = {}) {
       per = gap < 21 ? Math.min(6, per + 1) : gap > 36 ? Math.max(1, per - 1) : per;
       for (let j = 0; j < per && count < N; j++) {
         const i = ++count;
-        cam.setViewOffset(W, H, (halton(i, 2) + halton(i, 5) - 1) * 0.85, (halton(i, 3) + halton(i, 7) - 1) * 0.85, W, H); aim(i);
+        cam.setViewOffset(W, H, (halton(i, 2) + halton(i, 5) - 1) * 0.85, oy + (halton(i, 3) + halton(i, 7) - 1) * 0.85, W, H); aim(i);
         r.setRenderTarget(one); r.render(sc, cam);
         add.uniforms.a.value = sumA.texture; add.uniforms.b.value = one.texture; add.uniforms.first.value = i === 1 ? 1 : 0; pass(add, sumB);
         const s = sumA; sumA = sumB; sumB = s;
@@ -242,7 +258,7 @@ export function start(el, opts = {}) {
       /* the clean picture takes over once enough samples are in */
       const m = live ? Math.max(0, Math.min(1, (count - 10) / 18)) : 1;
       show.uniforms.s.value = sumA.texture; show.uniforms.k.value = 1 / count; show.uniforms.m.value = m; pass(show, null);
-      if (!live && count >= Math.min(N, 32)) { live = true; el.classList.add('is-live'); if (opts.onlive) opts.onlive(); if (!reduce && !robot) hello(); }
+      if (!live && !wait && count >= Math.min(N, 32)) { live = true; el.classList.add('is-live'); if (opts.onlive) opts.onlive(); if (opts.hello && !reduce && !robot) hello(); }
     }
     if (moving || held || count < N) raf = requestAnimationFrame(frame);
   }
@@ -250,7 +266,7 @@ export function start(el, opts = {}) {
   function hello() {
     setTimeout(() => {
       if (held || tween || robot || dead) return;
-      const y0 = yaw; tween = { t: 0, s: 2.2, f: (k) => { yaw = y0 + Math.sin(k * 2 * Math.PI) * 0.2 * (1 - k * 0.4); }, done: () => { yaw = y0; } };
+      const y0 = yaw; tween = { t: 0, s: 2.2, f: (v) => { yaw = y0 + Math.sin(v * 2 * Math.PI) * 0.2 * (1 - v * 0.4); }, done: () => { yaw = y0; } };
       wake();
     }, 700);
   }
@@ -267,29 +283,31 @@ export function start(el, opts = {}) {
     if (e.pointerType === 'mouse') el0 = Math.max(-10 * DEG, Math.min(42 * DEG, el0 + dy * 0.004));
     held = { x: e.clientX, y: e.clientY, t: e.timeStamp }; wake();
   });
-  const drop = (e) => { if (!held) return; if (e.timeStamp - held.t > 90) vel = 0; vel = Math.max(-9, Math.min(9, vel)); held = null; canvas.classList.remove('is-held'); wake(); };
+  const drop = (e) => { if (!held) return; if (reduce || e.timeStamp - held.t > 90) vel = 0; vel = Math.max(-9, Math.min(9, vel)); held = null; canvas.classList.remove('is-held'); wake(); };
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop); canvas.addEventListener('lostpointercapture', drop);
   canvas.addEventListener('keydown', (e) => {
-    const k = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.07], ArrowDown: [0, -0.07] }[e.key]; if (!k) return;
-    e.preventDefault(); yaw += k[0]; el0 = Math.max(-10 * DEG, Math.min(42 * DEG, el0 + k[1])); wake();
+    const by = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.07], ArrowDown: [0, -0.07] }[e.key]; if (!by) return;
+    e.preventDefault(); yaw += by[0]; el0 = Math.max(-10 * DEG, Math.min(42 * DEG, el0 + by[1])); wake();
   });
 
   const robotTween = () => tween && tween.robot;
-  /* the page's switch calls this. It fails when the points cannot be fetched, and the page then shows its still picture */
+  /* the page's switch calls this. It fails when the points cannot be fetched, and the page then shows its still picture.
+     A page that opens in Robot view does not go live before the points are there */
   async function view(on, instant) {
     if (on === robot) return;
     robot = on;
-    if (on) { try { await ready(); fit(); } catch (err) { robot = false; throw err; } }
+    if (on) { wait = true; try { await ready(); fit(); } catch (err) { robot = false; throw err; } finally { wait = false; } }
     else el.classList.remove('is-robot');
     if (robot !== on) return;
     const from = scan, to = on ? 1 : 0, end = () => { scan = to; place(); if (on) el.classList.add('is-robot'); };
     if (reduce || instant) { tween = null; end(); wake(); return; }
-    tween = { robot: true, t: 0, s: 1.5 * Math.abs(to - from) + 0.05, f: (k) => { scan = from + (to - from) * ease(k); place(); }, done: end };
+    tween = { robot: true, t: 0, s: 1.5 * Math.abs(to - from) + 0.05, f: (v) => { scan = from + (to - from) * ease(v); place(); }, done: end };
     wake();
   }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; el.classList.remove('is-live', 'is-robot'); if (opts.onlost) opts.onlost(); });
   new ResizeObserver(fit).observe(el);
   place(); fit();
+  if (opts.robot) view(true, true).catch(() => { dead = true; if (opts.onlost) opts.onlost(); });
   return { view, state: () => ({ count, N, live, robot, scan, yaw }) };
 }
 

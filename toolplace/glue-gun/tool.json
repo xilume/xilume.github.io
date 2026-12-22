@@ -1,7 +1,7 @@
 {
   "format": "toolplace-listing/1",
   "id": "glue-gun",
-  "revision": 1,
+  "revision": 2,
   "changed": "2026-12-22",
   "name": {
     "en": "Glue gun",
@@ -60,7 +60,7 @@
       {
         "name": "heat",
         "type": "on/off",
-        "safe": "off"
+        "off": "off"
       },
       {
         "name": "feed",
@@ -68,7 +68,7 @@
         "unit": "%",
         "min": 0,
         "max": 100,
-        "safe": 0
+        "off": 0
       }
     ],
     "readings": [
@@ -101,8 +101,8 @@
     "zh": "胶嘴和胶都很烫"
   },
   "hazards_after_off": {
-    "en": "Both stay hot after heat is off.",
-    "zh": "关闭加热后仍然烫"
+    "en": "Both stay hot after heat is off. Can set fire to what it touches.",
+    "zh": "关闭加热后仍然烫，可能引燃接触到的东西"
   },
   "shape": "https://xilume.co/toolplace/glue-gun/shape.ply"
 }

@@ -3,6 +3,9 @@
    node scripts/render/designs.cjs <folder> --turn 35                    another view angle for the card (default: page.json, else 20)
    node scripts/render/designs.cjs --ply some.ply --out some/dir         any shape file, to look at it before it is listed
    node scripts/render/designs.cjs --ply some.ply --check                numbers only, as JSON; needs no sharp and writes nothing
+   node scripts/render/designs.cjs --ply some.ply --out some/dir --bare  a shape that holds its own tool module, as the five tools of Xilume do
+
+   A maker's file holds only the maker's part. The tool module that every tool carries is drawn above it, as on the Publish page.
 
    A shape file holds points and their directions, no edges. So the solid is rebuilt first: near each point the surface is the
    plane through it; planes of like direction are blended, planes that meet at a corner are cut against each other. The picture
@@ -23,6 +26,7 @@ const REACH = 2;            /* a point is felt this far, in units of its room */
 const SOFT = 1.0;           /* how far a point's plane is felt, in units of its room */
 const BORDER = 0.6;         /* a half plane of points pulls 0.56 to its side */
 const VOXELS = 4.5e6;         /* memory: eight numbers per cell while a solid is built */
+const MODULE = { r: 30, h: 19.5 };          /* the tool module as toolplace/drop-view.mjs draws it (MOD_R, MOD), in millimetres. Drawn, never lettered */
 
 /* ---------------------------------------------------------------- the file */
 const BYTES = { char: 1, int8: 1, uchar: 1, uint8: 1, short: 2, int16: 2, ushort: 2, uint16: 2, int: 4, int32: 4, uint: 4, uint32: 4, float: 4, float32: 4, double: 8, float64: 8 };
@@ -387,6 +391,28 @@ function dots(c, S, L, W, H, night, dot = 1.25) {
   return out;
 }
 
+/* The part under its tool module: the part moves down by the height of the module, and the module is added as points of the same
+   spacing. Where the top of the part lies against the module neither has a surface, so the two are one solid. */
+function carry(raw, step, turned) {
+  const { r, h } = MODULE, pos = [], nor = [], flag = [], top = [], sign = turned ? -1 : 1;
+  for (let i = 0; i < raw.n; i++) {
+    const x = raw.pos[i * 3], y = raw.pos[i * 3 + 1], z = raw.pos[i * 3 + 2], nz = sign * raw.nor[i * 3 + 2];
+    if (z < 0.5 && nz < -0.7) { top.push(x, y); if (Math.hypot(x, y) < r) continue; }
+    pos.push(x, y, z + h); nor.push(sign * raw.nor[i * 3], sign * raw.nor[i * 3 + 1], nz); flag.push(raw.flag[i]);
+  }
+  const add = (x, y, z, nx, ny, nz) => { pos.push(x, y, z); nor.push(nx, ny, nz); flag.push(0); };
+  const round = Math.round(2 * Math.PI * r / step), rows = Math.max(2, Math.round(h / step)), count = Math.round(Math.PI * r * r / step / step), near = (1.3 * step) ** 2;
+  for (let i = 0; i < round; i++) for (let j = 0; j < rows; j++) { const a = (i + 0.5 * (j % 2)) * 2 * Math.PI / round; add(r * Math.cos(a), r * Math.sin(a), (j + 0.5) * h / rows, Math.cos(a), Math.sin(a), 0); }
+  for (let i = 0; i < count; i++) {
+    const d = r * Math.sqrt((i + 0.5) / count), a = i * 2.399963, x = d * Math.cos(a), y = d * Math.sin(a);
+    add(x, y, 0, 0, 0, -1);
+    let free = true;
+    for (let k = 0; k < top.length && free; k += 2) if ((top[k] - x) ** 2 + (top[k + 1] - y) ** 2 < near) free = false;
+    if (free) add(x, y, h, 0, 0, 1);
+  }
+  return { n: flag.length, pos: new raw.pos.constructor(pos), nor: new raw.nor.constructor(nor), flag: new raw.flag.constructor(flag) };
+}
+
 /* Every picture of one shape. Returns { name: { width, height, data (RGBA) } } and the numbers the generator needs. */
 function draw(c, turn = 20, ss = 3) {
   const len = Math.max(1, Math.round(c.hi[2])), H = Math.round((len + ABOVE + BELOW) * K), out = {}, wide = {};
@@ -421,6 +447,7 @@ async function main(args) {
   const rest = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--check') opt.check = true;
+    else if (args[i] === '--bare') opt.bare = true;
     else if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[++i];
     else rest.push(args[i]);
   }
@@ -428,13 +455,18 @@ async function main(args) {
   if (!file) { console.error('Name a design folder, or --ply FILE with --out DIR. The head of this file lists the forms.'); process.exit(2); }
   if (!fs.existsSync(file)) { console.error('There is no ' + file + '. A design without a shape has no pictures: its page shows the box from its sizes.'); process.exit(2); }
   const bytes = fs.readFileSync(file);
-  let c;
-  try { c = measure(readPly(bytes)); } catch (e) { console.error(e.message); process.exit(1); }
+  let c, turned = false;
+  try {
+    c = measure(readPly(bytes));
+    turned = c.turned;
+    if (!opt.bare) c = measure(carry(readPly(bytes), c.spacing, turned));
+  } catch (e) { console.error(e.message); process.exit(1); }
   let turn = opt.turn === null ? 20 : +opt.turn;
   if (opt.turn === null && folder && fs.existsSync(path.join(folder, 'page.json'))) { const t = JSON.parse(fs.readFileSync(path.join(folder, 'page.json'), 'utf8')).turn; if (Number.isFinite(t)) turn = t; }
   if (!Number.isFinite(turn)) { console.error('--turn takes a number of degrees.'); process.exit(2); }
   const made = draw(c, turn, opt.check ? 2 : 3), numbers = Object.assign({ shape: crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 12) }, made.numbers);
-  if (c.turned) numbers.directions_turned = true;
+  numbers.module_mm = opt.bare ? 0 : MODULE.h;
+  if (turned) numbers.directions_turned = true;
   if (opt.check) {
     numbers.box_mm = [c.lo.map((v) => +v.toFixed(2)), c.hi.map((v) => +v.toFixed(2))];
     numbers.ink = Object.fromEntries(Object.entries(made.pictures).map(([k, p]) => [k, Object.assign({ width: p.width, height: p.height }, extent(p))]));
@@ -450,8 +482,8 @@ async function main(args) {
     console.log(`${name}.webp`, `${info.width}x${info.height}`, `${Math.round(info.size / 1024)} KB`);
   }
   fs.writeFileSync(path.join(out, 'pictures.json'), JSON.stringify(numbers, null, 2) + '\n');
-  if (c.turned) console.log('The directions in the file pointed into the solid. They were turned for the pictures; the file is unchanged.');
+  if (turned) console.log('The directions in the file pointed into the solid. They were turned for the pictures; the file is unchanged.');
 }
 
-module.exports = { readPly, measure, solid, look, lines, dots, draw, extent };
+module.exports = { readPly, measure, carry, solid, look, lines, dots, draw, extent };
 if (require.main === module) main(process.argv.slice(2)).catch((e) => { console.error(e); process.exit(1); });

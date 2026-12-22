@@ -6,6 +6,8 @@ import * as RIG from '/stage/rig.mjs';
 import * as BRIEF from '/scripts/render/briefs.mjs';
 import { install } from '/scripts/render/lines.mjs';
 import { install as arms } from '/scripts/render/arms.mjs';
+import { install as integration } from '/scripts/render/integration.mjs';
+import { install as toolif } from '/scripts/render/toolif.mjs';
 
 const DEG = Math.PI / 180;
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
@@ -255,7 +257,22 @@ S.camera = (W, H, at, az, el, high, fov = 9) => {
   c.lookAt(at[0], at[1], at[2]);
   return c;
 };
-/* one or more things, hanging or standing. items: [{ key, at:[x,y,z], turn, tilt:[x,y,z], base:true }] */
+/* a tool as the points a robot reads, from toolif/shapes.js. The solid stays, unseen, and hides the points behind it. k: pixels per millimetre */
+function dots(g, body, o, k) {
+  const src = window.XL_SHAPES[o.key], raw = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer, p = new Int16Array(raw(src.p)), m = new Int8Array(raw(src.m));
+  const pos = new Float32Array(src.n * 3), nor = new Float32Array(src.n * 3), site = new Float32Array(src.n);
+  for (let i = 0; i < src.n; i++) { for (let c = 0; c < 3; c++) { pos[i * 3 + c] = p[i * 3 + c] * 1e-4; nor[i * 3 + c] = m[i * 4 + c] / 127; } site[i] = m[i * 4 + 3]; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('site', new THREE.BufferAttribute(site, 1));
+  const mat = new THREE.ShaderMaterial({ uniforms: { sz: { value: (o.dot || 0.62) * k } }, transparent: true, depthWrite: false,
+    vertexShader: 'attribute float site; uniform float sz; varying float vS; varying float vL; varying float vF; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 q = modelViewMatrix * vec4(position, 1.0); q.xyz += n * 0.0004; gl_Position = projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL)' + (o.mode === 'day' ? ' * (site > 0.5 ? 1.36 : 1.0)' : '') + '; }',          /* the working part stays visible on a small card */
+    fragmentShader: `varying float vS; varying float vL; varying float vF; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard; float a = vF < 0.02 ? 0.10 : 0.34 + 0.66 * vL; ${o.mode === 'day' ? 'a = vF < 0.02 ? 0.10 : 0.92 - 0.42 * vL; vec3 c = mix(vec3(0.004, 0.012, 0.045), vec3(0.012, 0.09, 0.48), vL); if (vS > 0.5) { c = vec3(0.56, 0.22, 0.010); a = max(a, 0.9); }' : 'a = vF < 0.02 ? 0.12 : 0.5 + 0.5 * vL; vec3 c = mix(vec3(0.10, 0.26, 0.82), vec3(0.72, 0.85, 1.0), vL); if (vS > 0.5) { c = vec3(1.0, 0.56, 0.12); a = max(a, 0.95); }'} gl_FragColor = vec4(c * a, a); }`,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+  const pts = new THREE.Points(geo, mat); pts.renderOrder = 2;
+  g.add(hang(pts, o.turn || 0));
+  const block = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 });
+  body.traverse((x) => { if (x.isMesh) { if (x.name === 'mate' || x.name === 'index') x.visible = false; x.material = block; x.castShadow = false; x.receiveShadow = false; } });
+}
+/* one or more things, hanging or standing. items: [{ key, at:[x,y,z], turn, tilt:[x,y,z], base:true, points: pixels per millimetre }] */
 S.shot = async (o) => {
   const M = labMaterials(o.mode, o), sc = new THREE.Scene();
   const root = new THREE.Group(); sc.add(root);
@@ -263,6 +280,7 @@ S.shot = async (o) => {
     const g = new THREE.Group();
     const t = it.make ? made(it, M) : hang(thing(it.key, M), it.turn || 0);
     g.add(t);
+    if (it.points) dots(g, t, Object.assign({ mode: o.mode }, it), it.points);
     if (it.base) { const b = thing('basalt', M), h = hang(b, (it.turn || 0) + 90); h.position.y = 0.0315; g.add(h); }
     if (it.tilt) g.rotation.set(it.tilt[0] * DEG, it.tilt[1] * DEG, it.tilt[2] * DEG);
     if (it.at) g.position.set(...it.at);
@@ -309,24 +327,12 @@ S.scale = async (o) => {
   const cam = new THREE.OrthographicCamera(-W / 2 / k / 1000, W / 2 / k / 1000, H / 2 / k / 1000, -H / 2 / k / 1000, 0.01, 20);
   const mid = (above - below) / 2000;
   cam.position.set(0, mid + 3 * Math.sin(el), 3 * Math.cos(el)); cam.lookAt(0, mid, 0);
-  if (o.points) {
-    const src = window.XL_SHAPES[o.key], raw = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer, p = new Int16Array(raw(src.p)), m = new Int8Array(raw(src.m));
-    const pos = new Float32Array(src.n * 3), nor = new Float32Array(src.n * 3), site = new Float32Array(src.n);
-    for (let i = 0; i < src.n; i++) { for (let c = 0; c < 3; c++) { pos[i * 3 + c] = p[i * 3 + c] * 1e-4; nor[i * 3 + c] = m[i * 4 + c] / 127; } site[i] = m[i * 4 + 3]; }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('site', new THREE.BufferAttribute(site, 1));
-    const mat = new THREE.ShaderMaterial({ uniforms: { sz: { value: (o.dot || 0.62) * k } }, transparent: true, depthWrite: false,
-      vertexShader: 'attribute float site; uniform float sz; varying float vS; varying float vL; varying float vF; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 q = modelViewMatrix * vec4(position, 1.0); q.xyz += n * 0.0004; gl_Position = projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL); }',
-      fragmentShader: `varying float vS; varying float vL; varying float vF; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard; float a = vF < 0.02 ? 0.10 : 0.34 + 0.66 * vL; ${o.mode === 'day' ? 'a = vF < 0.02 ? 0.10 : 0.92 - 0.42 * vL; vec3 c = mix(vec3(0.004, 0.012, 0.045), vec3(0.012, 0.09, 0.48), vL); if (vS > 0.5) { c = vec3(0.56, 0.22, 0.010); a = max(a, 0.9); }' : 'a = vF < 0.02 ? 0.12 : 0.5 + 0.5 * vL; vec3 c = mix(vec3(0.10, 0.26, 0.82), vec3(0.72, 0.85, 1.0), vL); if (vS > 0.5) { c = vec3(1.0, 0.56, 0.12); a = max(a, 0.95); }'} gl_FragColor = vec4(c * a, a); }`,
-      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
-    const pts = new THREE.Points(geo, mat); pts.renderOrder = 2;
-    const holder = hang(pts, o.turn || 0);
-    g.add(holder);
-    const block = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4 });
-    body.traverse((x) => { if (x.isMesh) { if (x.name === 'mate' || x.name === 'index') x.visible = false; x.material = block; x.castShadow = false; x.receiveShadow = false; } });
-  }
+  if (o.points) dots(g, body, o, k);
   studio.shoot(sc, Object.assign({ cam, W, H, target: V(0, mid, 0), reach: Math.max(side, (above + below) / 2) / 1000 * 1.15 }, o));
   return studio.png();
 };
 install(S);
 arms(S);
+integration(S);
+toolif(S);
 S.ready = true;

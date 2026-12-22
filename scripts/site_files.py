@@ -20,7 +20,7 @@ def excluded(path):
     for part in path.parts:
         name = part.lower()
         if name in {"agents.md", "agents.override.md", "readme.md", "docs", "scripts",
-                    "work", "outputs", "node_modules", "__pycache__", "_site"}:
+                    "work", "outputs", "node_modules", "__pycache__", "_site", "design.marker"}:
             return True
         if name.startswith(".") and path.as_posix() != ".nojekyll":
             return True

@@ -68,7 +68,11 @@ python scripts/build-toolplace.py               # every page, or: build-toolplac
 python scripts/sync-site-chrome.py              # header, footer, asset versions
 python scripts/build-sitemap.py 2026-12-22 /toolplace/   # date and the changed prefixes
 python scripts/test-toolplace.py
+python scripts/test-designs.py
+python scripts/test-pages.py                    # every published page: names, headings, both languages
 ```
+
+Daily upkeep is described in `docs/TOOLPLACE.md` (Chinese). A maker's design goes live with `python scripts/add-design.py`; the steps, from the mail to the published page, are in `docs/TOOLPLACE_LISTING.md`.
 
 - One module per page in `scripts/toolplace/`; words used in more than one place are in `WORDS` in `core.py`.
 - Tools and briefs are listed in `scripts/toolplace/catalog.json`. Mass, size, limits, controls and card text come from `toolif/tools.js`, points from `toolif/shapes.js`; nothing is typed twice. Each tool has a fingerprint: when its data changes, raise `revision`, set `changed` and copy the new fingerprint the generator prints.

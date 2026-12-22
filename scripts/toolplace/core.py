@@ -4,6 +4,9 @@ from pathlib import Path
 import base64
 import json
 import re
+import sys
+
+from . import designs
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -26,6 +29,11 @@ TOOLS, BRIEFS = CATALOG['tools'], CATALOG['briefs']
 for tool in TOOLS:
     tool.update(spec=SPECS[tool['key']], name=SPECS[tool['key']]['label'], points=SHAPES[tool['key']]['n'])
 BY = {item['key']: item for item in TOOLS + BRIEFS}
+# designs by other makers, each in its own folder under designs/: docs/TOOLPLACE_LISTING.md
+DESIGNS, _problems = designs.load()
+if _problems:
+    sys.exit('A design in scripts/toolplace/designs/ is not complete:\n  ' + '\n  '.join(_problems))
+REMOVED = designs.removed()
 
 
 def mm(value):
@@ -138,7 +146,7 @@ def page(t, path, title, description, body, current='', scripts=(), styles=(), i
     crumbs = [(t('Home', '首页'), f'{SITE}{t.p}/'), ('ToolPlace', f'{SITE}{t.p}/toolplace/')] + list(trail)
     graph = [{'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(crumbs)]},
              {'@type': kind, 'name': title, 'description': description, 'url': here, 'inLanguage': t('en', 'zh-CN'), **(extra or {})}]
-    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, indent=2)
+    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, indent=2).replace('<', '\\u003c')
     tags = ''.join(f'\n  <script {"type=\"module\"" if s.endswith(".mjs") else "defer"} src="{s}"></script>' for s in ('/site.js', *scripts))
     sheets = ''.join(f'\n  <link rel="stylesheet" href="/toolplace/{name}.css">' for name in styles)
     html = f'''<!DOCTYPE html>
@@ -221,12 +229,20 @@ def controls(t, tool):
     line = []
     for a in tool['spec'].get('act') or []:
         name = SETS.get(a['name'], a['name']) if t.zh else a['name']
-        line.append(f'{name}\u00a0{t("on/off", "开/关")}' if a['kind'] == 'switch' else f'{name}\u00a0{a.get("min", 0)}–{a["max"]}\u00a0{a.get("unit", "")}'.rstrip())
-    return t(', ', '，').join(line)
+        line.append(f'{name} {t("on/off", "开/关")}' if a['kind'] == 'switch' else f'{name} {a.get("min", 0)}–{a["max"]} {a.get("unit", "")}'.rstrip())
+    comma = t(',', '，')
+    return t(' ', '').join(f'<span class="wc__set">{escape(item)}{comma if i < len(line) - 1 else ""}</span>' for i, item in enumerate(line))
 
 
-def card(t, tool, eager=False, also=''):
+def does(t, item):
+    """What a tool does, for a narrow place. Chinese has no spaces: a line may end at a comma and at these marks, so it does not end inside a word."""
+    text = t.of(item['does'])
+    return re.sub('(?<=.)(?=把|正在|来回|涂出|并)' + ('' if '，' in text else '|(?<=的)(?=.)'), '<wbr>', text) if t.zh else text
+
+
+def card(t, tool, eager=False, also='', last=0):
     """One tool on the wall. The whole card is one link. also: more search words, used by the wall only.
+    last: the last scale mark in millimetres, for a row whose boards have a height of their own.
     data-next: the tool is coming next; the result line of the finder says so when it holds for every tool it found."""
     tall = ' wc--tall' if tool.get('tall') else ''
     words = tool['words'] + ('|' + also if also else '')
@@ -234,15 +250,15 @@ def card(t, tool, eager=False, also=''):
     sets = controls(t, tool)
     sets = f'<p class="wc__nums wc__sets"><i>{t("Controls ", "控制项 ")}</i>{sets}</p>' if sets else ''
     return f'''<a class="wc{tall}" data-tool="{tool['key']}" data-next data-words="{escape(words, quote=True)}" href="{t.tool(tool)}">
-              <div class="wc__board"><div aria-hidden="true">{marks(600 if tool.get('tall') else 300)}</div>{twin(tool, 'day', t.of(tool['alt']), eager)}</div>
-              <div class="wc__text"><h3 class="t-h3">{t.of(tool['name'])}</h3><small class="wc__state">{t.say('next')}</small><p>{t.of(tool['does'])}</p><p class="wc__nums"><span>{kg(tool['spec']['mass'])} kg</span><span>{below}</span></p>{sets}{load_bar(tool)}{asked(t, tool)}</div>
+              <div class="wc__board"><div aria-hidden="true">{marks(last or (800 if tool.get('tall') else 600))}</div>{twin(tool, 'day', t.of(tool['alt']), eager)}</div>
+              <div class="wc__text"><h3 class="t-h3">{t.of(tool['name'])}</h3><small class="wc__state">{t.say('next')}</small><p>{does(t, tool)}</p><p class="wc__nums"><span>{kg(tool['spec']['mass'])} kg</span><span>{below}</span></p>{sets}{load_bar(tool)}{asked(t, tool)}</div>
             </a>'''
 
 
 def rail(t, also=None):
     """The open briefs as line drawings that hang from one rule, all at one scale, short to long. also: more search words by key."""
     items = ''.join(f'''
-            <a class="rb" data-tool="{b['key']}" data-words="{escape(b['words'] + ('|' + also[b['key']] if also and also.get(b['key']) else ''), quote=True)}" style="--side:{b['side']};--len:{b['len']}" href="{t.tool(b)}"><span class="rb__art">{img(f"{b['key']}-day", round(b['side'] * 6.4), round((b['len'] + 18) * 3.2), '', ' loading="lazy"')}</span><b>{t.of(b['name'])}</b><span>{t.of(b['does'])}</span></a>''' for b in sorted(BRIEFS, key=lambda b: b['len']))
+            <a class="rb" data-tool="{b['key']}" data-words="{escape(b['words'] + ('|' + also[b['key']] if also and also.get(b['key']) else ''), quote=True)}" style="--side:{b['side']};--len:{b['len']}" href="{t.tool(b)}"><span class="rb__art">{img(f"{b['key']}-day", round(b['side'] * 6.4), round((b['len'] + 18) * 3.2), '', ' loading="lazy"')}</span><b>{t.of(b['name'])}</b><span>{does(t, b)}</span></a>''' for b in sorted(BRIEFS, key=lambda b: b['len']))
     return f'<div class="rail">{items}\n          </div>'
 
 

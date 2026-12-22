@@ -3,7 +3,6 @@
 .ct-top { padding: clamp(40px, 7vh, 80px) 0 clamp(52px, 8vh, 84px); }
 .ct-top .co-grid { align-items: last baseline; }
 .ct-top .t-lede { max-width: none; margin: 0; text-wrap: balance; }
-.ct-top .t-lede span { display: inline-block; }          /* one line where both parts fit, otherwise each part starts its own */
 .ct-direct { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 28px; margin-top: 14px; }
 .ct-mail { text-decoration: none; }
 .ct-mail:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
@@ -26,8 +25,8 @@
 .ct-row--send > .ct-send { grid-column: 2; }
 /* a legend that floats takes part in the grid of its fieldset */
 .ct-name { float: left; padding: 0; font-size: 17px; font-weight: 600; font-stretch: 106%; line-height: 1.4; }
-/* a field that is brought into view brings its label along */
-.ct-row :is(input, textarea) { scroll-margin: 110px 0 140px; }
+/* a field that is brought into view brings its label along and stays clear of the header */
+.ct-row :is(input, textarea) { scroll-margin: 120px 0 140px; }
 .ct-row textarea { min-height: 176px; max-height: 70vh; field-sizing: content; }
 .ct-about p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
 .ct-about b { font-size: 21px; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
@@ -35,7 +34,7 @@
 .ct-about .field__hint { margin-top: 6px; font-size: 15px; }
 /* one line for the chosen topic. All lines share one place, so the form does not move when the choice changes */
 .ct-hints { display: grid; margin-top: 12px; font-size: 15px; color: var(--ink-2); }
-.ct-hints p { grid-area: 1 / 1; visibility: hidden; }
+.ct-hints p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
 .ct-form:has([value="price"]:checked) [data-topic="price"],
 .ct-form:has([value="samples"]:checked) [data-topic="samples"],
 .ct-form:has([value="selection"]:checked) [data-topic="selection"],
@@ -48,6 +47,10 @@
 .ct-send .btn { justify-self: start; }
 .ct-send .note { margin: 0; }
 .ct-send .note a { white-space: nowrap; }
+/* a dot between the two links. It hangs left of the second link and is cut off where that link starts a new line */
+.ct-send .ct-links { display: inline-flex; flex-wrap: wrap; column-gap: 18px; clip-path: inset(-6px -6px -6px -5px); }
+.ct-links a { position: relative; }
+.ct-links a + a::before { content: "·" / ""; position: absolute; left: -11px; color: var(--ink-2); }
 
 /* the phone number moves to a second line here, so the heading stands beside the first */
 @media (max-width: 1260px) { .ct-top .co-grid { align-items: baseline; } }

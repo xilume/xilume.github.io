@@ -26,9 +26,8 @@
     if (!host) return;
     ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach(function (n) { host.addEventListener(n, function (e) { if (e.pointerType === 'touch' || t.classList.contains('is-robot')) return; load(t); moving(t); }); });
   });
-  /* with a mouse the points are fetched ahead, so that hovering shows them at once; a phone fetches them when they are asked for */
-  var wide = !!(window.matchMedia && matchMedia('(min-width: 701px)').matches), later = window.requestIdleCallback || function (f) { setTimeout(f, 300); };
-  window.addEventListener('load', function () { if (wide) later(function () { twins.forEach(load); }); });
+  /* the points of a card are fetched when somebody asks for them: with the pointer, the keyboard, or Robot view */
+  var wide = !!(window.matchMedia && matchMedia('(min-width: 701px)').matches);
 
   /* ---------- "Request this tool" has two states, and every place on the page shows the same one ---------- */
   function asks() {
@@ -38,7 +37,7 @@
       a.classList.toggle('is-in', on);
       $('.ask__add', a).hidden = on;
       $('.ask__in', a).hidden = !on;
-      /* the number stands in the same round badge as in the navigation; read aloud it is "Review request, 2 picked" */
+      /* the number stands in the same round badge as in the navigation; read aloud it is "Open the request, 2 picked" */
       n.textContent = list.length;
       go.setAttribute('aria-label', $('.line-link', go).textContent + (zh ? '，已选 ' + list.length + ' 项' : ', ' + list.length + ' picked'));
     });
@@ -46,7 +45,7 @@
   }
   $$('[data-ask]').forEach(function (a) {
     var slug = a.getAttribute('data-ask');
-    $('.ask__add', a).addEventListener('click', function () { XLRequest.set(XLRequest.list().concat(slug)); });
+    /* the button is a plain link: the request page adds the tool when it opens, so nothing is written here */
     $('[data-drop]', a).addEventListener('click', function () {
       XLRequest.set(XLRequest.list().filter(function (k) { return k !== slug; }));
       $('.ask__add', a).focus();
@@ -59,7 +58,8 @@
     var mine = XLArm.get(), line = XLArm.line(mine), pay = mine && +mine.payload || 0;
     $$('[data-arm-line]').forEach(function (a) {
       if (!a.xl) a.xl = a.textContent;
-      a.textContent = line ? (zh ? '你的机械臂：' : 'Your arm: ') + line : a.xl;
+      a.textContent = line ? (zh ? '你的机械臂：' : 'Your arm: ') + line.replace(/([^,:，：]) /g, '$1\u00a0').replace(/-/g, '\u2011') : a.xl;          /* a line ends between two values, never inside one */
+      a.classList.toggle('is-own', !!line);
     });
     $$('.load[data-mass]').forEach(function (l) {
       var mass = +l.getAttribute('data-mass');
@@ -67,7 +67,7 @@
       if (!pay) return;
       l.classList.toggle('is-over', mass > pay);
       $('i', l).style.setProperty('--v', Math.min(100, mass / pay * 100) + '%');
-      $('span', l).textContent = mass > pay ? (zh ? '超过你填写的负载' : 'Heavier than the payload you entered') : zh ? kg(mass) + ' kg / ' + kg(pay) + ' kg 负载' : kg(mass) + ' kg of ' + kg(pay) + ' kg payload';
+      $('span', l).textContent = mass > pay ? (zh ? '超过你填写的负载' : 'Heavier than the payload you entered') : zh ? kg(mass) + ' kg / ' + kg(pay) + ' kg 负载' : kg(mass) + '\u00a0kg of ' + kg(pay) + '\u00a0kg payload';
     });
     /* the share is that of the tool alone; the sentence that says so stands there while a share is shown */
     $$('[data-load-note]').forEach(function (n) { n.hidden = !pay; });

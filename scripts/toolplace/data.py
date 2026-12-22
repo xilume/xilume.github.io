@@ -3,10 +3,12 @@ import array
 import base64
 import hashlib
 import json
+import shutil
 import struct
 import sys
 
-from .core import BRIEFS, ROOT, SHAPES, SITE, TOOLS, size
+from . import designs
+from .core import BRIEFS, DESIGNS, ROOT, SHAPES, SITE, size, TOOLS
 
 def shape_file(tool):
     """Binary PLY in metres: position, normal, and 1 where a point is on the working part."""
@@ -39,10 +41,11 @@ def listing(tool):
     """One tool as data. The same fields describe a tool from any maker. Within one format number, keys are only added."""
     s = tool['spec']
     site = {'name': s['site']['name'], 'kind': s['site']['kind'], 'at_m': s['site']['at']}
-    for key, out in (('size', 'size_m'), ('press', 'press_n'), ('speed', 'max_speed_mps'), ('dwell', 'max_dwell_s')):
+    for key, out in (('size', 'size_m'), ('press', 'press_n'), ('distance', 'distance_m'), ('speed', 'max_speed_mps'), ('dwell', 'max_dwell_s')):
         if key in s['site']:
             site[out] = s['site'][key]
-    controls = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **({k: a[k] for k in ('unit', 'min', 'max') if k in a}), 'safe': 'off' if a['kind'] == 'switch' else a.get('min', 0)} for a in s['act']]
+    # off: the value that switches a control off. It says nothing about whether the tool is safe then
+    controls = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **({k: a[k] for k in ('unit', 'min', 'max') if k in a}), 'off': 'off' if a['kind'] == 'switch' else a.get('min', 0)} for a in s['act']]
     readings = [{'name': o['name'], 'type': READS[o['kind']], **({k: o[k] for k in ('of', 'labels', 'unit', 'max') if k in o})} for o in s['obs']]
     return {'format': 'toolplace-listing/1', 'id': tool['slug'], 'revision': tool['revision'], 'changed': tool['changed'], 'name': tool['name'], 'maker': tool['maker'], 'status': 'coming next', 'page': f'{SITE}/toolplace/{tool["slug"]}/',
             'mount': 'Xilume Basalt', 'frame': FRAME,
@@ -57,7 +60,23 @@ def fingerprint(tool):
     return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode() + shape_file(tool)).hexdigest()[:12]
 
 
+def write_designs():
+    """The files of the designs by other makers. tool.json is written from the checked values, never copied from the maker.
+    design.marker tells build-toolplace.py that it may delete the folder when the design is taken down."""
+    for d in DESIGNS:
+        folder = ROOT / 'toolplace' / d['slug']
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / 'design.marker').write_bytes(b'')
+        (folder / 'tool.json').write_text(json.dumps(designs.public_listing(d), ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+        for name in ('shape.ply', 'picture.webp'):
+            if (d['folder'] / name).is_file():
+                shutil.copyfile(d['folder'] / name, folder / name)
+        for name in ('points-day', 'points-night') if 'art' in d else ():
+            shutil.copyfile(d['folder'] / 'pictures' / f'{name}.webp', folder / f'{name}.webp')
+
+
 def write_data():
+    """Writes the data files. Returns, per tool, the size of tool.json and of shape.ply in KB."""
     sizes, old = {}, [tool for tool in TOOLS if tool['data'] != fingerprint(tool)]
     if old:
         sys.exit('The data of these tools changed. In scripts/toolplace/catalog.json raise "revision", set "changed" to today and write the new fingerprint:\n' + '\n'.join(f'  {x["slug"]}: "data": "{fingerprint(x)}"' for x in old))
@@ -68,8 +87,9 @@ def write_data():
         (folder / 'tool.json').write_text(text, encoding='utf-8', newline='\n')
         (folder / 'shape.ply').write_bytes(shape)
         sizes[tool['slug']] = (max(1, round(len(text.encode()) / 1024)), round(len(shape) / 1024))
-    index = {'format': 'toolplace-catalog/1', 'site': f'{SITE}/toolplace/', 'changed': max(x['changed'] for x in TOOLS),
-             'tools': [{'id': x['slug'], 'name': x['name'], 'does': x['does'], 'maker': x['maker'], 'status': 'coming next', 'level': x['spec']['level'], 'mass_kg': x['spec']['mass'], 'size_mm': size(x), 'revision': x['revision'], 'changed': x['changed'], 'page': f'{SITE}/toolplace/{x["slug"]}/', 'listing': f'{SITE}/toolplace/{x["slug"]}/tool.json'} for x in TOOLS],
+    write_designs()
+    index = {'format': 'toolplace-catalog/1', 'site': f'{SITE}/toolplace/', 'changed': max(x['changed'] for x in TOOLS + DESIGNS),
+             'tools': [{'id': x['slug'], 'name': x['name'], 'does': x['does'], 'maker': x['maker'], 'status': 'coming next', 'level': x['spec']['level'], 'mass_kg': x['spec']['mass'], 'size_mm': size(x), 'revision': x['revision'], 'changed': x['changed'], 'page': f'{SITE}/toolplace/{x["slug"]}/', 'listing': f'{SITE}/toolplace/{x["slug"]}/tool.json'} for x in TOOLS] + [designs.catalog_entry(d) for d in DESIGNS],
              'briefs': [{'id': b['slug'], 'name': b['name'], 'does': b['does'], 'level': b['level'], 'page': f'{SITE}/toolplace/briefs/#{b["slug"]}'} for b in BRIEFS]}
     (ROOT / 'toolplace' / 'catalog.json').write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     return sizes

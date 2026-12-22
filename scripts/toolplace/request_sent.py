@@ -1,17 +1,18 @@
 """/toolplace/request/sent/: where the verification step returns after "Send request".
-It says what was sent and what follows. It claims nothing about delivery, so it also reads correctly when it is opened directly.
-toolplace/request.js empties the request list here; the arm stays, so a second request does not start from nothing."""
+It says what follows. It claims nothing about delivery, so it also reads correctly when it is opened directly.
+toolplace/request.js empties the request list here, and only when this browser has just sent a request (the mark "xl-sent" that
+toolplace/forms.js sets); the arm stays, so a second request does not start from nothing."""
 from .core import SITE, page, top
 
 
 def request_sent(t):
-    done = [t('Sent', '已发出'), t('We reply within one working day', '一个工作日内回复'), t('You get a quote', '收到报价'), t('You pay after you agree', '同意后再付款')]
+    done = [t('Sent', '已发送'), t('We reply within one working day', '一个工作日内回复'), t('You get a quote', '收到报价'), t('You pay after you accept it', '接受报价后付款')]
     rows = [
-        (t('Confirmation', '确认邮件'), t('The confirmation is sent by FormSubmit. Look in the spam folder if it is missing; to add a drawing, reply to it.', '确认邮件由 FormSubmit 发出，没看到时请查看垃圾邮件。要补充图纸，直接回复那封邮件即可'), ''),
-        (t('No reply', '没有收到回复'), t('After one working day without a reply, write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.', '一个工作日后还没收到回复，请写信到 <a href="mailto:contact@xilume.co">contact@xilume.co</a>'), ''),
+        (t('Automatic reply', '自动回复'), t('It may be in the spam folder. To add a drawing, reply to it.', '可能在垃圾邮件里。要补充图纸，直接回复那封邮件即可'), ''),
+        (t('No reply', '没有收到回复'), t('No reply after one working day? Write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.', '一个工作日后还没收到回复，请写信到 <a href="mailto:contact@xilume.co">contact@xilume.co</a>'), ''),
         # shown by toolplace/request.js when an arm is kept in this browser
         (t('Your arm', '你的机械臂'), f'<span data-sent-arm-line></span> <a class="line-link" href="{t.url("arms/")}">{t("Change", "修改")}</a><small>{t("Kept in this browser, so the next request starts with it.", "保存在这个浏览器里，下次提交时不用再填")}</small>', ' data-sent-arm hidden')]
-    body = top(t, t('Request sent', '需求已发出'), t('A confirmation goes to your email. We reply within one working day.', '确认邮件会发到你的邮箱，我们在一个工作日内回复')) + f'''
+    body = top(t, t('Request sent', '需求已发送'), t('If you completed the verification step, your request is on its way to contact@xilume.co and you get an automatic reply. We answer within one working day.', '完成验证后，需求会发到 contact@xilume.co，你会收到一封自动回复。我们在一个工作日内答复')).replace('class="ptop"', 'class="ptop reqtop"') + f'''
 
     <div class="sheet">
       <section class="band band--tight" aria-label="{t('What happens next', '提交之后')}">
@@ -22,5 +23,5 @@ def request_sent(t):
         </div>
       </section>
     </div>'''
-    page(t, 'request/sent/', t('Request sent | ToolPlace', '需求已发出 | ToolPlace'), '', body, 'request', ('/toolplace/request.js',), ('request',),
-         trail=[(t.say('request'), SITE + t.url('request/')), (t('Request sent', '需求已发出'), SITE + t.url('request/sent/'))], robots='noindex, follow')
+    page(t, 'request/sent/', t('Request sent | ToolPlace', '需求已发送 | ToolPlace'), '', body, 'request', ('/toolplace/request.js',), ('request',),
+         trail=[(t.say('request'), SITE + t.url('request/')), (t('Request sent', '需求已发送'), SITE + t.url('request/sent/'))], robots='noindex, follow')

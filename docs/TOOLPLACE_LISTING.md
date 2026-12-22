@@ -10,10 +10,10 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `tool.json` | 发布页“保存 tool.json”得到的文件，格式 `toolplace-listing/1`。原样保存，不改 |
-| `shape.ply` | 可选。发布页保存的点云，单位米，原点在接口面中心，z 朝外 |
-| 图片 | 可选。设计者自己的图，WebP，宽度不小于 1200 px |
-| 邮件正文 | 设计文件的 https 链接、许可、署名、由谁制作 |
+| `tool.json` | 必需。设计者在发布页点“保存 tool.json”得到的文件，格式 `toolplace-listing/1`。原样保存，不改 |
+| `shape.ply` | 可选。设计者在发布页点“保存外形”得到的文件，有它才能画图 |
+| 图片 | 可选。设计者回信发来、并同意我们展示的一张图，WebP，宽度不小于 1200 px |
+| 邮件正文 | 设计文件的 https 链接、许可、署名（可以没有，页面写“设计者未署名”） |
 
 ## 七步
 
@@ -22,11 +22,11 @@
 **2. 上架前核对。** 任何一条不满足就先问设计者，不要猜。
 
 - 链接是 `https://`，自己打开看过，里面确实有设计文件
-- 有许可。四种写法：`sell` 任何人可以制作和销售；`share` 可以制作和销售，改动要同样公开；`ask` 自用可以，销售要设计者同意；`own` 以仓库里的许可为准。没有许可不上架
-- 发件人有权公开这个设计。有疑问就问一句，把回答留在邮件里
+- 有写明名称的许可。四种写法：`sell` 任何人可以制作和销售；`share` 可以制作和销售，改动要同样公开；`ask` 商业使用要设计者同意；`own` 以仓库里的许可为准，并写出它的名称。
+- 发件人有权公开这个设计和图片。有疑问就问一句，把回答留在邮件里
 - 名称和一句话是英文，说工具做什么。不写品牌机械臂的型号，不写“兼容、认证、安全”
 - 质量、尺寸看起来合理：单位是 kg 和 m，z 是离开机械臂的方向
-- 危险部位（高温、刀刃、运动部件、强光）写在 `hazards` 里。武器和明显危害人的工具不上架
+- 危险部位（高温、刀刃、运动部件、强光）写在 `hazards` 里。`/toolplace/policy/` 规则不允许的东西不上架
 
 **3. 运行一条命令。** 在仓库根目录、独立分支上：
 
@@ -34,7 +34,7 @@
 python scripts/add-design.py D:\mail\cable-stripper\tool.json D:\mail\cable-stripper\shape.ply --slug cable-stripper
 ```
 
-没有 `shape.ply` 就只写 `tool.json`。邮件里说了而文件里没有的，加在后面：`--link https://…`、`--licence sell`、`--licence-name CERN-OHL-P-2.0`、`--licence-link https://…`、`--maker "署名"`、`--maker-link https://…`、`--build maker`（或 `workshop`、`ask`）、`--picture D:\mail\cable-stripper\photo.webp`。
+没有 `shape.ply` 就只写第一个文件；第一个文件可以是 `tool.json`，也可以是存成文本的整封邮件。邮件里说了而文件里没有的，加在后面：`--link https://…`、`--licence sell`、`--licence-name CERN-OHL-P-2.0`、`--licence-link https://…`、`--maker "署名"`、`--maker-link https://…`、`--build maker`（或 `workshop`、`ask`）、`--picture D:\mail\cable-stripper\photo.webp`。
 
 命令把文件放进 `scripts/toolplace/designs/cable-stripper/`，然后在屏幕上说三件事：从文件里取到了什么，缺什么，还要在哪里写什么。它拒绝时只说一句原因，并且什么都不写。常见原因：没有 https 链接；没有许可；卡片超过 512 字节；尺寸大于 2 m 或小于 5 mm（多半是单位错了）；质量大于 50 kg；地址已被工具、征集或页面占用；`shape.ply` 读不了，或和 `tool.json` 的尺寸相差超过 5%。
 
@@ -53,9 +53,9 @@ python scripts/build-site.py
 python scripts/check-site.py _site
 ```
 
-第一条用 `shape.ply` 画线稿和点图，放在 `pictures/`（需要 Node.js 24 和 sharp；第 3 步找到 Node 时已经画过）。打开 `pictures/day.webp` 看一眼：正面看不出形状就在 `page.json` 里改 `turn`（角度），再画一次。日期写当天。
+第一条用 `shape.ply` 画线稿和点图，放在 `pictures/`，零件上方画出每把工具都带的工具模块（需要 Node.js 24 和 sharp；第 3 步找到 Node 时已经画过）。打开 `pictures/day.webp` 看一眼：正面看不出形状就在 `page.json` 里改 `turn`（角度），再画一次。日期写当天。
 
-**6. 预览，请设计者确认。** 本地打开 `http://127.0.0.1:8000/toolplace/cable-stripper/` 和中文页，桌面和手机宽度都看：名称、署名、链接、许可、数字和设计者给的一致，页面写着“数据由设计者提供，熙联迈没有在机械臂上运行过这把工具”。推送分支，把 Cloudflare 预览地址用“页面可以看了”发给设计者，等对方回复同意。
+**6. 预览，请设计者确认。** 本地打开 `http://127.0.0.1:8000/toolplace/cable-stripper/` 和中文页，桌面和手机宽度都看：名称、署名、链接、许可和数字都要对，页面上要有这一句：“数据由设计者提供，熙联迈没有在机械臂上运行过这把工具”。推送分支，把 Cloudflare 预览地址用“页面可以看了”发给设计者，等对方回复同意。
 
 **7. 发布并回信。** 合并到 `main`，发布后打开 `https://xilume.co/toolplace/cable-stripper/`、中文页、`tool.json` 和工具墙核对，再发“页面已上线”，更新 `docs/WEBSITE_STATUS.md`。
 
@@ -63,8 +63,8 @@ python scripts/check-site.py _site
 
 - 设计者发来新文件：`python scripts/add-design.py 新的tool.json [新的shape.ply] --slug cable-stripper --update`。`revision` 加一，`changed` 改为当天，`page.json` 里手写的文字保留。然后重复第 5 到 7 步
 - 只改文字、链接或许可：直接改 `page.json`，把 `revision` 加一、`changed` 改为当天，重复第 5 到 7 步
-- 下架：删除 `scripts/toolplace/designs/cable-stripper/` 整个文件夹，重复第 5 步和第 7 步。页面、图片、数据、工具墙和 sitemap 里的条目随之消失。设计者提出后一个工作日内回复并办理，不问理由
-- 有人指出设计侵权或数字有误：先下架，再和设计者核对
+- 下架：`python scripts/add-design.py --remove cable-stripper`，然后重复第 5 步和第 7 步。命令删除这个设计的文件夹，只在 `scripts/toolplace/designs/removed.json` 里留下地址、名称和日期。卡片、文件、数据和 sitemap 条目随之消失，原地址只剩一句
+- 有人指出设计不安全或是抄来的：一个工作日内回复，核实后下架
 
 ## 回信
 
@@ -93,21 +93,21 @@ python scripts/check-site.py _site
 ### 页面已上线 / Your page is live
 
 > [称呼] 你好，
-> [工具名] 已经上线：https://xilume.co/toolplace/[slug]/ 。有人提交需求时我们会先联系你，再给对方报价。要修改或下架，回这封邮件即可。
+> [工具名] 已经上线：https://xilume.co/toolplace/[slug]/ 。有人提交这把工具的需求时，我们会转给你。要修改或下架，回这封邮件即可。
 > 熙联迈 ToolPlace
 
 > Hello [name],
-> [Tool name] is live: https://xilume.co/toolplace/[slug]/ . When someone sends a request we contact you first and then quote. To change the page or take it down, reply to this email.
+> [Tool name] is live: https://xilume.co/toolplace/[slug]/ . We pass requests for this tool on to you. To change the page or take it down, reply to this email.
 > Xilume ToolPlace
 
 ### 需求已收到 / Request received
 
 > [称呼] 你好，
-> 你对 [工具名] 的需求收到了。这把工具由 [设计者署名] 设计，数据由设计者提供，熙联迈没有在机械臂上运行过。我们先和设计者确认能否制作，一个工作日内回复你。
+> 你对 [工具名] 的需求收到了。这把工具由 [设计者署名] 设计，数据由设计者提供，熙联迈没有在机械臂上运行过。我们会和设计者确认能否制作，一个工作日内回复你。
 > 熙联迈 ToolPlace · contact@xilume.co
 
 > Hello [name],
-> We have received your request for [tool name]. It is designed by [maker], the numbers come from the maker, and Xilume has not run this tool on an arm. We first ask the maker whether it can be built and answer within one working day.
+> We have received your request for [tool name]. It is designed by [maker], the numbers come from the maker, and Xilume has not run this tool on an arm. We check with the maker whether it can be built and answer you within one working day.
 > Xilume ToolPlace · contact@xilume.co
 
 ### 报价 / Quote

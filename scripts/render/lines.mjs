@@ -8,9 +8,9 @@ export function install(S) {
     vertexShader: 'varying vec3 vN; varying float vD; void main(){ vN = normalMatrix * normal; vec4 q = modelViewMatrix * vec4(position, 1.0); vD = -q.z; gl_Position = projectionMatrix * q; }',
     fragmentShader: 'uniform float id, paint; varying vec3 vN; varying float vD; void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(n.x, n.y, vD, id + paint * 1000.0 + 1.0); }' });
   const edge = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true,
-    uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 }, out1: { value: 1.6 }, in1: { value: 0.8 }, crease: { value: 0.86 }, mm: { value: 1 }, line: { value: new THREE.Color() }, thin: { value: 1 }, fills: { value: [] }, body: { value: new THREE.Vector4() }, shade: { value: 0 } },
+    uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, k: { value: 1 }, out1: { value: 1.6 }, in1: { value: 0.8 }, crease: { value: 0.86 }, mm: { value: 1 }, gap: { value: 0.0011 }, line: { value: new THREE.Color() }, thin: { value: 1 }, fills: { value: [] }, body: { value: new THREE.Vector4() }, shade: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float k, out1, in1, crease, mm, thin, shade; uniform vec3 line; uniform vec4 fills[${FILLS}]; uniform vec4 body; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float k, out1, in1, crease, mm, gap, thin, shade; uniform vec3 line; uniform vec4 fills[${FILLS}]; uniform vec4 body; varying vec2 vUv;
       vec3 nor(vec4 c){ return vec3(c.xy, sqrt(max(0.0, 1.0 - dot(c.xy, c.xy)))); }
       void main(){
         vec4 c = texture2D(t, vUv); float e = 0.0; bool hit = c.a > 0.5; vec3 n = nor(c);
@@ -21,7 +21,7 @@ export function install(S) {
           else if (hit) {
             /* in front of something further away: the outline of one part over another */
             float tilt = length(n.xy) / max(n.z, 0.03), jump = o.b - c.b;
-            if (jump > mm * (0.8 + 1.25 * out1 * tilt) + 0.0011) e = max(e, 1.0);
+            if (jump > mm * (0.8 + 1.25 * out1 * tilt) + gap) e = max(e, 1.0);
             vec4 q = texture2D(t, vUv + d * px * in1);
             if (q.a > 0.5) {
               if (abs(q.a - c.a) > 0.5) e = max(e, thin);
@@ -40,7 +40,8 @@ export function install(S) {
     fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ vec4 c = texture2D(t, vUv); gl_FragColor = clamp(c, 0.0, 1.0); }' });
   const rgb = (h) => { const c = new THREE.Color(h).convertLinearToSRGB(); return c; };
 
-  /* o.items: [{ key | make, at, turn, tilt, base, hide:[names] }]. o.k = pixels per mm. o.fill = { material: [colour, alpha] } */
+  /* o.items: [{ key | make, at, turn, tilt, base, hide:[names] }]. o.k = pixels per mm. o.fill = { material: [colour, alpha] }.
+     o.gap: the step in depth, in mm, from which one part is outlined in front of another. More of it for round parts seen along their flank */
   S.line = async (o) => {
     const M = labMaterials('day', {}), sc = new THREE.Scene(), W = o.W, H = o.H, k = o.k;
     const paints = Object.keys(o.fill || {});
@@ -76,7 +77,7 @@ export function install(S) {
     const opt = { type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
     const g1 = new THREE.WebGLRenderTarget(W, H, opt), acc = new THREE.WebGLRenderTarget(W, H, opt);
     const U = edge.uniforms, n = o.n || 48;
-    U.px.value.set(1 / W, 1 / H); U.k.value = 1 / n; U.out1.value = o.outer || 1.5; U.in1.value = o.inner || 0.75; U.crease.value = Math.cos((o.crease || 26) * DEG); U.mm.value = 0.001 / k;
+    U.px.value.set(1 / W, 1 / H); U.k.value = 1 / n; U.out1.value = o.outer || 1.5; U.in1.value = o.inner || 0.75; U.crease.value = Math.cos((o.crease || 26) * DEG); U.mm.value = 0.001 / k; U.gap.value = (o.gap || 1.1) / 1000;
     U.line.value.copy(rgb(o.color || '#0b1326')); U.thin.value = o.thin === undefined ? 0.62 : o.thin; U.shade.value = o.shade || 0;
     const b = o.body || [0, 0]; const bc = b[1] ? rgb(b[0]) : new THREE.Color(0); U.body.value.set(bc.r, bc.g, bc.b, b[1]);
     const fills = [new THREE.Vector4()]; for (const p of paints) { const c = rgb(o.fill[p][0]); fills.push(new THREE.Vector4(c.r, c.g, c.b, o.fill[p][1])); }

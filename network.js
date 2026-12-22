@@ -11,14 +11,14 @@
     en: {
       arms: 'Arms', tools: 'Tools', less: { arms: 'One arm fewer', tools: 'One tool fewer' }, more: { arms: 'One arm more', tools: 'One tool more' },
       now: 'Today', one: 'With one interface', bar: 'Basalt + ToolIF',
-      nowText: 'Each line is a bracket, wiring and a driver.', oneText: 'Each arm model is integrated once. Each tool is described once.',
+      nowText: 'Each line is a bracket, wiring and a driver.', oneText: '<span>Each arm model is integrated once.</span> <span>Each tool is described once.</span>',
       n: function (k, name) { return k + ' ' + (k === 1 ? name.slice(0, -1) : name); }, arm: 'arms', tool: 'tools', unit: function (k) { return k === 1 ? 'integration' : 'integrations'; },
       say: function (a, t) { return WORDS.en.n(a, 'arms') + ' and ' + WORDS.en.n(t, 'tools') + ': ' + a * t + ' ' + WORDS.en.unit(a * t) + ' today, ' + (a + t) + ' with one interface.'; }
     },
     zh: {
       arms: '机械臂', tools: '工具', less: { arms: '减少一款机械臂', tools: '减少一把工具' }, more: { arms: '增加一款机械臂', tools: '增加一把工具' },
       now: '现在', one: '用同一个接口', bar: 'Basalt + ToolIF',
-      nowText: '每条线都要单独做一套支架、接线和驱动', oneText: '每款机械臂只集成一次，每把工具只描述一次',
+      nowText: '每条线都要单独做<span>一套支架、接线和驱动</span>', oneText: '<span>每款机械臂只集成一次，</span><span>每把工具只描述一次</span>',
       n: function (k, name) { return k + (name === 'arms' ? ' 款机械臂' : ' 把工具'); }, arm: 'arms', tool: 'tools', unit: function () { return '次集成'; },
       say: function (a, t) { return a + ' 款机械臂、' + t + ' 把工具：现在要 ' + a * t + ' 次集成，用同一个接口要 ' + (a + t) + ' 次'; }
     }

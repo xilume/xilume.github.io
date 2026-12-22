@@ -5,6 +5,9 @@
     python scripts/add-design.py tool.json shape.ply             with the shape
     python scripts/add-design.py tool.json shape.ply --slug cable-stripper
     python scripts/add-design.py tool.json shape.ply --slug cable-stripper --update      new files for a design that is listed
+    python scripts/add-design.py --remove cable-stripper         take a design down
+
+Instead of tool.json the whole mail works too, saved as a text file: the command finds the listing in it.
 
 What the email says and the file does not:
     --link https://...     where the design files are
@@ -19,6 +22,7 @@ from datetime import date
 from pathlib import Path
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -34,12 +38,14 @@ def say(text=''):
 
 
 def read_json(path):
+    """(data, how it was found). A tool.json, or a mail that holds one."""
     try:
-        return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+        text = Path(path).read_text(encoding='utf-8-sig')
     except OSError:
         raise D.Refuse(f'{path} cannot be opened. Give the path of the tool.json from the email.') from None
     except ValueError:
-        raise D.Refuse(f'{path} is not a JSON file. Ask the maker to save tool.json again from the Publish page.') from None
+        raise D.Refuse(f'{path} is not a text file. Give the tool.json, or save the whole mail as a text file and give that.') from None
+    return D.find_listing(text)
 
 
 def read_shape(path):
@@ -80,7 +86,7 @@ def report(folder, tool, page, notes, shape, drawn, updated):
     say(f'{"Updated" if updated else "Added"} {show(folder)}/' + (f'   revision {page["revision"]}, changed {page["changed"]}' if updated else ''))
     say()
     say('Taken over from the maker\'s file')
-    took = [('name', tool['name']), ('maker', page['maker']['name']), ('link', page['design']), ('licence', f'{page["licence"]["key"]}: {D.LICENCES[page["licence"]["key"]][1]}'),
+    took = [('name', tool['name']), ('maker', page['maker']['name']), ('link', page['design']), ('licence', f'{page["licence"].get("key")}: {D.LICENCES.get(page["licence"].get("key"), ("", "not one of sell, share, ask, own"))[1]}'),
             ('one sentence', tool['card'].get('does', '')), ('card', f'{sum(len(v.encode()) for v in tool["card"].values())} of {D.CARD_BYTES} bytes' if tool['card'] else ''),
             ('mass', f'{tool["mass"]:g} kg' if 'mass' in tool else ''), ('size', ' × '.join(str(v) for v in D.size_mm(tool)) + ' mm' if 'bbox' in tool else ''),
             ('working part', tool.get('site', {}).get('name', '')), ('press force', '{:g} to {:g} N'.format(*tool['site']['press']) if 'press' in tool.get('site', {}) else ''),
@@ -90,7 +96,7 @@ def report(folder, tool, page, notes, shape, drawn, updated):
     for name, value in took:
         if value:
             say(f'  {name:<13}{value}')
-    missing = [name for name, value in took if not value and name not in ('hazards', 'controls', 'readings', 'current', 'press force')]
+    missing = [name if name != 'maker' else 'maker (the page says "Designer not named")' for name, value in took if not value and name not in ('hazards', 'controls', 'readings', 'current', 'press force')]
     if missing:
         say()
         say('Not in the maker\'s file. The page leaves these out; nothing is made up')
@@ -129,7 +135,10 @@ def report(folder, tool, page, notes, shape, drawn, updated):
 def add(args):
     folder_of_all = Path(args.folder).resolve() if args.folder else D.FOLDER
     today = args.date or date.today().isoformat()
-    tool, notes = D.listing(read_json(args.tool))
+    sent, how = read_json(args.tool)
+    tool, notes = D.listing(sent)
+    if how == 'answers':
+        notes.append('The file held the copied answers of the form and no tool.json. Only name, link, licence and card were read: ask the maker for the numbers.')
     shape = read_shape(args.shape) if args.shape else None
     if shape:
         D.match_shape(tool, shape, notes)
@@ -158,7 +167,7 @@ def add(args):
     if args.update:
         if not (folder / 'page.json').is_file():
             raise D.Refuse(f'{slug} is not listed, so there is nothing to update. Leave --update out to list it.')
-        page = read_json(folder / 'page.json')
+        page = json.loads((folder / 'page.json').read_text(encoding='utf-8'))
         if not tool['design']:
             tool['design'] = D.https(page.get('design'))
         if not shape and (folder / 'shape.ply').is_file():          # new numbers must still describe the shape that is listed
@@ -197,7 +206,10 @@ def add(args):
 
     # everything is checked: only now is anything written
     folder.mkdir(parents=True, exist_ok=args.update)
-    shutil.copyfile(args.tool, folder / 'tool.json')
+    if how == 'file':
+        shutil.copyfile(args.tool, folder / 'tool.json')          # kept as sent, byte for byte
+    else:
+        (folder / 'tool.json').write_text(json.dumps(sent, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     if args.shape:
         shutil.copyfile(args.shape, folder / 'shape.ply')
     if args.picture:
@@ -210,15 +222,35 @@ def add(args):
     report(folder, tool, page, notes, shape, drawn, args.update)
 
 
+def remove(args):
+    """Take a design down: its folder goes, one line stays in removed.json so that the old address can say so."""
+    folder_of_all = Path(args.folder).resolve() if args.folder else D.FOLDER
+    slug, folder = args.remove, folder_of_all / args.remove
+    if not re.fullmatch(r'[a-z0-9-]{3,40}', slug) or not (folder / 'page.json').is_file():
+        raise D.Refuse(f'{slug} is not listed, so there is nothing to take down.')
+    page = json.loads((folder / 'page.json').read_text(encoding='utf-8'))
+    name = page.get('name') if isinstance(page.get('name'), dict) else {}
+    record = {'slug': slug, 'name': {'en': D.clean(name.get('en'), 60), 'zh': D.clean(name.get('zh'), 60)}, 'date': args.date or date.today().isoformat()}
+    records = [r for r in D.removed(folder_of_all) if r['slug'] != slug] + [record]
+    shutil.rmtree(folder)
+    (folder_of_all / 'removed.json').write_text(json.dumps(records, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    say(f'Taken down: {show(folder)}/ is deleted and {show(folder_of_all)}/removed.json keeps the name and the day.')
+    say()
+    say('Next')
+    say('  1. python scripts/build-toolplace.py   then   python scripts/test-designs.py')
+    say(f'  2. After publishing, open /toolplace/{slug}/: it shows one line, "This tool was taken down on {record["date"]}.", and the wall no longer has the card.')
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):          # a Chinese Windows console is not UTF-8 and the report holds × and names
         if hasattr(stream, 'reconfigure'):
             stream.reconfigure(encoding='utf-8', errors='replace')
     p = argparse.ArgumentParser(description='List a maker\'s design on ToolPlace.', epilog='The whole procedure: docs/TOOLPLACE_LISTING.md')
-    p.add_argument('tool', help='the tool.json from the maker\'s email')
+    p.add_argument('tool', nargs='?', help='the tool.json from the maker\'s email, or the whole mail saved as text')
     p.add_argument('shape', nargs='?', help='the shape.ply from the email, when there is one')
     p.add_argument('--slug', help='the address: /toolplace/<slug>/. Left out: made from the name')
     p.add_argument('--update', action='store_true', help='replace the files of a design that is listed; texts in page.json stay')
+    p.add_argument('--remove', metavar='SLUG', help='take a design down')
     p.add_argument('--link', help='https address of the design files, when tool.json has none')
     p.add_argument('--licence', choices=sorted(D.LICENCES), help='sell, share, ask or own')
     p.add_argument('--licence-name', default='', help='the exact name, for example CERN-OHL-P-2.0')
@@ -233,7 +265,12 @@ def main():
     p.add_argument('--no-pictures', action='store_true', help='do not draw the pictures now')
     args = p.parse_args()
     try:
-        add(args)
+        if args.remove:
+            remove(args)
+        elif args.tool:
+            add(args)
+        else:
+            raise D.Refuse('Give the tool.json from the email: python scripts/add-design.py tool.json')
     except D.Refuse as why:
         say(f'Not listed. {why}')
         say('Nothing was written.')

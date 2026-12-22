@@ -99,7 +99,7 @@
       <div class="wrap split">
         <div class="intg-top__say">
           <h1 id="top-title" class="t-display">Integration solutions</h1>
-          <p class="t-lede">We help robot arm makers and integrators mount Basalt, connect it and bring it up. Start by sending the flange, supply and bus of your arm.</p>
+          <p class="t-lede">We help robot arm makers and integrators mount Basalt, connect it and bring it up. Start by sending your arm’s details: flange, supply and bus.</p>
           <div class="actions"><a class="btn btn--light" href="#start">Discuss a solution</a><a class="line-link" href="/toolplace/arms/">Check your arm</a></div>
         </div>
         <div class="intg-mount">
@@ -114,7 +114,7 @@
         <div class="wrap split">
           <div class="band__head intg-need">
             <h2 id="need-title" class="t-h2">What Basalt needs</h2>
-            <p>If one of these differs on your arm, send its details all the same. We go through it with you.</p>
+            <p>If one of these differs on your arm, send the details anyway. We go through them with you.</p>
             <a class="line-link" href="/toolplace/manual/#differs">When the arm differs</a>
           </div>
           <div>
@@ -170,7 +170,6 @@
             <div class="channels"><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a></div>
             <div class="intg-rig" data-rig aria-hidden="true">
               <img class="intg-rig__base" src="/images/toolplace/integration-base.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
-              <img class="intg-rig__cable" src="/images/toolplace/integration-cable.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
               <img class="intg-rig__plate" src="/images/toolplace/integration-plate.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
               <img class="intg-rig__arm" src="/images/toolplace/integration-arm.webp" width="594" height="576" alt="" loading="lazy" decoding="sync">
               <span class="intg-rig__tag intg-rig__tag--arm">Your arm<i></i></span>
@@ -178,7 +177,6 @@
               <span class="intg-rig__tag intg-rig__tag--plate">Adapter plate<i></i></span>
               <span class="intg-rig__tag intg-rig__tag--base">Basalt<i></i></span>
               <span class="intg-rig__own intg-rig__own--base"><span>50&nbsp;mm, 4 × M6</span><span>24&nbsp;V DC</span><span>CAN or RS&#8209;485</span></span>
-              <span class="intg-rig__wire"><i></i><b data-rig-wire>24&nbsp;V cable</b></span>
             </div>
           </div>
           <form class="form intg-form" method="post" action="https://formsubmit.co/contact@xilume.co" data-integration-form>
@@ -197,17 +195,17 @@
             </div>
             <div class="group">
               <div class="intg-arm"><h3 class="t-h3">Your arm</h3><p data-arm-open>Fill in what you know.</p><p data-arm-from hidden>From your arm check<a class="line-link" href="/toolplace/arms/">Change</a></p></div>
-              <div class="armrows" data-arm-rows><div class="field"><label for="arm-model">Model<small>Optional</small></label><input id="arm-model" name="arm" type="text" maxlength="160" placeholder="Maker and model" autocomplete="off"></div><fieldset class="field"><legend>Flange</legend><div class="chips"><label><input type="radio" name="arm_flange" value="31.5"><span>31.5 mm, 4 × M5</span></label><label><input type="radio" name="arm_flange" value="40"><span>40 mm, 4 × M6</span></label><label><input type="radio" name="arm_flange" value="50"><span>50 mm, 4 × M6</span></label><label><input type="radio" name="arm_flange" value="63"><span>63 mm, 4 × M6</span></label><label><input type="radio" name="arm_flange" value="80"><span>80 mm, 6 × M8</span></label><label><input type="radio" name="arm_flange" value="other"><span>Other</span></label><label><input type="radio" name="arm_flange" value="unsure"><span>Not sure</span></label></div></fieldset><fieldset class="field"><legend>24 V at the wrist</legend><div class="chips"><label><input type="radio" name="arm_supply" value="24"><span>Yes</span></label><label><input type="radio" name="arm_supply" value="other"><span>Another voltage</span></label><label><input type="radio" name="arm_supply" value="none"><span>None</span></label><label><input type="radio" name="arm_supply" value="unsure"><span>Not sure</span></label></div><div class="field field--unit armrow__amps" data-amps hidden><label for="arm-amps">Current<small>Optional</small></label><input id="arm-amps" name="arm_supply_a" type="text" inputmode="decimal" maxlength="6" autocomplete="off"><i>A</i></div></fieldset><fieldset class="field"><legend>Bus at the wrist</legend><div class="chips"><label><input type="radio" name="arm_bus" value="can"><span>CAN</span></label><label><input type="radio" name="arm_bus" value="rs485"><span>RS&#8209;485</span></label><label><input type="radio" name="arm_bus" value="other"><span>Another bus</span></label><label><input type="radio" name="arm_bus" value="none"><span>None</span></label><label><input type="radio" name="arm_bus" value="unsure"><span>Not sure</span></label></div></fieldset><div class="field field--unit armrow__kg"><label for="arm-kg">Payload</label><input id="arm-kg" name="arm_payload_kg" type="text" inputmode="decimal" maxlength="7" autocomplete="off"><i>kg</i></div></div>
+              <div class="armrows" data-arm-rows><div class="field"><label for="arm-model">Model<small>Optional</small></label><input id="arm-model" name="arm" type="text" maxlength="160" placeholder="Maker and model" autocomplete="off"></div><fieldset class="field"><legend>Flange</legend><div class="chips"><label><input type="radio" name="arm_flange" value="31.5"><span>31.5 mm, 4 × M5</span></label><label><input type="radio" name="arm_flange" value="40"><span>40 mm, 4 × M6</span></label><label><input type="radio" name="arm_flange" value="50"><span>50 mm, 4 × M6</span></label><label><input type="radio" name="arm_flange" value="50-7"><span>50 mm, 7 × M6</span></label><label><input type="radio" name="arm_flange" value="63"><span>63 mm, 4 × M6</span></label><label><input type="radio" name="arm_flange" value="80"><span>80 mm, 6 × M8</span></label><label><input type="radio" name="arm_flange" value="other"><span>Other</span></label><label><input type="radio" name="arm_flange" value="unsure"><span>Not sure</span></label></div></fieldset><fieldset class="field"><legend>24 V at the wrist</legend><div class="chips"><label><input type="radio" name="arm_supply" value="24"><span>Yes</span></label><label><input type="radio" name="arm_supply" value="other"><span>Another voltage</span></label><label><input type="radio" name="arm_supply" value="none"><span>None</span></label><label><input type="radio" name="arm_supply" value="unsure"><span>Not sure</span></label></div><div class="field field--unit armrow__amps" data-amps hidden><label for="arm-amps">Current<small>Optional</small></label><input id="arm-amps" name="arm_supply_a" type="text" inputmode="decimal" maxlength="6" autocomplete="off"><i>A</i></div></fieldset><fieldset class="field"><legend>Bus at the wrist</legend><div class="chips"><label><input type="radio" name="arm_bus" value="can"><span>CAN</span></label><label><input type="radio" name="arm_bus" value="rs485"><span>RS&#8209;485</span></label><label><input type="radio" name="arm_bus" value="other"><span>Another bus</span></label><label><input type="radio" name="arm_bus" value="none"><span>None</span></label><label><input type="radio" name="arm_bus" value="unsure"><span>Not sure</span></label></div></fieldset><div class="field field--unit armrow__kg"><label for="arm-kg">Payload</label><input id="arm-kg" name="arm_payload_kg" type="text" inputmode="decimal" maxlength="7" autocomplete="off"><i>kg</i></div></div>
             </div>
             <div class="group">
-              <div class="field"><label for="i-msg">What do you want the arm to do?<small>Optional</small></label><textarea id="i-msg" name="message" rows="4" maxlength="5000" placeholder="For example: drive screws, then apply glue. 20 arms, from June."></textarea></div>
+              <div class="field"><label for="i-msg">What do you want the arm to do?<small>Optional</small></label><textarea id="i-msg" name="message" rows="4" maxlength="5000" placeholder="For example: drive screws, then apply glue. 20&nbsp;arms, from&nbsp;June."></textarea></div>
             </div>
             <input type="hidden" name="arm_check" value="" data-say="Arm check">
             <div class="honey" aria-hidden="true"><label for="i-web">Leave this field empty</label><input id="i-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             <div class="intg-send">
               <button class="btn btn--ink" type="submit">Send enquiry</button>
               <p class="form__status">Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy your answers</button> and email them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
-              <p class="note">Your details are used to reply to you. <a href="/toolplace/policy/#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a></p>
+              <p class="note">Your details are used to reply to you. <span><a href="/toolplace/policy/#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a></span></p>
             </div>
           </form>
         </div>
@@ -223,7 +221,7 @@
         <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/integration/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume <a href="/toolplace/policy/#data">Privacy</a></span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

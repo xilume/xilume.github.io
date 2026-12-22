@@ -1,0 +1,32 @@
+/* The page of a maker's design. It takes the first screen and the rows from tool.css; only what a design has of its own is here. */
+.dz .wrap { align-items: center; min-height: max(520px, min(calc(100svh - 126px), 820px)); }
+.dz .tl__info { grid-area: 1 / 2; }
+.dz__pic { grid-area: 1 / 1; display: grid; place-items: start center; margin: 0; padding: 0 0 40px; align-self: start; }
+.dz__pic img { width: auto; max-width: 100%; height: auto; max-height: min(74svh, 640px); }
+.dz__pic--photo { align-self: center; padding: 40px 0; }
+.dz__pic--photo img { width: 100%; max-height: none; border-radius: var(--r-card); }
+.dz .actions .ask { display: contents; }
+.dz--plain .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+.dz--plain .tl__info { grid-area: auto; max-width: 720px; }
+.dz__card { max-width: 860px; }
+.dz__card .card { padding: 22px 28px 18px; border-radius: var(--r-card); background: var(--night); color: var(--fog); }
+.dz__card .card > div { grid-template-columns: 66px minmax(0, 1fr); padding: 10px 0; }
+.dz__card .card dd { animation: none; }
+.dz__points { display: grid; place-items: start center; overflow: hidden; }
+.dz__points img { width: auto; max-width: 100%; height: auto; max-height: 420px; }
+.dz__two { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(28px, 5vw, 72px); align-items: start; }
+.dz__two p + p { margin-top: 12px; }
+.dz__two + .record { margin-top: 32px; }
+.dz__two .kv > div { grid-template-columns: 148px minmax(0, 1fr); padding: 12px 0; }
+.dz__two .kv dd { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .dz .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .dz .tl__info, .dz__pic { grid-area: auto; }
+  .dz__pic { order: -1; padding-bottom: 0; }
+  .dz__pic img { max-height: 420px; }
+  .dz__two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .dz__two .kv > div { grid-template-columns: 112px minmax(0, 1fr); }
+  .dz__two .rowlink { grid-template-columns: minmax(0, 1fr) auto; }
+}

@@ -11,7 +11,8 @@ const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const TILT = 9, FOV = 14, YAW = -28 * DEG;
 const MOD = 0.0195, MOD_R = 0.030;          /* the tool module that every tool carries: drawn between Basalt and the maker's part, never lettered */
-const DENSITY = 1e5;                        /* points per square metre in the still pictures of the five tools */
+const APART = 0.0028;                       /* how far apart the points of the five tools stand in their still pictures */
+const STAND = 1500;                         /* how long the maker sees the tool as it is before the sheet of light passes, ms */
 
 if (!/0\.12 \* getIBLIrradiance/.test(THREE.ShaderChunk.lights_fragment_maps)) THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\( geometryNormal \);/, 'iblIrradiance += 0.12 * getIBLIrradiance( geometryNormal );');
 
@@ -100,14 +101,19 @@ export function example() {
 }
 
 /* opts: frame() gives { k: pixels per millimetre, ax: where the tool axis is across the picture (0 to 1), y: pixels from the top to the mount face }
-         onlive(), onlost(), onscale(k), onview(robot) */
-export function start(canvas, opts) {
+         onlive(), onlost(), onview(robot)
+         onpose({ x, y, k, kx, w })   where the camera has the tool now: the axis and the mount face in pixels, pixels per millimetre down and across, and the width
+   It is built in steps with a pause after each, and the shaders are built beside the page: a slow phone goes on answering while the picture is prepared. */
+export async function start(canvas, opts) {
+  const rest = () => new Promise((ok) => { setTimeout(ok, 0); });
   const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
   r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.setClearColor(0, 0); r.localClippingEnabled = true;
 
   /* ---------- the scene ---------- */
   const sc = new THREE.Scene(), spin = new THREE.Group(); sc.add(spin);
+  await rest();
   sc.environment = room(r, 1.6);
+  await rest();
   /* what the sheet of light has not passed yet, what it has, and how far the tool has come out of the mount */
   const below = new THREE.Plane(V(0, -1, 0), 1), above = new THREE.Plane(V(0, 1, 0), -1), grown = new THREE.Plane(V(0, 1, 0), 99);
   const M = materials();
@@ -116,7 +122,8 @@ export function start(canvas, opts) {
   const dots = new THREE.ShaderMaterial({ uniforms: { sz: { value: 1 }, y: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'attribute float site; uniform float sz, y; varying float vS, vL, vF, vN; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 w = modelMatrix * vec4(position, 1.0); vN = 1.0 - smoothstep(0.0, 0.016, w.y - y); vec4 q = viewMatrix * w; q.xyz += n * 0.0004; gl_Position = w.y < y ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL + 0.5 * vN) * (site > 0.5 ? 2.0 : 1.0); }',
     fragmentShader: 'varying float vS, vL, vF, vN; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float a = vF < 0.02 ? 0.12 : 0.5 + 0.5 * vL; vec3 c = mix(vec3(0.10, 0.26, 0.82), vec3(0.72, 0.85, 1.0), max(vL, vN)); if (vS > 0.5) { c = vec3(1.0, 0.56, 0.12); a = max(a, 0.95); } gl_FragColor = vec4(c * a, a); }' });
-  const base = GEO.buildBase(M), top = wrist(M), hold = hang(base, 90), mod = hang(GEO.buildModule(M), 0); hold.position.y = top.position.y = 0.0315;
+  const base = GEO.buildBase(M); await rest();
+  const top = wrist(M), hold = hang(base, 90), mod = hang(GEO.buildModule(M), 0); await rest(); hold.position.y = top.position.y = 0.0315;
   const bodyIn = new THREE.Group(), solidIn = new THREE.Group(), dotsIn = new THREE.Group(), body = hang(bodyIn, 0), cloud = new THREE.Group();
   cloud.add(hang(solidIn, 0), hang(dotsIn, 0)); cloud.visible = body.visible = false;
   body.position.y = cloud.position.y = -MOD;          /* the maker's part begins under the module */
@@ -130,9 +137,12 @@ export function start(canvas, opts) {
   const cam = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60), look = V(0, 0, 0), aimAt = V(0, 0, 0);
   const lamp = () => { const l = new THREE.DirectionalLight(0xffffff, 1), s = l.shadow; l.castShadow = true; s.mapSize.setScalar(coarse ? 1024 : 2048); s.camera.near = 0.05; s.camera.far = 6; s.bias = -0.00012; s.radius = 1; sc.add(l, l.target); return l; };
   const lamps = [lamp(), lamp(), lamp(), lamp()], up = V(0, 1, 0), t1 = V(0, 0, 0), t2 = V(0, 0, 0);
+  /* a soft light from the front left, close to the tool. It fades along the part, so a flat face is not one grey; the wrist stays outside it */
+  const front = new THREE.SpotLight(0xeef2ff, 1, 0, 0.7, 1, 2); sc.add(front, front.target);
   /* the shadow lamps cover the hardware and the whole tool */
   function reach(len) {
-    const R = Math.max(0.2, len + 0.14) * 0.62;
+    const R = Math.max(0.2, len + 0.14) * 0.62, L = Math.max(0.13, len);
+    front.position.set(-0.75 * L, 0.28 * L, 1.15 * L); front.target.position.set(0, -0.35 * L, 0); front.intensity = len ? 1.9 * L * L : 0;
     aimAt.set(0, 0.03 - len / 2, 0);
     for (const l of lamps) { const s = l.shadow; s.camera.left = s.camera.bottom = -R; s.camera.right = s.camera.top = R; s.normalBias = R * 0.0011; s.camera.updateProjectionMatrix(); l.target.position.copy(aimAt); }
   }
@@ -165,7 +175,7 @@ export function start(canvas, opts) {
   const pass = (mat, to) => { quad.material = mat; r.setRenderTarget(to); r.render(qs, qc); };
 
   /* ---------- the tool ---------- */
-  let len = 0, area = 0, shape = null, cloudGeo = null, robot = false, scan = 0, want = false, out = true;
+  let len = 0, shape = null, cloudGeo = null, robot = false, scan = 0, want = false, out = true, pace = 0.9;
   function place() {
     const y = 0.004 - scan * (len + 0.012), has = !!shape;
     below.constant = scan <= 0 ? 1 : y; above.constant = -y;
@@ -175,7 +185,8 @@ export function start(canvas, opts) {
   }
   const empty = (g) => { while (g.children.length) g.remove(g.children[0]); };
   /* d: { positions, normals (9 numbers per triangle, metres, tool frame), len, radius, closed }, or null to take the tool away.
-     first: the tool comes out of the mount; otherwise it is simply exchanged. In both cases the sheet of light follows when the points arrive. */
+     first: the tool comes out of the module and stands there as it is for a moment; otherwise it is simply exchanged.
+     In both cases the sheet of light follows once the points are there. */
   function tool(d, first) {
     empty(bodyIn); empty(solidIn); empty(dotsIn);
     if (shape) shape.dispose(); if (cloudGeo) cloudGeo.dispose();
@@ -183,15 +194,18 @@ export function start(canvas, opts) {
     if (!d) { len = 0; scan = 0; robot = want = false; grown.constant = 99; reach(0); place(); wake(); return; }
     shape = new THREE.BufferGeometry();
     shape.setAttribute('position', new THREE.BufferAttribute(d.positions, 3)); shape.setAttribute('normal', new THREE.BufferAttribute(d.normals, 3));
-    len = d.len + MOD; area = 0;
-    for (let i = 0, p = d.positions, a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0); i < p.length; i += 9) { a.set(p[i], p[i + 1], p[i + 2]); b.set(p[i + 3], p[i + 4], p[i + 5]).sub(a); c.set(p[i + 6], p[i + 7], p[i + 8]).sub(a); area += b.cross(c).length() / 2; }
+    len = d.len + MOD;
     skin.side = d.closed ? THREE.FrontSide : THREE.DoubleSide; skin.needsUpdate = true;
     const m = new THREE.Mesh(shape, skin); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; bodyIn.add(m);
     const s = new THREE.Mesh(shape, hide); s.frustumCulled = false; solidIn.add(s);
     beam.scale.setScalar(d.radius + 0.02);
-    want = first || robot; robot = false; scan = 0; reach(len);
-    if (first && !reduce) { out = false; grown.constant = 0; run(0.6, (k) => { grown.constant = ease(k) * (len + 0.004); }, () => { grown.constant = 99; out = true; follow(); }, true); }
-    else { grown.constant = 99; out = true; }
+    want = first || robot; robot = false; scan = 0; pace = first ? 1.5 : 0.9; reach(len);
+    if (opts.onview) opts.onview(false);
+    if (first && !reduce) {
+      const mine = shape;
+      out = false; grown.constant = 0;
+      run(0.6, (k) => { grown.constant = ease(k) * (len + 0.004); }, () => { grown.constant = 99; setTimeout(() => { if (shape === mine) { out = true; follow(); } }, STAND); }, true);
+    } else { grown.constant = 99; out = true; }
     place(); wake();
   }
   /* p: { positions, normals, flags } of the engine */
@@ -212,11 +226,11 @@ export function start(canvas, opts) {
     const from = scan, to = on ? 1 : 0, end = () => { scan = to; place(); if (opts.onview) opts.onview(robot); };
     if (reduce || instant) { end(); wake(); return; }
     if (opts.onview) opts.onview(robot);
-    const t = run(0.9 * Math.abs(to - from) + 0.05, (k) => { scan = from + (to - from) * ease(k); place(); }, end, true); t.scan = true;
+    const t = run(pace * Math.abs(to - from) + 0.05, (k) => { scan = from + (to - from) * ease(k); place(); }, end, true); t.scan = true; pace = 0.9;
   }
 
   /* ---------- camera ---------- */
-  let cw = 0, ch = 0, W = 0, H = 0, yaw = YAW, el0 = TILT * DEG, vel = 0, held = null, move = true, count = 0, per = 2, raf = 0, last = 0, tweens = [], live = false, dead = false, shift = 0, said = 0;
+  let cw = 0, ch = 0, W = 0, H = 0, yaw = YAW, el0 = TILT * DEG, vel = 0, held = null, move = true, count = 0, per = 2, raf = 0, last = 0, tweens = [], live = false, dead = false, shift = 0, said = '';
   let F = opts.frame();
   function run(s, f, done, ofTool) { const t = { t: 0, s, f, done, tool: ofTool }; tweens.push(t); wake(); return t; }
   function glide(s) {
@@ -244,7 +258,10 @@ export function start(canvas, opts) {
     /* the tool axis sits off-centre by moving the lens, so the tool is still seen from straight ahead */
     shift = (0.5 - F.ax) * W;
     dots.uniforms.sz.value = Math.min(1.25 * F.k, 2.7) * W / cw;          /* a small tool is drawn large: its points stay points */
-    if (opts.onscale && Math.abs(F.k - said) > 0.002) { said = F.k; opts.onscale(F.k); }
+    if (opts.onpose) {          /* the words and the ruler in the page follow the camera */
+      const c = Math.cos(el0), at = { x: F.ax * cw, y: ch / 2 - (ch / 2 - F.y) * c, k: F.k * c, kx: F.k, w: cw }, now = at.x.toFixed(1) + ' ' + at.y.toFixed(1) + ' ' + at.k.toFixed(4);
+      if (now !== said) { said = now; opts.onpose(at); }
+    }
   }
   function frame(t) {
     raf = 0;
@@ -310,19 +327,40 @@ export function start(canvas, opts) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('site', new THREE.BufferAttribute(new Float32Array(n), 1));
     return geo;
   }
+  /* fewer points where the maker's stand closer together than those of the five: the same distance, so the same tone.
+     The engine gives them in order along the tool; they are taken in a scattered order, those of the far end first */
+  function thin(geo) {
+    const p = geo.attributes.position.array, site = geo.attributes.site.array, all = site.length, cells = new Map(), kept = [];
+    const cell = (v) => Math.floor(v / APART) + 512, key = (x, y, z) => x + 1024 * (y + 1024 * z);
+    for (const far of [1, 0]) for (let i = 0; i < all; i++) {
+      const j = (i * 7919) % all, x = p[j * 3], y = p[j * 3 + 1], z = p[j * 3 + 2]; if (site[j] !== far) continue;
+      const cx = cell(x), cy = cell(y), cz = cell(z); let near = false;
+      for (let a = -1; a < 2 && !near; a++) for (let b = -1; b < 2 && !near; b++) for (let c = -1; c < 2 && !near; c++) {
+        const o = cells.get(key(cx + a, cy + b, cz + c));
+        if (o) near = o.some((q) => (p[q * 3] - x) ** 2 + (p[q * 3 + 1] - y) ** 2 + (p[q * 3 + 2] - z) ** 2 < APART * APART);
+      }
+      if (near) continue;
+      const k = key(cx, cy, cz); if (cells.has(k)) cells.get(k).push(j); else cells.set(k, [j]);
+      kept.push(j);
+    }
+    const out = new THREE.BufferGeometry();
+    for (const [n, size] of [['position', 3], ['normal', 3], ['site', 1]]) {
+      const from = geo.attributes[n].array, to = new Float32Array(kept.length * size);
+      kept.forEach((j, i) => { for (let c = 0; c < size; c++) to[i * size + c] = from[j * size + c]; });
+      out.setAttribute(n, new THREE.BufferAttribute(to, size));
+    }
+    return out;
+  }
   function picture(side, k) {
     if (!shape || !cloudGeo || dead) return null;
-    const w = Math.round(side * 2000 * k), h = Math.round((len * 1000 + 18) * k), el = 5 * DEG, cy = 0.008 - h / k / 2000;
-    const to = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true }), ps = new THREE.Scene(), a = new THREE.Group(), b = new THREE.Group();
-    const day = new THREE.ShaderMaterial({ uniforms: { sz: { value: 1.25 * k } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: 'attribute float site; uniform float sz; varying float vS, vL, vF; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = 0.3 + 0.7 * clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 q = modelViewMatrix * vec4(position, 1.0); q.xyz += n * 0.0004; gl_Position = projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL) * (site > 0.5 ? 2.0 : 1.0); }',
+    /* drawn at twice the size and brought down, so the edge of every point is as soft as in the five */
+    const w = Math.round(side * 2000 * k), h = Math.round((len * 1000 + 18) * k), fine = w * h > 3e6 ? 1 : 2, W2 = w * fine, H2 = h * fine, el = 5 * DEG, cy = 0.008 - h / k / 2000;
+    const to = new THREE.WebGLRenderTarget(W2, H2, { depthBuffer: true }), ps = new THREE.Scene(), a = new THREE.Group(), b = new THREE.Group();
+    const day = new THREE.ShaderMaterial({ uniforms: { sz: { value: 1.25 * k * fine } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      vertexShader: 'attribute float site; uniform float sz; varying float vS, vL, vF; void main(){ vec3 n = normalize(normalMatrix * normal); vF = n.z; vL = clamp(dot(n, normalize(vec3(-0.5, 0.55, 0.62))), 0.0, 1.0); vS = site; vec4 q = modelViewMatrix * vec4(position, 1.0); q.xyz += n * 0.0004; gl_Position = projectionMatrix * q; gl_PointSize = sz * (0.8 + 0.55 * vL) * (site > 0.5 ? 1.6 : 1.0); }',
       fragmentShader: SRGB + ' varying float vS, vL, vF; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; float a = vF < 0.02 ? 0.10 : 0.92 - 0.42 * vL; vec3 c = mix(vec3(0.004, 0.012, 0.045), vec3(0.012, 0.09, 0.48), vL); if (vS > 0.5) { c = vec3(0.56, 0.22, 0.010); a = max(a, 0.9); } gl_FragColor = vec4(srgb(c) * a, a); }' });
-    const solid = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, side: THREE.DoubleSide })), pts = new THREE.Points(cloudGeo, day);
+    const few = thin(cloudGeo), solid = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, side: THREE.DoubleSide })), pts = new THREE.Points(few, day);
     solid.frustumCulled = pts.frustumCulled = false; pts.renderOrder = 2; a.add(solid); b.add(pts);
-    /* as many points per area as the five have, so the maker's tool does not look darker than its neighbours */
-    const all = cloudGeo.attributes.position.count, few = new THREE.BufferGeometry();
-    for (const n of ['position', 'normal', 'site']) few.setAttribute(n, cloudGeo.attributes[n]);
-    few.setDrawRange(0, Math.min(all, Math.max(300, Math.round(area * DENSITY)))); pts.geometry = few;
     const part = new THREE.Group(); part.position.y = -MOD; part.add(hang(a, 0), hang(b, 0));
     /* the module above it, as points like the collar of the five */
     const mg = modulePoints(), mp = new THREE.Points(mg, day), ms = new THREE.Mesh(new THREE.CylinderGeometry(MOD_R, MOD_R, MOD, 48), solid.material); ms.position.y = -MOD / 2; mp.frustumCulled = false; mp.renderOrder = 2;
@@ -330,20 +368,25 @@ export function start(canvas, opts) {
     const oc = new THREE.OrthographicCamera(-w / k / 2000, w / k / 2000, h / k / 2000, -h / k / 2000, 0.1, 20);
     oc.position.set(0, cy + 4 * Math.sin(el), 4 * Math.cos(el)); oc.lookAt(0, cy, 0);
     r.setRenderTarget(to); r.setClearColor(0, 0); r.clear(); r.render(ps, oc);
-    const px = new Uint8Array(w * h * 4); r.readRenderTargetPixels(to, 0, 0, w, h, px); r.setRenderTarget(null);
-    to.dispose(); day.dispose(); solid.material.dispose(); mg.dispose(); ms.geometry.dispose();
-    const c = document.createElement('canvas'), im = new ImageData(w, h), o = im.data; c.width = w; c.height = h;
-    for (let y = 0; y < h; y++) for (let x = 0, s = (h - 1 - y) * w * 4, t = y * w * 4; x < w; x++, s += 4, t += 4) {
+    const px = new Uint8Array(W2 * H2 * 4); r.readRenderTargetPixels(to, 0, 0, W2, H2, px); r.setRenderTarget(null);
+    to.dispose(); day.dispose(); solid.material.dispose(); mg.dispose(); few.dispose(); ms.geometry.dispose();
+    const big = document.createElement('canvas'), c = document.createElement('canvas'), im = new ImageData(W2, H2), o = im.data; big.width = W2; big.height = H2; c.width = w; c.height = h;
+    for (let y = 0; y < H2; y++) for (let x = 0, s = (H2 - 1 - y) * W2 * 4, t = y * W2 * 4; x < W2; x++, s += 4, t += 4) {
       const al = px[s + 3]; if (!al) continue;
       o[t] = Math.min(255, px[s] * 255 / al); o[t + 1] = Math.min(255, px[s + 1] * 255 / al); o[t + 2] = Math.min(255, px[s + 2] * 255 / al); o[t + 3] = al;
     }
-    c.getContext('2d').putImageData(im, 0, 0);
+    big.getContext('2d').putImageData(im, 0, 0);
+    const g2 = c.getContext('2d'); g2.imageSmoothingQuality = 'high'; g2.drawImage(big, 0, 0, w, h);
+    big.width = big.height = 0;
     wake();
     return c;
   }
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; if (opts.onlost) opts.onlost(); });
-  new ResizeObserver(fit).observe(canvas);
-  reach(0); place(); fit();
+  reach(0); place();
+  r.setRenderTarget(now);
+  try { await Promise.race([r.compileAsync(sc, cam), new Promise((ok) => { setTimeout(ok, 3000); })]); } catch (e) { /* then the first frame builds them */ }
+  r.setRenderTarget(null);
+  new ResizeObserver(fit).observe(canvas); fit();
   return { tool, points, view, glide, picture, state: () => ({ count, N, live, robot, scan, yaw, k: F.k, len, grown: grown.constant, tweens: tweens.length }) };
 }

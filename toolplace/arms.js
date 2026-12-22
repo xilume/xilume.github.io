@@ -1,26 +1,23 @@
-/* The arm check on /toolplace/arms/: four values of an arm, what it takes to put Basalt on it, and how much payload each tool uses.
-   The arm is found by name in the table of published data, or entered by hand. Without this file the page shows what Basalt needs,
-   the five masses and the whole table. The rows are kept by arm.js (XLArmRows), the arm by site.js (XLArm). Nothing is sent. */
+/* The arm check on /toolplace/arms/: four values of an arm next to what Basalt needs, and how much payload each tool uses.
+   The arm is found by name in the table of published data, or entered by hand. Without this file the page shows the four rows,
+   what Basalt needs, the five masses and the whole table. The rows are kept by arm.js (XLArmRows), which also holds the sentence
+   of every row; the arm is kept by site.js (XLArm). Nothing is sent. */
 (function () {
   'use strict';
   var d = document, zh = TP.zh, $ = TP.$, $$ = TP.$$, kg = TP.kg;
   var box = $('[data-check]'), out = $('[data-result]');
   if (!box || !out) return;
   var W = zh ? {
-    stop: '。', draw: '看示意图', as: '厂家公布：', choose: '，请按你的实际情况选择', unsaid: '厂家没有给出这一项，请自己选',
-    from: function (n) { return '已按 ' + n + ' 的公开数据填写，和你的机械臂不一样的地方可以改'; }, source: '来源', inuse: '正在使用',
-    kept: function (n) { return '对照表里没有这台。请在下面填四项数据，“' + n + '”会作为型号带到需求单，收到需求后我们来查这台机械臂'; },
-    wrong: '请填写以千克为单位的负载，例如 5', amps: '请填写以安培为单位的电流，例如 1.5',
-    of: function (m, p, left) { return m + ' kg / ' + p + ' kg，留给 Basalt 和工件 ' + left + ' kg'; }, heavy: '超过这个负载',
-    press: function (n) { return '下压上限 ' + n + ' N'; }, named: ['', ' 公布的数据'],
-    count: function (n, all) { return all + ' 台中有 ' + n + ' 台符合'; }, pay: function (p) { return '负载 ' + p + ' kg'; }
+    stop: '。', differs: '接口不一样怎么办', as: '厂家公布：', choose: '，请按你的实际情况选择', unsaid: '厂家没有给出这一项，请自己选', inuse: '正在使用',
+    kept: function (n) { return '对照表里没有这个型号。可以直接在下面填四项数据，“' + n + '”会作为型号带到需求单，收到需求后我们再查这台机械臂'; },
+    of: function (m, p) { return m + ' kg / ' + p + ' kg 负载'; }, heavy: '超过这个负载',
+    press: function (n) { return '下压力 ' + n + ' N'; }, named: ['', ' 公布的数据'],
+    count: function (n, all) { return all + ' 款中有 ' + n + ' 款符合'; }, pay: function (p) { return '负载 ' + p + ' kg'; }
   } : {
-    stop: '.', draw: 'See the drawing', as: 'As published: ', choose: '. Choose what applies to your arm.', unsaid: 'The maker does not state this. Choose it yourself.',
-    from: function (n) { return 'Filled from ' + n + ', as the maker publishes it. Change anything that differs on your arm.'; }, source: 'Source', inuse: 'In use',
-    kept: function (n) { return 'Not in our table. Enter the four values below; “' + n + '” goes along as the model, and we look the arm up when your request comes in.'; },
-    wrong: 'Enter the payload in kilograms, for example 5.', amps: 'Enter the current in amperes, for example 1.5.',
-    of: function (m, p, left) { return m + ' kg of ' + p + ' kg. ' + left + ' kg left for Basalt and the workpiece.'; }, heavy: 'Heavier than this payload.',
-    press: function (n) { return 'Press limit ' + n + ' N.'; }, named: ['Published numbers for ', ''],
+    stop: '.', differs: 'What to do when the arm differs', as: 'As published: ', choose: '. Choose what applies to your arm.', unsaid: 'The maker does not state this. Choose it yourself.', inuse: 'In use',
+    kept: function (n) { return 'No arm with that name in the table. Enter the four values below; “' + n + '” goes along as the model, and we look the arm up when your request comes in.'; },
+    of: function (m, p) { return m + ' kg of ' + p + ' kg payload'; }, heavy: 'Heavier than this payload.',
+    press: function (n) { return 'Press with ' + n + ' N.'; }, named: ['Published numbers for ', ''],
     count: function (n, all) { return n + ' of ' + all + ' arms'; }, pay: function (p) { return p + ' kg payload'; }
   };
   function el(tag, text, cls) { var e = d.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -32,36 +29,47 @@
   });
   var byId = {};
   arms.forEach(function (a) { byId[a.id] = a; });
+  /* what was typed, as the table has it: the full-width letters and digits of a Chinese keyboard become plain ones */
+  function typed(q) { return (q.normalize ? q.normalize('NFKC') : q).trim().toLowerCase(); }
   function squeeze(s) { return s.replace(/[^a-z0-9\u4e00-\u9fff]/g, ''); }
   function match(a, q) {
-    return q.trim().toLowerCase().split(/\s+/).every(function (p) { return a.words.indexOf(p) >= 0 || (squeeze(p) && squeeze(a.words).indexOf(squeeze(p)) >= 0); });
+    return typed(q).split(/\s+/).every(function (p) { return a.words.indexOf(p) >= 0 || (squeeze(p) && squeeze(a.words).indexOf(squeeze(p)) >= 0); });
   }
+  /* what the table says in a column; the small line below the supply stands in brackets after the current */
   function printed(a, col) {
-    var cell = $('[data-col="' + col + '"] > div', a.row);
-    return $('.unsaid', cell) ? '' : cell.textContent.trim();
+    var cell = $('[data-col="' + col + '"] > div', a.row), add = noted(a, col), copy;
+    if ($('.unsaid', cell)) return '';
+    copy = cell.cloneNode(true);
+    $$('small', copy).forEach(function (s) { s.remove(); });
+    return copy.textContent.trim() + (add ? (zh ? '（' + add + '）' : ' (' + add + ')') : '');
   }
+  function noted(a, col) { var s = $('[data-col="' + col + '"] small', a.row); return s ? s.textContent.trim() : ''; }
+  /* the same as XLArmRows.published, read from the table of this page */
+  function published(a) { return { flange: printed(a, 'flange'), supply: printed(a, 'supply'), bus: printed(a, 'bus'), amps: +a.row.getAttribute('data-amps') || 0, note: noted(a, 'supply') }; }
 
   /* ---------- the result ---------- */
-  var title = $('#result-title'), lede = $('[data-result-lede]', out), who = $('[data-result-arm]', out), needs = $('[data-needs]', out), hint = $('[data-pay-hint]', out), said = $('[data-said]', out);
-  var base = {}, manual = (zh ? '/zh-cn' : '') + '/toolplace/manual/#differs', later;
+  var title = $('#result-title'), lede = $('[data-result-lede]', out), source = $('[data-result-source]', out), needs = $('[data-needs]', out), hint = $('[data-pay-hint]', out), said = $('[data-said]', out);
+  var base = {}, manual = (zh ? '/zh-cn' : '') + '/toolplace/manual/#differs', later, ledeWas = lede.textContent;
   $$('[data-row]', out).forEach(function (r) { base[r.getAttribute('data-row')] = $('dd', r).innerHTML; });
   function result(arm) {
     arm = arm || {};
     var found = {}, heard = [];
     /* an arm of the table: a row without a choice says what its maker publishes, never what Basalt needs */
-    var named = arm.id && byId[arm.id], pub = named ? { flange: printed(named, 'flange'), supply: printed(named, 'supply'), bus: printed(named, 'bus') } : undefined;
+    var named = arm.id && byId[arm.id], pub = named ? published(named) : undefined;
     XLArmRows.states(arm, undefined, pub).forEach(function (s) {
-      found[s.row] = s; heard.push(s.name + (zh ? '：' : ': ') + (s.word || s.text.replace(/[.。]$/, '')));
+      found[s.row] = s; heard.push(s.name + (zh ? '：' : ': ') + (s.word ? s.word + W.stop + (zh ? '' : ' ') : '') + s.text);
     });
     ['flange', 'supply', 'bus'].forEach(function (key) {
       var row = $('[data-row="' + key + '"]', out), dd = $('dd', row), s = found[key], now = s ? s.state + s.text : '';
       if (row.xl === now) return;
       if (!s) dd.innerHTML = base[key];
       else {
+        /* the word or the fact in bold, the sentence after it; a row that we check ends with the way to the manual */
+        var head = XLArmRows.firm(s.lead || (s.word ? s.word + W.stop : ''));
         dd.textContent = '';
-        if (s.word) dd.appendChild(el('b', s.word + W.stop));
-        dd.appendChild(d.createTextNode((zh || !s.word ? '' : ' ') + s.text + (s.part && !zh ? ' ' : s.part ? '，' : '')));
-        if (s.part) { var a = el('a', W.draw); a.href = manual; dd.appendChild(a); }
+        if (head) dd.appendChild(el('b', head));
+        dd.appendChild(d.createTextNode((zh || !head ? '' : ' ') + XLArmRows.firm(s.rest) + (s.state !== 'ask' ? '' : zh ? '。' : ' ')));
+        if (s.state === 'ask') { var a = el('a', W.differs); a.href = manual; dd.appendChild(a); }
       }
       if (row.xl !== undefined) again(dd, 'is-new');
       row.xl = now;
@@ -71,27 +79,33 @@
       needs.textContent = '';
       list.forEach(function (text) { var li = el('li', text); if (was.length && was.indexOf(text) < 0) li.className = 'is-new'; needs.appendChild(li); });
     }
-    lede.hidden = heard.length > 0 || !!named;
-    stick();
+    out.classList.toggle('is-told', heard.length > 0);          /* sentences instead of short values: a phone gives them the whole width */
     var pay = arm.payload > 0 && arm.payload <= 500 ? +arm.payload : 0;
+    /* the line under the heading says whose numbers these are */
+    lede.textContent = named ? lede.getAttribute('data-arm') : heard.length || pay ? lede.getAttribute('data-hand') : ledeWas;
+    source.hidden = !named;
+    if (named) { var from = $('[data-col="source"] a', named.row), link = $('a', source); link.href = from.href; link.textContent = from.textContent; }
     hint.hidden = !!pay;
     $$('[data-loads] li', out).forEach(function (li) {
-      var mass = +li.getAttribute('data-mass'), press = +li.getAttribute('data-press'), bar = $('.paybar', li), text = $('p', li);
+      var mass = +li.getAttribute('data-mass'), press = li.getAttribute('data-press'), bar = $('.paybar', li), text = $('p', li);
       bar.hidden = text.hidden = !pay;
       $('b', li).hidden = !!pay;
       if (!pay) return;
       bar.style.setProperty('--m', Math.min(100, mass / pay * 100) + '%');
       text.textContent = '';
-      text.appendChild(el('span', mass > pay ? W.heavy : W.of(kg(mass), kg(pay), kg(pay - mass)), mass > pay ? 'is-over' : ''));
+      text.appendChild(el('span', mass > pay ? W.heavy : W.of(kg(mass), kg(pay)), mass > pay ? 'is-over' : ''));
       if (press) text.appendChild(el('span', W.press(press)));
     });
-    /* said once for each change, after the visitor has stopped */
+    stick();
+    /* said once for each change, and always what the rows show now: a cleared arm is never read out again */
     clearTimeout(later);
-    later = setTimeout(function () { said.textContent = heard.concat(pay ? [W.pay(kg(pay))] : []).join(zh ? '，' : '. '); }, 600);
+    var now = heard.concat(pay ? [W.pay(kg(pay))] : []).join(zh ? '；' : ' ');
+    if (!now) said.textContent = '';
+    else later = setTimeout(function () { said.textContent = now; }, 200);
   }
 
   /* ---------- the rows ---------- */
-  box.hidden = false;
+  box.addEventListener('submit', function (e) { e.preventDefault(); });          /* Enter in a field sends nothing */
   var finder = $('[data-finder]', box), find = $('#arm-find'), found = $('#arm-found'), say = $('[data-finder-say]', box), sayWas = say && say.innerHTML;
   var payField = $('[name="arm_payload_kg"]', box), ampField = $('[name="arm_supply_a"]', box);
   var lines = {};
@@ -113,42 +127,36 @@
     ['flange', 'supply', 'bus'].forEach(function (key) {
       var text = a ? printed(a, key) : '';
       lines[key].hidden = !a;
-      if (a) lines[key].textContent = !text ? W.unsaid : W.as + text + (a.row.getAttribute('data-' + key) ? '' : W.choose);
+      if (a) lines[key].textContent = !text ? W.unsaid : W.as + XLArmRows.firm(text) + (a.row.getAttribute('data-' + key) ? '' : W.choose);
     });
-    who.hidden = !a;
     if (!title.xl) title.xl = title.textContent;
     title.textContent = a ? W.named[0] : title.xl;
-    if (a) { title.appendChild(el('span', a.label)); title.appendChild(d.createTextNode(W.named[1])); }
+    if (a) { title.appendChild(el('span', XLArmRows.firm(a.label))); title.appendChild(d.createTextNode(W.named[1])); }
     if (!finder) return;
-    var typed = !a && arm && arm.name;          /* a name that is not in the table goes along as the model */
-    if (typed && !pending) {
+    var own = !a && arm && arm.name;          /* a name that is not in the table goes along as the model */
+    if (own && !pending) {
       if (d.activeElement !== find) find.value = arm.name;
       say.xl = true; say.textContent = W.kept(arm.name);
     }
-    if (a) {
-      if (d.activeElement !== find) find.value = a.label;
-      say.textContent = W.from(a.label) + ' ';
-      var link = el('a', W.source, 'line-link');
-      link.href = $('[data-col="source"] a', a.row).href; link.rel = 'noopener';
-      say.appendChild(link);
-    } else if (say.innerHTML !== sayWas && !say.xl) say.innerHTML = sayWas;
+    if (a && d.activeElement !== find) find.value = a.label;
+    if ((a || !say.xl) && say.innerHTML !== sayWas) say.innerHTML = sayWas;
   }
   /* a payload or a current that is no number in its range: one line under the field */
   function wrong() {
-    [[payField, rows && rows.wrong(), W.wrong], [ampField, rows && rows.wrongAmps(), W.amps]].forEach(function (f) {
+    [[payField, rows && rows.payProblem()], [ampField, rows && rows.ampsProblem()]].forEach(function (f) {
       var field = f[0], id = field.id + '-error', line = d.getElementById(id);
       if (!f[1]) { if (line) line.remove(); field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); return; }
-      if (line) return;
-      line = el('p', f[2], 'field__error'); line.id = id;
+      if (line) { if (line.textContent !== f[1]) line.textContent = f[1]; return; }
+      line = el('p', f[1], 'field__error'); line.id = id;
       field.closest('.field').appendChild(line);
       field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', id);
     });
     stick();
   }
   /* the shorter of the two columns stays in view while the longer one passes: a column that is higher than the window
-     stops when its last line is in view */
+     stops when its last line is in view. With just enough room it keeps its distance from the bar above, which is 54 px high */
   function stick() {
-    [box, out].forEach(function (c) { c.style.setProperty('--top', Math.min(78, window.innerHeight - c.offsetHeight - 24) + 'px'); });
+    [box, out].forEach(function (c) { var top = window.innerHeight - c.offsetHeight - 24; c.style.setProperty('--top', (top > 44 ? 78 : top) + 'px'); });
   }
   window.addEventListener('resize', stick);
   /* a name typed into the search that is not in the table: kept as the model once a value of the arm is entered */
@@ -163,6 +171,8 @@
     }
     byHand = false;
     result(arm); picked(arm); wrong();
+    /* "Clear" is there as soon as there is something to clear */
+    $('[data-clear-row]', box).hidden = !arm && !payField.value && !ampField.value;
   });
   var named = function (name) {
     var arm = XLArm.get();
@@ -173,7 +183,8 @@
   };
   payField.addEventListener('input', wrong);
   ampField.addEventListener('input', wrong);
-  $('[data-clear]', box).addEventListener('click', function () {
+  $('[data-clear]', box).addEventListener('click', function (e) {
+    e.preventDefault();          /* without this file the button resets the rows; here the saved arm goes as well */
     pending = '';
     if (say) say.xl = false;
     XLArm.set(null);
@@ -214,7 +225,7 @@
     var search = function () {
       var q = find.value;
       /* an arm that holds the words as they were typed, or whose words begin with them, stands before one that only holds them somewhere */
-      var whole = squeeze(q.toLowerCase()), parts = q.trim().toLowerCase().split(/\s+/);
+      var whole = squeeze(typed(q)), parts = typed(q).split(/\s+/);
       var near = function (a) {
         var words = a.words.split(/[\s-]+/);
         return (whole && squeeze(a.words).indexOf(whole) >= 0 ? 100 : 0) + parts.filter(function (p) { return words.some(function (w) { return w.indexOf(p) === 0; }); }).length;
@@ -250,7 +261,7 @@
   }
 
   /* ---------- a tool goes into the request from its payload row; the tool page the visitor came from is marked ---------- */
-  var adds = $$('[data-add]', out), go = $('[data-go]', out), tools = {};
+  var adds = $$('[data-add]', out), tools = {};
   $$('[data-loads] li', out).forEach(function (li) { tools[li.getAttribute('data-slug')] = li; });
   var inRequest = function () {
     var list = XLRequest.list();
@@ -278,10 +289,9 @@
       if (m && tools[m[1]]) { came = m[1]; history.replaceState(history.state, '', location.pathname + '?tool=' + came + location.hash); }
     } catch (e) { /* no page before this one */ }
   }
-  if (came) {
+  if (came) {          /* marked, not added: the visitor decides what goes into the request */
     tools[came].classList.add('is-came');
     $('a', tools[came]).appendChild(el('small', $('[data-loads]', out).getAttribute('data-came')));
-    go.href += '?tool=' + came;
   }
 
   /* ---------- the table: a filter, and a short first view ---------- */
@@ -292,7 +302,7 @@
     var sift = function () {
       var q = text.value, mode = ($('[name="armshow"]:checked', bar) || {}).value || '', n = 0, plain = !q.trim() && !mode;
       arms.forEach(function (a) {
-        var ok = match(a, q) && (mode !== 'same' || a.row.getAttribute('data-flange') === '50') && (mode !== 'light' || a.kg <= 5);
+        var ok = match(a, q) && (mode !== 'f50' || a.row.getAttribute('data-flange') === '50') && (mode !== 'light' || a.kg <= 5);
         a.row.hidden = !ok;
         if (ok) n++;
       });
@@ -300,7 +310,9 @@
       more.hidden = !(plain && !whole);
       none.hidden = n > 0;
       table.hidden = !n;
-      count.textContent = plain ? total : W.count(n, arms.length);
+      /* nothing found: the sentence in the place of the rows says so, and only a screen reader gets it from the count */
+      count.textContent = plain ? total : n ? W.count(n, arms.length) : none.textContent.trim();
+      count.classList.toggle('visually-hidden', !plain && !n);
     };
     bar.addEventListener('input', sift);
     $('button', more).addEventListener('click', function () {
@@ -315,6 +327,9 @@
       sift();
       text.focus();
     });
+    /* the address of one arm, such as #universal-robots-ur5e, opens the whole table there */
+    var linked = byId[location.hash.slice(1)];
+    whole = !!linked;
     sift();
 
     /* on a phone each arm is one short row that opens on a tap */
@@ -336,6 +351,10 @@
     };
     if (small.addEventListener) small.addEventListener('change', fold);
     fold();
+    if (linked) {
+      if (small.matches) { linked.row.classList.add('is-open'); linked.knob.setAttribute('aria-expanded', 'true'); }
+      linked.row.scrollIntoView();
+    }
   }
 
   /* ---------- the designation: each part shows what it names on the drawing ---------- */

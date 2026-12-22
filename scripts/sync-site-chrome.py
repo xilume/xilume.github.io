@@ -130,7 +130,7 @@ def footer(zh, path):
         {hardware}
         {company}
       </div>
-      <div class="footer-end"><span>© 2026 {name}</span> <span>{'ToolIF 是熙联迈发起的开放协议' if zh else 'ToolIF is an open protocol initiated by Xilume.'}</span></div>
+      <div class="footer-end"><span>© 2026 {name} <a href="{p}/toolplace/policy/#data">{'隐私' if zh else 'Privacy'}</a></span> <span>{'ToolIF 是熙联迈发起的开放协议' if zh else 'ToolIF is an open protocol initiated by Xilume.'}</span></div>
     </div>
   </footer>'''
 

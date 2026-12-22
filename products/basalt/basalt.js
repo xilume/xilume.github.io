@@ -53,4 +53,5 @@
 
   root.querySelector('.bs-ctl').hidden = false;
   show();
+  addEventListener('pageshow', show);              /* on the way back the browser puts the slider where it was: the ring follows */
 })();

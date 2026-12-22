@@ -356,10 +356,13 @@ export function buildBase(mats) {
     g.add(mesh(lathe(can(0.00105, DISC - 0.0002, DISC + 0.0012, 0.00045, 3), 14), mats, 'gold', { pos: [q[0] / 1000, q[1] / 1000, 0], cast: false }));
     g.add(mesh(new THREE.TorusGeometry(0.00155, 0.00028, 6, 18), mats, 'rubber', { pos: [q[0] / 1000, q[1] / 1000, DISC + 0.00005], cast: false }));
   }
-  /* on the outer ring: three locating studs and the screws beside them */
-  for (let k = 0; k < 3; k++) {
-    const a = (30 + k * 120) * D, b = a + 31 * D;
+  /* on the outer ring, at the angles of the real part: three locating studs and four screws */
+  for (const at of [55, 203, 303]) {
+    const a = at * D;
     g.add(mesh(lathe(can(0.00135, T - 0.0004, T + 0.0029, 0.0009, 4), 16), mats, 'gold', { pos: [Math.cos(a) * 0.0318, Math.sin(a) * 0.0318, 0], cast: false }));
+  }
+  for (const at of [114, 151, 231, 334]) {
+    const b = at * D;
     g.add(mesh(lathe(can(0.00195, T - 0.0006, T + 0.00035, 0.0004, 3), 16), mats, 'steel', { pos: [Math.cos(b) * 0.0316, Math.sin(b) * 0.0316, 0], cast: false }));
     g.add(mesh(new THREE.CylinderGeometry(0.00085, 0.00085, 0.0003, 6).rotateX(Math.PI / 2), mats, 'rubber', { pos: [Math.cos(b) * 0.0316, Math.sin(b) * 0.0316, T + 0.00032], cast: false }));
   }

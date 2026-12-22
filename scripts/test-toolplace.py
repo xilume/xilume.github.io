@@ -5,6 +5,7 @@ the forms keep the rules of docs/WEBSITE_CONTACT.md, and the words stay honest.
 Run with: python scripts/test-toolplace.py
 Standard library only. Nothing is sent, and nothing in the repository is changed.
 """
+import csv
 from html import unescape
 from html.parser import HTMLParser
 import json
@@ -88,15 +89,37 @@ def name(path):
     return '/' + path.relative_to(ROOT).as_posix().removesuffix('index.html')
 
 
+def made_in(folder, change=None):
+    """The ToolPlace pages as the generator writes them, in a copy below folder. change(copy) may alter the data first."""
+    copy = Path(folder) / 'site'
+    for part in ('scripts', 'toolif', 'images/toolplace', 'toolplace', 'zh-cn/toolplace'):
+        shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns('__pycache__'))
+    if change:
+        change(copy)
+    for script in ('build-toolplace.py', 'sync-site-chrome.py'):
+        run = subprocess.run([sys.executable, str(copy / 'scripts' / script)], capture_output=True, text=True, encoding='utf-8')
+        if run.returncode:
+            raise AssertionError(run.stdout + run.stderr)
+    return copy
+
+
+def in_node(code, data):
+    """Runs code after toolplace/arm.js in Node.js with data as `given`, and returns what it leaves in `out`. None without Node.js."""
+    node = shutil.which('node')
+    if not node:
+        return None
+    start = ('globalThis.window = globalThis; globalThis.document = { documentElement: { lang: "en" } }; require(process.argv[1]);'
+             'const given = JSON.parse(require("fs").readFileSync(0, "utf8")); let out = {};')
+    run = subprocess.run([node, '-e', start + code + 'process.stdout.write(JSON.stringify(out));', str(ROOT / 'toolplace/arm.js')], input=json.dumps(data), capture_output=True, text=True, encoding='utf-8')
+    if run.returncode:
+        raise AssertionError(run.stderr)
+    return json.loads(run.stdout)
+
+
 class Generated(unittest.TestCase):
     def test_committed_pages_are_what_the_generator_writes(self):
         with tempfile.TemporaryDirectory() as folder:
-            copy = Path(folder) / 'site'
-            for part in ('scripts', 'toolif', 'images/toolplace', 'toolplace', 'zh-cn/toolplace'):
-                shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns('__pycache__'))
-            for script in ('build-toolplace.py', 'sync-site-chrome.py'):
-                run = subprocess.run([sys.executable, str(copy / 'scripts' / script)], capture_output=True, text=True, encoding='utf-8')
-                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            copy = made_in(folder)
             for made in sorted([*(copy / 'toolplace').rglob('*'), *(copy / 'zh-cn' / 'toolplace').rglob('*')]):
                 if made.suffix not in ('.html', '.json', '.ply', '.csv'):
                     continue
@@ -149,7 +172,7 @@ class Numbers(unittest.TestCase):
 
     def test_every_arm_has_a_source(self):
         """The arm list: every row has a source, a choice in the check is one the check offers, and nothing is guessed."""
-        choices = {'flange_key': {'31.5', '40', '50', '63', '80', 'other'}, 'supply_key': {'24', 'other', 'none'}, 'bus_key': {'can', 'rs485', 'other', 'none'}}
+        choices = {'flange_key': {'31.5', '40', '50', '50-7', '63', '80', 'other'}, 'supply_key': {'24', 'other', 'none'}, 'bus_key': {'can', 'rs485', 'other', 'none'}}
         text = lambda v: v is None or (isinstance(v, str) and v) or (isinstance(v, dict) and set(v) == {'en', 'zh'} and all(v.values()))
         listed = json.loads((ROOT / 'scripts/toolplace/arms.json').read_text(encoding='utf-8'))
         if ARMS:
@@ -166,6 +189,12 @@ class Numbers(unittest.TestCase):
                     if arm[key] is None:          # what the maker does not state is never chosen for the visitor
                         self.assertIsNone(arm[f'{key}_key'])
                 self.assertTrue(arm['supply_a'] is None or 0 < arm['supply_a'] <= 10)
+                for key, about in (('note', 'payload_kg'), ('supply_note', 'supply')):          # optional: a few words, set in small type and in brackets
+                    if key in arm:
+                        self.assertTrue(arm[key] and text(arm[key]) and arm[about], key)
+                        for words in arm[key].values() if isinstance(arm[key], dict) else [arm[key]]:
+                            self.assertLessEqual(len(words), 70, words)
+                            self.assertNotRegex(words, r'[.。()（）]$|^[(（]', 'the page sets the brackets and the full stop')
         self.assertEqual(len({a['id'] for a in ARMS}), len(ARMS))
         self.assertEqual(ARMS, sorted(ARMS, key=lambda a: (a['maker'].lower(), a['payload_kg'])), 'sorted by maker, then payload')
 
@@ -192,6 +221,43 @@ class Numbers(unittest.TestCase):
         self.assertEqual(public['format'], 'toolplace-arms/1')
         self.assertEqual(public['arms'], ARMS)
 
+    def test_a_note_to_the_current_shows_everywhere(self):
+        """supply_note says what the maker adds to the current. A made-up note in a copy: the table, both files, the arm check and the request show it."""
+        note, seen = {'en': 'two pins; 1 A with one', 'zh': '用两根针脚；只用一根时 1 A'}, {}
+
+        def change(copy):
+            path = copy / 'scripts/toolplace/arms.json'
+            listed = json.loads(path.read_text(encoding='utf-8'))
+            seen['arm'] = next(a for a in listed['arms'] if a['supply_key'] == '24' and a['supply_a'] and 'supply_note' not in a)
+            seen['arm']['supply_note'] = note
+            path.write_text(json.dumps(listed, ensure_ascii=False), encoding='utf-8')
+
+        with tempfile.TemporaryDirectory() as folder:
+            copy = made_in(folder, change)
+            arm = seen['arm']
+            for lang, prefix in (('en', ''), ('zh', 'zh-cn/')):
+                html = (copy / f'{prefix}toolplace/arms/index.html').read_text(encoding='utf-8')
+                cell = re.search(rf'<tr role="row" id="{arm["id"]}".*?data-col="supply"[^>]*><div>(.*?)</div>', html, re.S).group(1).replace('&nbsp;', ' ')
+                self.assertTrue(cell.endswith(f' A<small>{note[lang]}</small>'), cell)
+            with open(copy / 'toolplace/arms/arms.csv', encoding='utf-8-sig', newline='') as table:
+                self.assertEqual({row['id']: row['supply_note'] for row in csv.DictReader(table)}[arm['id']], note['en'])
+            public = json.loads((copy / 'toolplace/arms/arms.json').read_text(encoding='utf-8'))
+            self.assertEqual({a['id']: a.get('supply_note') for a in public['arms']}[arm['id']], note)
+            self.assertIn('supply_note', public['about'])
+        said = in_node('const arm = { name: given.model, id: given.id, supply: "24", amps: given.supply_a };'
+                       'for (const lang of ["en", "zh"]) { const pub = XLArmRows.published(given, lang), of = (a) => XLArmRows.states(a, lang === "zh", pub).find((s) => s.row === "supply").text;'
+                       ' out[lang] = { published: pub.supply, answer: of(arm), other: of({ ...arm, amps: 0.4 }) }; } out.report = XLArmRows.report(arm, XLArmRows.published(given, "en"));', seen['arm'])
+        if said is None:
+            self.skipTest('Node.js is not on the path')
+        amps = f'{seen["arm"]["supply_a"]:g} A'
+        self.assertTrue(said['en']['published'].endswith(f', {amps} ({note["en"]})'), said['en']['published'])
+        self.assertTrue(said['zh']['published'].endswith(f'，{amps}（{note["zh"]}）'), said['zh']['published'])
+        self.assertTrue(said['en']['answer'].startswith(f'24 V, {amps} at the wrist ({note["en"]}). '), said['en']['answer'])
+        self.assertTrue(said['zh']['answer'].startswith(f'法兰处 24 V，{amps}（{note["zh"]}）。'), said['zh']['answer'])
+        self.assertIn(note['en'], said['report'])
+        for lang in ('en', 'zh'):
+            self.assertNotIn(note[lang], said[lang]['other'], 'the note belongs to the current of the maker, not to one the visitor entered')
+
     def test_arm_pages_claim_nothing_about_a_named_arm(self):
         """The check, the request form and its sent page never say that something fits, works with or is compatible."""
         never = [r'\bfit\b', r'\bfits\b', r'\bworks? with\b', r'\bcompatib', '适配', '兼容', '能装']
@@ -210,18 +276,12 @@ class Numbers(unittest.TestCase):
     def test_a_row_without_a_choice_says_what_the_maker_publishes(self):
         """Under the name of an arm, a row that the table leaves open never shows what Basalt needs: that would read as data of the arm.
         ABB publishes two free signal pairs for the GoFa, KUKA no supply for the LBR iisy 6. Runs toolplace/arm.js in Node.js."""
-        node = shutil.which('node')
-        if not node:
-            self.skipTest('Node.js is not on the path')
         text = lambda v, lang: '' if v is None else v if isinstance(v, str) else v[lang]
-        asked = [{'id': a['id'], 'arm': {k: a[f'{k}_key'] for k in ('flange', 'supply', 'bus') if a[f'{k}_key']},
-                  'en': {k: text(a[k], 'en') for k in ('flange', 'supply', 'bus')}, 'zh': {k: text(a[k], 'zh') for k in ('flange', 'supply', 'bus')}} for a in ARMS]
-        code = ('globalThis.window = globalThis; globalThis.document = { documentElement: { lang: "en" } }; require(process.argv[1]);'
-                'const out = {}; for (const a of JSON.parse(require("fs").readFileSync(0, "utf8"))) out[a.id] = { en: XLArmRows.states(a.arm, false, a.en), zh: XLArmRows.states(a.arm, true, a.zh),'
-                ' needs: XLArmRows.needs(a.arm, false), report: XLArmRows.report(a.arm, a.en) }; process.stdout.write(JSON.stringify(out));')
-        run = subprocess.run([node, '-e', code, str(ROOT / 'toolplace/arm.js')], input=json.dumps(asked), capture_output=True, text=True, encoding='utf-8')
-        self.assertEqual(run.returncode, 0, run.stderr)
-        said = json.loads(run.stdout)
+        said = in_node('for (const a of given) { const arm = {}, en = XLArmRows.published(a, "en"), zh = XLArmRows.published(a, "zh");'
+                       ' for (const row of ["flange", "supply", "bus"]) if (a[row + "_key"]) arm[row] = a[row + "_key"];'
+                       ' out[a.id] = { en: XLArmRows.states(arm, false, en), zh: XLArmRows.states(arm, true, zh), needs: XLArmRows.needs(arm, false), report: XLArmRows.report(arm, en) }; }', ARMS)
+        if said is None:
+            self.skipTest('Node.js is not on the path')
         needs = ('CAN or RS', '24 V DC', 'CAN 或', '24 V 直流', 'Ø70')
         for a in ARMS:
             for lang in ('en', 'zh'):
@@ -358,6 +418,29 @@ class Decisions(unittest.TestCase):
     def test_a_force_is_not_shown_as_a_mass(self):
         self.absent(PLACE + STORY, [(r'\blike \d+(?:\.\d+)? kg\b', 'pressing down unloads the wrist'), (r'相当于\s*\d+(?:\.\d+)?\s*kg', 'pressing down unloads the wrist')])
 
+    def test_the_arm_check_promises_no_part(self):
+        """The arm check and the request form have two state words, Same and We check. They never offer the side port of Basalt or a part nobody has confirmed."""
+        rules = [(r'side port', 'nobody has confirmed supply through the side port'), ('侧面接口', 'nobody has confirmed supply through the side port'), (r'needs a part', 'two state words only'), ('需要一个零件', 'two state words only'),
+                 (r'see the drawing', 'the drawing is no answer'), (r'left for Basalt', 'the mass of Basalt is not published'), ('留给 Basalt', 'the mass of Basalt is not published')]
+        self.absent([ROOT / zh / 'toolplace' / path / 'index.html' for zh in ('', 'zh-cn') for path in ('arms', 'request', 'request/sent')], rules)
+        for script in ('arm.js', 'arms.js', 'request.js'):
+            code = (ROOT / 'toolplace' / script).read_text(encoding='utf-8')
+            for rule, why in rules:
+                with self.subTest(script=script, rule=rule):
+                    self.assertNotRegex(code, re.compile(rule, re.I), why)
+
+    def test_the_request_form_assumes_nothing(self):
+        """Nothing is chosen for the visitor, Basalt can be picked like a tool, and a tool that is not made yet says so."""
+        for zh, soon, send, sent in (('', 'Coming next', 'Send request', 'Request sent'), ('zh-cn/', '即将推出', '发送需求', '需求已发送')):
+            page = Page(ROOT / f'{zh}toolplace/request/index.html')
+            with self.subTest(page=name(page.path)):
+                self.assertEqual([a.get('name') for _, a in page.fields if 'checked' in a or 'selected' in a], [])
+                self.assertEqual([a['name'] for _, a in page.fields if 'data-pick' in a][:2], ['basalt', 'tool_' + min(TOOLS, key=lambda x: x['len'])['slug'].replace('-', '_')])
+                self.assertIn('basalt_qty', [a.get('name') for _, a in page.fields])
+                self.assertEqual(page.html.count(f'<small>{soon}</small>'), len(TOOLS))
+                self.assertIn(send, page.short)
+                self.assertIn(sent, Page(ROOT / f'{zh}toolplace/request/sent/index.html').short)
+
     def test_the_name_of_a_model_file_stays_with_the_visitor(self):
         """The Publish page says so. Only the stage may show the name; nothing that goes into the form may know it."""
         form = (ROOT / 'toolplace' / 'publish.js').read_text(encoding='utf-8')
@@ -397,6 +480,75 @@ class Twins(unittest.TestCase):
                 self.assertEqual(len(a.ids), len(set(a.ids)), 'an id is used twice')
                 strip = lambda links: sorted({unescape(x).replace('/zh-cn/', '/') for x in links if x.startswith(('/', '#')) and not x.startswith('/toolif/describe/')})
                 self.assertEqual(strip(a.links), strip(b.links))
+
+
+class Makers(unittest.TestCase):
+    """Designs by other makers, built in a copy of the site: the three examples, one by a stranger who writes HTML, and one that was taken down."""
+    LISTED = ('example-hook', 'example-scraper', 'example-stripper', 'odd-one')
+
+    @classmethod
+    def setUpClass(cls):
+        def add(copy):
+            folder = copy / 'scripts' / 'toolplace' / 'designs'
+            shutil.copytree(copy / 'scripts' / 'toolplace' / 'fixtures', folder)
+            odd = folder / 'odd-one'
+            shutil.copytree(folder / 'example-stripper', odd)
+            card = json.loads((odd / 'page.json').read_text(encoding='utf-8'))
+            card.update(slug='odd-one', name={'en': 'Odd <b>one</b> & "two"', 'zh': '怪<i>东西</i>'}, maker={'name': '<script>alert(1)</script>', 'url': 'https://example.com/a&b'})
+            (odd / 'page.json').write_text(json.dumps(card, ensure_ascii=False), encoding='utf-8')
+            data = json.loads((odd / 'tool.json').read_text(encoding='utf-8'))
+            data['description']['card']['does'] = 'Closes </script><script>alert("x")</script> & more.'
+            data['hazards'] = {'en': '<img src=x onerror=alert(1)>'}
+            (odd / 'tool.json').write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+            (folder / 'removed.json').write_text(json.dumps([{'slug': 'gone-tool', 'name': {'en': 'Gone tool', 'zh': '旧工具'}, 'date': '2027-02-01'}]), encoding='utf-8')
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.site = made_in(cls.folder.name, add)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
+    def pages(self, slug):
+        return [(self.site / start / 'toolplace' / slug / 'index.html').read_text(encoding='utf-8') for start in ('.', 'zh-cn')]
+
+    def test_every_design_has_a_page_and_its_files(self):
+        for slug in self.LISTED:
+            for html in self.pages(slug):
+                with self.subTest(slug=slug):
+                    self.assertEqual(html.count('<h1'), 1)
+                    self.assertIn('index, follow', html)
+                    self.assertIn('rel="nofollow ugc noopener"', html)
+                    self.assertIn(f'/toolplace/{slug}/tool.json', html)
+                    self.assertNotRegex(html, r'(?i)\bcompatible\b|\bworks with\b|兼容|适配|能装')
+            self.assertEqual(json.loads((self.site / 'toolplace' / slug / 'tool.json').read_text(encoding='utf-8'))['id'], slug)
+        listed = [item['id'] for item in json.loads((self.site / 'toolplace' / 'catalog.json').read_text(encoding='utf-8'))['tools']]
+        self.assertEqual(listed[:len(TOOLS)], [tool['slug'] for tool in TOOLS])
+        self.assertEqual(sorted(listed[len(TOOLS):]), sorted(self.LISTED))
+
+    def test_what_a_maker_writes_stays_text(self):
+        for html in self.pages('odd-one'):
+            for bad in ('<script>alert', '<b>one', '<i>东西', '<img src=x'):
+                self.assertNotIn(bad, html)
+            self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', html)
+
+    def test_a_design_that_was_taken_down_leaves_one_line(self):
+        for html in self.pages('gone-tool'):
+            self.assertIn('noindex', html)
+            self.assertNotIn('Gone tool', html)
+            self.assertNotIn('旧工具', html)
+        self.assertNotIn('gone-tool', (self.site / 'toolplace' / 'catalog.json').read_text(encoding='utf-8'))
+
+    def test_without_the_designs_nothing_of_them_is_left(self):
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(folder) / 'site'
+            shutil.copytree(self.site, copy)
+            shutil.rmtree(copy / 'scripts' / 'toolplace' / 'designs')
+            run = subprocess.run([sys.executable, str(copy / 'scripts' / 'build-toolplace.py')], capture_output=True, text=True, encoding='utf-8')
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            for start in ('.', 'zh-cn'):
+                left = {p.name for p in (copy / start / 'toolplace').iterdir() if p.is_dir()}
+                self.assertFalse(left & set(self.LISTED), left)
+                self.assertTrue({tool['slug'] for tool in TOOLS} <= left)
 
 
 if __name__ == '__main__':

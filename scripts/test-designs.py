@@ -100,7 +100,7 @@ class Command(unittest.TestCase):
         self.assertEqual([page[k] for k in ('slug', 'design', 'build', 'listed', 'changed', 'revision')], ['test-hook', 'https://example.com/hook', 'ask', '2027-02-03', '2027-02-03', 1])
         self.assertEqual(page['licence']['key'], 'sell')
         self.assertEqual(page['name'], {'en': 'Test hook', 'zh': ''})
-        for line in ('0.2 kg', '40 × 20 × 100 mm', '600 points', 'name.zh', 'does.zh', 'node scripts/render/designs.cjs', 'python scripts/build-toolplace.py'):
+        for line in ('0.2 kg', '40 × 20 × 100 mm', '600 points', 'name.zh', 'does.zh', 'node scripts/render/designs.cjs', 'python scripts/build-toolplace.py'):          # noqa: E501
             self.assertIn(line, out)
         self.assertLess(max(len(line) for line in out.splitlines()), 260)
         # the folder is not complete yet, and the loader says so in the same words
@@ -135,7 +135,7 @@ class Command(unittest.TestCase):
         for words, data, more in cases:
             with self.subTest(words=words, more=more):
                 self.refused(words, self.write(data), *more)
-        self.refused('not a JSON file', self.write(b'{"format": '))
+        self.refused('No listing was found', self.write(b'{"format": '))
         self.refused('cannot be opened', str(self.mail / 'no-such-file.json'))
 
     def test_refuses_a_shape_that_is_not_the_tool(self):
@@ -182,6 +182,36 @@ class Command(unittest.TestCase):
         self.assertEqual(code, 0, out)
         for word in ('"compatible"', '"certified"', '"a mark of conformity"', '"safe"'):
             self.assertIn(word, out)
+
+    def test_takes_the_whole_mail(self):
+        self.refused('No listing was found', self.write(b'Hello, I have a tool for you.', 'chat.txt'), '--slug', 'nothing')
+        listing = sent(mass_kg=0.2)
+        mail = 'From: someone\nSubject: ToolPlace design\n\nname: Example Maker\ntool_json: ' + json.dumps(listing) + '\nshape_points: 2000\n\n-- \n{"not": "this"}\n'
+        code, out = self.run_it(self.write(mail.encode(), 'mail.txt'))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads((self.listed / 'test-hook/tool.json').read_text(encoding='utf-8')), listing)
+        escaped = self.write(('<td>tool_json</td><td>' + json.dumps(listing).replace('"', '&quot;') + '</td>').encode(), 'mail.html')
+        self.assertEqual(self.run_it(escaped, '--slug', 'from-html')[0], 0)
+        answers = 'New tool for ToolPlace\n\nWhat is the tool: cord winder\nLink to the design: https://example.com/winder\nWhat may others do with it: Share-alike (CERN-OHL-S, CC BY-SA)\nDoes: Winds a cord.\n页面上的署名：Example Maker\n'
+        code, out = self.run_it(self.write(answers.encode(), 'answers.txt'))
+        self.assertEqual(code, 0, out)
+        self.assertIn('copied answers', out)
+        page = json.loads((self.listed / 'cord-winder/page.json').read_text(encoding='utf-8'))
+        self.assertEqual([page['design'], page['licence']['key'], page['maker']['name'], page['does']['en']], ['https://example.com/winder', 'share', 'Example Maker', 'Winds a cord.'])
+
+    def test_takes_a_design_down_and_keeps_one_line(self):
+        self.assertEqual(self.run_it(self.write(sent()), '--date', '2027-02-03')[0], 0)
+        code, out = subprocess.run([sys.executable, str(ROOT / 'scripts/add-design.py'), '--remove', 'test-hook', '--folder', str(self.listed), '--date', '2027-04-01'], capture_output=True, text=True, encoding='utf-8').returncode, ''
+        self.assertEqual(code, 0)
+        self.assertFalse((self.listed / 'test-hook').exists())
+        self.assertEqual(D.removed(self.listed), [{'slug': 'test-hook', 'name': {'en': 'Test hook', 'zh': ''}, 'date': '2027-04-01'}])
+        self.assertEqual(D.load(self.listed), ([], []))
+        code, out = self.run_it(self.write(sent()))          # the old address is not given to another design
+        self.assertEqual(code, 1)
+        self.assertIn('was taken down', out)
+        code, out = self.run_it('--remove', 'test-hook')
+        self.assertEqual(code, 1)
+        self.assertIn('nothing to take down', out)
 
     def test_what_the_email_says_fills_what_the_file_lacks(self):
         raw = self.write(sent(design=None, licence=None, maker=None))
@@ -292,25 +322,32 @@ class Examples(unittest.TestCase):
         self.assertEqual(self.problems, [])
         self.assertEqual([d['slug'] for d in self.designs], [FULL, NUMBERS, LEAST], 'oldest listing first')
         for d in self.designs:
-            self.assertIn('Example', d['maker']['name'], 'an example must look like one')
+            self.assertIn(d['maker']['name'], ('Example Maker', ''), 'an example must look like one')
             self.assertRegex(d['design'], r'^https://example\.(com|org|net)/')
+            self.assertTrue(d['slug'].startswith('example-'))
 
     def test_values_hold_what_is_known_and_nothing_else(self):
         full, numbers, least = (D.values(self.by[k]) for k in (FULL, NUMBERS, LEAST))
-        self.assertEqual([full['mass'], full['size'], full['len'], full['press'], full['amp'], full['level']], [0.42, [63, 63, 150], 150, [0, 10], 1.2, 2])
-        self.assertEqual(full['facts'], [('0.42 kg', 'Mass'), ('63 × 63 × 150 mm', 'Size'), ('0–10 N', 'Press force')])
+        self.assertEqual([full['mass'], full['size'], full['press'], full['amp'], full['level']], [0.42, [46, 38, 132], [0, 10], 1.2, 2])
+        self.assertEqual(full['facts'], [('0.42 kg', 'Mass'), ('46 × 38 × 132 mm', 'Size of the part, without the tool module'), ('0–10 N', 'Press force')])
+        for key in ('len', 'com'):          # no distance from the mount face while the height of the tool module is not given
+            self.assertNotIn(key, full)
+        self.assertNotIn('at', full['site'])
+        self.assertFalse(full['module'])
         self.assertEqual([full['licence_name'], full['host'], full['by']], ['CERN-OHL-P-2.0', 'example.com', 'By Example Maker'])
-        self.assertEqual(full['shape']['points'], 5182)
+        self.assertEqual(full['shape']['points'], 3728)
         self.assertGreater(full['shape']['working'], 10)
-        self.assertEqual(numbers['size'], [63, 63, 142])
+        self.assertEqual(numbers['size'], [60, 24, 142])
         for key in ('shape', 'art', 'com', 'amp', 'picture', 'maker_url', 'licence_url'):
             self.assertNotIn(key, numbers)
         for key in ('mass', 'size', 'len', 'bbox', 'level', 'site', 'press', 'shape', 'art', 'hazards'):
             self.assertNotIn(key, least)
         self.assertEqual(least['facts'], [])
-        self.assertEqual([least['name'], least['does'], least['card_bytes']], ['Bag hook', 'Lifts a bag by its handle.', 34])
+        self.assertEqual([least['name'], least['does'], least['card_bytes'], least['by'], least['maker']], ['Bag hook', 'Lifts a bag by its handle.', 34, 'Designer not named', ''])
+        self.assertEqual(D.values(self.by[LEAST], True)['by'], '设计者未署名')
+        self.assertNotIn('maker', D.public_listing(self.by[LEAST]))
         zh = D.values(self.by[FULL], True)
-        self.assertEqual([zh['name'], zh['by'], zh['site']['name'], zh['facts'][0]], ['剥线钳', 'Example Maker 设计', '钳口', ('0.42 kg', '质量')])
+        self.assertEqual([zh['name'], zh['by'], zh['site']['name'], zh['facts'][0], zh['size_label']], ['剥线钳', 'Example Maker 设计', '钳口', ('0.42 kg', '质量'), '不含工具模块的尺寸'])
         self.assertNotIn('hazards', zh, 'the maker wrote them in English only')
 
     def test_no_value_says_more_than_xilume_knows(self):
@@ -333,11 +370,22 @@ class Examples(unittest.TestCase):
                 self.assertEqual([public['format'], public['id'], public['revision'], public['mount']], ['toolplace-listing/1', d['slug'], 1, 'Xilume Basalt'])
                 self.assertEqual(public['description']['card'], sent_file['description']['card'])
                 self.assertEqual(public['description'].get('bounds_m'), sent_file['description'].get('bounds_m'))
+                self.assertIn('tool module not included', public['frame']['origin'])
                 self.assertEqual(public['description'].get('controls'), sent_file['description'].get('controls'))
                 self.assertEqual('shape' in public, (d['folder'] / 'shape.ply').is_file())
                 self.assertEqual(entry['page'], f'https://xilume.co/toolplace/{d["slug"]}/')
                 self.assertIn(entry['licence'], D.LICENCES)
                 json.dumps(D.spec(d))
+
+    def test_with_the_height_of_the_module_lengths_count_from_the_mount_face(self):
+        D.MODULE_HEIGHT_M = 0.02
+        try:
+            designs, problems = D.load(FIXTURES)
+            v = D.values(next(d for d in designs if d['slug'] == FULL))
+        finally:
+            D.MODULE_HEIGHT_M = None
+        self.assertEqual(problems, [])
+        self.assertEqual([v['size'], v['len'], v['com'], v['site']['at'], v['size_label'], v['module']], [[46, 38, 152], 152, [0, 0, 0.065], [0, 0, 0.152], 'Size', True])
 
     def test_shape_and_numbers_agree(self):
         d = self.by[FULL]
@@ -355,7 +403,7 @@ class Examples(unittest.TestCase):
     def test_pictures_are_of_this_shape_and_on_the_scale_of_the_tools(self):
         d = self.by[FULL]
         art = d['art']
-        self.assertEqual([art['len'], art['side']], [150, 44])
+        self.assertEqual([art['len'], art['side'], art['module_mm']], [152, 44, 19.5], 'the part, 132 mm, under the tool module')
         for name, (w, h) in art['sizes'].items():
             side = art['side_x'] if name == 'line-x' else art['side_y'] if name == 'line-y' else art['side']
             with self.subTest(picture=name):

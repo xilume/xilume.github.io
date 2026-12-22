@@ -1,6 +1,6 @@
 {
  "format": "toolplace-arms/1",
- "about": "Robot arm data as each maker publishes it. A text is one string, or one per language. null: the maker does not state it. maker_zh is the name of the maker in Chinese, also holds short names people search by. flange_key, supply_key and bus_key are the choices in the arm check; null leaves the choice to the reader. Being on this list is no endorsement by a maker or by Xilume.",
+ "about": "Robot arm data as each maker publishes it. A text is one string, or one per language. null: the maker does not state it. maker_zh is the name of the maker in Chinese, also holds short names people search by. note belongs to the payload, supply_note to the current: for example which pins or which connector it is for. A row has these fields only where they are needed. reach_mm is measured to different points, the wrist or the flange. flange_key, supply_key and bus_key are the choices in the arm check; null leaves the choice to the reader. Being on this list does not mean that a maker endorses Xilume, or that a tool has been run on the arm.",
  "page": "https://xilume.co/toolplace/arms/",
  "checked": "2026-12",
  "arms": [
@@ -14,7 +14,7 @@
     "en": "ISO 9409-1-50, 7 × M6",
     "zh": "ISO 9409-1-50，7 × M6"
    },
-   "flange_key": "other",
+   "flange_key": "50-7",
    "supply": "24 V",
    "supply_key": "24",
    "supply_a": 3,
@@ -31,10 +31,14 @@
    "maker_zh": "松灵",
    "model": "PiPER",
    "payload_kg": 1.5,
+   "note": {
+    "en": "1 kg at full reach",
+    "zh": "臂展最大时 1 kg"
+   },
    "reach_mm": 626.75,
    "flange": {
-    "en": "6 × M3 on a 50 mm circle",
-    "zh": "50 mm 圆周上 6 × M3"
+    "en": "6 × M3 on a 27 mm circle",
+    "zh": "27 mm 圆周上 6 × M3"
    },
    "flange_key": "other",
    "supply": "24 V",
@@ -61,7 +65,11 @@
    "flange_key": "50",
    "supply": "12 / 24 V",
    "supply_key": "24",
-   "supply_a": null,
+   "supply_a": 1,
+   "supply_note": {
+    "en": "maximum",
+    "zh": "最大"
+   },
    "bus": {
     "en": "RS-485, optional connector",
     "zh": "RS-485，选配接口"
@@ -131,7 +139,11 @@
    "supply_a": 1,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://a.storyblok.com/f/298593/d0fd76b6a5/dobot_cr_a_series_user_guide_v1-8_20240511_en.pdf"
+   "source": "https://www.dobot-robots.com/products/cra-series/dobot-cra-series.html",
+   "document": {
+    "en": "Flange and supply: user guide V1.8",
+    "zh": "法兰与供电：用户手册 V1.8"
+   }
   },
   {
    "id": "dobot-nova-5",
@@ -148,6 +160,10 @@
    "supply": "24 V",
    "supply_key": "24",
    "supply_a": null,
+   "supply_note": {
+    "en": "2 A for up to 1 s",
+    "zh": "2 A，最长 1 秒"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://a.storyblok.com/f/298593/x/ac6b5abd4c/dobot-nova-series-user-guide_v1-9_20241231_en.pdf"
@@ -166,7 +182,11 @@
    "supply_a": 1.5,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://manual.doosanrobotics.com/en/user-manual/3.8.0/2-a-series/a-series"
+   "source": "https://manual.doosanrobotics.com/en/user-manual/3.8.0/2-a-series/a-series",
+   "document": {
+    "en": "Supply and bus: page Flange I/O of the same manual",
+    "zh": "供电与总线：同一手册的 Flange I/O 页"
+   }
   },
   {
    "id": "doosan-robotics-m0609",
@@ -182,7 +202,11 @@
    "supply_a": 3,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://manual.doosanrobotics.com/en/user-manual/3.8.0/1-m-h-series/m-h-series"
+   "source": "https://manual.doosanrobotics.com/en/user-manual/3.8.0/1-m-h-series/m-h-series",
+   "document": {
+    "en": "Supply and bus: page Flange I/O of the same manual",
+    "zh": "供电与总线：同一手册的 Flange I/O 页"
+   }
   },
   {
    "id": "elite-robots-cs66",
@@ -198,7 +222,11 @@
    "flange_key": "50",
    "supply": "12 / 24 V",
    "supply_key": "24",
-   "supply_a": 1,
+   "supply_a": 3,
+   "supply_note": {
+    "en": "three pins; 2 A with two, 1 A with one",
+    "zh": "三针；双针 2 A，单针 1 A"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://www.eliterobots.com/cobots/cs66"
@@ -218,12 +246,16 @@
    "supply": "24 V",
    "supply_key": "24",
    "supply_a": 1,
+   "supply_note": {
+    "en": "2 A in the data sheet",
+    "zh": "数据表写 2 A"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://www.eliterobots.com/cobots/ec66",
+   "source": "https://www.eliterobots.com/download",
    "document": {
-    "en": "Flange: drawing EC63, EC64, EC66, EC68 V1.2",
-    "zh": "法兰：图纸 EC63、EC64、EC66、EC68 V1.2"
+    "en": "User manual EC66 V3.19.2: flange in figure 3-5, supply in table 7-9",
+    "zh": "用户手册 EC66 V3.19.2：法兰见图 3-5，供电见表 7-9"
    }
   },
   {
@@ -237,13 +269,17 @@
     "en": "7 × M6 on a 50 mm circle",
     "zh": "50 mm 圆周上 7 × M6"
    },
-   "flange_key": "other",
+   "flange_key": "50-7",
    "supply": {
     "en": "12 / 24 V, optional connector",
     "zh": "12 / 24 V，选配接口"
    },
    "supply_key": null,
    "supply_a": null,
+   "supply_note": {
+    "en": "included in Europe",
+    "zh": "欧洲版已包含"
+   },
    "bus": {
     "en": "RS-485, optional connector",
     "zh": "RS-485，选配接口"
@@ -266,13 +302,17 @@
     "en": "7 × M6 on a 50 mm circle",
     "zh": "50 mm 圆周上 7 × M6"
    },
-   "flange_key": "other",
+   "flange_key": "50-7",
    "supply": {
     "en": "12 / 24 V, optional connector",
     "zh": "12 / 24 V，选配接口"
    },
    "supply_key": null,
    "supply_a": null,
+   "supply_note": {
+    "en": "included in Europe",
+    "zh": "欧洲版已包含"
+   },
    "bus": {
     "en": "RS-485, optional connector",
     "zh": "RS-485，选配接口"
@@ -295,13 +335,13 @@
    "flange_key": "50",
    "supply": "24 V",
    "supply_key": "24",
-   "supply_a": 1,
+   "supply_a": 1.5,
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://www.flexiv.com/uploaded/en/resource/file/2026/08/11/ysvil0ypl.pdf",
    "document": {
-    "en": "Bus: user manual V1.2",
-    "zh": "总线：用户手册 V1.2"
+    "en": "Current and bus: user manual 7.0",
+    "zh": "电流与总线：用户手册 4.0"
    }
   },
   {
@@ -317,12 +357,20 @@
    "supply": "48 V",
    "supply_key": "other",
    "supply_a": 0.5,
+   "supply_note": {
+    "en": "15 W for other makers’ tools",
+    "zh": "其他厂商的工具限 15 W"
+   },
    "bus": {
-    "en": "CAN, set up for the maker’s own hand",
-    "zh": "CAN，供厂商自家的手爪使用"
+    "en": "CAN, set up for the maker’s own hand; other tools through a websocket",
+    "zh": "CAN，按厂商自家的手爪配置，其他工具经 WebSocket 接入"
    },
    "bus_key": null,
-   "source": "https://franka.de/hubfs/Datasheet%20Franka%20Research%203_R02212_2.6_EN_July%202026.pdf"
+   "source": "https://franka.de/hubfs/Datasheet%20Franka%20Research%203_R02212_2.6_EN_July%202026.pdf",
+   "document": {
+    "en": "Supply and bus: hardware manual R02210, edition 1.3",
+    "zh": "供电与总线：硬件手册 R02210 1.3 版"
+   }
   },
   {
    "id": "jaka-minicobo",
@@ -341,13 +389,17 @@
    "supply_a": 1,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://www.jaka.com/profile/upload/2025/11/25/20251125172804A005.pdf"
+   "source": "https://www.jaka.com/en/f/bb1e02eabba911f19a0700163e17a243",
+   "document": {
+    "en": "User manual V05",
+    "zh": "用户手册 V05"
+   }
   },
   {
    "id": "jaka-zu-5",
    "maker": "JAKA",
    "maker_zh": "节卡",
-   "model": "Zu 5",
+   "model": "Zu5",
    "payload_kg": 5,
    "reach_mm": 954,
    "flange": {
@@ -366,7 +418,7 @@
    "id": "jaka-zu-7",
    "maker": "JAKA",
    "maker_zh": "节卡",
-   "model": "Zu 7",
+   "model": "Zu7",
    "payload_kg": 7,
    "reach_mm": 819,
    "flange": {
@@ -386,6 +438,10 @@
    "maker": "Kinova",
    "model": "Gen3, 7 axes",
    "payload_kg": 2,
+   "note": {
+    "en": "4 kg at mid range",
+    "zh": "中段臂展时 4 kg"
+   },
    "reach_mm": 902,
    "flange": {
     "en": "Maker’s own pattern, 4 × M5",
@@ -396,15 +452,11 @@
    "supply_key": "24",
    "supply_a": 1,
    "bus": {
-    "en": "RS-485, for certain grippers only",
-    "zh": "RS-485，仅限指定的夹爪"
+    "en": "Ethernet, UART and I²C at a second connector; RS-485 for certain grippers only",
+    "zh": "第二个接口有以太网、UART 和 I²C；RS-485 仅限指定的夹爪"
    },
    "bus_key": null,
-   "source": "https://artifactory.kinovaapps.com/artifactory/generic-documentation-public/Documentation/Gen3/Technical%20documentation/User%20Guide/EN-UG-014-Gen3-user-guide-r12.0.pdf",
-   "note": {
-    "en": "4 kg at mid range",
-    "zh": "中段臂展时 4 kg"
-   }
+   "source": "https://artifactory.kinovaapps.com/artifactory/generic-documentation-public/Documentation/Gen3/Technical%20documentation/User%20Guide/EN-UG-014-Gen3-user-guide-r12.0.pdf"
   },
   {
    "id": "kuka-lbr-iisy-3-r760",
@@ -414,7 +466,7 @@
    "payload_kg": 3,
    "reach_mm": 760,
    "flange": "ISO 9409-1-50-7-M6",
-   "flange_key": "other",
+   "flange_key": "50-7",
    "supply": {
     "en": "24 V, optional connector",
     "zh": "24 V，选配接口"
@@ -428,8 +480,8 @@
    "bus_key": null,
    "source": "https://www.kuka.com/lbr-iisy",
    "document": {
-    "en": "Flange and supply: assembly instructions MA LBR iisy 3 R760 V5",
-    "zh": "法兰与供电：装配说明 MA LBR iisy 3 R760 V5"
+    "en": "Flange and supply: assembly instructions V5 of December 2022, in KUKA Xpert",
+    "zh": "法兰与供电：装配说明 V5（2022 年 12 月），见 KUKA Xpert"
    }
   },
   {
@@ -443,7 +495,7 @@
     "en": "7 × M6 on a 50 mm circle",
     "zh": "50 mm 圆周上 7 × M6"
    },
-   "flange_key": "other",
+   "flange_key": "50-7",
    "supply": null,
    "supply_key": null,
    "supply_a": null,
@@ -454,8 +506,8 @@
    "bus_key": null,
    "source": "https://www.kuka.com/lbr-iisy",
    "document": {
-    "en": "Flange: data sheet 0000-410-202",
-    "zh": "法兰：数据表 0000-410-202"
+    "en": "Flange: data sheet 0000-410-202 of May 2023, in KUKA Xpert",
+    "zh": "法兰：数据表 0000-410-202（2023 年 5 月），见 KUKA Xpert"
    }
   },
   {
@@ -475,7 +527,11 @@
    "supply_a": 1,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://develop.realman-robotics.com/en/robot4th/robotParameter/RM65OntologyParameters/"
+   "source": "https://develop.realman-robotics.com/en/robot4th/robotParameter/RM65OntologyParameters/",
+   "document": {
+    "en": "Flange: page Hardware Preparation; supply and bus: page Hardware Interface",
+    "zh": "法兰：“硬件准备”页；供电与总线：“硬件接口”页"
+   }
   },
   {
    "id": "rokae-xmate-er3",
@@ -500,7 +556,8 @@
    "id": "rokae-xmate-cr7",
    "maker": "ROKAE",
    "maker_zh": "珞石",
-   "model": "xMate CR7",
+   "model": "CR7-7/0.98C",
+   "also": "xMate CR7-C",
    "payload_kg": 7,
    "reach_mm": 988,
    "flange": {
@@ -527,12 +584,15 @@
    "supply": "24 V",
    "supply_key": "24",
    "supply_a": 1.5,
-   "bus": null,
-   "bus_key": null,
+   "bus": {
+    "en": "None",
+    "zh": "没有"
+   },
+   "bus_key": "none",
    "source": "https://www.tm-robot.com/en/product/tm-ai-cobot-series/tm5-900",
    "document": {
-    "en": "Flange and supply: hardware manual I623",
-    "zh": "法兰与供电：硬件手册 I623"
+    "en": "Flange, supply and bus: hardware manual I623, Omron edition",
+    "zh": "法兰、供电与总线：硬件手册 I623，Omron 版"
    }
   },
   {
@@ -547,12 +607,16 @@
    "supply": "24 V",
    "supply_key": "24",
    "supply_a": 1.5,
+   "supply_note": {
+    "en": "8 A at a second connector on hardware 5.04",
+    "zh": "硬件 5.04 版另有 8 A 接口"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://www.tm-robot.com/en/product/tm-ai-cobot-s-series/tm5s",
    "document": {
-    "en": "Flange, supply and bus: hardware manual I686",
-    "zh": "法兰、供电与总线：硬件手册 I686"
+    "en": "Flange, supply and bus: hardware manual I686, Omron edition",
+    "zh": "法兰、供电与总线：硬件手册 I686，Omron 版"
    }
   },
   {
@@ -569,7 +633,11 @@
    "supply_a": 1,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://docs.lite6.ufactory.cc/9.technical_specifications.html"
+   "source": "https://docs.lite6.ufactory.cc/9.technical_specifications.html",
+   "document": {
+    "en": "Flange, supply and bus: chapter 4 of the same manual",
+    "zh": "法兰、供电与总线：同一手册第 4 章"
+   }
   },
   {
    "id": "ufactory-xarm-5",
@@ -585,7 +653,11 @@
    "supply_a": 1.8,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://docs.xarm.ufactory.cc/8.technical_specifications.html"
+   "source": "https://docs.xarm.ufactory.cc/8.technical_specifications.html",
+   "document": {
+    "en": "Flange, supply and bus: chapter 4 of the same manual",
+    "zh": "法兰、供电与总线：同一手册第 4 章"
+   }
   },
   {
    "id": "ufactory-xarm-7",
@@ -601,7 +673,11 @@
    "supply_a": 1.8,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://docs.xarm.ufactory.cc/8.technical_specifications.html"
+   "source": "https://docs.xarm.ufactory.cc/8.technical_specifications.html",
+   "document": {
+    "en": "Flange, supply and bus: chapter 4 of the same manual",
+    "zh": "法兰、供电与总线：同一手册第 4 章"
+   }
   },
   {
    "id": "ufactory-850",
@@ -615,9 +691,16 @@
    "supply": "24 V",
    "supply_key": "24",
    "supply_a": 1.8,
-   "bus": "RS-485",
+   "bus": {
+    "en": "RS-485, and an Ethernet cable",
+    "zh": "RS-485，另有以太网线"
+   },
    "bus_key": "rs485",
-   "source": "https://docs.850.ufactory.cc/8.technical_specifications.html"
+   "source": "https://docs.850.ufactory.cc/8.technical_specifications.html",
+   "document": {
+    "en": "Supply and bus: chapter 4 of the same manual",
+    "zh": "供电与总线：同一手册第 4 章"
+   }
   },
   {
    "id": "ufactory-xarm-6",
@@ -633,7 +716,11 @@
    "supply_a": 1.8,
    "bus": "RS-485",
    "bus_key": "rs485",
-   "source": "https://docs.xarm.ufactory.cc/8.technical_specifications.html"
+   "source": "https://docs.xarm.ufactory.cc/8.technical_specifications.html",
+   "document": {
+    "en": "Flange, supply and bus: chapter 4 of the same manual",
+    "zh": "法兰、供电与总线：同一手册第 4 章"
+   }
   },
   {
    "id": "universal-robots-ur3e",
@@ -641,7 +728,7 @@
    "maker_zh": "优傲",
    "model": "UR3e",
    "payload_kg": 3,
-   "reach_mm": 500,
+   "reach_mm": 540,
    "flange": "ISO 9409-1-50-4-M6",
    "flange_key": "50",
    "supply": "12 / 24 V",
@@ -663,9 +750,33 @@
    "supply": "12 / 24 V",
    "supply_key": "24",
    "supply_a": 1.5,
+   "supply_note": {
+    "en": "two pins; 1 A with one",
+    "zh": "双针；单针 1 A"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://www.universal-robots.com/manuals/EN/DataSheets/UR5e_techsheet_pdf_online/UR5e_techsheet_en.pdf"
+  },
+  {
+   "id": "universal-robots-ur7e",
+   "maker": "Universal Robots",
+   "maker_zh": "优傲",
+   "model": "UR7e",
+   "payload_kg": 7.5,
+   "reach_mm": 920,
+   "flange": "ISO 9409-1-50-4-M6",
+   "flange_key": "50",
+   "supply": "12 / 24 V",
+   "supply_key": "24",
+   "supply_a": 1.5,
+   "supply_note": {
+    "en": "two pins; 1 A with one",
+    "zh": "双针；单针 1 A"
+   },
+   "bus": "RS-485",
+   "bus_key": "rs485",
+   "source": "https://www.universal-robots.com/manuals/EN/DataSheets/UR7e_techsheet_pdf_online/UR7e_techsheet_en.pdf"
   },
   {
    "id": "universal-robots-ur10e",
@@ -673,15 +784,43 @@
    "maker_zh": "优傲",
    "model": "UR10e",
    "payload_kg": 12.5,
+   "note": {
+    "en": "10 kg on arms labelled 10 kg",
+    "zh": "标签写 10 kg 的按 10 kg"
+   },
    "reach_mm": 1300,
    "flange": "ISO 9409-1-50-4-M6",
    "flange_key": "50",
    "supply": "12 / 24 V",
    "supply_key": "24",
    "supply_a": 2,
+   "supply_note": {
+    "en": "two pins; 1 A with one",
+    "zh": "双针；单针 1 A"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://www.universal-robots.com/manuals/EN/DataSheets/UR10e_techsheet_pdf_online/UR10e_techsheet_en.pdf"
+  },
+  {
+   "id": "universal-robots-ur12e",
+   "maker": "Universal Robots",
+   "maker_zh": "优傲",
+   "model": "UR12e",
+   "payload_kg": 12.5,
+   "reach_mm": 1300,
+   "flange": "ISO 9409-1-50-4-M6",
+   "flange_key": "50",
+   "supply": "12 / 24 V",
+   "supply_key": "24",
+   "supply_a": 2,
+   "supply_note": {
+    "en": "two pins; 1 A with one",
+    "zh": "双针；单针 1 A"
+   },
+   "bus": "RS-485",
+   "bus_key": "rs485",
+   "source": "https://www.universal-robots.com/manuals/EN/DataSheets/UR12e_techsheet_pdf_online/UR12e_techsheet_en.pdf"
   },
   {
    "id": "universal-robots-ur15",
@@ -695,9 +834,30 @@
    "supply": "12 / 24 V",
    "supply_key": "24",
    "supply_a": 2,
+   "supply_note": {
+    "en": "two pins; 1 A with one",
+    "zh": "双针；单针 1 A"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://www.universal-robots.com/manuals/EN/DataSheets/UR15_techsheet_pdf_online/UR15_techsheet_en.pdf"
+  },
+  {
+   "id": "universal-robots-ur17g-1300",
+   "maker": "Universal Robots",
+   "maker_zh": "优傲",
+   "model": "UR17g-1300",
+   "also": "UR17g",
+   "payload_kg": 15,
+   "reach_mm": 1300,
+   "flange": "ISO 9409-1-50-4-M6",
+   "flange_key": "50",
+   "supply": "24 / 48 V",
+   "supply_key": "24",
+   "supply_a": 3,
+   "bus": "RS-485",
+   "bus_key": "rs485",
+   "source": "https://www.universal-robots.com/products/ur17g-1300/"
   },
   {
    "id": "universal-robots-ur20",
@@ -711,6 +871,10 @@
    "supply": "12 / 24 V",
    "supply_key": "24",
    "supply_a": 2,
+   "supply_note": {
+    "en": "two pins; 1 A with one",
+    "zh": "双针；单针 1 A"
+   },
    "bus": "RS-485",
    "bus_key": "rs485",
    "source": "https://www.universal-robots.com/manuals/EN/DataSheets/UR20_techsheet_pdf_online/UR20_techsheet_en.pdf"

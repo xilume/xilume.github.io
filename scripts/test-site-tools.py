@@ -135,6 +135,17 @@ class PublicationTests(unittest.TestCase):
         finally:
             path.write_bytes(original)
 
+    def test_wrong_catalogue_count_is_detected(self):
+        for name in ("index.html", "zh-cn/index.html"):
+            path = self.site / name
+            original = path.read_bytes()
+            try:
+                path.write_text(re.sub(r'(data-catalog-count="briefs">)\d+', r"\g<1>99", original.decode("utf-8")), encoding="utf-8")
+                errors, _ = checker.check(self.site)
+                self.assertTrue(any(error.startswith(f"{name}: says 99 briefs") for error in errors))
+            finally:
+                path.write_bytes(original)
+
     def test_robots_policy_and_unexpected_file_are_detected(self):
         page = self.site / "index.html"
         original = page.read_bytes()

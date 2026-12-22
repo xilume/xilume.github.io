@@ -14,6 +14,10 @@
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
   <meta name="robots" content="noindex, follow">
+  <script>
+    /* The host answers a Chinese address with zh-cn/404.html. A server that knows only this file gets there with one more step, and the address stays. */
+    (function (path) { if (/^\/zh-cn(\/|$)/.test(path) && !/^\/zh-cn\/404/.test(path)) location.replace('/zh-cn/404.html#' + path + location.search); })(location.pathname);
+  </script>
   <script defer src="/site.js?v=20261222-toolplace"></script>
   <meta property="og:image" content="https://xilume.co/images/share/home.jpg">
   <meta property="og:image:width" content="1200">
@@ -39,30 +43,17 @@
   <main id="main-content">
     <div class="nf">
       <div class="wrap nf__say">
-        <section data-nf="en" aria-labelledby="nf-title-en">
-          <h1 id="nf-title-en" class="t-display">This page is not here</h1>
+        <section aria-labelledby="nf-title">
+          <h1 id="nf-title" class="t-display">This page is not here</h1>
           <div data-place="no">
             <p>The address may be old or mistyped.</p>
             <div class="actions"><a class="btn btn--light" href="/">Home</a><nav class="nf__go" aria-label="Main pages"><a class="line-link" href="/toolplace/">ToolPlace</a><a class="line-link" href="/products/">Debug tools</a><a class="line-link" href="/contact/">Contact</a></nav></div>
           </div>
           <div data-place="yes" hidden>
             <p>The address may be old or mistyped. Search the tools or pick one below.</p>
-            <form class="nf__find" role="search" action="/toolplace/#find"><label class="visually-hidden" for="nf-q-en">What should the arm do?</label><input id="nf-q-en" name="q" type="search" placeholder="What should the arm do?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="btn btn--ink" type="submit"><span>Search tools</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg></button></form>
+            <form class="nf__find" role="search" action="/toolplace/#find"><label class="visually-hidden" for="nf-q">What should the arm do?</label><input id="nf-q" name="q" type="search" placeholder="What should the arm do?" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="btn btn--ink" type="submit"><span>Find a tool</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg></button></form>
             <nav class="nf__go" aria-label="Tools"><a class="line-link" href="/toolplace/clothes-iron/">Clothes iron</a><a class="line-link" href="/toolplace/carving-knife/">Carving knife</a><a class="line-link" href="/toolplace/screwdriver/">Screwdriver</a><a class="line-link" href="/toolplace/work-light/">Work light</a><a class="line-link" href="/toolplace/glue-gun/">Glue gun</a></nav>
             <div class="actions"><a class="btn btn--line" href="/toolplace/request/">Request tools</a></div>
-          </div>
-        </section>
-        <section data-nf="zh" lang="zh-CN" aria-labelledby="nf-title-zh">
-          <h1 id="nf-title-zh" class="t-display">没有找到这个页面</h1>
-          <div data-place="no">
-            <p>地址可能已经更换或输入有误</p>
-            <div class="actions"><a class="btn btn--light" href="/zh-cn/">首页</a><nav class="nf__go" aria-label="主要页面"><a class="line-link" href="/zh-cn/toolplace/">ToolPlace</a><a class="line-link" href="/zh-cn/products/">调试工具</a><a class="line-link" href="/zh-cn/contact/">联系</a></nav></div>
-          </div>
-          <div data-place="yes" hidden>
-            <p>地址可能已经更换或输入有误，可以搜索工具，或从下面选择</p>
-            <form class="nf__find" role="search" action="/zh-cn/toolplace/#find"><label class="visually-hidden" for="nf-q-zh">机械臂要做什么？</label><input id="nf-q-zh" name="q" type="search" placeholder="机械臂要做什么？" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button class="btn btn--ink" type="submit"><span>搜索工具</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="6.2"/><path d="m13.3 13.3 5 5"/></svg></button></form>
-            <nav class="nf__go" aria-label="工具"><a class="line-link" href="/zh-cn/toolplace/clothes-iron/">熨斗</a><a class="line-link" href="/zh-cn/toolplace/carving-knife/">电动刀</a><a class="line-link" href="/zh-cn/toolplace/screwdriver/">电动螺丝刀</a><a class="line-link" href="/zh-cn/toolplace/work-light/">工作灯</a><a class="line-link" href="/zh-cn/toolplace/glue-gun/">热熔胶枪</a></nav>
-            <div class="actions"><a class="btn btn--line" href="/zh-cn/toolplace/request/">提交需求</a></div>
           </div>
         </section>
       </div>
@@ -72,13 +63,8 @@
       </div>
     </div>
     <script>
-      /* The host takes zh-cn/404.html for Chinese addresses. A server that knows one 404 page sends this file for all of them,
-         so the language that does not match the address leaves. An address in ToolPlace gets the search. */
-      (function () {
-        var path = location.pathname, all = document.querySelectorAll('[data-place]');
-        document.querySelector('[data-nf="' + (/^\/zh-cn(\/|$)/.test(path) ? 'en' : 'zh') + '"]').remove();
-        if (path.indexOf('/toolplace/') >= 0) for (var i = 0; i < all.length; i++) all[i].hidden = all[i].getAttribute('data-place') === 'no';
-      })();
+      /* an address in ToolPlace gets the search */
+      if (location.pathname.indexOf('/toolplace/') >= 0) document.querySelectorAll('[data-place]').forEach(function (e) { e.hidden = e.getAttribute('data-place') === 'no'; });
     </script>
   </main>
   <footer class="site-footer" id="site-foot">
@@ -90,7 +76,7 @@
         <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume <a href="/toolplace/policy/#data">Privacy</a></span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

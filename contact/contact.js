@@ -14,9 +14,9 @@
     noEmail: '请填写邮箱，我们会回复到这里',
     badEmail: '邮箱格式不对，例如 you@example.com',
     noQuestion: '请写下你的问题，一句话也可以',
-    sending: '正在发出',
+    sending: '正在发送',
     opening: '正在打开验证页面',
-    failed: '没有发出，请发邮件到 contact@xilume.co'
+    failed: '没有发送，请发邮件到 contact@xilume.co'
   } : {
     copied: 'Copied contact@xilume.co',
     notCopied: 'The browser did not allow it. Select contact@xilume.co and copy it manually.',
@@ -48,6 +48,7 @@
   const name = form.elements.namedItem('name');
   const message = form.elements.namedItem('message');
   const honey = form.elements.namedItem('_honey');
+  const next = form.elements.namedItem('_next');
   const button = form.querySelector('[data-contact-submit]');
   const label = form.querySelector('[data-contact-submit-label]');
   const status = form.querySelector('[data-contact-status]');
@@ -103,6 +104,8 @@
       announce(say.failed, 'error');
       return;
     }
+    // After the verification step the visitor comes back to the address this form stands on, also when that is a preview.
+    if (next) next.value = next.value.replace(/^https?:\/\/[^/]+/, window.location.origin);
     // The browser goes on to FormSubmit. Nothing here says that a message has arrived.
     announce(say.opening, 'sending');
     if (returns) { button.disabled = true; label.textContent = say.sending; }

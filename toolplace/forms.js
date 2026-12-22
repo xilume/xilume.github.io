@@ -54,8 +54,8 @@ window.XLForm = (function () {
   XLForm.email = function (el) {
     return { at: el, problem: function () {
       var v = el.value.trim();
-      if (!v) return zh ? '请填写邮箱，我们会回复到这里' : 'Enter your email. We reply to this address.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '邮箱格式不对，例如 you@example.com' : 'Check the email address, for example you@example.com.';
+      if (!v) return zh ? '请填写邮箱，我们才能回复' : 'Enter an email address so we can reply.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '这不像一个邮箱地址' : 'This does not look like an email address.';
     } };
   };
   return XLForm;

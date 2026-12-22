@@ -18,7 +18,7 @@
 
 - 保持静态 HTML/CSS/JavaScript 多页面结构，英文根路由、简体中文 `zh-cn/` 共享资源。维护现有工程；不另建官网或擅自引入新框架、平台、域名及 URL 结构。
 - 品牌为 Xilume / 熙联迈。设计以清晰、克制、真实工程产品和高质量素材为方向，逐批改善层级、排版、间距与移动端体验，不在每次维护时重做整站。
-- 2026-12-22 起官网按一条主线讲：现在每换一种末端工具都要重新集成一次；Basalt 装在臂上，ToolIF 让机器人读懂工具，工具在 ToolPlace 上找到。两类访客各有一条完整的路：有机械臂的人“找工具 → 核对机械臂 → 提交需求”，做工具的人“发布设计”。`/toolplace/` 下的中英文页面由 `scripts/build-toolplace.py` 生成，不手改 HTML；数据在 `scripts/toolplace/catalog.json`、`scripts/toolplace/arms.json` 与 `toolif/tools.js`。没有在机械臂上运行过的工具不写“能装 / 适配 / 兼容 / fits / works with”，只摆数字；不放销量、收藏、评价、下载量等任何假数据；机械臂数据只抄厂商公开资料并带来源；佣金与上架费写“佣金 0%，没有上架费”。底座的图是渲染图，标“外观 / Views”，不写“照片”。完整决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-22 第五轮”。
+- 2026-12-22 起官网按一条主线讲：现在每换一种末端工具都要重新集成一次；Basalt 装在臂上，ToolIF 让机器人读懂工具，工具在 ToolPlace 上找到。两类访客各有一条完整的路：有机械臂的人“找工具 → 核对机械臂 → 提交需求”，做工具的人“发布设计”。`/toolplace/` 下的中英文页面由 `scripts/build-toolplace.py` 生成，不手改 HTML；数据在 `scripts/toolplace/catalog.json`、`scripts/toolplace/arms.json` 与 `toolif/tools.js`。没有在机械臂上运行过的工具不写“能装 / 适配 / 兼容 / fits / works with”，只摆数字；不放销量、收藏、评价、下载量等任何假数据；机械臂数据只抄厂商公开资料并带来源；“开放”只用来说 ToolIF 协议和描述格式，ToolPlace 上的文件叫“公开”；每个动作在全站只有一个名字，旧叫法由 `scripts/test-pages.py` 检查；佣金与上架费写“佣金 0%，没有上架费”。设计者发来的设计用 `scripts/add-design.py` 上架，步骤见 `docs/TOOLPLACE_LISTING.md`；ToolPlace 的日常维护见 `docs/TOOLPLACE.md`。底座的图是渲染图，标“外观 / Views”，不写“照片”。完整决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-22 第五轮”。
 - 2026-12 起官网主角是机器人通用工具底座（Basalt、ToolIF、工具表格、集成），CAN FD / 串口硬件为第二条产品线。新页面使用 `<body class="xl">` 与 `xl.css`、`xl-pages.css`；旧页面保留自身样式，由同步脚本追加 `xl.css` 与 `xl-legacy.css`。文案简洁，用简单的完整短句讲清关键逻辑，不写口号式碎片句、金句和拟人化口语（如 “The tool says / 工具自己说”），标题与按钮不写“免费 / Free”（见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-19 文案去 AI 味”）；不写任何防御性、临时性的字（“草案 / draft”“演示”“测试”“Rev A 设计值”“可能调整”“开发中”等），可以写“ToolIF 1.0”；不标注图片来源；协议写“开放”不写“免费”，“免费”只用于工具描述服务；只用底座外观图。CAN FD / 串口产品线对外称“调试工具”，按调试机器人的工具来讲，型号参数和价格不动。首页首屏是 3D 舞台（`stage/`、`vendor/three/`、`toolif/shapes.js`、`home.js`），其中的机械臂、转盘和工具都是示意建模，不写任何品牌型号。舞台上的示例工具共五把（熨斗、电动刀、电动螺丝刀、工作灯、热熔胶枪），每次换工具都完整播放底座按下、旋转 40°、锁定的过程，白闪只省掉走回转盘那段路；工具侧接口面有凸耳和触点；只有底座时可以点进去看底座。完整决定见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-21 第四轮”“2026-12-19 第三轮”与两节“2026-12-18”。
 - 保留当前品牌素材。现行页头页脚使用 `images/xilume-official-wordmark.webp`，图标使用 `favicon.svg` 和 `xilume-icon-*.png`。交接中对部分旧 X/光环方案的否决不能直接套用于现行已在用素材；不自行重绘、替换 Logo 或复用旧版本。
 - 不编造或凭相似型号推导产品参数、价格、供货状态、认证、兼容性、支持系统、芯片能力或公司信息。网站和 datasheet 不一致时登记冲突，核对产品版本与正式证据。
@@ -30,7 +30,7 @@
 
 ## 实施与验证
 
-共享导航、页头、页脚、favicon 与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单在 `site.js`；页头的语言链接由同步脚本写进 HTML，`site.js` 只给它补上查询参数和锚点。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261222-toolplace`。先读脚本，再按获批任务运行和审查 diff。
+共享导航、页头、页脚、favicon、分享图（`SHARE`）、预加载规则与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单在 `site.js`；页头的语言链接由同步脚本写进 HTML，`site.js` 只给它补上查询参数和锚点。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261222-toolplace`。先读脚本，再按获批任务运行和审查 diff。
 
 使用 Python 3.12+ 和 Node.js 24，在仓库根目录按影响运行：
 
@@ -39,7 +39,9 @@ python scripts/build-toolplace.py
 python scripts/sync-site-chrome.py
 python scripts/build-sitemap.py YYYY-MM-DD /改动的前缀/
 python scripts/test-site-tools.py
+python scripts/test-pages.py
 python scripts/test-toolplace.py
+python scripts/test-designs.py
 node scripts/test-mesh.mjs
 node scripts/test-language-navigation.cjs
 node scripts/test-contact-form.cjs

@@ -27,6 +27,10 @@ FORMAT = 'toolplace-listing/1'
 CARD = ('what', 'does', 'use', 'avoid', 'done', 'fail')
 CARD_BYTES = 512
 FRAME = {'origin': 'centre of the mount face', 'z': 'out of the mount face, away from the arm', 'handedness': 'right', 'units': 'm, kg, s, N'}
+# A maker's file holds only the maker's part. Between it and Basalt sits the tool module, and every length "from the mount face" needs
+# its height. It is empty until the owner gives it: until then a page states the size of the part and no distance from the mount face.
+MODULE_HEIGHT_M = None
+PART_ORIGIN = 'centre of the top of the maker\'s part, tool module not included'
 
 # the choices of the Publish form. said: how the form's value begins; then one plain sentence in each language
 LICENCES = {
@@ -113,6 +117,47 @@ def claims(texts):
 def script_json(data):
     """JSON that can stand inside <script>: a maker's text cannot close the tag."""
     return json.dumps(data, ensure_ascii=False, indent=2).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+
+
+# ---------------------------------------------------------------- what arrives in the mail
+# the answers of the Publish form when a maker copied them into an email: field names and the labels of the form, in both languages
+ANSWERS = {'what': ('tool_what', 'what is the tool', '这是什么工具'), 'does': ('tool_does', 'does', '做什么'), 'use': ('card_use', 'use', '怎么用'),
+           'avoid': ('card_avoid', 'avoid', '不能做什么'), 'done': ('card_done', 'done', '怎样算完成'), 'fail': ('card_fail', 'fail', '出错时怎么办'),
+           'design': ('design_link', 'link to the design', '设计的链接'), 'maker': ('name', 'name on the page', '页面上的署名'),
+           'licence': ('licence', 'what may others do with it', '别人可以怎么用它')}
+
+
+def find_listing(text):
+    """The listing in what was given: a tool.json, a whole mail that holds one (the hidden field tool_json), or the copied answers.
+    Returns (data, how): how is 'file', 'mail' or 'answers'."""
+    text = text.lstrip('\ufeff')
+    try:
+        return json.loads(text), 'file'
+    except ValueError:
+        pass
+    from html import unescape
+    decoder = json.JSONDecoder()
+    for source in (text, unescape(text)):
+        for found in re.finditer(r'\{', source):
+            try:
+                data, _ = decoder.raw_decode(source, found.start())
+            except ValueError:
+                continue
+            if isinstance(data, dict) and data.get('format') == FORMAT:
+                return data, 'mail'
+    said = {}
+    for line in text.splitlines():
+        name, colon, value = line.partition('：' if '：' in line.split(':')[0] else ':')
+        name = name.strip().lower().rstrip('?？')
+        for key, names in ANSWERS.items():
+            if colon and name in names and value.strip() and key not in said:
+                said[key] = value.strip()
+    if 'what' not in said:
+        raise Refuse('No listing was found in this file. Give the tool.json, or save the whole mail as a text file and give that.')
+    data = {'format': FORMAT, 'name': {'en': said['what']}, 'mount': 'Xilume Basalt',
+            'description': {'protocol': 'ToolIF 1.0', 'card': {k: said[k] for k in CARD if k in said}}}
+    data.update({k: said[k] for k in ('maker', 'design', 'licence') if k in said})
+    return data, 'answers'
 
 
 # ---------------------------------------------------------------- the shape file
@@ -338,6 +383,16 @@ def slug_of(text):
     return re.sub(r'[^a-z0-9]+', '-', text).strip('-')[:40].strip('-')
 
 
+def removed(folder=FOLDER):
+    """The designs that were taken down: [{'slug', 'name': {en, zh}, 'date'}], oldest first. Their addresses keep one line and no reason."""
+    try:
+        records = json.loads((Path(folder) / 'removed.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    return sorted((r for r in records if isinstance(r, dict) and re.fullmatch(r'[a-z0-9-]{3,40}', str(r.get('slug'))) and re.fullmatch(r'20\d\d-\d\d-\d\d', str(r.get('date')))),
+                  key=lambda r: (r['date'], r['slug']))
+
+
 def taken(slug, folder=FOLDER, own=True):
     """A sentence when the slug cannot be used, else ''. own: an existing folder of this name counts."""
     if not re.fullmatch(r'[a-z][a-z0-9]*(-[a-z0-9]+)*', slug) or not 3 <= len(slug) <= 40:
@@ -346,8 +401,10 @@ def taken(slug, folder=FOLDER, own=True):
     names = {item[k] for item in catalog['tools'] + catalog['briefs'] for k in ('slug', 'key')}
     if slug in names:
         return f'"{slug}" is the name of a tool or an open brief. Give another one: --slug {slug}-by-maker'
-    if slug in RESERVED or (ROOT / 'toolplace' / slug).is_dir() and not (Path(folder) / slug).is_dir():
+    if slug in RESERVED or (ROOT / 'toolplace' / slug).is_dir() and not (Path(folder) / slug).is_dir() and not any(r['slug'] == slug for r in removed(folder)):
         return f'"{slug}" is a page of ToolPlace. Give another name: --slug {slug}-tool'
+    if own and any(r['slug'] == slug for r in removed(folder)):
+        return f'A design at /toolplace/{slug}/ was taken down, and that address says so. Give another one: --slug {slug}-2'
     if own and (Path(folder) / slug).exists():
         return f'{slug} is listed already. To replace its files run the command again with --update; to list a second design give --slug.'
     return ''
@@ -388,8 +445,6 @@ def todo(page, tool):
         ask('does.en', 'one sentence: what the tool does')
     if not page['does']['zh']:
         ask('does.zh', 'the same sentence in Chinese, without 。at the end')
-    if not page['maker']['name']:
-        ask('maker.name', 'the name the maker wants to be shown under')
     if not page['design']:
         ask('design', 'the https address of the design files')
     if page['licence']['key'] not in LICENCES:
@@ -410,6 +465,8 @@ def advice(page, tool):
         more.append(('licence.name', 'the exact name of the licence, as the repository states it'))
     if not page['licence'].get('url'):
         more.append(('licence.url', 'the https address of the licence text'))
+    if not page['maker'].get('name'):
+        more.append(('maker.name', 'the name the maker wants to be shown under. Empty: "Designer not named"'))
     if not page['maker'].get('url'):
         more.append(('maker.url', 'the maker\'s own page, https'))
     if not page['alt']['en'] or not page['alt']['zh']:
@@ -468,6 +525,8 @@ def load_design(folder):
         except Refuse as error:
             problems.append(f'{where}: {error}')
         art(d, problems)
+    if MODULE_HEIGHT_M is not None:
+        lift(tool, MODULE_HEIGHT_M)
     picture = folder / 'picture.webp'
     if picture.is_file():
         try:
@@ -478,6 +537,17 @@ def load_design(folder):
             if d['picture'][0] < 1200:
                 problems.append(f'{where}: picture.webp is {d["picture"][0]} px wide. It must be at least 1200 px.')
     return d
+
+
+def lift(tool, by):
+    """With the tool module on top: the far end, the centre of mass and the working part counted from the mount face."""
+    up = lambda p: [p[0], p[1], round(p[2] + by, 6)]
+    if 'bbox' in tool:
+        tool['bbox'] = [tool['bbox'][0], up(tool['bbox'][1])]
+    if 'com' in tool:
+        tool['com'] = up(tool['com'])
+    if 'at' in tool.get('site', {}):
+        tool['site']['at'] = up(tool['site']['at'])
 
 
 def art(d, problems):
@@ -499,7 +569,7 @@ def art(d, problems):
         except (OSError, ValueError):
             problems.append(f'{where}: pictures/{name}.webp is missing. Run: {command}')
             return
-    d['art'] = {**{k: numbers[k] for k in ('len', 'side', 'side_x', 'side_y', 'turn')}, 'sizes': sizes}
+    d['art'] = {**{k: numbers.get(k) for k in ('len', 'side', 'side_x', 'side_y', 'turn', 'module_mm')}, 'sizes': sizes}
 
 
 def webp_size(data):
@@ -522,6 +592,8 @@ def load(folder=FOLDER):
     No folder, no designs: that is the state of the site until the first maker is listed."""
     folder = Path(folder)
     found = [load_design(p) for p in sorted(folder.iterdir()) if p.is_dir() and not p.name.startswith(('.', '_'))] if folder.is_dir() else []
+    gone = {r['slug'] for r in removed(folder)}
+    found = [d if d['slug'] not in gone else {**d, 'problems': [f'{d["slug"]}: this address is in removed.json. Delete the folder, or take the line out of removed.json.']} for d in found]
     problems = [line for d in found for line in d['problems']]
     return sorted((d for d in found if not d['problems']), key=lambda d: (d['listed'], d['slug'])), problems
 
@@ -547,12 +619,13 @@ def values(d, zh=False):
     name = d['name'][lang]
     v = {
         'slug': d['slug'], 'name': name, 'does': d['does'][lang],
-        'maker': d['maker']['name'], 'by': f'{d["maker"]["name"]} 设计' if zh else f'By {d["maker"]["name"]}',
+        'maker': d['maker']['name'],
+        'by': ('设计者未署名' if zh else 'Designer not named') if not d['maker']['name'] else f'{d["maker"]["name"]} 设计' if zh else f'By {d["maker"]["name"]}',
         'design': d['design'], 'host': host(d['design']),
         'licence': LICENCES[d['licence']['key']][1 + pick], 'build': BUILDS[d['build']][pick],
         'state': ('设计文件公开' if zh else 'Design files are open',
                   '数据由设计者提供，熙联迈没有在机械臂上运行过这把工具' if zh else 'Numbers come from the maker. Xilume has not run this tool on an arm.'),
-        'first': ('需求先发到熙联迈，报价发出前我们会先问设计者' if zh else 'A request goes to Xilume first. We ask the maker before a quote goes out.'),
+        'first': ('需求发到熙联迈，由我们转给设计者' if zh else 'A request goes to Xilume, and we pass it on to the maker.'),
         'alt': d['alt'][lang] or (f'{name}的线稿，接口在上' if zh else f'Line drawing of the {name[:1].lower() + name[1:]}, mount on top.'),
         'words': '|'.join(w for w in (d['words'], d['name']['en'].lower(), d['name']['zh'], d['maker']['name'].lower()) if w),
         'listed': d['listed'], 'changed': d['changed'], 'revision': d['revision'], 'turn': d['turn'],
@@ -569,9 +642,14 @@ def values(d, zh=False):
         v['mass'] = tool['mass']
     if 'level' in tool:
         v['level'] = tool['level']
+    known = MODULE_HEIGHT_M is not None          # with the module every length counts from the mount face; without it only the part is stated
+    v['module'] = known
     if 'bbox' in tool:
-        v['size'], v['len'], v['bbox'] = size_mm(tool), mm(tool['bbox'][1][2]), tool['bbox']
-    if 'com' in tool:
+        v['size'], v['bbox'] = size_mm(tool), tool['bbox']
+        v['size_label'] = ('尺寸' if zh else 'Size') if known else ('不含工具模块的尺寸' if zh else 'Size of the part, without the tool module')
+        if known:
+            v['len'] = mm(tool['bbox'][1][2])
+    if 'com' in tool and known:
         v['com'] = tool['com']
     if 'amp' in tool:
         v['amp'] = tool['amp']
@@ -580,6 +658,8 @@ def values(d, zh=False):
     if 'site' in tool:
         site = dict(tool['site'])
         site['name'] = d['part'][lang] or (site['name'] if not zh else '')
+        if not known:
+            site.pop('at', None)
         v['site'] = site
         if 'press' in site:
             v['press'] = site['press']
@@ -591,7 +671,7 @@ def values(d, zh=False):
         v['picture'] = d['picture']
     facts = [(f'{kg(v["mass"])} kg', '质量' if zh else 'Mass')] if 'mass' in v else []
     if 'size' in v:
-        facts.append((' × '.join(str(x) for x in v['size']) + ' mm', '尺寸' if zh else 'Size'))
+        facts.append((' × '.join(str(x) for x in v['size']) + ' mm', v['size_label']))
     if 'press' in v:
         facts.append((f'{v["press"][0]:g}–{v["press"][1]:g} N', '下压力' if zh else 'Press force'))
     elif 'level' in v:
@@ -623,15 +703,15 @@ def public_listing(d):
         site = tool['site']
         des['working_part'] = {'name': site['name'], **({'kind': site['kind']} if 'kind' in site else {}), **({'at_m': site['at']} if 'at' in site else {}), **({'press_n': site['press']} if 'press' in site else {})}
     if tool['act']:
-        des['controls'] = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **{k: a[k] for k in ('unit', 'min', 'max') if k in a}, 'safe': 'off' if a['kind'] == 'switch' else a.get('min', 0)} for a in tool['act']]
+        des['controls'] = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **{k: a[k] for k in ('unit', 'min', 'max') if k in a}, 'off': 'off' if a['kind'] == 'switch' else a.get('min', 0)} for a in tool['act']]
     if tool['obs']:
         des['readings'] = tool['obs']
     if 'amp' in tool:
         des['max_current_a'] = tool['amp']
     licence = {'key': d['licence']['key'], **({k: d['licence'][k] for k in ('name', 'url') if d['licence'][k]})}
     return {'format': FORMAT, 'id': slug, 'revision': d['revision'], 'changed': d['changed'], 'name': d['name'],
-            'maker': d['maker']['name'], 'design': d['design'], 'licence': licence, 'page': f'{SITE}/toolplace/{slug}/',
-            'mount': 'Xilume Basalt', 'frame': FRAME, 'description': des,
+            **({'maker': d['maker']['name']} if d['maker']['name'] else {}), 'design': d['design'], 'licence': licence, 'page': f'{SITE}/toolplace/{slug}/',
+            'mount': 'Xilume Basalt', 'frame': FRAME if MODULE_HEIGHT_M is not None else {**FRAME, 'origin': PART_ORIGIN}, 'description': des,
             **({'hazards': {'en': tool['hazards']}} if 'hazards' in tool else {}),
             **({'shape': f'{SITE}/toolplace/{slug}/shape.ply'} if 'shape' in d else {})}
 
@@ -639,7 +719,7 @@ def public_listing(d):
 def catalog_entry(d):
     """The line of this design in /toolplace/catalog.json."""
     tool, slug = d['tool'], d['slug']
-    return {'id': slug, 'name': d['name'], 'does': d['does'], 'maker': d['maker']['name'],
+    return {'id': slug, 'name': d['name'], 'does': d['does'], **({'maker': d['maker']['name']} if d['maker']['name'] else {}),
             **({'level': tool['level']} if 'level' in tool else {}), **({'mass_kg': tool['mass']} if 'mass' in tool else {}),
             **({'size_mm': size_mm(tool)} if 'bbox' in tool else {}), 'licence': d['licence']['key'],
             'revision': d['revision'], 'changed': d['changed'], 'page': f'{SITE}/toolplace/{slug}/', 'listing': f'{SITE}/toolplace/{slug}/tool.json'}

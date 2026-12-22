@@ -11,6 +11,7 @@
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
   <meta name="theme-color" content="#010611">
+  <link rel="preload" href="/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
   <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
@@ -51,6 +52,18 @@
           "item": "https://xilume.co/zh-cn/toolif/"
         }
       ]
+    },
+    {
+      "@type": "WebPage",
+      "name": "ToolIF | 机械臂末端工具开放协议 | 熙联迈",
+      "description": "ToolIF 是熙联迈发起的开放协议。每把工具存有一份描述：是什么、怎么用、外形、质量、限值、控制项和读数",
+      "url": "https://xilume.co/zh-cn/toolif/",
+      "inLanguage": "zh-CN",
+      "about": {
+        "@type": "DefinedTerm",
+        "name": "ToolIF",
+        "description": "开放协议，1.0 版。每把工具存有一份描述，说明它是什么、怎么用，装上后由机器人读取"
+      }
     }
   ]
 }
@@ -103,7 +116,7 @@
         <ol class="tif-steps is-attached" data-steps>
           <li>
             <h3>连接</h3><p>电源和总线接通</p>
-            <div class="tif-shot"><div class="tif-near"><img src="/images/toolplace/attach-arm-night.webp" width="648" height="780" alt="工具装进机械臂腕部的 Basalt 底座" loading="lazy" decoding="async"><div class="tif-near__tool"><img src="/images/toolplace/attach-iron-night.webp" width="648" height="780" alt="" data-pic="attach-*-night" loading="lazy" decoding="async"></div><img src="/images/toolplace/attach-seated-night.webp" width="360" height="104" alt="" class="tif-near__rim" loading="lazy" decoding="async"></div><p class="tif-cap tif-cap--live" lang="en"><span>24 V</span><span>CAN</span></p></div>
+            <div class="tif-shot"><div class="tif-near"><img src="/images/toolplace/attach-arm-night.webp" width="648" height="780" alt="工具装进机械臂腕部的 Basalt 底座" loading="lazy" decoding="async"><div class="tif-near__tool"><img src="/images/toolplace/attach-iron-night.webp" width="648" height="780" alt="" data-pic="attach-*-night" loading="lazy" decoding="async"></div><img src="/images/toolplace/attach-seated-night.webp" width="648" height="780" alt="" class="tif-near__rim" loading="lazy" decoding="async"></div><p class="tif-cap tif-cap--live" lang="en"><span>24 V</span><span>CAN</span></p></div>
           </li>
           <li>
             <h3>描述</h3><p>工具发出自己的描述</p>
@@ -150,7 +163,7 @@
       <section class="band" aria-labelledby="carries-title">
         <div class="wrap">
           <div class="band__head"><h2 id="carries-title" class="t-h2">工具里存了什么</h2></div>
-          <div class="tif-two"><dl class="kv"><div><dt>身份</dt><dd>设计者、型号、版本</dd></div><div><dt>等级</dt><dd>无源、可读数或可控制</dd></div><div><dt>本体</dt><dd>质量、质心和外形</dd></div><div><dt>工作部位</dt><dd>工具接触工件的部位及其限值</dd></div><div><dt>控制项</dt><dd>名称、单位、范围、关闭值</dd></div></dl><dl class="kv"><div><dt>读数</dt><dd>名称、单位、范围</dd></div><div><dt>事件</dt><dd>工具报告的故障</dd></div><div><dt>供电</dt><dd>电压范围、电流</dd></div><div><dt>工具卡</dt><dd>六行短文字</dd></div></dl></div>
+          <div class="tif-two tif-carries"><dl class="kv"><div><dt>身份</dt><dd>设计者、型号、版本</dd></div><div><dt>等级</dt><dd>无源、可读数或可控制</dd></div><div><dt>本体</dt><dd>质量、质心和外形</dd></div><div><dt>工作部位</dt><dd>工具接触工件的部位及其限值</dd></div><div><dt>控制项</dt><dd>名称、单位、范围、关闭值</dd></div></dl><dl class="kv"><div><dt>读数</dt><dd>名称、单位、范围</dd></div><div><dt>事件</dt><dd>工具报告的故障</dd></div><div><dt>供电</dt><dd>电压范围、电流</dd></div><div><dt>工具卡</dt><dd>六行短文字</dd></div></dl></div>
         </div>
       </section>
 
@@ -186,8 +199,8 @@
           <div class="tif-two tif-open">
             <dl class="kv">
               <div><dt>开放</dt><dd>ToolIF 协议与描述格式</dd></div>
-              <div><dt>公开</dt><dd>ToolPlace 上每把工具的描述和外形</dd></div>
-              <div><dt>熙联迈自有</dt><dd>Basalt 的设计与工具模块固件</dd></div>
+              <div><dt>公开</dt><dd>ToolPlace&nbsp;上每把工具的<wbr>描述和外形</dd></div>
+              <div><dt>熙联迈自有</dt><dd>Basalt&nbsp;的设计<wbr>与工具模块固件</dd></div>
             </dl>
             <div>
               <a class="rowlink" href="/toolplace/screwdriver/tool.json"><b>描述文件</b><span>工具卡、尺寸、质量、限值、控制项和读数</span><small>打开电动螺丝刀的描述文件</small></a>
@@ -215,7 +228,7 @@
         <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部调试工具</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></nav>
         <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">公司</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/toolif/">English</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 熙联迈</span> <span>ToolIF 是熙联迈发起的开放协议</span></div>
+      <div class="footer-end"><span>© 2026 熙联迈 <a href="/zh-cn/toolplace/policy/#data">隐私</a></span> <span>ToolIF 是熙联迈发起的开放协议</span></div>
     </div>
   </footer>
 </body>

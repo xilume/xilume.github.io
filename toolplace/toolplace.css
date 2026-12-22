@@ -12,6 +12,7 @@
 .twin img { grid-area: 1 / 1; width: 100%; height: auto; max-width: none; }
 .twin__a { -webkit-mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); }
 .twin__b { -webkit-mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); }
+.twin__b:not([src]) { visibility: hidden; }          /* no picture yet: some browsers draw the edge of its box */
 .twin::after { content: ""; position: absolute; left: 0; right: 0; top: var(--scan); height: 1.5px; background: linear-gradient(90deg, transparent, var(--signal-soft) 18%, var(--signal-soft) 82%, transparent); opacity: 0; }
 .twin.is-ready.is-robot { --scan: 100%; }
 .twin.is-ready.is-moving::after { opacity: 1; }
@@ -44,7 +45,10 @@
 .wc[hidden] { display: none; }
 a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
 a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--r-card); }
-.wc__board { position: relative; min-height: calc(254 * var(--k)); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
+.wc__board { position: relative; min-height: calc(254 * var(--k)); overflow: hidden; }
+/* the scale: lines behind the tool, numbers beside it. It ends with the last whole 50 mm, so no number is cut at the lower edge */
+.wc__board::before, .wc__board > div { position: absolute; inset: 0 0 auto; height: calc(100% - 14px); height: calc(round(down, 100% - 22px, 50 * var(--k)) + 8px); overflow: hidden; pointer-events: none; }
+.wc__board::before { content: ""; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
 .wc--tall .wc__board { min-height: calc(456 * var(--k)); }
 .wc__board .twin { position: absolute; left: 50%; top: calc(-8 * var(--k)); width: calc(var(--side) * 2 * var(--k)); transform: translateX(-50%); }
 .wc__mm { position: absolute; left: 10px; top: calc(var(--at) * var(--k)); padding: 0 5px 0 4px; background: var(--paper); font: 400 11px/1 var(--mono); font-stretch: 80%; color: #5b667c; transform: translateY(-50%); }
@@ -57,7 +61,8 @@ a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; 
 /* stored numbers, so mono: the mass, how far the tool reaches below the mount face, and what a robot can set */
 .wc__text .wc__nums { margin-top: 5px; font: 400 12px/1.6 var(--mono); font-stretch: 87.5%; color: var(--ink); text-wrap: wrap; }
 .wc__text .wc__sets { margin-top: -5px; }
-.wc__nums span + span::before { content: "\00b7"; margin: 0 0.6em; color: var(--ink-2); }
+.wc__nums:not(.wc__sets) span + span::before { content: "\00b7"; margin: 0 0.6em; color: var(--ink-2); }
+.wc__set { white-space: nowrap; }
 .wc__nums i { font-style: normal; color: var(--ink-2); }
 /* the mono face has no Chinese: digits keep it, the words around them come from the text face */
 :lang(zh) .wc__text .wc__nums { font-family: "Martian Mono", var(--sans); }
@@ -71,6 +76,7 @@ a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; 
 /* how much of the chosen arm's payload a tool uses */
 .load { display: grid; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
 .load[hidden] { display: none; }
+.load span { text-wrap: balance; }
 .load i { position: relative; display: block; height: 5px; border-radius: 5px; background: #dfe3ea; overflow: hidden; }
 .load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); border-radius: 5px; background: #c98a1b; transition: width 0.5s var(--ease); }
 .load.is-over i::before { background: var(--alert); }
@@ -122,13 +128,14 @@ a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; 
 }
 @media (max-width: 700px) {
   /* a card is half a phone wide: the scale stands at the right edge, above the picture, where no tool reaches it */
-  .wc__mm { z-index: 1; left: auto; right: 6px; padding: 0 2px 0 3px; }
+  .wc__board > div { z-index: 1; }
+  .wc__mm { left: auto; right: 6px; padding: 0 2px 0 3px; }
   .wc__mm i { display: none; }
   .wc__text { gap: 4px; padding: 10px 14px 16px; }
   .wc__text > .wc__state { grid-column: 1 / -1; margin: -3px 0 2px; }
-  .wc__nums:not(.wc__sets) i, :lang(zh) .wc__nums span { display: block; }
-  :lang(zh) .wc__nums i { display: inline; }
-  :lang(zh) .wc__nums span + span::before { content: none; }
+  .wc__nums:not(.wc__sets) i, :lang(zh) .wc__nums:not(.wc__sets) span { display: block; }
+  :lang(zh) .wc__nums:not(.wc__sets) i { display: inline; }
+  :lang(zh) .wc__nums:not(.wc__sets) span + span::before { content: none; }
   .wc__sets i { display: none; }
   .wc__text p { font-size: 14px; }
   .wc__text .t-h3 { font-size: 18px; }

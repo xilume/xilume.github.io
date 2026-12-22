@@ -1,7 +1,7 @@
 {
   "format": "toolplace-listing/1",
   "id": "carving-knife",
-  "revision": 1,
+  "revision": 2,
   "changed": "2026-12-22",
   "name": {
     "en": "Carving knife",
@@ -72,7 +72,7 @@
         "unit": "%",
         "min": 0,
         "max": 100,
-        "safe": 0
+        "off": 0
       }
     ],
     "readings": [

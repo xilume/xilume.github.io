@@ -1,6 +1,7 @@
 /* The example tools shown on the site, as a ToolIF host reads them.
    card: the tool's own card text, word for word. bbox, com and site: metres, origin on the mount face.
    hazards: what can hurt a person while the tool works. residual: what still can after it is switched off.
+   site.press: newton, least and most. site.distance: metres between the working part and the work, least and most.
    shape: the key of the tool's point shape in shapes.js. view: starting yaw and pitch of the drawing.
    flat: drawn lying along the screen, as the tool is held when it works. */
 window.XL_TOOLS = {
@@ -16,7 +17,7 @@ window.XL_TOOLS = {
       fail: "Heat goes off after 60 s: set heat to off, then set heat to on."
     },
     hazards: { en: "Hot surface.", zh: "高温表面" },
-    residual: { en: "It stays hot after heat is off.", zh: "关闭加热后仍然烫" },
+    residual: { en: "It stays hot after heat is off. Can set fire to what it touches.", zh: "关闭加热后仍然烫，可能引燃接触到的东西" },
     mass: 0.76,
     com: [0, 0, 0.09],
     bbox: [[-0.05, -0.118, 0], [0.05, 0.118, 0.124]],
@@ -98,7 +99,7 @@ window.XL_TOOLS = {
     bbox: [[-0.031, -0.031, 0], [0.031, 0.031, 0.152]],
     shape: "torch",
     view: [-0.6, 0.25],
-    site: { name: "lens", kind: "plane", at: [0, 0, 0.152], size: [0.052, 0.052] },
+    site: { name: "lens", kind: "plane", at: [0, 0, 0.152], size: [0.052, 0.052], distance: [0.1, 0.4] },
     act: [{ name: "light", kind: "level", unit: "%", min: 0, max: 100 }],
     obs: [
       { name: "light_now", kind: "follow", of: "light", unit: "%" },
@@ -117,7 +118,7 @@ window.XL_TOOLS = {
       fail: "No glue comes out: set feed to 0 and wait until ready is yes."
     },
     hazards: { en: "Hot tip and hot glue.", zh: "胶嘴和胶都很烫" },
-    residual: { en: "Both stay hot after heat is off.", zh: "关闭加热后仍然烫" },
+    residual: { en: "Both stay hot after heat is off. Can set fire to what it touches.", zh: "关闭加热后仍然烫，可能引燃接触到的东西" },
     mass: 0.38,
     com: [0, 0, 0.08],
     bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.2]],

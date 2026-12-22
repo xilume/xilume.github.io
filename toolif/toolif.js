@@ -118,7 +118,7 @@
     if (beside) beside.tick(0);
     items[3].style.setProperty('--level', Math.min(1, sim.level * 1.7).toFixed(3));          /* a tool at 60 % is plainly at work */
     put(back, o.name + ' ' + sim.text(o));
-    if (view) { view.act = sim.level; view.kick(); }
+    if (view && view.act !== sim.level) { view.act = sim.level; view.kick(); }
   }
   function tick(now) {
     raf = 0;
@@ -169,7 +169,7 @@
     /* 1 */
     steps.classList.add('is-attached');
     $('.tif-near__tool img', steps).animate([{ transform: 'none' }, { transform: 'translateY(-10.26%)' }], { duration: 460, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
-    $('.tif-near__rim', steps).animate([{ opacity: 0 }, { opacity: 0, offset: 0.92 }, { opacity: 1 }], { duration: 460 });
+    $('.tif-near__rim', steps).animate([{ opacity: 0 }, { opacity: 1, offset: 0.36 }, { opacity: 1 }], { duration: 460 });          /* in front before the lugs get there */
     /* 2 */
     after(at[1], function () {
       $('.tif-rig__points', steps).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 760, easing: 'cubic-bezier(0.3, 0, 0.5, 1)' });
@@ -209,7 +209,7 @@
       var here = d.activeElement === start;
       live.classList.remove('is-still');
       live.classList.add('is-live');
-      view = new LIVE.Viewer(canvas);
+      view = new LIVE.Viewer(canvas, { calm: true });
       view.set(TOOLS[cur], true);
       if (here) canvas.focus({ preventScroll: true });
       show();

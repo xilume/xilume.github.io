@@ -7,7 +7,7 @@
   if (!form) return;
   var zh = /^zh/i.test(document.documentElement.lang || ''), means = {}, last = '';
   var known = form.querySelector('[data-arm-from]'), open = form.querySelector('[data-arm-open]'), optional = form.querySelector('[for="arm-model"] small');
-  var rig = document.querySelector('[data-rig]'), wire = rig.querySelector('[data-rig-wire]');
+  var rig = document.querySelector('[data-rig]');
 
   /* one line under each row of choices */
   ['flange', 'supply', 'bus'].forEach(function (row) {
@@ -30,8 +30,7 @@
         explain(XLArm.get());
       }).catch(function () { /* the lines then speak of the choices only */ });
     }
-    var a = table && table[arm.id], text = function (value) { return value ? value[lang] || value : ''; };
-    return a ? { flange: text(a.flange), supply: text(a.supply) + (a.supply && a.supply_a ? (lang === 'zh' ? '，' : ', ') + a.supply_a + ' A' : ''), bus: text(a.bus) } : undefined;
+    return XLArmRows.published(table && table[arm.id], lang);
   }
   /* a row that still waits for a choice */
   function waits(said) {
@@ -47,6 +46,7 @@
       var text = !key || key === 'unsure' ? '' : OWN[row][key] || (chip ? chip.textContent : '');
       if (key === 'other' && pub && table[arm.id][row + '_key'] === key) text = pub[row];          /* none of the choices: the words of the maker */
       else if (row === 'supply' && key === '24' && arm.amps) text += (zh ? '，' : ', ') + arm.amps + ' A';
+      text = XLArmRows.firm(text);
       if (line.textContent === text) return;
       line.textContent = text;
       line.classList.remove('is-new');
@@ -59,21 +59,21 @@
     last = JSON.stringify(arm);
     XLArmRows.states(arm, zh, pub).forEach(function (s) { said[s.row] = s; });
     Object.keys(means).forEach(function (row) {
-      var s = said[row], word = means[row].querySelector('b'), text = means[row].querySelector('span'), words = !s ? '' : s.state === 'open' ? waits(s.said) : s.text;
+      var s = said[row], first = means[row].querySelector('b'), then = means[row].querySelector('span');
       means[row].classList.toggle('is-on', !!s);
-      if (!s || text.textContent === words) return;
-      word.textContent = s.word ? s.word + (zh ? '：' : '. ') : '';
-      text.textContent = words;
+      if (!s) return;
+      /* what the row starts with: "We check", or the fact itself */
+      var head = s.word ? s.word + (zh ? '。' : '.') : XLArmRows.firm(s.lead), rest = XLArmRows.firm(s.state === 'open' ? waits(s.said) : s.rest);
+      if (head && !zh) head += ' ';
+      if (first.textContent === head && then.textContent === rest) return;
+      first.textContent = head;
+      then.textContent = rest;
     });
     /* we can only look an arm up when it has a name */
     optional.hidden = ['flange', 'bus'].some(function (row) { return said[row] && said[row].state === 'ask'; });
     form.elements.arm_check.value = XLArmRows.report(arm, published(arm, 'en'));          /* always current: "copy your answers" takes it too */
     values(arm, pub);
-    /* the parts it takes, when arm.js names one: a plate for another flange, one cable for what the wrist does not give */
-    var part = function (row) { return !!(said[row] && said[row].part); }, power = part('supply'), bus = part('bus');
-    rig.classList.toggle('has-plate', part('flange'));
-    rig.classList.toggle('has-cable', power || bus);
-    if (power || bus) wire.textContent = power && bus ? (zh ? '24 V 和总线电缆' : '24 V and bus cable') : bus ? (zh ? '总线电缆' : 'Bus cable') : (zh ? '24 V 电缆' : '24 V cable');
+    rig.classList.toggle('has-plate', !!(said.flange && said.flange.plate));          /* another hole pattern takes a plate in between */
   }
   /* says where the values come from, unless they were entered here. The entry in the history remembers that for a reload or Back */
   function origin() {
@@ -95,7 +95,7 @@
 
   XLForm(form, [
     XLForm.email(form.elements.email),
-    { at: form.elements.arm_supply_a, problem: function () { return !rows.wrongAmps() ? '' : zh ? '请填写以安培为单位的电流，例如 1.5' : 'Enter the current in amperes, for example 1.5.'; } },
-    { at: form.elements.arm_payload_kg, problem: function () { return !rows.wrong() ? '' : zh ? '请填写以千克为单位的负载，例如 5' : 'Enter the payload in kilograms, for example 5.'; } }
+    { at: form.elements.arm_supply_a, problem: rows.ampsProblem },
+    { at: form.elements.arm_payload_kg, problem: rows.payProblem }
   ], function () { explain(XLArm.get()); });
 })();

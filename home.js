@@ -164,9 +164,11 @@
     b.addEventListener('click', function () {
       var key = b.getAttribute('data-pick');
       if (asleep) wake(key);
-      else if (key === 'base') { if (stage) stage.showBase(); else base(); }
-      else if (stage) stage.pick(key);
-      else if (cur === key) base(); else show(key, true);
+      else if (stage) { if (key === 'base') stage.showBase(); else stage.pick(key); }
+      else {          /* the scene is not there, or not yet: the dock answers by itself */
+        asked = cur === key ? 'base' : key;
+        if (asked === 'base') base(); else show(key, true);
+      }
     });
   });
 
@@ -211,6 +213,13 @@
     stage = null;
     if (window.console && err) console.warn('Stage not started:', err.message);
   }
+  /* what was picked while the scene was loading is done now. The dock shows that tool already and goes on showing it */
+  function start() {
+    begin().then(function () {
+      if (asked === 'base') stage.showBase();
+      else if (asked) { stage.pick(asked); show(asked); }
+    }, failed);
+  }
   /* On a phone the still picture stands until somebody touches it or picks a tool: the scene and its points weigh a megabyte.
      What was asked for meanwhile is done as soon as the scene is there; if it cannot be drawn, the dock shows the tool. */
   function wake(key) {
@@ -236,6 +245,6 @@
     play.addEventListener('click', function () { wake('touch'); });
     /* a tap or a sideways drag; a finger that scrolls the page ends in pointercancel and loads nothing */
     root.querySelector('canvas').addEventListener('pointerup', function () { if (asleep) wake('touch'); });
-  } else if (document.prerendering) document.addEventListener('prerenderingchange', function () { begin().catch(failed); }, { once: true });          /* a page the browser has loaded ahead of a click stays still until somebody looks at it */
-  else begin().catch(failed);
+  } else if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });          /* a page the browser has loaded ahead of a click stays still until somebody looks at it */
+  else start();
 })();

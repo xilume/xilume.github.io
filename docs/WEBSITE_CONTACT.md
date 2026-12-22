@@ -2,6 +2,29 @@
 
 日期：2026-09-25
 
+## 2026-12-22 新表单与“已发出”页面
+
+全站现在有这些表单，规则相同：固定发往 `contact@xilume.co`、原生 POST 到 FormSubmit、`_captcha=true`、`_autoresponse` 开启、不用 AJAX、不自动重试、失败时保留访客写的内容。
+
+| 页面 | 用途 | 脚本 | 验证完成后回到 |
+| --- | --- | --- | --- |
+| `/contact/` | 一般咨询、调试工具价格 | `contact/contact.js` | `/contact/sent/` |
+| `/integration/` | 做机械臂的团队咨询集成 | `toolplace/arm.js`（机械臂四项） | `/contact/sent/` |
+| `/toolplace/publish/` | 发布设计 | `toolplace/publish.js`、`toolplace/drop.mjs` | `/toolplace/publish/sent/` |
+| `/toolplace/request/` | 提交工具需求 | `toolplace/request.js` | `/toolplace/request/sent/` |
+
+中文页面各自对应 `zh-cn/` 下的同名地址。ToolPlace 的表单标记由 `scripts/toolplace/forms.py` 生成。
+
+- `_next` 是 FormSubmit 文档列出的字段：访客完成验证码后，服务商把浏览器带回这个地址。值必须是完整的 `https://xilume.co/...` 地址，写错会让访客停在错误页，`scripts/test-toolplace.py` 检查目标页面存在
+- “已发出”页面 `noindex, follow`，不进 sitemap。它们只说明下一步会发生什么，不声称邮件已送达；直接输入地址打开时，文字同样成立
+- 每个表单都有一条后路：验证页面打不开时，访客点“复制填好的内容”，把内容用邮件发到 `contact@xilume.co`。按钮是 `data-copy-form`，由 `site.js` 处理；复制的是页面上看得见的标签和填写的内容。FormSubmit 的验证码来自 Google，在中国大陆的网络下可能打不开，这条后路主要为此准备
+- 每个表单下面的隐私说明链接到规则页的“你的数据”（`/toolplace/policy/#data`）和 FormSubmit 自己的政策
+- 需求单（`xl-request`）与机械臂数据（`xl-arm`）存在访客自己的浏览器里。只有访客提交表单时，内容才随表单发出。提交过需求的标记也只在本机。“需求已发送”页面只有看到这个标记（`sessionStorage` 里的 `xl-sent`，发送时由 `toolplace/forms.js` 写下）才清空需求单；直接输入地址打开时什么都不改
+- 发布页读取的模型文件不上传，文件名也不写进表单；表单里只有从文件量出的尺寸和访客自己填的内容。隐藏字段 `tool_json` 带着同样的内容，供 `scripts/add-design.py` 直接使用
+- 发送按钮下面只有两行：怎么发送（含“复制填好的内容”），以及数据怎么处理。表单里没有预先选好的答案
+
+**激活：** FormSubmit 按来源页面激活。2026-09 首次上线时，`https://xilume.co/contact/` 的第一次真实提交需要在业务邮箱里另点一次激活邮件。新的来源页面（`/toolplace/publish/`、`/toolplace/request/`、`/integration/` 及中文页）第一次真实提交很可能同样需要激活，激活前的提交由服务商保留 30 天。上线后请用真实来源各提交一次并在业务邮箱确认；没有做过这一步之前，不要写“已实收”。
+
 ## 2026-10-11 正式来源实收
 
 用户明确批准一次英文迁移测试询单及对应自动确认，并亲自在本机完成验证码。17:10 PDT，业务邮箱 Inbox 收到带唯一标记的询单；Gmail 收到供应商自动确认但将其归入 Spam。确认邮件原始头的 Reply-To 为 `contact@xilume.co`，供应商发送域 SPF / DKIM / DMARC pass；这不等于业务域直接外发已测试或所有客户的普通收件箱投递均可靠

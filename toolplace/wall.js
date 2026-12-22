@@ -21,7 +21,8 @@
       wait.push(a);
       if (TP.wide) wait.push(TP.load(t));
     });
-    Promise.all(wait.map(function (i) { return i.decode ? i.decode().catch(function () { /* a picture that fails holds nothing up */ }) : null; })).then(go);
+    Promise.all(wait.map(function (i) { return i.decode ? i.decode().catch(function () { /* a picture that fails holds nothing up */ }) : null; }))
+      .then(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); });          /* the page is on screen before it starts */
     setTimeout(go, 1000);
   }
   if (row && !reduce && matchMedia('(scripting: enabled)').matches) {
@@ -44,6 +45,8 @@
   var form = q.form, clear = $('[data-clear]'), out = $('[data-found]'), none = $('[data-none]');
   var jobs = $$('[data-job]'), views = $$('input[name="view"]', form), panels = $$('.wf', wall), notes = $$('[data-note]');
   var said = out.textContent, tall = $('.wc--tall', wall);
+  var title = none.insertBefore(d.createElement('h3'), none.firstChild);          /* the headline of the panel for "no tool"; empty, it would be a heading without words */
+  title.className = 't-h2';
 
   /* ---------- words ---------- */
   var CJK = /[\u3400-\u9fff]/, END = /^(s|es|ed|ing|er|ers|ting|ning)$/;
@@ -151,9 +154,9 @@
     if (!on) { if (out.textContent !== said) out.textContent = said; return; }
     if (n) { tell(n, m, next, quote(text, 40)); return; }
     var name = quote(text, 24);
-    out.textContent = $('[data-none-title]', none).textContent = m
-      ? (zh ? name + '还没有做好的工具，有 ' + m + ' 项相关的公开征集' : 'No finished tool for ' + name + ' yet. ' + NUMBER[m] + (m === 1 ? ' open brief matches.' : ' open briefs match.'))
-      : (zh ? '还没有' + name + '的工具或征集' : 'No tool or brief for ' + name + ' yet');
+    out.textContent = title.textContent = m
+      ? (zh ? '还没有' + name + '的工具，有\u00a0' + m + '\u00a0项\u200b公开征集\u200b与它相关' : 'No tool for ' + name + ' yet. ' + NUMBER[m] + (m === 1 ? ' open brief matches.' : ' open briefs match.'))
+      : (zh ? '还没有' + name + '的工具\u200b或征集' : 'No tool or brief for ' + name + ' yet');
     $$('[data-brief]', none).forEach(function (r) { r.hidden = !briefs.some(function (b) { return b.ok && b.key === r.getAttribute('data-brief'); }); });
     $('[data-none-briefs]', none).hidden = !m;
     $('.btn', $('[data-none-ask]', none)).className = m ? 'btn btn--line' : 'btn btn--ink';
@@ -184,7 +187,8 @@
     if (text) p.set('q', text); else p.delete('q');
     if (robot()) p.set('view', 'robot'); else p.delete('view');
     var s = p.toString();
-    try { history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) { /* a file opened from disk */ }
+    try { history.replaceState(history.state, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (e) { return; }          /* a file opened from disk */
+    window.dispatchEvent(new Event('popstate'));          /* site.js then writes the new address into the language link */
   }
   function read() {
     var p = new URLSearchParams(location.search), want = p.get('view') === 'robot';
@@ -208,17 +212,21 @@
   views.forEach(function (v) { v.addEventListener('change', function () { see(false); address(); }); });
   /* the words go with the visitor into the request form */
   $('.btn', $('[data-none-ask]', none)).addEventListener('click', function () { try { sessionStorage.setItem('xl-job', q.value.trim()); } catch (e) { /* private mode */ } });
-  /* "Find a tool" lands in the search field; so does "/" */
-  function go(smooth) { q.focus({ preventScroll: true }); form.scrollIntoView({ behavior: smooth && !reduce ? 'smooth' : 'auto', block: 'start' }); }
-  $$('a[href="#find"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); go(true); }); });
+  /* "Find a tool" lands in the search field; so does "/". On a touch screen the keyboard would cover the tools, so there the page only moves */
+  var fine = matchMedia('(pointer: fine)').matches;
+  function go(typed) { if (fine || typed) q.focus({ preventScroll: true }); form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+  $$('a[href="#find"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); go(false); }); });
   d.addEventListener('keydown', function (e) {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable) return;
     e.preventDefault(); go(true);
   });
 
   read();
+  /* a link that brings a search (from the 404 page, from a colleague) opens at its result. Back and reload keep the place the visitor left */
+  var visit = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (q.value && !location.hash && visit && visit.type === 'navigate') form.scrollIntoView({ behavior: 'auto', block: 'start' });
   /* the browser moves focus to the target after this file has run */
-  window.addEventListener('load', function () { if (location.hash === '#find') q.focus({ preventScroll: true }); });
+  window.addEventListener('load', function () { if (fine && location.hash === '#find') q.focus({ preventScroll: true }); });
   /* coming back from a tool page, or the language link: the address says what to show */
   window.addEventListener('pageshow', function (e) { if (e.persisted) read(); });
 })();

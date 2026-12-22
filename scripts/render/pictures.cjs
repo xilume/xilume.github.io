@@ -14,10 +14,21 @@ for (const [k, [turn, len, side]] of Object.entries(T)) {
 shot('basalt-night', 90, { key: 'basalt', turn: 90, mode: 'night', n: 220, side: 44, above: 3, below: 38, k: K, ring: false, flip: true, front: 1.6 });
 /* drawings with sizes: seen along y (width x) and along x (width y), no perspective */
 const fill = { gold: ['#e2a83f', 1], ramp: ['#dfe3ea', 1], signal: ['#dfe3ea', 1], hole: ['#0b1326', 0.85], rubber: ['#dde1e9', 1], graphite: ['#eef0f4', 1], lens: ['#e9eefb', 1], led: ['#e2a83f', 1] };
-for (const [k, [, len]] of Object.entries(T)) for (const [v, turn] of [['x', 0], ['y', 90]]) {
-  const side = k === 'iron' ? (v === 'x' ? 62 : 130) : 44;
-  shot(`${k}-line-${v}`, 82, { items: [{ key: k, turn }], W: Math.round(side * 2 * K), H: Math.round((len + 18) * K), k: K, el: 0, look: [0, (8 - len - 10) / 2000, 0], outer: 1.6, inner: 0.85, thin: 0.66, color: INK, body: PAPER, fill, n: 64 }, 'line');
+/* the working part is tinted. FINE: pixels per millimetre, twice what a wide page shows, so that lines have one weight there */
+const WORK = { iron: 'steel', knife: 'steel', driver: 'steel', torch: 'lens', glue: 'gold' }, FINE = { iron: 4.6, torch: 5.8, glue: 5.8, driver: 5.2, knife: 4.2 };
+const pen = (k, more) => Object.assign({ k, outer: 2, inner: 1.05, thin: 0.62, color: INK, body: PAPER, n: 64 }, more);
+for (const [k, [, len, side]] of Object.entries(T)) {
+  const paint = Object.assign({}, fill, { led: ['#dfe3ea', 1], [WORK[k]]: ['#f4dcae', 1] }), s = FINE[k];
+  const upright = (v, turn, half, px, more) => shot(`${k}-line-${v}`, 86, pen(px, Object.assign({ items: [{ key: k, turn }], W: Math.round(half * 2 * px), H: Math.round((len + 18) * px), el: 0, look: [0, (8 - len - 10) / 2000, 0], fill: paint }, more)), 'line');
+  /* the two blades of the knife are 1.6 mm each when seen from their edge: more pixels keep them apart */
+  upright('x', 0, k === 'iron' ? 62 : side, k === 'knife' ? 6 : s, k === 'iron' ? { gap: 12 } : k === 'knife' ? { gap: 6, crease: 80, outer: 2.6, inner: 1.4 } : {});
+  upright('y', k === 'knife' ? -90 : 90, side, s);                           /* the knife cuts downwards when the drawing lies */
+  /* seen from the working end: 72 mm across, the iron 260 x 120 */
+  const [across, down] = k === 'iron' ? [260, 120] : [72, 72], e = k === 'knife' ? 5.8 : s;
+  shot(`${k}-line-end`, 86, pen(e, Object.assign({ items: [{ key: k, turn: k === 'iron' ? 90 : 0 }], W: Math.round(across * e), H: Math.round(down * e), el: -90, look: [0, 0, 0], fill: paint }, k === 'knife' ? { gap: 8, crease: 60 } : {})), 'line');
 }
+/* the mount face, the same on every tool: 72 mm across */
+for (const [name, s] of [['mount-line', 5.6], ['mount-line-small', 3.2]]) shot(name, 86, pen(s, { items: [{ key: 'module', turn: 180 }], W: Math.round(72 * s), H: Math.round(72 * s), el: 90, look: [0, 0, 0], fill }), 'line');
 /* open briefs */
 const B = { gripper: [22, 150, 60], brush: [16, 168, 50], turner: [18, 306, 56], suction: [24, 112, 52], soldering: [20, 194, 40], pipette: [28, 234, 40] };
 for (const [k, [turn, len, side]] of Object.entries(B)) for (const m of ['day', 'night'])
@@ -48,12 +59,18 @@ line('module', 900, 640, 11, { items: [{ key: 'module', turn: 30 }], el: 32, loo
 /* the wrist above the tools on the first screen, and the screwdriver as a drawing for the manual */
 shot('wrist-night', 88, { make: 'wrist', paint: { all: 'shell', hole: 'rubber' }, mode: 'night', n: 240, side: 44, above: 78, below: 3, k: K, front: 1.6 });
 shot('driver-line-night', 84, { items: [{ key: 'driver', turn: 20 }], W: 282, H: 810, k: K, el: 5, look: [0, -0.1185, 0], outer: 1.5, inner: 0.8, thin: 0.68, color: NIGHTLINE, body: NIGHTBODY, n: 64 }, 'line');
-/* the first picture on each tool page: the same view the live model starts from. Turn and length of the tool, millimetres across and down */
-const P = { iron: [58, 124, 320, 262], torch: [20, 152, 230, 284], glue: [-28, 200, 250, 334], driver: [20, 235, 260, 372], knife: [76, 440, 300, 580] };
-for (const [k, [turn, len, w, h]] of Object.entries(P)) {
-  const s = k === 'knife' ? 2.5 : 3.4, mid = (31.5 + 66 - len - (h - len - 31.5 - 66) * 0.5) / 2000;
-  shot(`${k}-poster`, 88, { mode: 'night', W: Math.round(w * s), H: Math.round(h * s), n: 240, ring: false, front: k === 'knife' ? 5 : 1.6, lamp: 1.5, look: [0, mid, 0], az: 0, el: 9, high: h / 1000, fov: 14, reach: Math.max(w, h) / 1000 * 0.62,
-    items: [{ key: k, turn, base: true }, { make: 'forearm', paint: { all: 'shell', hole: 'rubber' }, at: [0, 0.0315, 0] }] }, 'shot');
+/* a tool on Basalt, for the share pictures (poster) and as the first picture of its page (still): the same view the live model starts from.
+   Turn and length of the tool, millimetres across and down, and how much more of the arm a still shows, so that it always runs out of the top of the screen.
+   catalog.json has the same numbers as turn, len, w, h and up */
+const P = { iron: [58, 124, 320, 262, 190], torch: [20, 152, 230, 284, 100], glue: [-28, 200, 250, 334, 80], driver: [20, 235, 260, 372, 70], knife: [76, 440, 300, 580, 30] };
+for (const [k, [turn, len, w, h, up]] of Object.entries(P)) {
+  const s = k === 'knife' ? 2.5 : 3.4, mid = (31.5 + 66 - len - (h - len - 31.5 - 66) * 0.5) / 2000, tall = h + 2 * up;
+  const view = { mode: 'night', W: Math.round(w * s), ring: false, front: k === 'knife' ? 5 : 1.6, lamp: 1.5, look: [0, mid, 0], az: 0, el: 9, reach: Math.max(w, h) / 1000 * 0.62 };
+  const items = (robot) => [Object.assign({ key: k, turn, base: true }, robot ? { points: s, dot: 1.25 } : {}), { make: 'forearm', paint: { all: 'shell', hole: 'rubber' }, at: [0, 0.0315, 0] }];
+  shot(`${k}-poster`, 88, Object.assign({ H: Math.round(h * s), n: 240, high: h / 1000, fov: 14, items: items(false) }, view), 'shot');
+  /* the lens stays where it is and sees more above and below; what is below is cut off again */
+  for (const robot of [false, true]) shot(`${k}-still${robot ? '-robot' : ''}`, robot ? 84 : 88, Object.assign({ H: Math.round(tall * s), n: robot ? 160 : 240, high: tall / 1000, fov: 2 * Math.atan(tall / h * Math.tan(7 * Math.PI / 180)) * 180 / Math.PI, items: items(robot) }, view), 'shot',
+    { crop: { left: 0, top: 0, width: Math.round(w * s), height: Math.round((h + up) * s) } });
 }
 /* the company page: arm, base and tool pulled apart along one lying axis. Three layers of one field; render.cjs prints where each one sits, and the page needs these places */
 const shell = { all: 'shell', hole: 'rubber' }, gap = 0.085, end = -0.074 - 0.0315 - gap;
@@ -75,4 +92,20 @@ earn('arm', [{ make: 'forearm', paint: shell, at: [0, 0.0315, 0] }, { key: 'basa
 const gone = { W: 1720, H: 580, az: 138, el: 14, look: [0.0265, 0.0265, 0] };
 shot('missing-arm-night', 86, Object.assign({ items: [...lying(-0.0955), { key: 'basalt', turn: 90, at: [-0.0955, 0, 0] }], high: 0.145, fov: 1.6, light: sun(-0.2, 2.2, 3.2) }, low, gone), 'row', { trim: true });
 shot('missing-tool-night', 80, Object.assign({ items: [{ key: 'driver', turn: 20, tilt: [0, 0, 90], at: [0, 0, 0] }], k: 4, n: 64, outer: 1.4, inner: 0.75, thin: 0.42, color: '#86a3dd' }, gone), 'line', { trim: true });
+/* the integration page. By night: Basalt under a flange with its four screws, and on the arm with a cable. By day: the layers of the figure beside the form.
+   Frames are left, right, top and bottom in millimetres from the middle of the flange; the left edge is the widest part of the arm or the plate. The parts are in integration.mjs */
+{
+  const rad = Math.PI / 180, az = 50, first = 23, casing = { make: 'casing', turn: az - 99 };
+  const dark = { color: NIGHTLINE, body: ['#0f2146', 1], fill: { arm: ['#060e1f', 1], housing: ['#0f2146', 1], lower: ['#0c1b3a', 1], socket: ['#12254b', 1], dark: ['#060e1f', 1], gold: ['#eab65a', 1], steel: ['#1a2f5a', 1], bore: ['#040b1a', 1], screw: ['#1a3060', 1], added: ['#1a3060', 1] } };
+  const light = { color: INK, body: PAPER, fill: { arm: PAPER, housing: ['#e4e8ef', 1], lower: ['#d6dce6', 1], socket: ['#e4e8ef', 1], dark: ['#c9d0dc', 1], gold: ['#e2a83f', 1], steel: ['#dfe3ea', 1], hole: ['#0b1326', 0.85], added: ['#bfd3fb', 1] } };
+  const draw = (name, ink, k, [left, right, top, bottom], items) => shot(`integration-${name}`, 86, Object.assign({ items, W: Math.round((right - left) * k), H: Math.round((top - bottom) * k), k, el: 14, look: [(left + right) / 2000, (top + bottom) / 2000 / Math.cos(14 * rad), 0], outer: 1.9 * k / 7, inner: 1.05 * k / 7, thin: 0.6, n: 72 }, ink), 'line');
+  const screws = [0, 90, 180, 270].map((a) => ({ make: 'screw', tilt: [180, 0, 0], at: [Math.cos((first + a) * rad) * 0.025, -0.0640, Math.sin((first + a) * rad) * 0.025] }));
+  draw('bolt', dark, 7, [-41.9, 42.1, 62, -76], [{ make: 'link', at: [0, 0.029, 0] }, casing, { make: 'bores', first }, ...screws]);
+  draw('wire', dark, 7, [-41.9, 53.3, 62, -76], [{ make: 'link' }, casing, { make: 'cable', az }]);
+  const frame = [-45.7, 53.3, 52, -44];
+  draw('arm', light, 6, frame, [{ make: 'link' }]);
+  draw('plate', light, 6, frame, [{ make: 'plate' }]);
+  draw('base', light, 6, frame, [casing]);
+}
+jobs.push(...require('./toolif.cjs'));
 module.exports = jobs;

@@ -120,7 +120,7 @@
   {
     "host": "usb",
     "target": "canfd",
-    "title": "USB industrial communication: Octant & XE826",
+    "title": "USB industrial communication: Octant and XE826",
     "summary": "Choose an external hub or an internal module. Both provide two CAN FD and six serial channels.",
     "href": "products/usb-canfd-rs485/",
     "module": [
@@ -150,7 +150,7 @@
   {
     "host": "usb",
     "target": "canfd-rs485",
-    "title": "USB industrial communication: Octant & XE826",
+    "title": "USB industrial communication: Octant and XE826",
     "summary": "Choose an external hub or an internal module. Both provide two CAN FD and six serial channels.",
     "href": "products/usb-canfd-rs485/",
     "module": [

@@ -30,8 +30,12 @@ jobs:
           package-manager-cache: false
       - name: Test maintenance tools
         run: python scripts/test-site-tools.py
+      - name: Read every page for names, headings and both languages
+        run: python scripts/test-pages.py
       - name: Test ToolPlace pages, data and forms
         run: python scripts/test-toolplace.py
+      - name: Test the intake of designs from makers
+        run: python scripts/test-designs.py
       - name: Test the model file reader
         run: node scripts/test-mesh.mjs
       - name: Test language navigation

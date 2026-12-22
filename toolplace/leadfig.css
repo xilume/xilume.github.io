@@ -25,14 +25,12 @@
 .leadfig__view { color: var(--ink-2); }
 .leadfig .is-start { transform: translateY(-50%); }
 .leadfig .is-end { transform: translate(-100%, -50%); }
-.leadfig__tags li { position: absolute; left: var(--x); top: calc(var(--y) + 7px); width: var(--w); font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.leadfig__tags li { position: absolute; left: var(--x); top: calc(var(--y) + 7px); width: var(--w); font-size: 15px; line-height: 1.4; color: var(--ink-2); text-wrap: balance; }
 .leadfig__tags b { display: block; font-weight: 580; color: var(--ink); }
 .leadfig__no, .leadfig .only-slim { display: none; }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .leadfig { max-width: 440px; margin-inline: auto; }
-  /* this one enters from the left edge of its card */
-  .leadfig--left { margin-left: 0; }
   .leadfig .only-wide { display: none; }
   .leadfig .only-slim { display: block; }
   .leadfig__sheet { aspect-ratio: var(--sar); }
@@ -44,4 +42,8 @@
   .leadfig--key .leadfig__tags { display: grid; gap: 14px; padding: 4px 20px 24px; counter-reset: tag; }
   .leadfig--key .leadfig__tags li { position: relative; left: 0; top: 0; width: auto; padding-left: 36px; counter-increment: tag; }
   .leadfig--key .leadfig__tags li::before { content: counter(tag); position: absolute; left: 0; top: -1px; }
+}
+@media (min-width: 701px) and (max-width: 900px), print {
+  .leadfig--key { max-width: none; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+  .leadfig--key .leadfig__tags { gap: 20px; padding: 0 24px 0 8px; }
 }

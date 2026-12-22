@@ -14,7 +14,10 @@
 }
 
 html { background: var(--night); }
-main { display: block; }
+/* short texts stand in lines of about equal length; long ones only avoid a last line with one word */
+main { display: block; text-wrap: balance; }
+main :is(.docs-article p, .ref-technical-list dd, .ic-product-description, .pd-product-content > :not(h3), .family-body > :not(h3), td) { text-wrap: pretty; }
+@media (min-width: 701px) { main dd:not(.ca-case-facts dd) { text-wrap: pretty; } }
 main [hidden] { display: none !important; }
 /* anchors stop below the one line of navigation that stays */
 main [id] { scroll-margin-top: 82px; }
@@ -22,17 +25,21 @@ main [id] { scroll-margin-top: 82px; }
 
 /* ---------- type ---------- */
 main h1 { font-size: clamp(40px, 5.15vw, 76px); line-height: 0.99; font-weight: 630; font-stretch: 118%; letter-spacing: -0.024em; }
-main h2 { font-size: clamp(28px, 2.75vw, 40px); line-height: 1.06; font-weight: 620; font-stretch: 114%; letter-spacing: -0.02em; text-wrap: balance; }
-main :is(h3, h4) { font-size: 21px; line-height: 1.2; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; text-wrap: balance; }
+main h2 { font-size: clamp(28px, 2.75vw, 40px); line-height: 1.06; font-weight: 620; font-stretch: 114%; letter-spacing: -0.02em; }
+main :is(h3, h4) { font-size: 21px; line-height: 1.2; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
 :where(:lang(zh)) main :is(h1, h2, h3, h4) { letter-spacing: 0; font-weight: 600; }
 :where(:lang(zh)) main h1 { line-height: 1.12; }
 :where(:lang(zh)) main h2 { line-height: 1.18; }
 main :is(h2, h3, h4) a { color: inherit; text-decoration: none; }
 main :is(h2, h3, h4) a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-main :is(p, dd, figcaption) { text-wrap: pretty; }
 main strong { font-weight: 600; }
+/* a name or a word with a hyphen that stays on one line; the hyphen itself stays an ordinary one, so the search of the page finds it */
+main .dt-name { all: unset !important; white-space: nowrap !important; }
+/* Chinese: headings, and short texts with marked places, break only between words */
+main :is(h1, h2, h3, h4, :has(> wbr), .pd-product-content > p, .family-body > p):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 main svg:not([class]) { flex: none; width: 17px; height: 17px; fill: currentColor; }
 main code { font-family: var(--mono); font-stretch: 87.5%; font-size: 0.8em; letter-spacing: 0; }
+main :not(pre) > code { overflow-wrap: anywhere; }
 
 /* a link inside a sentence, a table or a list */
 main :is(p, dd, td, li, figcaption) > a:not([class]) {
@@ -44,7 +51,7 @@ main :is(p, dd, td, li, figcaption) > a:not([class]) {
 :is(.hub-button-secondary, .x8-button-secondary, .dcf-button-secondary, .mpc-text-link, .ic-text-link, .secondary-button, .product-ghost-button, .shop-text-link,
   .hub-spec-heading > a, .x8-spec-heading > a, .dcf-spec-heading > a, .dcf-included-link, .dcf-included-summary > a, .dcf-file-footer,
   .ref-integration-note > a, .ref-selection-action > a, .ref-design-row a, .ref-selection-help > a,
-  .docs-section > a, .docs-reference-links > a, .docs-support > a, .pd-landing-note > a, .ic-design-support-inner > a,
+  :is(.docs-section, .is-fold > details) > a, .docs-reference-links > a, .docs-support > a, .pd-landing-note > a, .ic-design-support-inner > a,
   .download-support-inner > a, .download-detail-link, .ca-link, .tracebox-report-link, .sl-card-actions > a + a, .x8-resource-strip a, .pd-family-switcher > a) {
   color: var(--dt-text); font-weight: 520; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--dt-under); transition: text-decoration-color 0.2s;
   &:hover { text-decoration-color: currentColor; }
@@ -84,7 +91,7 @@ main :is(a, strong, .pd-product-link) > :is(span, b, i)[aria-hidden="true"] { di
 /* ---------- the top of a page ---------- */
 :is(.hub-hero, .x8-hero, .dcf-hero, .mpc-hero, .product-story-hero, .pd-category-hero, .ic-video-hero, .area-hero) { padding-block: clamp(40px, 7vh, 76px) clamp(40px, 6vh, 64px); }
 :is(.docs-hero, .download-page-header, .ref-selection-intro) { padding-block: clamp(56px, 9vh, 104px) clamp(44px, 7vh, 72px); }
-:is(.docs-hero, .download-page-header, .ref-selection-intro) p { max-width: 32em; margin-top: 18px; font-size: clamp(17px, 1.32vw, 19px); color: var(--mist); }
+:is(.docs-hero, .download-page-header, .ref-selection-intro) p { max-width: 32em; margin-top: 18px; color: var(--mist); }
 .top .download-updated { margin-top: 14px; font-size: 15px; }
 .download-updated strong { margin-left: 8px; font-weight: 520; color: var(--fog); }
 
@@ -96,22 +103,24 @@ main :is(a, strong, .pd-product-link) > :is(span, b, i)[aria-hidden="true"] { di
 :is(.hub-hero-art, .area-hero > img) { grid-column: 2; grid-row: 1; }
 .hub-hero-facts { grid-column: 1 / -1; padding: 0; }
 
+/* the sentence under the title has the size it has on every other page */
+main h1 + p { font-size: clamp(17px, 1.32vw, 19px); }
 main h1 > span { display: block; margin-top: 18px; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.24; font-weight: 520; font-stretch: 108%; letter-spacing: -0.006em; color: var(--mist); }
 main h1 > span > span { white-space: nowrap; }
 /* a whole sentence as the title needs a smaller size than a product name */
-:is(.pd-category-hero-copy h1:not(#device-title), .ic-video-hero-copy h1, .product-story-copy h1, .area-hero-inner h1, .control-center-page h1, .tracebox-page h1) {
-  font-size: clamp(34px, 3.9vw, 56px); line-height: 1.04; text-wrap: balance;
-  :lang(zh) & { line-height: 1.18; }
+:is(.pd-category-hero-copy h1:not([id]), .ic-video-hero-copy h1, .product-story-copy h1, .area-hero-inner h1, .control-center-page h1, .tracebox-page h1) {
+  font-size: clamp(34px, 3.6vw, 52px); line-height: 1.05;
+  &:lang(zh) { font-size: clamp(32px, 3.2vw, 46px); line-height: 1.2; }
 }
-/* long names of buses that must not break: a little smaller, so that they stand on two lines */
-.area-hero-inner h1:not(:lang(zh)) { font-size: clamp(31px, 3.4vw, 49px); }
 :is(.hub-hero-copy, .x8-hero-copy, .dcf-hero-copy, .mpc-hero-copy, .product-story-copy, .pd-category-hero-copy, .ic-video-hero-copy, .area-hero-inner) > p { max-width: 32em; margin-top: 20px; color: var(--mist); }
 :is(.hub-hero-actions, .x8-hero-actions, .dcf-hero-actions, .mpc-actions, .product-story-actions, .ic-hero-actions, .hero-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 30px; }
-.mpc-hero-copy > .mpc-lead { font-size: 19px; color: var(--fog); }
+.mpc-hero-copy > .mpc-lead { color: var(--fog); }
 .mpc-hero-copy > .mpc-intro { margin-top: 10px; }
 .mpc-hero-copy > .mpc-host-note { font-size: 14px; }
 .pd-category-hero-copy > .ic-comparison-note { margin-top: 28px; font-size: 14px; }
+.ic-comparison-note > a { white-space: nowrap; }
 .dcf-hero-copy > .dcf-included-summary { margin-top: 14px; }
+main p.dcf-included-summary > a:not([class]) { color: var(--dt-text); text-underline-offset: 6px; text-decoration-color: var(--dt-under); &:hover { text-decoration-thickness: 1px; text-decoration-color: currentColor; } }
 .x8-hero-benefits {
   display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 6px 28px; margin-top: 20px; font-size: 15px; color: var(--fog);
 }
@@ -260,7 +269,7 @@ figcaption strong { font-weight: 520; }
 .docs-link-divider { margin-inline: 10px; color: var(--ink-2); }
 
 /* ---------- the last row of a page: what to do next. No band of its own ---------- */
-:is(.hub-final-cta > div, .x8-cta-inner, .dcf-final-layout, .mpc-order > div, .product-final-cta > div, .pd-contact-band, .docs-support, .download-support-inner, .ic-design-support-inner, .ref-selection-help, .mpc-support) {
+:is(.hub-final-cta > div, .x8-cta-inner, .dcf-final-layout, .mpc-order > div, .product-final-cta > div, .pd-contact-band, .docs-support, .download-support-inner, .ic-design-support-inner, .mpc-support) {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px;
   :is(h2, h3) { max-width: 24em; font-size: clamp(21px, 1.9vw, 27px); line-height: 1.2; font-stretch: 110%; letter-spacing: -0.012em; }
   p { max-width: 40em; margin-top: 6px; color: var(--ink-2); }
@@ -296,7 +305,7 @@ figcaption strong { font-weight: 520; }
   button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: none; }
 }
 .hub-interface-detail {
-  display: flex; flex-direction: column; min-height: 210px;
+  display: flex; flex-direction: column; min-height: 176px;
   h3 { font-size: clamp(21px, 1.9vw, 27px); font-stretch: 110%; }
   p { margin-top: 10px; color: var(--ink-2); }
   small { order: 3; margin-top: 18px; font-size: 15px; font-weight: 600; }
@@ -325,7 +334,7 @@ figcaption strong { font-weight: 520; }
 
 /* XE826: the board and what each connector is */
 .x8-hero-product { position: relative; aspect-ratio: 1000 / 760; margin: 0; }
-.x8-hero-product > img { position: absolute; left: 49%; top: 52%; width: 64%; transform: translate(-50%, -50%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent); }
+.x8-hero-product > img { position: absolute; left: 49%; top: 52%; width: 64%; transform: translate(-50%, -50%); mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent), linear-gradient(transparent, #000 9% 91%, transparent); mask-composite: intersect; }
 .x8-callout-lines, .x8-installation-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 :is(.x8-callout-lines, .x8-installation-lines) polyline { fill: none; stroke: var(--signal-soft); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 :is(.x8-callout-lines, .x8-installation-lines) circle { fill: var(--night); stroke: var(--signal-soft); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -440,12 +449,18 @@ figcaption strong { font-weight: 520; }
 
 /* product families: cards, a single product as one wide card */
 .pd-product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-:is(.pd-product-card, .family-card) { display: flex; flex-direction: column; border-radius: var(--r-card); overflow: hidden; background: var(--paper); color: var(--ink); text-decoration: none; transition: box-shadow 0.25s var(--ease); }
+/* cards beside each other share their lines: names, texts, facts and prices start at one height */
+:is(.pd-product-grid:not(.pd-product-grid-one), .family-grid, .shop-grid) {
+  --lines: 6; row-gap: 0; margin-bottom: -16px;
+  > * { display: grid; grid-row: span calc(var(--lines) + 1); grid-template-rows: subgrid; margin-bottom: 16px; }
+  > * > :last-child { display: grid; grid-row: span var(--lines); grid-template-rows: subgrid; }
+}
+:is(.pd-product-card, .family-card) { border-radius: var(--r-card); overflow: hidden; background: var(--paper); color: var(--ink); text-decoration: none; transition: box-shadow 0.25s var(--ease); }
 :is(.pd-product-card, .family-card):hover { box-shadow: 0 0 0 1px var(--ink); }
 :is(.pd-product-media, .family-visual) { overflow: hidden; }
 :is(.pd-product-media, .family-visual) img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 0.6s var(--ease); }
 :is(.pd-product-card, .family-card):hover img { transform: scale(1.03); }
-:is(.pd-product-content, .family-body) { display: flex; flex-direction: column; flex: 1; padding: 20px 24px 24px; }
+:is(.pd-product-content, .family-body) { padding: 20px 24px 24px; }
 :is(.pd-product-family, .use-label) { order: 1; margin-top: 4px; font-size: 15px; color: var(--ink-2); }
 :is(.pd-product-content, .family-body) > :is(p, ul, .technical-path, .pd-product-commerce, .family-commerce, .family-meta, .pd-product-link) { order: 2; }
 :is(.pd-product-content, .family-body) > p { margin-top: 12px; font-size: 16px; color: var(--ink-2); }
@@ -457,7 +472,7 @@ figcaption strong { font-weight: 520; }
   strong { font-weight: 520; text-align: right; }
 }
 :is(.pd-product-commerce, .family-commerce) {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-top: auto;
+  display: grid; align-content: start; gap: 1px;
   strong { font-size: 21px; font-stretch: 106%; }
   span { font-size: 14px; color: var(--ink-2); }
 }
@@ -467,7 +482,8 @@ figcaption strong { font-weight: 520; }
   grid-template-columns: minmax(0, 1fr);
   .pd-product-card { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .pd-product-media img { height: 100%; aspect-ratio: auto; min-height: 400px; }
-  .pd-product-content { padding: 34px 40px 36px; }
+  .pd-product-content { display: flex; flex-direction: column; padding: 34px 40px 36px; }
+  .pd-product-commerce { margin-top: auto; }
 }
 /* the same photograph stands large above: here it moves close to the module */
 .pd-product-media.is-photo-wide img { transform: scale(1.7); transform-origin: 28% 82%; }
@@ -496,7 +512,7 @@ figcaption strong { font-weight: 520; }
 }
 .ic-product-strip + .ic-product-strip { margin-top: clamp(44px, 7vh, 72px); }
 /* name and text run down the left column, facts and links down the right one */
-.ic-product-strip-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr auto; gap: 0 var(--dt-gap); }
+.ic-product-strip-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; gap: 0 var(--dt-gap); }
 .ic-product-strip-inner::before { content: ""; grid-column: 1 / -1; height: 1px; margin-bottom: 28px; background: var(--rule); }
 .ic-product-identity {
   display: flex; flex-direction: column;
@@ -570,6 +586,12 @@ a.result-option:hover strong { text-decoration: underline; text-decoration-thick
 .ref-selection-action strong { font-size: 21px; font-stretch: 106%; }
 .ref-design-row p { margin-top: 12px; color: var(--ink-2); }
 .ref-design-row > div:last-child { display: grid; justify-items: start; gap: 14px; }
+.ref-selection-help {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 14px var(--dt-gap);
+  h2 { grid-row: 1 / span 2; font-size: clamp(21px, 1.9vw, 27px); line-height: 1.2; font-stretch: 110%; letter-spacing: -0.012em; }
+  p { max-width: 40em; color: var(--ink-2); }
+  > a { justify-self: start; }
+}
 
 /* battery interface */
 .battery-scene { position: relative; aspect-ratio: 16 / 10; }
@@ -577,7 +599,7 @@ a.result-option:hover strong { text-decoration: underline; text-decoration-thick
 .battery-module-focus { position: absolute; left: 21.5%; top: 71%; width: 19%; height: 12%; border-radius: 6px; box-shadow: 0 0 0 1.5px #fff; }
 .battery-module-leader { position: absolute; left: 31%; top: 58%; width: 1px; height: 13%; background: #fff; }
 .battery-module-label { position: absolute; left: 21.5%; top: 48.5%; padding: 9px 14px; border-radius: 10px; background: rgba(1, 6, 17, 0.84); color: var(--fog); font-size: 14px; line-height: 1.35; }
-.platform-support-grid b { display: block; margin-top: 12px; font-size: 15px; font-weight: 520; }
+.platform-support-grid b { display: block; margin-top: 12px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
 .platform-support-grid h3 { margin-top: 0; }
 .product-safety-note { margin-top: 32px; max-width: 46em; color: var(--ink-2); }
 .product-safety-note :is(strong, p) { display: inline; }
@@ -609,17 +631,20 @@ a.result-option:hover strong { text-decoration: underline; text-decoration-thick
   .docs-section + .docs-section { margin-top: clamp(52px, 8vh, 76px); }
   h2 { font-size: clamp(26px, 2.3vw, 33px); line-height: 1.12; }
   h3 { margin-top: 34px; font-size: 19px; }
-  .docs-section > :is(p, .docs-table-wrap, .docs-steps, .docs-reference-links, .docs-guide-grid, pre, details) { margin-top: 18px; }
+  :is(.docs-section, .is-fold > details) > :is(p, .docs-table-wrap, .docs-steps, .docs-reference-links, .docs-guide-grid, pre, .docs-details) { margin-top: 18px; }
   .docs-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .docs-steps > li { position: relative; padding: 16px 0 18px 40px; }
   .docs-steps > li:last-child { border-bottom: 1px solid var(--rule); }
   .docs-steps > li::before { position: absolute; left: 0; top: 20px; margin: 0; }
-  .docs-section > .docs-source { font-size: 14px; }
+  .docs-section .docs-source { font-size: 14px; }
+  /* a table needs more air after a sentence than a sentence does; a list that ends on a line needs no second one */
+  :is(.docs-section, .is-fold > details) > p + .docs-table-wrap { margin-top: 28px; }
+  .docs-section:has(> .docs-steps:last-child) + .docs-support { padding-top: 0; border-top: 0; }
   .docs-guide-card h3 { margin-top: 0; }
-  .docs-section > .docs-guide-grid { margin-block: 26px 40px; }
+  :is(.docs-section, .is-fold > details) > .docs-guide-grid { margin-block: 26px 40px; }
 }
-.docs-table a { white-space: nowrap; }
-.docs-article .docs-section > .docs-table-wrap + .docs-steps { margin-top: 44px; }
+:is(.docs-table, .ic-comparison-table, .sl-table-wrap table) a { white-space: nowrap; }
+.docs-article :is(.docs-section, .is-fold > details) > .docs-table-wrap + .docs-steps { margin-top: 44px; }
 @media (min-width: 901px) {
   .docs-table tbody > tr > :first-child { white-space: nowrap; }
   /* two columns across the page: the second one starts where it starts everywhere */
@@ -627,8 +652,8 @@ a.result-option:hover strong { text-decoration: underline; text-decoration-thick
 }
 /* three documents of one device: its name stands in the heading */
 #resources .docs-guide-card > small { display: none; }
-.docs-section > .docs-note, .docs-section > .docs-source { color: var(--ink-2); }
-.docs-section > .docs-note { font-size: 16px; }
+.docs-section :is(.docs-note, .docs-source) { color: var(--ink-2); }
+.docs-section .docs-note { font-size: 16px; }
 .docs-reference-links { display: flex; flex-wrap: wrap; gap: 10px 32px; }
 .pd-next-section .docs-reference-links { margin-top: 40px; }
 .docs-section#protocol { max-width: 46em; margin-top: 48px; }
@@ -677,11 +702,11 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
 .control-release-bar p { margin-top: 12px; color: var(--ink-2); }
 .control-release-actions, .tracebox-release-actions { grid-template-columns: auto auto; }
 :is(.control-release-actions, .tracebox-release-actions) .download-checksums { grid-column: 1 / -1; max-width: 26em; }
-.control-feature-section, .control-note, .control-compatibility { margin-top: clamp(64px, 10vh, 104px); }
-.control-note, .control-compatibility { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6px var(--dt-gap); }
+.control-feature-section, .control-note { margin-top: clamp(64px, 10vh, 104px); }
+.control-note, .control-compatibility { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6px var(--dt-gap); align-items: baseline; padding: 20px 0 22px; border-top: 1px solid var(--rule); }
 .control-note h2 { font-size: 21px; line-height: 1.2; font-stretch: 108%; letter-spacing: -0.008em; }
 .control-note p { color: var(--ink-2); }
-.control-compatibility { margin-top: 28px; color: var(--ink-2); }
+.control-compatibility { border-bottom: 1px solid var(--rule); color: var(--ink-2); }
 .control-compatibility strong { color: var(--ink); font-size: 21px; font-stretch: 108%; line-height: 1.2; }
 
 /* TraceBox */
@@ -698,10 +723,11 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
 .tracebox-sample-heading { max-width: 46rem; }
 .tracebox-sample-heading p { margin-top: 16px; color: var(--ink-2); }
 .tracebox-report-link { display: inline-block; margin-top: 22px; }
+.tracebox-sample-metrics strong { color: var(--ink); }
 .tracebox-report-preview { margin-top: 44px; }
 .tracebox-report-viewport { height: 560px; overflow: hidden; }
 .tracebox-report-viewport iframe { width: 166.667%; height: 934px; border: 0; transform: scale(0.6); transform-origin: 0 0; }
-.tracebox-package { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: var(--dt-gap); align-items: start; margin-top: clamp(56px, 8vh, 88px); }
+.tracebox-package { display: grid; grid-template-columns: calc((100% - var(--dt-gap)) * 5 / 12) minmax(0, 1fr) 180px; gap: var(--dt-gap); align-items: start; margin-top: clamp(56px, 8vh, 88px); }
 .tracebox-package-copy p { margin-top: 8px; color: var(--ink-2); }
 .tracebox-package li { padding: 11px 0; border-top: 1px solid var(--rule); }
 .tracebox-package li:last-child { border-bottom: 1px solid var(--rule); }
@@ -711,11 +737,11 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
 
 /* Debug tools: the three families, small on night, each one leads to its card */
 .dt-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--dt-gap); align-items: start; }
-.dt-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dt-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
 .dt-shots > a {
-  display: block; border-radius: var(--r-card); overflow: hidden; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.3; font-weight: 560; text-decoration: none; transition: box-shadow 0.25s var(--ease);
+  display: grid; grid-row: span 2; grid-template-rows: subgrid; border-radius: var(--r-card); overflow: hidden; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.3; font-weight: 560; text-decoration: none; transition: box-shadow 0.25s var(--ease);
   &:hover { box-shadow: 0 0 0 2px var(--signal-soft); }
-  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  img { width: 100%; aspect-ratio: 1.38; object-fit: cover; }
   span { display: block; padding: 11px 16px 13px; }
 }
 /* a family: what it is on the left, its products with a small photograph on the right */
@@ -744,22 +770,23 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
 .dt-rows > .rowlink { grid-template-columns: calc((100% - var(--dt-gap)) * 5 / 12) minmax(0, 1fr) 20px; column-gap: var(--dt-gap); }
 .dt-rows > .rowlink b { font-size: 21px; font-weight: 620; font-stretch: 108%; }
 .dt-rows > .rowlink span { font-size: 17px; }
-.dt-rows .dt-links { gap: 8px 28px; color: var(--ink); }
+.dt-rows :is(.dt-links, .line-link) { color: var(--ink); }
+.dt-rows .dt-links { gap: 8px 28px; }
 
 /* shop */
 .dt-order { font-size: 15px; }
-.dt-order a { margin-left: 8px; color: var(--fog); }
+.dt-order a { color: var(--fog); }
 .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.shop-product { display: flex; flex-direction: column; border-radius: var(--r-card); overflow: hidden; background: var(--paper); }
+.shop-product { --lines: 5; border-radius: var(--r-card); overflow: hidden; background: var(--paper); }
 .shop-product-media { display: block; overflow: hidden; }
 .shop-product-media img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 0.6s var(--ease); }
 .shop-product-media:hover img { transform: scale(1.03); }
-.shop-product-body { display: flex; flex-direction: column; flex: 1; padding: 22px 26px 26px; }
+.shop-product-body { padding: 22px 26px 26px; }
 .shop-product h2 { font-size: 21px; line-height: 1.2; font-stretch: 108%; letter-spacing: -0.008em; }
 .shop-kicker { margin-top: 4px; font-size: 15px; color: var(--ink-2); }
 .shop-product-description { margin-top: 14px; font-size: 16px; color: var(--ink-2); }
 .shop-product-specs { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 12px; font-size: 15px; }
-.shop-product-purchase { margin-top: auto; padding-top: 24px; }
+.shop-product-purchase { padding-top: 24px; }
 .shop-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .shop-price abbr { font-size: 14px; color: var(--ink-2); text-decoration: none; }
 .shop-price strong { font-size: 30px; line-height: 1.1; font-stretch: 108%; letter-spacing: -0.01em; }
@@ -769,6 +796,7 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
 
 /* checkout */
 .checkout-main > .top h1 { font-size: clamp(34px, 3.9vw, 56px); }
+.checkout-main > .top h1 + p { margin-top: 16px; font-size: 16px; }
 .checkout-selection:not([hidden]) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; gap: 0 var(--dt-gap); }
 .checkout-selection-links {
   grid-column: 2; grid-row: 1 / span 3;
@@ -863,7 +891,8 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
   .sl-card-image { grid-row: 1 / span 6; }
   .sl-card-image img { min-height: 0; }
   :is(.sl-card-header > div, .sl-card-summary, .sl-card-more, .sl-card-product, .sl-card-facts, .sl-card-actions) { grid-column: 2; grid-row: auto; margin-right: 28px; }
-  .sl-card-more { margin-bottom: 0; }
+  .sl-solution-card { padding-bottom: 28px; }
+  :is(.sl-card-more, .sl-card-actions) { margin-bottom: 0; }
 }
 @media (max-width: 1040px) {
   /* the row of page links scrolls sideways; the name leaves and the button stays */
@@ -874,13 +903,15 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
     > div > div::-webkit-scrollbar { display: none; }
     a { display: inline-flex; align-items: center; min-height: 44px; }
     a:is(.hub-local-cta, .x8-local-cta, .dcf-local-cta, .mpc-local-buy) { position: sticky; right: 0; height: 36px; min-height: 0; margin-left: auto; box-shadow: 0 0 0 9px var(--night); }
+    a:is(.hub-local-cta, .x8-local-cta, .dcf-local-cta, .mpc-local-buy)::before { content: ""; position: absolute; right: 100%; top: -9px; bottom: -9px; width: 40px; background: linear-gradient(90deg, transparent, var(--night) 32px); pointer-events: none; }
+    > div > div:not(:has(.hub-local-cta, .x8-local-cta, .dcf-local-cta, .mpc-local-buy)) { padding-right: 32px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
   }
 }
 @media (max-width: 900px) {
   :root { --dt-gap: 28px; }
   :is(.hub-hero, .area-hero, .x8-hero-inner, .dcf-hero-inner, .mpc-hero-grid, .product-story-hero-grid, .pd-category-hero-grid, .ic-video-hero-layout, .dt-intro,
     .hub-enumeration-layout, .hub-spec-layout, .hub-resources-layout, .x8-hardware-layout, .x8-isolation-layout, .x8-performance-layout, .x8-spec-layout, .x8-installation-heading, .dcf-capabilities-layout, .dcf-installation-layout, .dcf-included-layout, .dcf-software-layout, .dcf-spec-layout, .dcf-support-layout, .mpc-kit-grid, .mpc-spec-grid, .ic-serial-enquiry-inner, .ref-battery-use, .docs-home > .docs-section, .docs-layout, .ref-design-row, .ca-case, .ca-case:not(.ca-case-reverse), .control-feature-section, .tracebox-feature,
-    .hub-interface-viewer, .hub-software-grid, .x8-software-proof, .ref-product-row, .checkout-layout, .ic-product-strip-inner, .tracebox-package, .control-note, .control-compatibility, .finder, .finder-result, .hub-use-case, .dt-family, .checkout-selection:not([hidden]), .dt-rows > div, .x8-installation-stage figcaption, .dcf-host-note,
+    .hub-interface-viewer, .hub-software-grid, .x8-software-proof, .ref-product-row, .checkout-layout, .ic-product-strip-inner, .tracebox-package, .control-note, .control-compatibility, .finder, .finder-result, .hub-use-case, .dt-family, .checkout-selection:not([hidden]), .dt-rows > div, .x8-installation-stage figcaption, .dcf-host-note, .ref-selection-help,
     .x8-wide > .ref-integration-note, .product-theme-battery .container > .ref-integration-note, .pd-product-grid-one .pd-product-card) { grid-template-columns: minmax(0, 1fr); }
   /* one column: words first, then the picture */
   :is(.hub-hero-art, .area-hero > img, .hub-hero-facts, .ca-case-reverse .ca-case-media, .ca-case-reverse .ca-case-copy, .ic-product-facts, .ic-product-order, .ic-product-identity, .ic-product-description, .result-options, .result-top > div, .result-path, .ref-selection-image,
@@ -895,6 +926,9 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
   .ref-installation-steps { margin-top: 36px; }
   .ref-product-row { gap: 0; }
   .ref-selection-copy { margin-top: 20px; }
+  .ref-selection-help h2 { grid-row: auto; }
+  .checkout-selection-links { grid-column: 1; grid-row: auto; margin-top: 26px; }
+  :is(.x8-wide, .product-theme-battery .container) > .ref-integration-note { row-gap: 6px; }
   .result-options { margin-top: 12px; }
 
   /* the chain turns: tiles below each other, the line runs down */
@@ -918,24 +952,29 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
   .x8-hero-product { margin-top: 8px; }
 }
 @media (max-width: 700px) {
+  .sheet > * { padding-block: 68px; }
+  .sheet > * + * { padding-top: 0; }
   :is(.hub-hero, .x8-hero, .dcf-hero, .mpc-hero, .product-story-hero, .pd-category-hero, .ic-video-hero, .area-hero) { padding-block: 36px 40px; }
   /* the picture may use the full width of the screen's column */
-  :is(.hub-spec-list, .x8-spec-list, .dcf-spec-list, .mpc-specs, .hub-enumeration-facts, .x8-interface-list, .x8-speed-facts, .dcf-installation-points, .dcf-included-list, .ca-case-facts, .ic-product-facts, .product-theme-battery .ref-technical-list) > div { grid-template-columns: minmax(0, 1fr); padding: 12px 0; }
-  :is(.x8-hero-benefits, .hub-interface-detail) { font-size: inherit; }
-  .x8-hero-benefits { grid-template-columns: minmax(0, 1fr); font-size: 15px; }
-  .hub-interface-detail { min-height: 246px; }
+  :is(.hub-spec-list, .x8-spec-list, .dcf-spec-list, .mpc-specs, .hub-enumeration-facts, .x8-interface-list, .x8-speed-facts, .dcf-installation-points, .dcf-included-list, .ca-case-facts, .ic-product-facts, .product-theme-battery .ref-technical-list) > div { grid-template-columns: minmax(0, 7.4em) minmax(0, 1fr); gap: 2px 16px; padding: 12px 0; }
+  /* said again right below by the names under the board and by the list of interfaces */
+  :is(.x8-hero-benefits, .x8-board-view) { display: none; }
+  :is(.product-commerce, .mpc-price) { display: block; }
+  :is(.product-commerce-copy, .mpc-price > span) { display: block; margin-top: 4px; }
+  .hub-interface-detail { min-height: 202px; &:lang(zh) { min-height: 152px; } }
   .hub-platform-list article { grid-template-columns: 17px minmax(0, 1fr) auto; }
   .hub-platform-list article strong { grid-column: 2 / -1; grid-row: 2; font-size: 15px; color: var(--ink-2); }
 
   /* XE826: the drawn lines need room, so on a phone the names stand under the board */
   .x8-callout-lines { display: none; }
   .x8-hero-product { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; aspect-ratio: auto; }
-  .x8-hero-product > img { position: static; grid-column: 1 / -1; width: 100%; transform: none; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 55%; }
+  .x8-hero-product > img { position: static; grid-column: 1 / -1; width: 100%; transform: none; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 45%; mask-image: linear-gradient(90deg, transparent, #000 4% 96%, transparent), linear-gradient(transparent, #000 4% 96%, transparent); }
   .x8-callout { position: static; width: auto; transform: none; padding-top: 14px; border-top: 1px solid var(--hair); text-align: left; }
   .x8-installation-lines { display: none; }
   .x8-installation-media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; border-radius: 0; }
   .x8-installation-media > img { grid-column: 1 / -1; margin-bottom: 12px; border-radius: var(--r-card); aspect-ratio: 4 / 3; }
   .x8-install-tag { position: static; padding: 10px 0 12px; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; color: var(--ink); }
+  .x8-install-tag span { color: var(--ink-2); }
   .x8-installation-grid, .hub-software-grid, .x8-software-proof, .dcf-product-gallery, .mpc-related-grid, .ca-use-grid { grid-template-columns: minmax(0, 1fr); }
   .mpc-related-grid > a + a { border-top: 0; }
   .x8-installation-outcomes { gap: 14px; }
@@ -965,34 +1004,76 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
   .dt-family .rowlink img { width: 96px; height: 64px; }
   .dt-family .rowlink span { font-size: 15px; }
   .finder { gap: 32px; }
+  .result-option > div { grid-template-columns: minmax(0, 1fr); }
+  .result-option em { grid-column: 1; grid-row: auto; margin-top: 4px; }
+  .download-group-heading { display: block; }
+  .download-group-heading p { margin-top: 8px; }
+  /* what a price covers: two lines instead of a dot at the end of one */
+  .product-commerce-copy strong { display: block; }
+  .product-commerce-copy strong::after { content: none; }
   :is(.x8-resource-strip, .tracebox-settings-grid) { grid-template-columns: minmax(0, 1fr); gap: 0; }
   :is(.x8-resource-strip, .tracebox-settings-grid) > * { padding-block: 16px 18px; }
   :is(.x8-resource-strip, .tracebox-settings-grid) > :last-child { border-bottom: 1px solid var(--rule); }
-  .tracebox-sample-metrics { gap: 20px; }
+  .tracebox-sample-metrics { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px 16px; strong { font-size: 17px; } }
   .tracebox-release-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
   .tracebox-overview-crop { height: 300px; }
-  .tracebox-overview-crop img { width: 170%; transform: translate(-19%, -8%); }
+  .tracebox-overview-crop img { width: 215%; }
   .tracebox-report-viewport { height: 480px; }
   .tracebox-report-viewport iframe { width: 250%; height: 1200px; transform: scale(0.4); }
   .control-release-actions, .tracebox-release-actions { grid-template-columns: minmax(0, 1fr); }
   .download-row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .download-row-meta, .download-row-actions { grid-column: 1; grid-row: auto; }
   .sl-solution-card { grid-template-columns: minmax(0, 1fr); }
-  .sl-card-image { grid-row: auto; border-radius: var(--r-card) var(--r-card) 0 0; }
+  .sl-card-image { grid-column: 1; grid-row: 1; border-radius: var(--r-card) var(--r-card) 0 0; }
   .sl-card-image img { height: auto; aspect-ratio: 16 / 10; }
   :is(.sl-card-header > div, .sl-card-summary, .sl-card-more, .sl-card-product, .sl-card-facts, .sl-card-actions) { grid-column: 1; margin-inline: 24px; }
-  .dt-shots { gap: 10px; }
+  .dt-shots { gap: 0 10px; }
   .dt-shots > a { border-radius: 12px; font-size: 13px; }
-  .dt-shots > a img { aspect-ratio: 1 / 1; }
+  .dt-shots > a img { aspect-ratio: 1; }
   .dt-shots > a span { padding: 8px 10px 10px; }
-  /* tables keep their columns and scroll inside their own frame */
+  /* a long page: the lower parts are rows that open on a tap (products/fold.js), and in a guide these rows are the contents */
+  .docs-toc { display: none; }
+  .is-fold { padding-block: 0; }
+  .is-fold + :not(.is-fold) { padding-top: 68px; }
+  .is-fold:not(:has(+ .is-fold))::after { content: ""; display: block; height: 1px; margin-inline: var(--gutter); background: var(--rule); }
+  .is-fold > details[open] { padding-bottom: 44px; }
+  .is-fold > details > summary {
+    display: flex; align-items: center; width: auto; min-height: 64px; margin-inline: var(--gutter); padding: 14px 0; border-top: 1px solid var(--rule);
+    &::after { flex: none; width: 9px; height: 9px; margin: -6px 4px 0 auto; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+    h2 { padding-right: 20px; font-size: 19px; line-height: 1.3; font-weight: 600; font-stretch: 106%; letter-spacing: 0; }
+  }
+  .is-fold > details[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+  /* the question under a table of values, not above it */
+  .is-fold :is(.hub-spec-heading, .x8-spec-heading, .dcf-spec-heading) { display: contents; > a { order: 1; justify-self: start; margin-top: 0; } }
+  :is(.hub-spec-list, .x8-spec-list, .dcf-spec-list) dd > strong { display: block; }
+  .hub-spec-list dd { text-wrap: pretty; }
+  .docs-article {
+    .is-fold.is-fold { margin-top: 0; }
+    .is-fold > details > summary, .is-fold::after { margin-inline: 0; }
+    .is-fold + .docs-support { margin-top: 0; padding-top: 44px; border-top: 0; }
+  }
+  /* small tables keep their columns */
   .docs-table th:first-child { min-width: 8.5em; }
-  :is(.ic-comparison-table, .sl-table-wrap table) { min-width: 640px; }
+  .docs-table :is(th, td) { padding-right: 16px; }
+  .docs-table td:not(:has(strong, .docs-cell-note)) > a { display: inline-block; padding-block: 8px; margin-block: -4px; }
+  .docs-table .docs-link-divider { display: none; }
+  /* a wide one becomes a short list for each device; data-label repeats the head of the column */
+  table:has([data-label]) {
+    &, tbody, tr, th { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tr { padding: 16px 0 14px; border-top: 1px solid var(--rule); }
+    tbody tr:last-child { border-bottom: 1px solid var(--rule); }
+    tbody tr:nth-child(n) > :is(th, td) { padding: 4px 0; border: 0; }
+    tbody tr:nth-child(n) > :first-child { padding-bottom: 8px; font-size: 19px; font-weight: 600; font-stretch: 106%; }
+    td:not(:first-child) { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); gap: 16px; align-items: baseline; }
+    td:not(:first-child)::before { content: attr(data-label); font-size: 15px; color: var(--ink-2); }
+    td:not(:first-child) > a { justify-self: start; }
+  }
 }
 @media (max-width: 900px) {
   /* a finger needs 44 px */
   :is(.hub-button-secondary, .x8-button-secondary, .dcf-button-secondary, .mpc-text-link, .ic-hero-actions .ic-text-link, .secondary-button, .product-ghost-button, .shop-text-link, .hub-spec-heading > a, .x8-spec-heading > a, .dcf-spec-heading > a, .dcf-included-link, .dcf-file-footer,
-    .ref-integration-note > a, .ref-selection-action > a, .ref-design-row a, .docs-reference-links > a, .ic-product-action, .pd-family-switcher > a, .download-detail-link, .ca-link, .dt-links > a, .docs-section > a) { display: inline-flex; align-items: center; min-height: 44px; }
+    .ref-integration-note > a, .ref-selection-action > a, .ref-design-row a, .docs-reference-links > a, .ic-product-action, .pd-family-switcher > a, .download-detail-link, .ca-link, .dt-links > a, :is(.docs-section, .is-fold > details) > a) { display: inline-block; padding-block: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :is(.pd-product-card, .family-card, .shop-product-media):hover img { transform: none; }

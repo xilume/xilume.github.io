@@ -2,7 +2,7 @@
    No library. The header markup comes from scripts/sync-site-chrome.py. */
 (() => {
   const headers = document.querySelectorAll(".site-header");
-  const desktopNavigation = window.matchMedia("(min-width: 1041px)");
+  const desktopNavigation = window.matchMedia("(min-width: 981px)");
   const isSimplifiedChinese = document.documentElement.lang.toLowerCase().startsWith("zh");
 
   headers.forEach((header) => {
@@ -163,7 +163,7 @@
   const answers = (form) => {
     const lines = new Map(), colon = chinese ? "：" : ": ", subject = form.elements._subject;
     for (const field of form.elements) {
-      if (!field.name || field.name.startsWith("_") || field.closest("[hidden]") || (field.type === "hidden" && !field.dataset.say)) continue;
+      if (!field.name || field.matches(":disabled") || field.name.startsWith("_") || field.closest("[hidden]") || (field.type === "hidden" && !field.dataset.say)) continue;
       const choice = field.type === "radio" || field.type === "checkbox", label = field.labels && field.labels[0];
       const said = choice ? (field.checked ? (label ? words(label, "small") : field.value) : "") : field.value.trim();
       if (!said) continue;
