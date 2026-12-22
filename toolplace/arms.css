@@ -1,0 +1,229 @@
+/* ToolPlace: the arm check. Four values of an arm next to what Basalt needs, the flange, and the table of published arm data.
+   Text on this page has two sizes below the headings: 17 px to read, 14 px for notes, hints, labels and the table. */
+
+/* ---------- top: short, so that the first field of the check stands on the first screen of a phone ---------- */
+.armtop { padding: clamp(34px, 5.4vh, 56px) 0 clamp(34px, 5vh, 48px); }
+.armtop p { max-width: 45em; text-wrap: pretty; }
+
+/* ---------- the check: the arm on the left, the answer on the right ---------- */
+.chk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.chk__in { display: grid; gap: 22px; }          /* the rows of a form, as on the request page */
+.chk__in > [hidden] { display: none; }
+#check, #flange, #arms, .chk__out { scroll-margin-top: 78px; }
+.chk__in :is(input, fieldset) { scroll-margin-top: 120px; }
+.chk__clear { margin-top: -6px; }
+.chk__clear button { min-height: 44px; }
+.chk__clear button, .armnone button { padding: 0; border: 0; background: none; font: inherit; font-weight: 520; color: inherit; cursor: pointer; }
+
+/* find the arm by name */
+.finder .field { position: relative; }
+.finder .field #arm-find { min-height: 58px; padding-left: 18px; font-size: 17px; }          /* the first field of the page */
+.finder__list { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 6px); padding: 6px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--ink); }
+.finder__list[hidden] { display: none; }
+.finder__list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.finder__list li b { font-weight: 560; }
+.finder__list li span { flex: none; font-size: 14px; color: var(--ink-2); }
+.finder__list li:hover, .finder__list li[aria-selected="true"] { background: var(--sheet); }
+.finder__say { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.finder__say .line-link { display: inline; min-height: 0; color: var(--ink); }
+.finder__or { display: flex; align-items: center; gap: 16px; margin: 28px 0 2px; font-size: 14px; color: var(--ink-2); }
+.finder__or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.armrow__help { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.armrow__help svg { width: 96px; height: 96px; }
+.armrow__help .line-link { display: inline; min-height: 0; color: var(--ink); white-space: nowrap; }
+/* eight flange patterns stand in even columns: no pattern is left alone on a line */
+.chk__in .chips:has([name="arm_flange"]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.chk__in .chips:has([name="arm_flange"]) label { display: grid; }
+.chk__in .chips:has([name="arm_flange"]) span { justify-content: center; padding: 0 8px; }
+.finder__say .line-link { white-space: nowrap; }
+.armrow__says { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.armrow__says[hidden] { display: none; }
+.chk__in .field > :is(label, legend) small, .chk__in .field--unit > i { font-size: 14px; }
+
+/* the answer */
+.chk__out { padding: clamp(24px, 2.8vw, 40px); border-radius: var(--r-card); background: var(--paper); }
+.chk__out > h2 { font-size: clamp(30px, 2.5vw, 36px); text-wrap: balance; word-break: keep-all; }          /* a Chinese name of a maker is not cut in two */
+.chk__out > h2:focus-visible { outline: 0; }
+:is(.chk__lede, .chk__src, .chk__out .kv dd, .armrow__says, .fl__text p) { text-wrap: pretty; }
+.chk__lede { margin-top: 12px; color: var(--ink-2); }
+.chk__src { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.chk__src[hidden] { display: none; }
+.chk__src a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
+.chk__src a:hover { text-decoration-color: currentColor; }
+.chk__out .kv { margin-top: 24px; }
+.chk__out .kv dt { font-size: 14px; }
+.chk__out .kv dd b { font-weight: 620; }
+.chk__out .kv dd b + a, .chk__out .kv dd a:not(:only-child) { white-space: nowrap; }          /* the way to the manual at the end of a row stays whole */
+.chk__out .kv a { text-underline-offset: 4px; text-decoration-color: rgba(11, 19, 38, 0.3); }
+.chk__out .kv a:hover { text-decoration-color: currentColor; }
+.chk__out h3 { margin: 34px 0 12px; font-size: 17px; line-height: 1.3; font-weight: 640; font-stretch: 108%; }
+.needlist { display: grid; gap: 6px; }
+.needlist li { display: grid; grid-template-columns: 18px minmax(0, 1fr); text-wrap: pretty; }
+.needlist li::before { content: ""; width: 5px; height: 5px; margin-top: 0.66em; border-radius: 50%; background: var(--ink); }
+.chk__out .actions { margin-top: 30px; }
+.chk__out .btn [data-count] { background: #fff; color: var(--ink); }
+
+/* the five tools: name, share of the payload, and a way into the request */
+.pays li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 2px 24px; align-items: center; min-height: 64px; padding: 9px 0; border-top: 1px solid var(--rule); }
+.pays li:last-child { border-bottom: 1px solid var(--rule); }
+.pays a { grid-column: 1; grid-row: 1 / span 2; justify-self: start; font-weight: 520; text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
+.pays a:hover { text-decoration-color: currentColor; }
+.pays a small { display: inline-block; width: 100%; font-size: 14px; font-weight: 400; color: var(--ink-2); text-wrap: balance; }
+.pays b { grid-column: 2; grid-row: 1 / span 2; font-weight: 400; }
+.pays [hidden] { display: none; }
+.pays .paybar { grid-column: 2; grid-row: 1; align-self: end; }
+.pays p { grid-column: 2; grid-row: 2; align-self: start; display: grid; gap: 1px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.pays p .is-over { font-weight: 580; color: var(--ink); }
+.pays__add { grid-column: 3; grid-row: 1 / span 2; }
+.pays__add span { justify-content: center; min-width: 132px; font-size: 14px; }          /* both states are equally wide, so the bars are equally long */
+:lang(zh) .pays__add span { min-width: 118px; }
+/* the whole bar is the payload, the filled part is the tool alone */
+.paybar { position: relative; height: 10px; margin: 5px 0 4px; border-radius: 5px; background: #dfe3ea; }
+.paybar i { position: absolute; inset: 0 auto 0 0; width: var(--m, 0%); min-width: 4px; border-radius: 5px; background: #c98a1b; transition: width 0.4s var(--ease); }
+.chk__note { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.chk__note + .chk__note { margin-top: 6px; }
+.chk__note[hidden] { display: none; }
+.chk__out :is(dd, li).is-new { animation: chk-new 0.25s ease-out; }
+.chk__out.is-filled { animation: chk-filled 0.9s 0.2s ease-out backwards; }
+@keyframes chk-new { from { opacity: 0.2; } }
+@keyframes chk-filled { from { box-shadow: inset 0 0 0 2px #c98a1b; } to { box-shadow: inset 0 0 0 2px rgba(201, 138, 27, 0); } }
+
+/* ---------- the flange: a drawing, and the designation part by part ---------- */
+.fl { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.fl__draw { padding: clamp(20px, 3vw, 44px); border-radius: var(--r-card); background: var(--paper); }
+.fl__draw svg { display: block; width: 100%; height: auto; }
+.fl__draw svg, .armrow__help svg { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.armrow__help svg { stroke-width: 2; }
+.fl__ring { stroke: var(--ink-2); stroke-dasharray: 7 4 1.5 4; stroke-width: 1; }
+.armrow__help .fl__ring { stroke-width: 1.4; }
+.fl__dim, .fl__thread { stroke: var(--ink-2); stroke-width: 1; }
+.fl__tip { fill: var(--ink-2); stroke: none; }
+.armrow__help .fl__dim { stroke-width: 1.4; }
+.fl__draw text { fill: var(--ink); stroke: none; font: 560 14px var(--sans); }
+.fl__draw [data-part] * { transition: stroke 0.2s, fill 0.2s, stroke-width 0.2s; }
+.fl__text > p { max-width: 34em; margin-top: 18px; color: var(--ink-2); }
+.fl__text > p:last-child { margin-top: 24px; color: var(--ink); }
+.fl h2 { margin-top: -0.1em; white-space: nowrap; }          /* the top of the letters meets the top of the drawing */
+.fl h2 span { cursor: pointer; text-decoration: underline dotted 2px rgba(11, 19, 38, 0.36); text-underline-offset: 0.16em; transition: color 0.2s; }
+/* each part of the designation is a row that can be pressed */
+.fl__parts { margin-top: 28px; }
+.fl__parts button { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 24px; align-items: baseline; width: 100%; min-height: 56px; padding: 14px 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.fl__parts li:last-child button { border-bottom: 1px solid var(--rule); }
+.fl__parts button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
+.fl__parts b { font-weight: 640; font-stretch: 106%; transition: color 0.2s; }
+.fl h2 span.is-on, .fl__parts .is-on b { color: var(--signal-ink); }
+.fl__draw g.is-on :is(circle, path) { stroke: var(--signal-ink); stroke-width: 2.4; }
+.fl__draw g.is-on :is(text, .fl__tip) { fill: var(--signal-ink); stroke: none; }
+
+/* a Chinese line ends at a mark or a space, not inside a word */
+:lang(zh) :is(.armtop p, .finder__say, .armrow__says, .chk__lede, .chk__src, .chk__out .kv dd, .needlist li, .chk__note, .fl__text p, #arms .band__head p, .armfoot p) { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ---------- the table of published data ---------- */
+#arms .band__head p { font-size: 17px; text-wrap: balance; }
+.armbar { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr) auto; gap: 12px 20px; align-items: center; margin-bottom: 26px; }
+.armbar[hidden] { display: none; }
+.armbar__n { font-size: 14px; color: var(--ink-2); text-align: right; }
+.armtable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.armtable[hidden], .armtable tr[hidden] { display: none; }
+.armtable th, .armtable td { padding: 17px 20px 17px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.armtable thead th { padding: 0 20px 12px 0; border: 0; font-weight: 520; font-stretch: 94%; color: var(--ink-2); vertical-align: bottom; }
+.armtable tbody tr:last-child > * { border-bottom: 1px solid var(--rule); }
+.armtable tbody tr { scroll-margin-top: 90px; }
+.armtable tbody th { width: 17%; font-weight: 400; }
+.armtable tbody th button { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; pointer-events: none; }
+.armtable tbody th b { display: block; font-size: 17px; line-height: 1.3; font-weight: 600; font-stretch: 104%; }
+.armtable tbody th span { color: var(--ink-2); }
+.armtable small { display: block; margin-top: 2px; font-size: inherit; color: var(--ink-2); }
+.armtable :is([data-col="kg"], [data-col="reach"]) { white-space: nowrap; }
+.armtable [data-col="kg"] small { white-space: normal; }
+.armtable [data-col="flange"] { width: 20.5%; }
+.armtable [data-col="supply"] { width: 13%; }
+.armtable [data-col="source"] { width: 15%; }
+.armtable :is([data-col="flange"], [data-col="supply"], [data-col="bus"]) > div { text-wrap: balance; }
+.armtable [data-col="source"] a { white-space: nowrap; }
+.armtable [data-col="use"] { width: 1%; padding-right: 0; padding-top: 10px; padding-bottom: 10px; white-space: nowrap; text-align: right; vertical-align: middle; }
+.armtable a { color: inherit; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
+.armtable a:hover { text-decoration-color: currentColor; }
+.armtable .unsaid { color: var(--ink-2); }
+.armtable [data-use] { font-size: 14px; }
+.armtable [data-use][hidden] { display: none; }
+.armtable [data-use][aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
+.armtable.is-short tbody tr:nth-child(n+9):not(.is-used) { display: none; }
+.armnone { padding: 28px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.armnone[hidden], .armmore[hidden] { display: none; }
+.armnone .line-link { display: inline; min-height: 0; }
+.armmore { margin-top: 26px; }
+.armfoot { display: grid; gap: 6px; max-width: 62em; margin-top: 34px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.armfoot__links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 10px; color: var(--ink); }
+
+@media (min-width: 901px) {
+  /* the shorter column stays in view while the longer one passes; arms.js sets --top for a column that is higher than the window */
+  .chk > * { position: sticky; top: var(--top, 78px); }
+}
+@media (min-width: 500px) {
+  .chk__out > h2 span { white-space: nowrap; }
+}
+@media (max-width: 1180px) {
+  /* each arm becomes a block: the name and the button, then names and values */
+  .armtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .armtable, .armtable tbody, .armtable th, .armtable td { display: block; }
+  .armtable tbody tr { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; padding: 22px 0; border-top: 1px solid var(--rule); }
+  .armtable tbody tr:last-child { border-bottom: 1px solid var(--rule); }
+  .armtable tbody tr > *, .armtable tbody tr:last-child > * { width: auto; padding: 0; border: 0; }
+  .armtable tbody th { grid-column: 1 / -1; min-height: 48px; padding-right: 190px; margin-bottom: 4px; }
+  .armtable td { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 12px; }
+  .armtable td::before { content: attr(data-label); color: var(--ink-2); }
+  .armtable td[data-col="use"] { position: absolute; right: 0; top: 22px; display: block; }
+  .armtable td[data-col="use"]::before { content: none; }
+  .armtable [data-col] { width: auto; white-space: normal; }
+  /* a narrow answer: name, mass and the way into the request on one line; the bar and its numbers below */
+  .chk__out .kv > div { grid-template-columns: 132px minmax(0, 1fr); }
+  .pays li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 14px; padding: 6px 0 10px; }
+  .pays a { grid-row: 1; display: inline-flex; flex-wrap: wrap; align-content: center; align-items: center; min-height: 48px; }
+  .pays b { grid-row: 1; }
+  .pays__add { grid-row: 1; }
+  .pays .paybar, .pays p { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (max-width: 900px) {
+  .chk, .fl { grid-template-columns: minmax(0, 1fr); }
+  .armbar { grid-template-columns: minmax(0, 1fr); }
+  .armbar__n { text-align: left; }
+  .fl__draw { max-width: 520px; }
+  .fl h2 { margin-top: 0; }
+}
+@media (max-width: 700px) {
+  .chk__out { margin: 0 -8px; padding: 26px 20px; }
+  .chk__out .kv > div { grid-template-columns: 122px minmax(0, 1fr); column-gap: 14px; }          /* the designation of the flange stays on one line */
+  .chk__out.is-told .kv > div { grid-template-columns: minmax(0, 1fr); }          /* the answers are sentences: they go below their names, as on the page after sending */
+  .chk__src a, .chk__out .kv dd a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+  .armtable.is-short tbody tr:nth-child(n+7):not(.is-used) { display: none; }          /* a phone shows six arms first */
+  .fl h2 { font-size: clamp(24px, 7.4vw, 30px); }
+  /* links inside a sentence get a taller place to touch; the lines do not move */
+  .finder__say .line-link, .armrow__help .line-link, .armnone .line-link, .armfoot p:not(.armfoot__links) a { padding-block: 13px; }
+  .armfoot__links .line-link, .chk__out .actions .line-link, .fl__text > p .line-link { min-height: 44px; }
+  .armtable [data-col="source"] a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+  .armtable tbody tr { grid-template-columns: minmax(0, 12.4em) minmax(0, 1fr); gap: 7px 16px; padding: 20px 0; }
+  .armtable tbody th { min-height: 0; padding-right: 0; }
+  .armtable td { grid-column: 1 / -1; }
+  .armtable td:is([data-col="kg"], [data-col="reach"]) { grid-column: auto; }
+  .armtable td[data-col="reach"] { grid-template-columns: auto minmax(0, 1fr); }
+  .armtable td[data-col="use"] { position: static; margin-top: 10px; }
+  .armtable [data-use] { width: 100%; height: 44px; }
+  /* with the script each arm is one short row; a tap opens it */
+  .armtable.is-folding tbody tr { grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 0; cursor: pointer; }
+  .armtable.is-folding tbody th { grid-column: 1; margin: 0; }
+  .armtable.is-folding tbody th button { position: relative; min-height: 66px; padding: 11px 0 11px 24px; pointer-events: auto; cursor: pointer; }
+  .armtable.is-folding tbody th button::before { content: ""; position: absolute; left: 3px; top: 27px; width: 8px; height: 8px; border: solid var(--ink); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform 0.2s var(--ease); }
+  .armtable.is-folding tbody tr.is-open th button::before { transform: translateY(-2px) rotate(45deg); }
+  .armtable.is-folding td[data-col="kg"] { grid-column: 2; grid-row: 1; display: block; align-self: center; font-size: 17px; }
+  .armtable.is-folding td[data-col="kg"]::before { content: none; }
+  .armtable.is-folding td[data-col="kg"] small { display: none; }
+  .armtable.is-folding tbody tr:not(.is-open) td:not([data-col="kg"]) { display: none; }
+  .armtable.is-folding tbody tr.is-open td:not([data-col="kg"]) { grid-column: 1 / -1; grid-template-columns: 5.4em minmax(0, 1fr); margin: 0 0 7px 24px; }
+  .armtable.is-folding tbody tr.is-open td[data-col="use"] { margin: 8px 0 20px 24px; }
+  .armmore .btn { width: 100%; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chk__out :is(dd, li).is-new, .chk__out.is-filled { animation: none; }
+  .paybar i { transition: none; }
+}

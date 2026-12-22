@@ -38,6 +38,8 @@ class Page(HTMLParser):
         self.json_blocks = []
         self.json_text = None
         self.style_text = None
+        self.counts = []
+        self.counting = None
         self.feed(source)
 
     def reference(self, value):
@@ -87,6 +89,8 @@ class Page(HTMLParser):
             self.json_text = ""
         if tag == "style":
             self.style_text = ""
+        if attrs.get("data-catalog-count"):
+            self.counting = [attrs["data-catalog-count"], ""]
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -97,8 +101,13 @@ class Page(HTMLParser):
             self.json_text += data
         if self.style_text is not None:
             self.style_text += data
+        if self.counting is not None:
+            self.counting[1] += data
 
     def handle_endtag(self, tag):
+        if self.counting is not None:
+            self.counts.append(self.counting)
+            self.counting = None
         if tag == "script" and self.json_text is not None:
             self.json_blocks.append(self.json_text)
             self.json_text = None
@@ -220,6 +229,18 @@ def check(root):
                 errors.append(f"{name}: invalid JSON-LD: {error}")
             else:
                 errors.extend(f"{name}: {error}" for error in product_snippet_errors(data))
+    if "toolplace/catalog.json" in files:
+        # The numbers of tools and open briefs are typed by hand on Home and Company.
+        catalogue = json.loads((root / "toolplace/catalog.json").read_text(encoding="utf-8"))
+        real = {"tools": str(sum(tool["maker"] == "Xilume" for tool in catalogue["tools"])),
+                "briefs": str(len(catalogue["briefs"]))}
+        for name, page in pages.items():
+            for what, shown in page.counts:
+                if shown.strip() != real.get(what):
+                    errors.append(f"{name}: says {shown.strip()} {what}, toolplace/catalog.json has {real.get(what)}")
+        for name in ("index.html", "zh-cn/index.html"):
+            if name in pages and {what for what, _ in pages[name].counts} != set(real):
+                errors.append(f"{name}: mark the numbers of tools and briefs with data-catalog-count")
     for name in sorted(files):
         suffix = PurePosixPath(name).suffix.lower()
         if suffix not in {".css", ".js"}:

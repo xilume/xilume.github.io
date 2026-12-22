@@ -1,0 +1,56 @@
+{
+  "format": "toolplace-listing/1",
+  "name": {
+    "en": "flat scraper"
+  },
+  "maker": "Example Maker",
+  "design": "https://example.org/designs/flat-scraper",
+  "licence": "Share-alike (CERN-OHL-S, CC BY-SA)",
+  "mount": "Xilume Basalt",
+  "frame": {
+    "origin": "centre of the mount face",
+    "z": "out of the mount face, away from the arm",
+    "handedness": "right",
+    "units": "m, kg, s, N"
+  },
+  "description": {
+    "protocol": "ToolIF 1.0",
+    "level": 0,
+    "card": {
+      "what": "flat scraper",
+      "does": "Scrapes dried glue and paint from a flat surface.",
+      "use": "Hold the blade at 30 degrees to the surface. Push forward.",
+      "avoid": "Do not scrape glass or soft plastic.",
+      "done": "The surface is clean."
+    },
+    "mass_kg": 0.12,
+    "bounds_m": [
+      [
+        -0.03,
+        -0.012,
+        0
+      ],
+      [
+        0.03,
+        0.012,
+        0.142
+      ]
+    ],
+    "working_part": {
+      "name": "blade",
+      "kind": "edge",
+      "at_m": [
+        0,
+        0,
+        0.142
+      ],
+      "press_n": [
+        0,
+        25
+      ]
+    }
+  },
+  "hazards": {
+    "en": "Sharp edge."
+  }
+}

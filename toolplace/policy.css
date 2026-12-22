@@ -1,0 +1,55 @@
+/* ToolPlace: the rules. */
+
+/* ---------- top: the title on the left, what the text covers on the right ---------- */
+.pl-top .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(24px, 4vw, 56px); align-items: start; }
+.pl-top p { text-wrap: balance; }
+/* two columns that share their rows, read downwards */
+.pl-index ul { display: grid; grid-auto-flow: column; grid-template: repeat(var(--rows), auto) / repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.pl-index li { border-top: 1px solid var(--hair); }
+.pl-index a { display: flex; align-items: center; min-height: 48px; padding: 6px 0; line-height: 1.3; color: var(--mist); text-decoration: none; text-wrap: balance; transition: color 0.2s; }
+.pl-index a:hover { color: var(--fog); }
+
+/* ---------- one rule: the first sentence is the rule itself, the rest explains it ---------- */
+.pl-band { padding: clamp(48px, 8vh, 80px) 0 clamp(64px, 10vh, 104px); }
+.rule { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 14px clamp(24px, 4vw, 56px); padding: 34px 0 46px; border-top: 1px solid var(--rule); scroll-margin-top: 86px; }
+.rule:first-child { padding-top: 0; border-top: 0; scroll-margin-top: 120px; }
+.rule:last-child { padding-bottom: 0; }
+.rule h2 { font-size: 21px; line-height: 1.35; font-weight: 620; font-stretch: 112%; letter-spacing: -0.01em; text-wrap: balance; }
+:lang(zh) .rule h2 { letter-spacing: 0; font-weight: 600; }
+.rule ul { display: grid; gap: 12px; }
+.rule li { max-width: 40em; color: var(--ink-2); text-wrap: balance; }
+.rule li:first-child { max-width: 31em; margin-bottom: 6px; font-size: 21px; line-height: 1.35; color: var(--ink); }
+.rule :is(li, small) a { text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: rgba(11, 19, 38, 0.3); transition: text-decoration-color 0.2s; }
+.rule :is(li, small) a:hover { text-decoration-color: currentColor; }
+.rule code { font: 400 13px/1.5 var(--mono); font-stretch: 87.5%; }
+.rule__labels dt { font-size: 17px; font-weight: 580; font-stretch: 100%; }
+.sheet .rule__labels dt { color: var(--ink); }
+.rule__labels dd { max-width: 34em; color: var(--ink-2); text-wrap: balance; }
+.rule__labels small { display: block; margin-top: 4px; font-size: 15px; }
+.rule__labels > div:first-child { padding-top: 0; border-top: 0; }
+.rule__labels > div:last-child { padding-bottom: 0; border-bottom: 0; }
+
+/* where there is room a sentence starts a line of its own */
+@media (min-width: 701px), print { .s { display: inline-block; vertical-align: top; } }          /* top: the name beside it stays on the first line */
+/* Chinese lines end at a comma or a space, not inside a word. A narrower screen cannot hold the longest part in one line */
+@media (min-width: 375px) {
+  :lang(zh) :is(.pl-top p, .pl-index a, .rule li, .rule dd) { word-break: keep-all; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 900px) {
+  .pl-top .wrap, .rule { grid-template-columns: minmax(0, 1fr); }
+  .rule { padding: 28px 0 36px; scroll-margin-top: 92px; }
+}
+@media screen and (max-width: 700px) {
+  .pl-index ul { column-gap: 20px; }
+  .pl-index a { font-size: 15px; }
+  .rule li:first-child { font-size: 19px; }
+  .rule__labels > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .site-header, .subnav, .pl-index, .closing, footer, .skip-link { display: none !important; }
+  body.xl, .sheet { background: #fff; }
+  .ptop :is(h1, p) { color: #000; }
+  .ptop.pl-top, .pl-band { padding: 0 0 24px; }
+  .rule { padding: 18px 0 20px; break-inside: avoid; }
+}

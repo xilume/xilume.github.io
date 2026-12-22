@@ -1,87 +1,57 @@
-/* Basalt page: turn the base. 29 pictures, 5 degrees apart, from -70 to +70. Drag the picture or use the slider. */
-(function () {
-  var root = document.querySelector('[data-turn]');
+/* Basalt: twist the ring of a tool by hand, 0 to 40 degrees. The slider holds the value; the picture can be dragged as well.
+   It writes nothing, starts nothing and loads nothing. Without this script the pictures and the three steps stay as they are. */
+(() => {
+  const root = document.querySelector('[data-twist]');
   if (!root) return;
-  var view = root.querySelector('.turn__view'), canvas = root.querySelector('canvas');
-  var range = root.querySelector('input[type="range"]'), out = root.querySelector('output');
-  var src = root.getAttribute('data-frames'), count = +root.getAttribute('data-count'), step = +root.getAttribute('data-step');
-  if (!view || !canvas || !range || !count) return;
-  var g = canvas.getContext('2d'), frames = [], started = false, touched = false, cur = +range.value, shown = -1, raf = 0;
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var mid = (count - 1) / 2;
+  const range = root.querySelector('input'), out = root.querySelector('output'), dial = root.querySelector('.bs-dial'), steps = root.querySelectorAll('.bs-steps li');
+  const MAX = 40, limit = (v) => Math.min(MAX, Math.max(0, v));
 
-  function ready(i) { var im = frames[i]; return im && im.complete && im.naturalWidth > 0; }
-  function paint(i) {
-    var k, a, b;
-    if (!ready(i)) {            /* not here yet: the nearest picture that is */
-      for (k = 1; k < count; k++) { a = i - k; b = i + k; if (ready(a)) { i = a; break; } if (ready(b)) { i = b; break; } }
-      if (!ready(i)) return;
-    }
-    if (i === shown) return;
-    shown = i;
-    g.clearRect(0, 0, canvas.width, canvas.height);
-    g.drawImage(frames[i], 0, 0, canvas.width, canvas.height);
-    view.classList.add('is-live');     /* the canvas has taken over from the still picture */
-  }
-  function set(v) {
-    cur = Math.max(0, Math.min(count - 1, v));
-    var i = Math.round(cur), deg = Math.round((i - mid) * step);
-    range.value = i;
-    range.style.setProperty('--fill', (i / (count - 1) * 100) + '%');
-    if (out) out.textContent = (deg > 0 ? '+' : deg < 0 ? '\u2212' : '') + Math.abs(deg) + '\u00b0';
-    paint(i);
-  }
-  function load() {
-    if (started) return;
-    started = true;
-    var order = [], k, left = count;
-    for (k = 0; k < count; k++) order.push(Math.round(mid) + (k % 2 ? (k + 1) / 2 : -k / 2));
-    order.forEach(function (i) {
-      if (i < 0 || i >= count) { left--; return; }
-      var im = new Image();
-      im.decoding = 'async';
-      im.onload = function () { if (Math.round(cur) === i || shown < 0) { shown = -1; paint(Math.round(cur)); } if (!--left) sweep(); };
-      im.onerror = function () { if (!--left) sweep(); };
-      im.src = src + (i < 10 ? '0' : '') + i + '.webp';
-      frames[i] = im;
-    });
-  }
-  /* once, when the pictures are in: a slow look left and right */
-  function sweep() {
-    if (reduce || touched) return;
-    var t0 = 0, span = Math.min(9, mid), from = cur;
-    function tick(now) {
-      if (touched) return;
-      if (!t0) t0 = now;
-      var p = (now - t0) / 3600;
-      if (p >= 1) { set(from); return; }
-      set(from + span * Math.sin(p * 6.2832) * (1 - 0.15 * p));
-      raf = requestAnimationFrame(tick);
-    }
-    raf = requestAnimationFrame(tick);
-  }
-  function touch() { touched = true; if (raf) cancelAnimationFrame(raf); }
+  const show = () => {
+    const v = +range.value, deg = Math.round(v);
+    root.style.setProperty('--v', v);
+    root.style.setProperty('--turn', v + 'deg');
+    range.style.setProperty('--fill', v / MAX * 100 + '%');
+    range.setAttribute('aria-valuetext', deg + '°');
+    out.textContent = deg + '°';
+    const on = v < 0.5 ? 0 : v < MAX - 0.5 ? 1 : 2;
+    steps.forEach((li, i) => (i === on ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current')));
+  };
+  const set = (v) => { range.value = limit(v); show(); };
 
-  var down = null;
-  view.addEventListener('pointerdown', function (e) {
-    touch();
-    load();
-    down = { x: e.clientX, v: cur };
-    view.setPointerCapture(e.pointerId);
-    view.classList.add('is-held');
+  range.addEventListener('input', show);
+  /* the slider moves in tenths of a degree under the hand, in whole degrees on the keyboard */
+  range.addEventListener('keydown', (e) => {
+    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+    if (!by || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    set(Math.round(+range.value) + by);
   });
-  view.addEventListener('pointermove', function (e) {
-    if (!down) return;
-    set(down.v + (e.clientX - down.x) / (view.clientWidth || 600) * (count - 1) * 0.9);
-  });
-  function up() { down = null; view.classList.remove('is-held'); }
-  view.addEventListener('pointerup', up);
-  view.addEventListener('pointercancel', up);
-  range.addEventListener('input', function () { touch(); load(); set(+range.value); });
-  set(cur);
 
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '500px' });
-    io.observe(root);
-  } else { load(); }
+  /* on the picture the ring follows the angle of the pointer round the middle of the base */
+  let held = null;
+  const angle = (e) => {
+    const r = dial.firstElementChild.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height * 0.4997), e.clientX - (r.left + r.width * 0.4998)) * 180 / Math.PI;
+  };
+  dial.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    held = { id: e.pointerId, a: angle(e), v: +range.value };
+    dial.setPointerCapture(e.pointerId);
+    dial.classList.add('is-held');
+  });
+  dial.addEventListener('pointermove', (e) => {
+    if (!held || e.pointerId !== held.id) return;
+    let by = angle(e) - held.a;
+    by -= Math.round(by / 360) * 360;
+    held.a += by;
+    held.v += by;                                  /* counted past the stops, so the ring does not jump when the hand comes back */
+    set(held.v);
+  });
+  const drop = () => { held = null; dial.classList.remove('is-held'); };
+  dial.addEventListener('pointerup', drop);
+  dial.addEventListener('pointercancel', drop);
+
+  root.querySelector('.bs-ctl').hidden = false;
+  show();
+  addEventListener('pageshow', show);              /* on the way back the browser puts the slider where it was: the ring follows */
 })();

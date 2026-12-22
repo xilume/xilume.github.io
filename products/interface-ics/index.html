@@ -5,12 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Compare XL1326 USB to serial + CAN FD and XL1326-A USB to dual CAN FD controller ICs. LQFP48 devices with external transceivers, datasheets, reference circuits and sample inquiries.">
   <title>USB Serial &amp; CAN FD Controller ICs | XL1326 / XL1326-A | Xilume</title>
-  <link rel="icon" href="/favicon.svg?v=20261221-stage3" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261221-stage3" sizes="180x180">
-  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261221-stage3">
-  <link rel="stylesheet" href="/products/catalog.css?v=20260907-1">
-  <script defer src="/site.js?v=20261221-stage3"></script>
+  <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
+  <script defer src="/site.js?v=20261222-toolplace"></script>
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/products/interface-ics/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/products/interface-ics/">
@@ -22,26 +19,27 @@
   <meta property="og:description" content="XL1326 provides six serial and two CAN FD controller channels; XL1326-A provides two CAN FD controller channels. Both use a 48-pin LQFP package.">
   <meta property="og:url" content="https://xilume.co/products/interface-ics/">
   <meta property="og:image" content="https://xilume.co/images/chip-family-hero-xl1326-v4.webp">
-  <link rel="stylesheet" href="/products/product-refinement.css?v=20260907-1">
-  <link rel="stylesheet" href="/site-refinement.css?v=20261221-stage3">
-  <link rel="stylesheet" href="/xl.css?v=20261221-stage3">
-  <link rel="stylesheet" href="/xl-legacy.css?v=20261221-stage3">
+  <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <script>document.documentElement.offsetWidth</script>
 </head>
-<body class="product-directory-page pd-theme-ics ic-overview-page">
+<body class="xl product-directory-page pd-theme-ics ic-overview-page">
   <a class="skip-link" href="#overview">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
-      <nav class="site-nav" aria-label="Primary navigation"><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
+      <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/interface-ics/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="Primary navigation, small screens"><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/interface-ics/">简体中文</a></span><a class="btn btn--light" href="/integration/">Discuss a solution</a></div>
+      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/interface-ics/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></span></div>
     </div>
   </header>
-  <p class="site-bridge">We also use these debug tools to develop Basalt, our robot tool base. <a href="/products/basalt/">About Basalt</a></p>
+  <nav class="subnav subnav--debug" aria-label="Debug tools"><div class="wrap"><div class="subnav__links"><a href="/products/" aria-current="true">Products</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></div></div></nav>
 
   <nav class="ic-local-nav" aria-label="Interface IC navigation">
     <div class="pd-shell">
@@ -52,18 +50,13 @@
 
   <main id="overview">
     <section class="ic-production-story ic-video-hero" aria-labelledby="interface-ics-title">
-      <img class="ic-production-backdrop" src="/images/xilume-chip-production-poster.jpg" alt="" aria-hidden="true" fetchpriority="high">
-      <div class="ic-production-atmosphere" aria-hidden="true"></div>
       <div class="pd-shell ic-video-hero-frame">
-        <p class="pd-breadcrumbs ic-hero-breadcrumbs"><a href="/">Home</a><span>/</span><a href="/products/">Products</a><span>/</span><span>Interface ICs</span></p>
         <div class="ic-production-layout ic-video-hero-layout">
           <div class="ic-production-copy ic-video-hero-copy">
-            <p class="pd-kicker">Xilume Interface ICs</p>
-            <h1 id="interface-ics-title">USB interface controller ICs for serial and CAN FD</h1>
-            <p>Build USB connectivity into your product with serial and CAN FD controller channels. Choose a production device or discuss an eight-channel serial design.</p>
-            <div class="product-commerce is-quote" aria-label="XL interface IC purchasing information"><div class="product-commerce-price"><strong>Request pricing</strong></div><div class="product-commerce-copy"><strong>Engineering samples</strong><span>Volume pricing by device</span></div></div>
-            <div class="ic-hero-actions"><a class="ic-button-primary" href="#products">View devices</a><a class="ic-text-link" href="/contact/?product=interface-ics&amp;intent=samples">Request pricing <span aria-hidden="true">&#8594;</span></a></div>
-            <div class="ic-production-meta"><span>SERIAL + CAN FD</span><span>DESIGN-IN SUPPORT</span></div>
+            <h1 id="interface-ics-title">USB interface controller ICs for serial and CAN&nbsp;FD</h1>
+            <p>Build USB connectivity into your product with serial and CAN&nbsp;FD controller channels. Choose a production device or discuss an <span class="dt-name">eight-channel</span> serial design.</p>
+            <div class="product-commerce is-quote" aria-label="XL interface IC purchasing information"><div class="product-commerce-copy"><strong>Engineering samples</strong><span>Volume pricing by device</span></div></div>
+            <div class="ic-hero-actions"><a class="ic-button-primary" href="#products">View devices</a><a class="ic-text-link" href="/contact/?product=interface-ics&amp;intent=samples">Request pricing</a></div>
           </div>
           <div class="ic-production-media ic-video-hero-media">
             <div class="ic-production-video-frame">
@@ -76,17 +69,17 @@
         </div>
       </div>
     </section>
-
+<div class="sheet">
     <section class="ic-family-directory" id="families" aria-labelledby="ic-families-title">
       <div class="pd-shell">
         <div class="pd-section-heading ic-section-heading">
-          <div><p class="pd-kicker">Channel configurations</p><h2 id="ic-families-title">Choose by interface mix.</h2></div>
-          <p>Compare mixed-interface, serial-only, and CAN FD-only devices.</p>
+          <div><h2 id="ic-families-title">Choose by interface mix</h2></div>
+          <p>Compare mixed-interface, <span class="dt-name">serial-only</span>, and CAN&nbsp;FD-only devices.</p>
         </div>
         <nav class="ic-family-index" aria-label="Interface IC product families">
-          <a id="family-mixed" href="#xl1326"><span><b>8-port mixed-interface ICs</b><em>6 serial COM + 2 CAN FD endpoints</em></span><strong>View devices</strong><i aria-hidden="true">&#8595;</i></a>
-          <a id="family-serial" href="#xl1108"><span><b>Multi-channel serial ICs</b><em>Serial</em></span><strong>View devices</strong><i aria-hidden="true">&#8595;</i></a>
-          <a id="family-canfd" href="#xl1326-a"><span><b>CAN FD interface ICs</b><em>CAN FD only</em></span><strong>View devices</strong><i aria-hidden="true">&#8595;</i></a>
+          <a id="family-mixed" href="#xl1326"><span><b>8-port mixed-interface ICs</b><em>6&nbsp;serial COM + 2&nbsp;CAN&nbsp;FD endpoints</em></span><strong>View devices</strong></a>
+          <a id="family-serial" href="#xl1108"><span><b>Multi-channel serial ICs</b><em>Serial</em></span><strong>View devices</strong></a>
+          <a id="family-canfd" href="#xl1326-a"><span><b>CAN&nbsp;FD interface ICs</b><em>CAN&nbsp;FD only</em></span><strong>View devices</strong></a>
         </nav>
       </div>
     </section>
@@ -94,7 +87,7 @@
     <section class="ic-products-section" id="products" aria-labelledby="interface-ic-products-heading">
       <div class="pd-shell">
         <div class="pd-section-heading ic-section-heading">
-          <div><p class="pd-kicker">XL interface ICs</p><h2 id="interface-ic-products-heading">Production devices</h2></div>
+          <div><h2 id="interface-ic-products-heading">Production devices</h2></div>
           <p>Confirmed channel configurations and purchasing status.</p>
         </div>
       </div>
@@ -102,18 +95,18 @@
       <div class="ic-product-strips">
         <article class="ic-product-strip" id="xl1326" aria-labelledby="xl1326-title">
           <div class="pd-shell ic-product-strip-inner">
-            <header class="ic-product-identity"><span>Production · mixed-interface IC</span><h3 id="xl1326-title"><a href="/products/interface-ics/xl1326/">XL1326</a></h3><p>6 serial + 2 CAN FD channels</p></header>
-            <div class="ic-product-description"><p><strong>XL1326</strong> provides two CAN FD controller channels and six serial controller channels over USB. With the Xilume Windows driver, all eight channels enumerate as named COM ports. Serial endpoints use standard serial applications; CAN FD endpoints use the Xilume CAN FD protocol. External bus transceivers are required.</p></div>
-            <dl class="ic-product-facts"><div><dt>Windows interfaces</dt><dd>6 serial COM + 2 CAN FD endpoints</dd></div><div><dt>Controller channels</dt><dd>6 serial + 2 CAN FD</dd></div><div><dt>Package</dt><dd>LQFP48</dd></div></dl>
+            <header class="ic-product-identity"><span>Production · mixed-interface IC</span><h3 id="xl1326-title"><a href="/products/interface-ics/xl1326/">XL1326</a></h3><p>6&nbsp;serial + 2&nbsp;CAN&nbsp;FD channels</p></header>
+            <div class="ic-product-description"><p><strong>XL1326</strong> provides two CAN&nbsp;FD controller channels and six serial controller channels over USB. With the Xilume Windows driver, all eight channels enumerate as named COM ports. Serial endpoints use standard serial applications; CAN&nbsp;FD endpoints use the Xilume CAN&nbsp;FD protocol. External bus transceivers are required.</p></div>
+            <dl class="ic-product-facts"><div><dt>Windows interfaces</dt><dd>6&nbsp;serial COM + 2&nbsp;CAN&nbsp;FD endpoints</dd></div><div><dt>Controller channels</dt><dd>6&nbsp;serial + 2&nbsp;CAN&nbsp;FD</dd></div><div><dt>Package</dt><dd>LQFP48</dd></div></dl>
             <div class="ic-product-order"><strong>Samples &amp; volume pricing</strong><a class="ic-product-action" href="/documentation/files/Xilume_XL1326_Datasheet_V1.05_EN.pdf" type="application/pdf" download aria-label="Download the XL1326 V1.05 datasheet PDF">Datasheet PDF <span aria-hidden="true">&#8595;</span></a><a class="ic-product-action" href="/contact/?product=xl1326&amp;intent=samples">Request pricing <span aria-hidden="true">&#8594;</span></a><a class="ic-product-action" href="/products/interface-ics/xl1326/">Device details &amp; design resources <span aria-hidden="true">→</span></a></div>
           </div>
         </article>
 
         <article class="ic-product-strip" id="xl1326-a" aria-labelledby="xl1326-a-title">
           <div class="pd-shell ic-product-strip-inner">
-            <header class="ic-product-identity"><span>Production · CAN FD interface IC</span><h3 id="xl1326-a-title"><a href="/products/interface-ics/xl1326-a/">XL1326-A</a></h3><p>2 CAN FD controller channels</p></header>
-            <div class="ic-product-description"><p><strong>XL1326-A</strong> provides two CAN FD controller channels over USB in an LQFP48 package. With the Xilume Windows driver, the channels enumerate as two named COM endpoints for the Xilume CAN FD protocol. One external CAN FD transceiver is required per channel.</p></div>
-            <dl class="ic-product-facts"><div><dt>Windows interfaces</dt><dd>2 CAN FD COM endpoints</dd></div><div><dt>Controller channels</dt><dd>2 CAN FD</dd></div><div><dt>Package</dt><dd>LQFP48</dd></div></dl>
+            <header class="ic-product-identity"><span>Production · CAN&nbsp;FD interface IC</span><h3 id="xl1326-a-title"><a href="/products/interface-ics/xl1326-a/"><span class="dt-name">XL1326-A</span></a></h3><p>2&nbsp;CAN&nbsp;FD controller channels</p></header>
+            <div class="ic-product-description"><p><strong><span class="dt-name">XL1326-A</span></strong> provides two CAN&nbsp;FD controller channels over USB in an LQFP48 package. With the Xilume Windows driver, the channels enumerate as two named COM endpoints for the Xilume CAN&nbsp;FD protocol. One external CAN&nbsp;FD transceiver is required per channel.</p></div>
+            <dl class="ic-product-facts"><div><dt>Windows interfaces</dt><dd>2&nbsp;CAN&nbsp;FD COM endpoints</dd></div><div><dt>Controller channels</dt><dd>2&nbsp;CAN&nbsp;FD</dd></div><div><dt>Package</dt><dd>LQFP48</dd></div></dl>
             <div class="ic-product-order"><strong>Samples &amp; volume pricing</strong><a class="ic-product-action" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf" type="application/pdf" download aria-label="Download the XL1326-A V1.00 datasheet PDF">Datasheet PDF <span aria-hidden="true">&#8595;</span></a><a class="ic-product-action" href="/contact/?product=xl1326-a&amp;intent=samples">Request pricing <span aria-hidden="true">&#8594;</span></a><a class="ic-product-action" href="/products/interface-ics/xl1326-a/">Device details &amp; design resources <span aria-hidden="true">→</span></a></div>
           </div>
         </article>
@@ -123,42 +116,44 @@
     <section class="ic-comparison-section" id="compare" aria-labelledby="ic-compare-title">
       <div class="pd-shell">
         <div class="pd-section-heading ic-section-heading">
-          <div><p class="pd-kicker">Product comparison</p><h2 id="ic-compare-title">Compare production devices</h2></div>
+          <div><h2 id="ic-compare-title">Compare production devices</h2></div>
           <p>Choose by controller channels, Windows enumeration, and package.</p>
         </div>
         <div class="ic-comparison-table-wrap" tabindex="0" role="region" aria-label="Scrollable XL interface IC comparison">
           <table class="ic-comparison-table">
             <caption class="sr-only">Comparison of Xilume XL interface IC channel configurations</caption>
-            <thead><tr><th scope="col">Product</th><th scope="col">Windows interfaces</th><th scope="col">Serial controller channels</th><th scope="col">CAN FD channels</th><th scope="col">Package</th><th scope="col">Selection cue</th></tr></thead>
+            <thead><tr><th scope="col">Product</th><th scope="col">Windows interfaces</th><th scope="col">Serial controller channels</th><th scope="col">CAN&nbsp;FD channels</th><th scope="col">Package</th><th scope="col">Selection cue</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><a href="/products/interface-ics/xl1326/">XL1326</a></th><td>6 serial COM + 2 CAN FD endpoints</td><td>6</td><td>2</td><td>LQFP48</td><td>Eight-port mixed interface</td></tr>
-              <tr><th scope="row"><a href="/products/interface-ics/xl1326-a/">XL1326-A</a></th><td>2 CAN FD COM endpoints</td><td>0</td><td>2</td><td>LQFP48</td><td>CAN FD only</td></tr>
+              <tr><th scope="row"><a href="/products/interface-ics/xl1326/">XL1326</a></th><td data-label="Windows interfaces">6&nbsp;serial COM + 2&nbsp;CAN&nbsp;FD endpoints</td><td data-label="Serial controller channels">6</td><td data-label="CAN FD channels">2</td><td data-label="Package">LQFP48</td><td data-label="Selection cue">Eight-port mixed interface</td></tr>
+              <tr><th scope="row"><a href="/products/interface-ics/xl1326-a/"><span class="dt-name">XL1326-A</span></a></th><td data-label="Windows interfaces">2&nbsp;CAN&nbsp;FD COM endpoints</td><td data-label="Serial controller channels">0</td><td data-label="CAN FD channels">2</td><td data-label="Package">LQFP48</td><td data-label="Selection cue">CAN&nbsp;FD only</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="ic-comparison-note">XL1326 and XL1326-A are production devices in the same LQFP48 package. Contact Xilume engineering for electrical and design-in information.</p>
+        <p class="ic-comparison-note">XL1326 and <span class="dt-name">XL1326-A</span> are production devices in the same LQFP48 package. Contact Xilume engineering for electrical and <span class="dt-name">design-in</span> information.</p>
       </div>
     </section>
 
-<section class="ic-serial-enquiry" id="xl1108" aria-labelledby="xl1108-title"><div class="pd-shell ic-serial-enquiry-inner"><div><p class="pd-kicker">Eight-channel serial designs</p><h2 id="xl1108-title">XL1108</h2></div><div><h3>Plan a multi-channel serial design</h3><p>XL1108 is intended for eight-channel serial designs. Share your host platform, serial electrical standard, target baud rates, and expected volume to confirm packaging, driver documentation, and supply for your project.</p><a class="ic-text-link" href="/contact/">Discuss a serial design <span aria-hidden="true">→</span></a></div></div></section>
+<section class="ic-serial-enquiry" id="xl1108" aria-labelledby="xl1108-title"><div class="pd-shell ic-serial-enquiry-inner"><div><h2 id="xl1108-title">XL1108</h2></div><div><h3>Plan a <span class="dt-name">multi-channel</span> <wbr>serial design</h3><p>XL1108 is intended for <span class="dt-name">eight-channel</span> serial designs. Share your host platform, serial electrical standard, target baud rates, and expected volume to confirm packaging, driver documentation, and supply for your project.</p><a class="ic-text-link" href="/contact/">Discuss a serial design</a></div></div></section>
     <section class="ic-design-support" id="design-support" aria-labelledby="ic-design-support-title">
       <div class="pd-shell ic-design-support-inner">
-        <div><p class="pd-kicker">Design support</p><h2 id="ic-design-support-title">Choose an XL interface IC</h2><p>Send the required serial and CAN FD channel count, host platform, and estimated volume.</p></div>
-        <a href="/documentation/interface-ics/#reference-circuits">Design and reference-circuit guide <span aria-hidden="true">&#8594;</span></a>
+        <div><h2 id="ic-design-support-title">Choose an XL interface IC</h2><p>Send the required serial and CAN&nbsp;FD channel count, host platform, and estimated volume.</p></div>
+        <a href="/documentation/interface-ics/#reference-circuits">Design and reference-circuit guide</a>
       </div>
     </section>
-  </main>
+  
+</div>
+</main>
 
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
-        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard interface between robots and tools.</p></div>
-        <nav aria-label="Tool base"><h2>Tool base</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration</a></nav>
-        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All tools</a><a href="/products/8hub/">Octant</a><a href="/products/interface-ics/">Interface ICs</a><a href="/shop/">Shop</a></nav>
-        <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
-        <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/interface-ics/">简体中文</a></nav>
+        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard tool interface for robot arms.</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/policy/">Rules</a></nav>
+        <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a></nav>
+        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/products/interface-ics/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume <a href="/toolplace/policy/#data">Privacy</a></span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

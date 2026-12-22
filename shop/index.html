@@ -16,62 +16,58 @@
   <meta property="og:description" content="Shop Xilume industrial communication hardware. Mini PCIe CAN FD + RS-485 expansion card at US$99 with two DB9 cables, plus DualCANFD and Octant.">
   <meta property="og:url" content="https://xilume.co/shop/">
   <meta property="og:image" content="https://xilume.co/images/catalog-dual-canfd-xl1326-a-263aa1-v2.webp">
-  <link rel="icon" href="/favicon.svg?v=20261221-stage3" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261221-stage3" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261221-stage3">
-  <link rel="stylesheet" href="/shop/shop.css?v=20261029-minipcie1">
-  <script defer src="/site.js?v=20261221-stage3"></script>
-  <script defer src="/shop/payment-links.js?v=20261029-minipcie1"></script>
-  <script defer src="/shop/catalog.js?v=20261029-xl1326v2"></script>
-  <script defer src="/shop/shop.js?v=20261022-payment1"></script>
-  <link rel="stylesheet" href="/site-refinement.css?v=20261221-stage3">
-  <link rel="stylesheet" href="/xl.css?v=20261221-stage3">
-  <link rel="stylesheet" href="/xl-legacy.css?v=20261221-stage3">
+  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261222-toolplace">
+  <script defer src="/site.js?v=20261222-toolplace"></script>
+  <script defer src="/shop/payment-links.js?v=20261222-toolplace"></script>
+  <script defer src="/shop/catalog.js?v=20261222-toolplace"></script>
+  <script defer src="/shop/shop.js?v=20261222-toolplace"></script>
+  <script>document.documentElement.offsetWidth</script>
 </head>
-<body>
+<body class="xl">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
-      <nav class="site-nav" aria-label="Primary navigation"><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
+      <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/shop/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
-      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu">Menu</a>
+      <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="Primary navigation, small screens"><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/shop/">简体中文</a></span><a class="btn btn--light" href="/integration/">Discuss a solution</a></div>
+      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/" aria-current="true">Debug tools</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/shop/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></span></div>
     </div>
   </header>
-  <p class="site-bridge">We also use these debug tools to develop Basalt, our robot tool base. <a href="/products/basalt/">About Basalt</a></p>
+  <nav class="subnav subnav--debug" aria-label="Debug tools"><div class="wrap"><div class="subnav__links"><a href="/products/">Products</a><a href="/shop/" aria-current="page">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></div></div></nav>
   <main class="shop-page" id="main-content">
-    <section class="shop-intro" aria-labelledby="shop-heading">
-      <div class="shop-shell">
-        <nav class="shop-breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Shop</span></nav>
-        <p class="shop-kicker">Xilume hardware</p>
-        <h1 id="shop-heading">Shop Xilume</h1>
-        <p class="shop-intro-copy">CAN FD and serial tools for debugging robots and machines.</p>
+    <section class="top" aria-labelledby="shop-heading">
+      <div class="wrap">
+        <h1 id="shop-heading" class="t-display">Shop</h1>
+        <p>CAN&nbsp;FD and serial tools for debugging robots and machines.</p>
+        <p class="dt-order" data-shop-setup-notice>Order by enquiry. We confirm availability, shipping costs and payment details before you pay. <a href="/contact/">Contact sales</a></p>
       </div>
     </section>
+
+    <div class="sheet">
     <section class="shop-shell shop-catalog" aria-label="Products available to order">
-      <div class="shop-notice" data-shop-setup-notice>
-        <p>Order by enquiry. We confirm availability, shipping costs and payment details before you pay.</p>
-        <a href="/contact/">Contact sales <span aria-hidden="true">→</span></a>
-      </div>
       <div class="shop-grid">
         <article class="shop-product" aria-labelledby="shop-mini-pcie-title">
           <a class="shop-product-media" href="/products/mini-pcie-canfd-rs485/" tabindex="-1" aria-hidden="true">
             <img src="/images/catalog-mini-pcie-canfd-rs485-xl1326-v2.webp" width="1584" height="993" alt="Xilume Mini PCIe expansion card with two CAN FD and six RS-485 channels" loading="eager" decoding="async">
           </a>
           <div class="shop-product-body">
-            <p class="shop-kicker">Mini PCIe expansion</p>
-            <h2 id="shop-mini-pcie-title"><a href="/products/mini-pcie-canfd-rs485/">Mini PCIe CAN FD + RS-485</a></h2>
-            <p class="shop-product-description">Two CAN FD and six RS-485 channels in a Mini PCIe expansion card. Two DB9 breakout cables included.</p>
-            <ul class="shop-product-specs"><li>2 × CAN FD</li><li>6 × RS-485</li><li>Mini PCIe</li></ul>
+            <h2 id="shop-mini-pcie-title"><a href="/products/mini-pcie-canfd-rs485/">Mini&nbsp;PCIe CAN&nbsp;FD + <span class="dt-name">RS-485</span></a></h2>
+            <p class="shop-kicker">Mini&nbsp;PCIe expansion</p>
+            <p class="shop-product-description">Two CAN&nbsp;FD and six <span class="dt-name">RS-485</span> channels in a Mini&nbsp;PCIe expansion card. Two DB9 breakout cables included.</p>
+            <ul class="shop-product-specs"><li>2&nbsp;×&nbsp;CAN&nbsp;FD</li><li>6&nbsp;×&nbsp;<span class="dt-name">RS-485</span></li><li>Mini&nbsp;PCIe</li></ul>
             <div class="shop-product-purchase">
               <p class="shop-price"><abbr title="United States dollars">USD</abbr><strong>$99</strong><span>Per card · two DB9 cables</span></p>
               <div class="shop-product-actions">
-                <a class="shop-button" href="/shop/checkout/?product=mini-pcie-canfd-rs485" data-shop-product="mini-pcie-canfd-rs485">Purchase options <span aria-hidden="true">→</span></a>
+                <a class="shop-button" href="/shop/checkout/?product=mini-pcie-canfd-rs485" data-shop-product="mini-pcie-canfd-rs485">Purchase options</a>
                 <a class="shop-text-link" href="/products/mini-pcie-canfd-rs485/">Technical details</a>
               </div>
             </div>
@@ -82,14 +78,14 @@
             <img src="/images/catalog-dual-canfd-xl1326-a-263aa1-v2.webp" width="1586" height="992" alt="Xilume Dual Mini PCIe CAN FD module with XL1326-A chip marking and lot 263AA1, component side" loading="eager" decoding="async">
           </a>
           <div class="shop-product-body">
+            <h2 id="shop-dualcanfd-title"><a href="/products/mini-pcie-dual-can-fd/">Dual Mini&nbsp;PCIe CAN&nbsp;FD</a></h2>
             <p class="shop-kicker">Internal expansion</p>
-            <h2 id="shop-dualcanfd-title"><a href="/products/mini-pcie-dual-can-fd/">Dual Mini PCIe CAN FD</a></h2>
-            <p class="shop-product-description">Two isolated CAN / CAN FD channels in a Mini PCIe module.</p>
-            <ul class="shop-product-specs"><li>2 × CAN FD</li><li>Mini PCIe</li></ul>
+            <p class="shop-product-description">Two isolated CAN&nbsp;/&nbsp;CAN&nbsp;FD channels in a Mini&nbsp;PCIe module.</p>
+            <ul class="shop-product-specs"><li>2&nbsp;×&nbsp;CAN&nbsp;FD</li><li>Mini&nbsp;PCIe</li></ul>
             <div class="shop-product-purchase">
               <p class="shop-price"><abbr title="United States dollars">USD</abbr><strong>$69.99</strong><span>Per module</span></p>
               <div class="shop-product-actions">
-                <a class="shop-button" href="/shop/checkout/?product=dualcanfd" data-shop-product="dualcanfd">Purchase options <span aria-hidden="true">→</span></a>
+                <a class="shop-button" href="/shop/checkout/?product=dualcanfd" data-shop-product="dualcanfd">Purchase options</a>
                 <a class="shop-text-link" href="/products/mini-pcie-dual-can-fd/">Technical details</a>
               </div>
             </div>
@@ -100,14 +96,14 @@
             <img src="/images/shop-octant-studio-v1.webp" width="1586" height="992" alt="Xilume Octant enclosed USB industrial communication hub" loading="eager" decoding="async">
           </a>
           <div class="shop-product-body">
-            <p class="shop-kicker">USB industrial communication</p>
             <h2 id="shop-octant-title"><a href="/products/8hub/">Octant</a></h2>
-            <p class="shop-product-description">Two CAN FD, four RS-485 and two RS-232 channels through one USB host connection.</p>
-            <ul class="shop-product-specs"><li>8 channels</li><li>USB host</li></ul>
+            <p class="shop-kicker">USB industrial communication</p>
+            <p class="shop-product-description">Two CAN&nbsp;FD, four <span class="dt-name">RS-485</span> and two <span class="dt-name">RS-232</span> channels through one USB host connection.</p>
+            <ul class="shop-product-specs"><li>8&nbsp;channels</li><li>USB host</li></ul>
             <div class="shop-product-purchase">
               <p class="shop-price"><abbr title="United States dollars">USD</abbr><strong>$199</strong><span>Per unit</span></p>
               <div class="shop-product-actions">
-                <a class="shop-button" href="/shop/checkout/?product=octant" data-shop-product="octant">Purchase options <span aria-hidden="true">→</span></a>
+                <a class="shop-button" href="/shop/checkout/?product=octant" data-shop-product="octant">Purchase options</a>
                 <a class="shop-text-link" href="/products/8hub/">Technical details</a>
               </div>
             </div>
@@ -116,29 +112,25 @@
       </div>
       <p class="shop-purchase-note">Prices are in USD. Shipping, applicable taxes and delivery timing are confirmed before payment.</p>
     </section>
-    <section class="shop-shell shop-help" aria-label="Ordering support">
-      <div>
-        <h2>Planning a larger order?</h2>
-        <p>Contact us for volume or academic pricing, or to discuss your integration requirements.</p>
-        <a class="shop-text-link" href="/contact/">Discuss your order <span aria-hidden="true">→</span></a>
-      </div>
-      <div>
-        <h2>Check your setup</h2>
-        <p>Review connections, installation requirements and software before choosing your hardware.</p>
-        <div class="shop-help-links"><a class="shop-text-link" href="/documentation/">Installation guides <span aria-hidden="true">→</span></a><a class="shop-text-link" href="/downloads/">Software & drivers <span aria-hidden="true">→</span></a></div>
-      </div>
-    </section>
+    <section class="shop-help" aria-label="Ordering support">
+        <div class="wrap dt-rows">
+          <div><h2>Planning a larger order?</h2><div><p>Contact us for volume or academic pricing, or with questions about integration.</p><p class="dt-links"><a class="line-link" href="/contact/">Discuss your order</a></p></div></div>
+          <div><h2>Check your setup</h2><div><p>Review connections, installation requirements and software before choosing your hardware.</p><p class="dt-links"><a class="line-link" href="/documentation/">Installation guides</a><a class="line-link" href="/downloads/">Software and drivers</a></p></div></div>
+          <div><h2>Not sure which adapter?</h2><p>Write to <a href="mailto:contact@xilume.co">contact@xilume.co</a>, or use the <a href="/contact/">contact form</a>.</p></div>
+        </div>
+      </section>
+    </div>
   </main>
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">
-        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard interface between robots and tools.</p></div>
-        <nav aria-label="Tool base"><h2>Tool base</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/toolif/describe/">Add a tool</a><a href="/integration/">Integration</a></nav>
-        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All tools</a><a href="/products/8hub/">Octant</a><a href="/products/interface-ics/">Interface ICs</a><a href="/shop/">Shop</a></nav>
-        <nav aria-label="Support"><h2>Support</h2><a href="/downloads/">Software &amp; drivers</a><a href="/documentation/">Documentation</a><a href="/applications/">Applications</a><a href="/solutions/">Solutions</a></nav>
-        <nav aria-label="Company"><h2>Company</h2><a href="/about/">About</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/shop/">简体中文</a></nav>
+        <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard tool interface for robot arms.</p></div>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/policy/">Rules</a></nav>
+        <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a></nav>
+        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/shop/">简体中文</a></nav>
       </div>
-      <div class="footer-end"><span>© 2026 Xilume</span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
+      <div class="footer-end"><span>© 2026 Xilume <a href="/toolplace/policy/#data">Privacy</a></span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
     </div>
   </footer>
 </body>

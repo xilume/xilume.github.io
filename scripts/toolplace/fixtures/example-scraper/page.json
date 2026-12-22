@@ -1,0 +1,33 @@
+{
+  "slug": "example-scraper",
+  "name": {
+    "en": "Flat scraper",
+    "zh": "平铲刀"
+  },
+  "does": {
+    "en": "Scrapes dried glue and paint from a flat surface.",
+    "zh": "铲掉平面上干了的胶和漆"
+  },
+  "alt": {
+    "en": "",
+    "zh": ""
+  },
+  "words": "flat scraper|scraper|glue|paint|铲刀|刮刀|example maker",
+  "maker": {
+    "name": "Example Maker"
+  },
+  "design": "https://example.org/designs/flat-scraper",
+  "licence": {
+    "key": "share",
+    "name": ""
+  },
+  "build": "ask",
+  "listed": "2027-01-18",
+  "changed": "2027-01-18",
+  "revision": 1,
+  "part": {
+    "en": "blade",
+    "zh": "刀片"
+  },
+  "turn": 20
+}

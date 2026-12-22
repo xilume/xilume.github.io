@@ -1,17 +1,20 @@
 /* What a robot reads from a tool, drawn: the tool's shape as coordinate points (or its box), the mount face,
    centre of mass and working part, plus a panel built from the tool's controls and readings.
-   Used on the home page, the ToolIF page and the tool form. Tools come from tools.js, shapes from shapes.js. */
+   Used on the home page, the ToolIF page, the publish page and the form at /toolif/describe/. Tools come from tools.js, shapes from shapes.js. */
 (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* the same words as on the tool pages */
   var L = zh ? {
-    shape: '外形', points: '个点', bounds: '尺寸', mass: '质量', com: '质心', site: '工作部位', controls: '控制', readings: '读数',
-    plane: '平面', edge: '刃口', point: '点', press: '压力', speed: '速度', dwell: '单点停留', none: '无', box: '盒子'
+    shape: '外形', points: '个点', bounds: '尺寸', mass: '质量', com: '质心', site: '工作部位', controls: '控制项', readings: '读数',
+    plane: '平面', edge: '刃口', point: '点', press: '下压力', speed: '速度', dwell: '单点停留', upto: '最大 ', longest: '最长 ', none: '无', box: '盒子'
   } : {
     shape: 'Shape', points: 'points', bounds: 'Size', mass: 'Mass', com: 'Centre of mass', site: 'Working part', controls: 'Controls', readings: 'Readings',
-    plane: 'plane', edge: 'edge', point: 'point', press: 'Press', speed: 'Speed', dwell: 'In one place', none: 'None', box: 'box'
+    plane: 'plane', edge: 'edge', point: 'point', press: 'Press force', speed: 'Speed', dwell: 'Time on one spot', upto: 'up to ', longest: 'up to ', none: 'None', box: 'box'
   };
+  /* readings whose field name does not read well */
+  var READ = zh ? { supply_v: '供电电压', on_time: '已开启时间', ready: '就绪', heat_on: '加热中' } : { supply_v: 'Supply voltage' };
   var C = { line: 'rgba(168,190,235,0.5)', back: 'rgba(168,190,235,0.16)', mist: '#9ba8be', dim: '#7f8ba3', fog: '#edf1f7', soft: '#78acff', gold: '#eab65a', deck: '#0b1730' };
   var RAMP = ['', 'rgba(96,128,204,0.55)', 'rgba(110,148,226,0.82)', '#8fb2f0', '#bdd3f8', '#f3f7ff'];
   var MONO = '"Martian Mono", ui-monospace, Menlo, Consolas, monospace';
@@ -19,6 +22,11 @@
   function human(name) {
     var s = String(name).replace(/_/g, ' ');
     return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function reading(name) {
+    if (READ[name]) return READ[name];
+    var now = /^(.+)_now$/.exec(name);
+    return now ? (zh ? '当前 ' + human(now[1]) : human(now[1]) + ' now') : human(name);
   }
   function mm(v) { return Math.round(v * 1000); }
   function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -41,6 +49,10 @@
     this.g = canvas.getContext('2d');
     this.labels = opt.labels !== false;      /* sizes, mass and names written on the drawing */
     this.tags = opt.tags !== false;          /* coordinates beside single points */
+    this.calm = !!opt.calm;                  /* turns into place once and then rests, with one point called out. Otherwise it sways while it is seen */
+    this.turn = 0;                           /* calm: 1 where that turn begins, 0 at rest */
+    this.drawn = null;                       /* the shape whose places on the screen are up to date */
+    this.out = null;                         /* what stands around the drawing: its left end, the width of a column of coordinates, the labels */
     this.tool = null;
     this.shape = null;
     this.shown = 0;                          /* points revealed so far */
@@ -64,11 +76,37 @@
       self.step(dt);
       self.draw();
       if (self.onframe) self.onframe(dt);
-      if (self.seen && (!reduce || self.act > 0 || self.busy || self.revealing())) self.raf = requestAnimationFrame(self.frame);
+      if (self.seen && (self.calm ? self.awake() : !reduce || self.act > 0 || self.busy || self.revealing())) self.raf = requestAnimationFrame(self.frame);
     };
     this.bind();
   }
   Viewer.prototype.revealing = function () { return !!(this.shape && this.shown < this.shape.n); };
+  Viewer.prototype.awake = function () { return this.busy || this.turn > 0 || this.revealing() || !!(this.shape && this.tags && (this.tag.i === -1 || this.tag.t < 0.25)); };
+  /* the point that is called out at rest: one that faces the viewer, on the side where its coordinates stand, and whose line crosses no label.
+     -1: the drawing is not up to date yet, -2: there is no such point */
+  Viewer.prototype.rest = function () {
+    var s = this.shape, o = this.out, W = this.c.width / (this.dpr || 1), H = this.c.height / (this.dpr || 1), goal = H * 0.56, best = -2, least = Infinity, i, x, y, cost;
+    if (this.drawn !== s || !o) return -1;
+    var flat = this.tool.flat, beside = !flat && o.left - 16 - o.column > 6, room = Math.max(44, H * 0.11);
+    if (beside) o.marks.forEach(function (m) { if (m[0] < o.left && Math.abs(m[1] - goal) < room) goal = m[1] + room; });
+    function crosses(m) { return m[1] < y && x > m[0] - 5 && x < m[0] + m[2] + 5; }
+    for (i = 0; i < s.n; i++) {
+      if (s.sz[i] > -0.2) continue;
+      x = s.sx[i]; y = s.sy[i];
+      cost = flat ? y + Math.abs(x - W * 0.6) * 0.6 : x + Math.abs(y - goal) * (beside ? 2 : 0.5);
+      if (cost < least && (beside || !o.marks.some(crosses))) { least = cost; best = i; }
+    }
+    return best;
+  };
+  /* the drawing has changed: the point is picked again. t: how far its label had come up */
+  Viewer.prototype.again = function (t) { this.drawn = null; this.tag = { i: -1, t: t }; this.kick(); };
+  /* scrolled past: no half drawing stays behind */
+  Viewer.prototype.finish = function () {
+    this.shown = this.shape.n;
+    if (this.turn) { this.turn = 0; this.yaw = this.base; }
+    this.draw();
+    if (this.calm && this.tags) { this.tag = { i: this.rest(), t: 1 }; this.draw(); }
+  };
   Viewer.prototype.kick = function () {
     if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this.frame); }
   };
@@ -78,6 +116,8 @@
     this.tool = tool;
     this.shape = shapeOf(tool);
     this.shown = this.shape ? (reveal && !reduce ? 0 : this.shape.n) : 0;
+    this.turn = this.calm && reveal && !reduce ? 1 : 0;
+    this.drawn = null;
     this.act = 0;
     this.hot = -1;
     this.tag = { i: -1, t: 0 };
@@ -93,19 +133,23 @@
       c.height = Math.round(r.height * d);
       self.dpr = d;
       self.draw();
+      if (self.calm) self.again(self.tag.t);
     }
     if ('ResizeObserver' in window) new ResizeObserver(size).observe(c); else window.addEventListener('resize', size);
     size();
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (e) {
-        self.seen = e[0].isIntersecting;
+        var was = self.seen;
+        self.seen = e[e.length - 1].isIntersecting;
         if (self.seen) self.kick();
+        else if (was && (self.revealing() || self.turn)) self.finish();
       }, { rootMargin: '80px' }).observe(c);
     } else { this.seen = true; }
     c.addEventListener('pointerdown', function (e) {
       down = { x: e.clientX, y: e.clientY, yaw: self.yaw, pitch: self.pitch };
       self.busy = true;
       self.hot = -1;
+      if (self.calm) { self.turn = 0; self.base = self.yaw; self.again(0); }
       c.setPointerCapture(e.pointerId);
       c.classList.add('is-held');
       self.kick();
@@ -129,7 +173,7 @@
       if (best !== self.hot) { self.hot = best; if (best >= 0) self.idle = -1.2; self.kick(); if (reduce) self.draw(); }
     });
     c.addEventListener('pointerleave', function () { if (self.hot >= 0) { self.hot = -1; self.draw(); } });
-    function up() { down = null; self.busy = false; c.classList.remove('is-held'); }
+    function up() { down = null; self.busy = false; self.drawn = null; c.classList.remove('is-held'); }
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
     c.addEventListener('keydown', function (e) {
@@ -139,6 +183,7 @@
       self.base = self.yaw = self.yaw + d * 0.2;
       self.phase = 0;
       self.idle = 0;
+      if (self.calm) { self.turn = 0; self.again(0); }
       self.kick();
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { self.draw(); });
@@ -146,7 +191,15 @@
   Viewer.prototype.step = function (dt) {
     this.t += dt;
     var s = this.shape;
-    if (s && this.shown < s.n) this.shown = Math.min(s.n, this.shown + Math.max(8, s.n * dt / 1.5));
+    if (s && this.shown < s.n) this.shown = Math.min(s.n, this.shown + Math.max(8, s.n * dt / (this.calm ? 0.9 : 1.5)));
+    if (this.calm) {
+      if (this.busy) return;
+      if (this.turn > 0) { this.turn = Math.max(0, this.turn - dt / 1.2); this.yaw = this.base - 0.5 * this.turn * this.turn * this.turn; this.drawn = null; }
+      else if (s && this.tags && !this.revealing()) {
+        if (this.tag.i === -1) this.tag = { i: this.rest(), t: reduce ? 1 : this.tag.t }; else this.tag.t = Math.min(1, this.tag.t + dt);
+      }
+      return;
+    }
     if (reduce) return;
     if (!this.busy) {
       this.idle += dt;
@@ -178,10 +231,10 @@
     var across = Math.sqrt(dx * dx + dy * dy);
     var fit = flat ? Math.min(W * (this.labels ? 0.74 : 0.9) / (dz + 0.02), H * 0.6 / Math.max(dx, dy))
       : this.labels ? Math.min(Math.min(W, H) * (s3 ? 0.5 : 0.44) / R, H * 0.76 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.03))          /* a tall thin tool still leaves room for its labels */
-      : Math.min(W * 0.92 / across, H * 0.9 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.02));
+      : Math.min(W * 0.92 / across, H * 0.87 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.02));
     var s = fit;
     var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    var ox = W / 2 + (flat ? s * 0.009 : 0), oy = H / 2 + (this.labels ? 4 : 0);
+    var ox = W / 2 + (flat ? s * 0.009 : 0), oy = H / 2 + (!this.labels ? (flat ? 0 : 9) : !flat && tool.site && tool.site.press ? H * -0.03 : 4);          /* the arrow below counts as part of the drawing. A small drawing leaves its top line to the numbers of a point */
     /* a hanging tool: z runs down the screen. a flat one: z runs across it and the working edge faces down */
     function P(p) {
       var x = p[0] - mid[0], y = p[1] - mid[1], z = p[2] - mid[2], t;
@@ -238,7 +291,7 @@
     }
 
     var site = tool.site, sp0 = null, hot = this.act, press = null;
-    var pulse = hot ? 0.82 + 0.18 * Math.sin(this.t * 3.2) : 0;
+    var pulse = hot ? (this.calm ? 1 : 0.82 + 0.18 * Math.sin(this.t * 3.2)) : 0;
 
     /* the shape, point by point */
     if (s3) {
@@ -260,18 +313,21 @@
         b = 0.16 + 0.84 * (lit < 0 ? 0 : lit);
         bins[Math.min(5, Math.floor(b * b * 5.4) + 1)].push(k);
       }
+      if (n === s3.n) this.drawn = s3;
       g.fillStyle = 'rgba(112,142,210,0.17)';
       for (i = 0; i < backBin.length; i++) { k = backBin[i]; g.fillRect(s3.sx[k] - 0.55, s3.sy[k] - 0.55, 1.1, 1.1); }
       for (b = 1; b < 6; b++) {
         g.fillStyle = RAMP[b]; sz = 1.2 + b * 0.16;
         for (i = 0; i < bins[b].length; i++) { k = bins[b][i]; g.fillRect(s3.sx[k] - sz / 2, s3.sy[k] - sz / 2, sz, sz); }
       }
-      /* working part: its points light up while the tool works */
+      /* working part: its points light up while the tool works. On the labelled drawing they are marked at rest as well */
       g.save();
       if (hot) { g.shadowColor = 'rgba(234,182,90,' + (0.8 * hot * pulse).toFixed(3) + ')'; g.shadowBlur = 10; }
       for (i = 0; i < siteBin.length; i++) {
         k = siteBin[i];
-        g.fillStyle = hot ? (s3.sz[k] > 0.12 ? 'rgba(234,182,90,0.5)' : '#f6cf86') : (s3.sz[k] > 0.12 ? 'rgba(120,172,255,0.34)' : '#8fb9ff');
+        b = s3.sz[k] > 0.12;
+        g.fillStyle = hot ? (b ? 'rgba(234,182,90,0.5)' : this.labels ? '#ffe0a3' : '#f6cf86')
+          : this.labels ? (b ? 'rgba(234,182,90,0.3)' : 'rgba(234,182,90,0.86)') : (b ? 'rgba(120,172,255,0.34)' : '#8fb9ff');
         g.fillRect(s3.sx[k] - 0.85, s3.sy[k] - 0.85, 1.7, 1.7);
       }
       g.restore();
@@ -308,7 +364,7 @@
         var from = site.kind === 'edge' ? P([a[0], a[1] + 0.004, a[2]]) : sp0;
         var tip = P([a[0] + dir[0] * len, a[1] + dir[1] * len, a[2] + dir[2] * len]);
         var ang = Math.atan2(tip[1] - from[1], tip[0] - from[0]);
-        g.strokeStyle = hot ? C.gold : C.soft; g.fillStyle = g.strokeStyle; g.lineWidth = 1.3;
+        g.strokeStyle = g.fillStyle = C.gold; g.lineWidth = 1.3;
         g.beginPath(); g.moveTo(from[0], from[1]); g.lineTo(tip[0], tip[1]); g.stroke();
         g.beginPath(); g.moveTo(tip[0], tip[1]);
         g.lineTo(tip[0] - 9 * Math.cos(ang - 0.4), tip[1] - 9 * Math.sin(ang - 0.4));
@@ -322,25 +378,48 @@
 
     /* centre of mass */
     var cm = tool.com && this.labels ? P(tool.com) : null;
-    if (cm) {
-      g.lineWidth = 1;
-      g.strokeStyle = 'rgba(234,182,90,0.5)';
-      g.beginPath(); g.arc(cm[0], cm[1], 8.5, 0, 6.2832); g.stroke();
-      g.beginPath(); g.moveTo(cm[0] - 13, cm[1]); g.lineTo(cm[0] + 13, cm[1]); g.moveTo(cm[0], cm[1] - 13); g.lineTo(cm[0], cm[1] + 13); g.stroke();
-      g.beginPath(); g.arc(cm[0], cm[1], 3.2, 0, 6.2832); g.fillStyle = C.gold; g.fill();
+    function massMark(x, y) {
+      g.beginPath(); g.arc(x, y, 8, 0, 6.2832); g.fillStyle = '#010611'; g.fill();
+      g.beginPath(); g.moveTo(x, y); g.arc(x, y, 8, 0, 1.5708); g.closePath(); g.moveTo(x, y); g.arc(x, y, 8, 3.1416, 4.7124); g.closePath(); g.fillStyle = C.fog; g.fill();
+      g.beginPath(); g.arc(x, y, 8, 0, 6.2832); g.strokeStyle = C.fog; g.lineWidth = 1.4; g.stroke();
     }
 
     g.font = '500 11px ' + MONO;
     g.textBaseline = 'middle';
     var taken = [];
+    /* where the drawing ends on the screen: long labels stand outside of it */
+    var ex0 = Infinity, ex1 = -Infinity, ey0 = Infinity, ey1 = -Infinity;
+    corners.concat(ring(rb, zb - 0.018).map(P)).forEach(function (q) { ex0 = Math.min(ex0, q[0]); ex1 = Math.max(ex1, q[0]); ey0 = Math.min(ey0, q[1]); ey1 = Math.max(ey1, q[1]); });
+    function clear(x0, w, y) {
+      taken.forEach(function (t) { if (x0 < t[0] + t[2] + 6 && x0 + w + 6 > t[0] && Math.abs(y - t[1]) < 15) y = t[1] + (y < t[1] ? -15 : 15); });
+      return y;
+    }
+    function leader(x0, y0, x1, y1) {
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
+      g.strokeStyle = 'rgba(237,241,247,0.42)'; g.lineWidth = 1; g.stroke();
+    }
+    /* one point, with its coordinates: the one under the pointer, or one picked in turn. Beside the drawing they stand in a column, above
+       it in a row. The line is drawn first, so that every label stays readable on top of it */
+    var co = g.measureText('z -000.0 mm').width, ti = !s3 || !this.tags ? -1 : this.hot >= 0 ? this.hot : this.calm || this.tag.t > 0 ? this.tag.i : -1, tag = null;
+    if (ti >= 0 && ti < Math.floor(this.shown)) {
+      tag = { x: s3.sx[ti], y: s3.sy[ti], a: this.hot >= 0 ? 1 : this.calm ? Math.min(1, this.tag.t / 0.25) : Math.max(0, Math.min(1, this.tag.t / 0.35, (2.1 - this.tag.t) / 0.25)),
+        text: 'x ' + (s3.p[ti * 3] / 10).toFixed(1) + '  y ' + (s3.p[ti * 3 + 1] / 10).toFixed(1) + '  z ' + (s3.p[ti * 3 + 2] / 10).toFixed(1) + ' mm' };
+      if (this.labels) {
+        tag.lx = ex0 - co - (this.out && this.out.marks.some(function (m) { return m[0] < ex0 && Math.abs(m[1] - tag.y) < 30; }) ? 62 : 16);          /* a size stands there: further out */
+        tag.left = tag.lx > 6;
+        tag.ly = tag.left ? Math.max(24, Math.min(H - 24, tag.y)) : Math.max(18, ey0 - 34);
+        g.globalAlpha = tag.a;
+        if (tag.left) leader(tag.x - 5, tag.y, tag.lx + co * 8 / 11 + 8, tag.ly); else leader(tag.x, tag.y - 5, tag.x, tag.ly + 9);
+        g.globalAlpha = 1;
+      }
+    }
     function label(x, y, text, color, align, soft) {
-      var w = g.measureText(text).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, i, t;
+      var w = g.measureText(text).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, y1;
       if (x0 < 6) { x += 6 - x0; x0 = 6; }
       if (x0 + w > W - 6) { x -= x0 + w - (W - 6); x0 = W - 6 - w; }
-      for (i = 0; i < taken.length; i++) {
-        t = taken[i];
-        if (x0 < t[0] + t[2] + 6 && x0 + w + 6 > t[0] && Math.abs(y - t[1]) < 15) { if (soft) return false; y = t[1] + (y < t[1] ? -15 : 15); }
-      }
+      y1 = clear(x0, w, y);
+      if (soft && y1 !== y) return false;
+      y = y1;
       taken.push([x0, y, w]);
       g.textAlign = align || 'center';
       g.lineWidth = 4; g.strokeStyle = '#010611'; g.strokeText(text, x, y);
@@ -348,6 +427,14 @@
       return true;
     }
     if (this.labels) {
+      if (this.turn) g.globalAlpha = 1 - Math.min(1, this.turn / 0.35);          /* the words come when the drawing has nearly stopped */
+      if (cm) {
+        var kg = tool.mass ? tool.mass + ' kg' : '', kw = g.measureText(kg).width;
+        if (kg && flat) { leader(cm[0], cm[1], cm[0], ey1 + 14); label(cm[0], ey1 + 25, kg, C.fog); }
+        else if (kg && ex1 - cm[0] < 110 && ex1 + 20 + kw < W - 6) { leader(cm[0], cm[1], ex1 + 14, cm[1]); label(ex1 + 20, cm[1], kg, C.fog, 'left'); }
+        else if (kg) label(cm[0] + 17, cm[1] - 13, kg, C.fog, 'left');
+        massMark(cm[0], cm[1]);
+      }
       /* one size per axis, written beside the outermost edge that is not hidden */
       [[1, dx], [2, dy], [4, dz]].forEach(function (k) {
         if (!(k[1] > 0)) return;
@@ -357,54 +444,90 @@
           if (i2 === far || (i2 | k[0]) === far) continue;
           a2 = corners[i2]; b2 = corners[i2 | k[0]];
           mx = (a2[0] + b2[0]) / 2; my = (a2[1] + b2[1]) / 2;
+          if (press && !flat && k[0] < 4 && my > oy) continue;          /* the arrow is down there */
           dist = (mx - ox) * (mx - ox) + (my - oy) * (my - oy);
           if (!best || dist > best.d) best = { x: mx, y: my, d: dist };
         }
         if (!best) return;
-        var vx2 = best.x - ox, vy2 = best.y - oy, n2 = Math.sqrt(vx2 * vx2 + vy2 * vy2) || 1;
-        label(best.x + vx2 / n2 * 26, best.y + vy2 / n2 * 15, mm(k[1]) + ' mm', C.mist);
+        var vx2 = best.x - ox, vy2 = best.y - oy, n2 = Math.sqrt(vx2 * vx2 + vy2 * vy2) || 1, lx2 = best.x + vx2 / n2 * 26, half = g.measureText(mm(k[1]) + ' mm').width / 2 + 4;
+        if (!flat && k[0] < 4 && dz > 1.5 * Math.max(dx, dy)) lx2 = vx2 < 0 ? Math.min(lx2, ox - half) : Math.max(lx2, ox + half);          /* a slim tool: one size on each side of its axis */
+        label(lx2, best.y + vy2 / n2 * 15, mm(k[1]) + ' mm', C.mist);
       });
-      if (cm && tool.mass) label(cm[0] + 18, cm[1] - 15, tool.mass + ' kg', C.gold, 'left');
       if (sp0 && site.name && !s3) label(sp0[0] - (site.kind === 'plane' ? 0 : 12), sp0[1] + (site.kind === 'plane' ? 18 : 0), site.name, hot ? C.gold : C.soft, site.kind === 'plane' ? 'center' : 'right');
-      if (press) label(press.x, press.y, press.text, hot ? C.gold : C.soft);
+      if (press) label(press.x, press.y, press.text, C.gold);
       var tagb = null;
       ring(rb, zb - 0.009).forEach(function (q0) { var q1 = P(q0); if (!tagb || q1[0] > tagb[0]) tagb = q1; });
       if (flat) { tagb = P([0, -rb, zb - 0.009]); label(tagb[0], tagb[1] - 16, 'Basalt', C.dim, 'center', true); }
       else label(tagb[0] + 12, tagb[1], 'Basalt', C.dim, 'left', true);
+      g.globalAlpha = 1;
+      this.out = { left: ex0, column: co, marks: taken.slice() };
     }
 
-    /* one point, with its coordinates: the one under the pointer, or one picked in turn */
-    if (s3 && this.tags) {
-      var ti = this.hot >= 0 ? this.hot : (this.tag.t > 0 ? this.tag.i : -1);
-      if (ti >= 0 && ti < Math.floor(this.shown)) {
-        var al = this.hot >= 0 ? 1 : Math.max(0, Math.min(1, this.tag.t / 0.35, (2.1 - this.tag.t) / 0.25));
-        var tx = s3.sx[ti], ty = s3.sy[ti], right = tx < W * 0.56, ex = tx + (right ? 26 : -26), ey = ty - 20;
-        var txt = 'x ' + (s3.p[ti * 3] / 10).toFixed(1) + '  y ' + (s3.p[ti * 3 + 1] / 10).toFixed(1) + '  z ' + (s3.p[ti * 3 + 2] / 10).toFixed(1) + ' mm';
-        g.globalAlpha = al;
-        g.strokeStyle = C.gold; g.lineWidth = 1;
-        g.beginPath(); g.arc(tx, ty, 4.5, 0, 6.2832); g.stroke();
-        g.fillStyle = '#fff'; g.fillRect(tx - 1.2, ty - 1.2, 2.4, 2.4);
-        if (this.labels) {
-          g.beginPath(); g.moveTo(tx + (right ? 3.4 : -3.4), ty - 3); g.lineTo(ex, ey); g.lineTo(ex + (right ? 8 : -8), ey); g.stroke();
-          label(ex + (right ? 12 : -12), ey, txt, C.fog, right ? 'left' : 'right');
-        } else {
-          /* a small drawing: the numbers stay in the corner, clear of the points */
-          g.beginPath(); g.moveTo(tx, ty - 5); g.lineTo(tx, 17); g.strokeStyle = 'rgba(234,182,90,0.45)'; g.stroke();
-          label(Math.max(8, Math.min(W - 8, tx)), 9, txt, C.fog, tx < W / 2 ? 'left' : 'right');
-        }
-        g.globalAlpha = 1;
+    if (tag) {
+      g.globalAlpha = tag.a;
+      g.strokeStyle = this.labels ? C.fog : C.gold; g.lineWidth = 1;
+      g.beginPath(); g.arc(tag.x, tag.y, 4.5, 0, 6.2832); g.stroke();
+      g.fillStyle = '#fff'; g.fillRect(tag.x - 1.2, tag.y - 1.2, 2.4, 2.4);
+      if (this.labels && tag.left) ['x', 'y', 'z'].forEach(function (axis, j) {
+        var line = axis + ' ' + ('     ' + (s3.p[ti * 3 + j] / 10).toFixed(1)).slice(-6) + (j > 1 ? ' mm' : '');
+        g.textAlign = 'left'; g.lineWidth = 4; g.strokeStyle = '#010611'; g.strokeText(line, tag.lx, tag.ly + (j - 1) * 15);
+        g.fillStyle = C.fog; g.fillText(line, tag.lx, tag.ly + (j - 1) * 15);
+      });
+      else if (this.labels) label(tag.x, tag.ly, tag.text, C.fog, 'center');
+      else {
+        /* a small drawing: the numbers stay in the corner, clear of the points */
+        g.beginPath(); g.moveTo(tag.x, tag.y - 5); g.lineTo(tag.x, 17); g.strokeStyle = 'rgba(234,182,90,0.45)'; g.stroke();
+        label(Math.max(8, Math.min(W - 8, tag.x)), 9, tag.text, C.fog, tag.x < W / 2 ? 'left' : 'right');
       }
+      g.globalAlpha = 1;
     }
   };
 
-  /* ---------- panel: controls and readings built from the description ---------- */
+  /* ---------- a tool that runs: what it was told, and what it reports. Panels that share one show the same values ---------- */
+  function sim(tool) {
+    var act = tool.act || [], obs = tool.obs || [], s = { cmd: {}, time: {}, now: {}, trip: {}, level: 0 };
+    act.forEach(function (a) { s.cmd[a.name] = 0; s.time[a.name] = 0; s.now[a.name] = 0; });
+    function on(name) { return s.cmd[name] > 0 && !s.trip[name]; }
+    s.set = function (name, v) {
+      s.cmd[name] = v;
+      if (!v) { s.time[name] = 0; s.trip[name] = false; }
+    };
+    s.step = function (dt) {
+      s.level = 0;
+      act.forEach(function (a) {
+        var target = on(a.name) ? s.cmd[a.name] : 0;
+        if (a.kind === 'level') {
+          s.now[a.name] += (target - s.now[a.name]) * Math.min(1, dt * 2.4);
+          if (Math.abs(target - s.now[a.name]) < 0.4) s.now[a.name] = target;
+          s.level = Math.max(s.level, s.now[a.name] / ((a.max || 100) - (a.min || 0) || 1));
+        } else if (target) { s.level = 1; }
+        if (on(a.name)) {
+          s.time[a.name] += dt;
+          var lim = 0;
+          obs.forEach(function (o) { if (o.kind === 'timer' && o.of === a.name) lim = o.max; });
+          if (lim && s.time[a.name] >= lim) { s.time[a.name] = lim; s.trip[a.name] = true; }          /* it switches itself off, as its card says */
+        }
+      });
+      return s.level;
+    };
+    s.busy = function () { return act.some(function (a) { return on(a.name) || s.now[a.name] !== 0; }); };
+    s.text = function (o) {
+      return o.kind === 'state' ? (o.labels || ['off', 'on'])[on(o.of) ? 1 : 0]
+        : o.kind === 'timer' ? s.time[o.of].toFixed(1) + ' ' + (o.unit || 's')
+        : o.kind === 'follow' ? Math.round(s.now[o.of]) + (o.unit ? ' ' + o.unit : '')
+        : o.kind === 'fixed' ? Number(o.value).toFixed(o.digits || 0) + (o.unit ? ' ' + o.unit : '') : '';
+    };
+    return s;
+  }
+
+  /* ---------- panel: controls and readings built from the description ----------
+     opt: still (nothing runs), onchange, sim (shared with another panel, whoever made it steps it), head (the heading tag) */
   var uid = 0;
   function panel(el, tool, opt) {
     opt = opt || {};
-    var st = { cmd: {}, time: {}, now: {}, trip: {} }, outs = [], html = '';
-    (tool.act || []).forEach(function (a) { st.cmd[a.name] = 0; st.time[a.name] = 0; st.now[a.name] = 0; });
+    var s = opt.sim || sim(tool), H = opt.head || 'h3', outs = [], sets = [], html = '';
     if ((tool.act || []).length) {
-      html += '<h3>' + L.controls + '</h3>';
+      html += '<' + H + '>' + L.controls + '</' + H + '>';
       tool.act.forEach(function (a, i) {
         var id = 'xl-ctl-' + (++uid);
         if (a.kind === 'level') {
@@ -420,116 +543,78 @@
       });
     }
     if ((tool.obs || []).length) {
-      html += '<h3>' + L.readings + '</h3><dl class="obs">';
-      tool.obs.forEach(function (o, i) { html += '<div><dt>' + human(o.name) + '</dt><dd data-obs="' + i + '">' + (opt.still ? (o.unit || '\u2013') : '') + '</dd></div>'; });
+      html += '<' + H + '>' + L.readings + '</' + H + '><dl class="obs">';
+      tool.obs.forEach(function (o, i) { html += '<div><dt>' + reading(o.name) + '</dt><dd data-obs="' + i + '">' + (opt.still ? (o.unit || '\u2013') : '') + '</dd></div>'; });
       html += '</dl>';
     }
     if (!html) html = '<p class="live__none">' + L.none + '</p>';
     el.innerHTML = html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-obs]'), function (n) { outs[+n.getAttribute('data-obs')] = n; });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-act]'), function (n) { var i = +n.getAttribute('data-act'); (sets[i] = sets[i] || []).push(n); });
 
+    function told(i, v) {
+      s.set(tool.act[i].name, v);
+      controls();
+      if (opt.onchange) opt.onchange();
+    }
     el.onclick = function (e) {
       var b = e.target.closest ? e.target.closest('button[data-act]') : null;
-      if (!b) return;
-      var a = tool.act[+b.getAttribute('data-act')], v = +b.getAttribute('data-v');
-      st.cmd[a.name] = v;
-      if (!v) { st.time[a.name] = 0; st.trip[a.name] = false; }
-      Array.prototype.forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      if (opt.onchange) opt.onchange();
+      if (b) told(+b.getAttribute('data-act'), +b.getAttribute('data-v'));
     };
     el.oninput = function (e) {
       var r = e.target;
-      if (!r.getAttribute || r.getAttribute('data-act') == null) return;
-      var a = tool.act[+r.getAttribute('data-act')];
-      st.cmd[a.name] = +r.value;
-      if (!+r.value) { st.time[a.name] = 0; st.trip[a.name] = false; }
-      r.nextElementSibling.textContent = r.value + (a.unit ? ' ' + a.unit : '');
-      r.style.setProperty('--fill', ((+r.value - (+r.min)) / ((+r.max - (+r.min)) || 1) * 100) + '%');
-      if (opt.onchange) opt.onchange();
+      if (r.getAttribute && r.getAttribute('data-act') != null) told(+r.getAttribute('data-act'), +r.value);
     };
 
-    function on(name) { return st.cmd[name] > 0 && !st.trip[name]; }
-    function tick(dt) {
-      var level = 0;
-      (tool.act || []).forEach(function (a) {
-        var target = on(a.name) ? st.cmd[a.name] : 0;
+    /* each control shows the value in force, also when it was set somewhere else */
+    var shown = [];
+    function controls() {
+      (tool.act || []).forEach(function (a, i) {
+        var v = s.cmd[a.name], n = sets[i];
+        if (shown[i] === v) return;
+        shown[i] = v;
         if (a.kind === 'level') {
-          st.now[a.name] += (target - st.now[a.name]) * Math.min(1, dt * 2.4);
-          if (Math.abs(target - st.now[a.name]) < 0.4) st.now[a.name] = target;
-          level = Math.max(level, st.now[a.name] / ((a.max || 100) - (a.min || 0) || 1));
-        } else if (target) { level = 1; }
-        if (on(a.name)) {
-          st.time[a.name] += dt;
-          var lim = 0;
-          (tool.obs || []).forEach(function (o) { if (o.kind === 'timer' && o.of === a.name) lim = o.max; });
-          if (lim && st.time[a.name] >= lim) { st.time[a.name] = lim; st.trip[a.name] = true; }
-        }
+          n[0].value = v;
+          n[0].nextElementSibling.textContent = v + (a.unit ? ' ' + a.unit : '');
+          n[0].style.setProperty('--fill', ((v - (+n[0].min)) / ((+n[0].max - (+n[0].min)) || 1) * 100) + '%');
+        } else n.forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-v') === (v ? 1 : 0) ? 'true' : 'false'); });
       });
+    }
+    function paint() {
+      controls();
       (tool.obs || []).forEach(function (o, i) {
-        var n = outs[i], text;
-        if (!n) return;
-        if (o.kind === 'state') text = (o.labels || ['off', 'on'])[on(o.of) ? 1 : 0];
-        else if (o.kind === 'timer') text = st.time[o.of].toFixed(1) + ' ' + (o.unit || 's');
-        else if (o.kind === 'follow') text = Math.round(st.now[o.of]) + (o.unit ? ' ' + o.unit : '');
-        else if (o.kind === 'fixed') text = Number(o.value).toFixed(o.digits || 0) + (o.unit ? ' ' + o.unit : '');
-        else return;
-        if (n.textContent !== text) n.textContent = text;
+        var text = s.text(o);
+        if (outs[i] && text && outs[i].textContent !== text) outs[i].textContent = text;
       });
-      return level;
+    }
+    function tick(dt) {
+      if (!opt.sim) s.step(dt);
+      paint();
+      return s.level;
     }
     if (!opt.still) tick(0);
-    return { tick: tick, state: st };
+    return { tick: tick, state: s };
   }
 
-  /* what was read, as rows of [name, value] */
-  function facts(tool) {
+  /* what was read, as rows of [name, value]. points: how many the shape has, for a page that has not fetched the shape */
+  function facts(tool, points) {
     var lo = tool.bbox[0], hi = tool.bbox[1], s = tool.site, sh = shapeOf(tool), rows = [];
-    rows.push([L.shape, sh ? num(sh.n) + ' ' + L.points : L.box]);
+    points = sh ? sh.n : points;
+    rows.push([L.shape, points ? num(points) + ' ' + L.points : L.box]);
     rows.push([L.bounds, mm(hi[0] - lo[0]) + ' \u00d7 ' + mm(hi[1] - lo[1]) + ' \u00d7 ' + mm(hi[2] - lo[2]) + ' mm']);
     if (tool.mass) rows.push([L.mass, tool.mass + ' kg']);
     if (tool.com) rows.push([L.com, '(' + tool.com.map(mm).join(', ') + ') mm']);
     if (s) {
       rows.push([L.site, s.name + ' \u00b7 ' + (L[s.kind] || s.kind) + (s.size && s.kind === 'plane' ? ' ' + mm(s.size[0]) + ' \u00d7 ' + mm(s.size[1]) + ' mm' : s.size && s.kind === 'edge' ? ' ' + mm(s.size[0]) + ' mm' : '')]);
       if (s.press) rows.push([L.press, s.press[0] + '\u2013' + s.press[1] + ' N']);
-      if (s.speed) rows.push([L.speed, '\u2264 ' + s.speed + ' m/s']);
-      if (s.dwell) rows.push([L.dwell, '\u2264 ' + s.dwell + ' s']);
+      if (s.speed) rows.push([L.speed, L.upto + s.speed + ' m/s']);
+      if (s.dwell) rows.push([L.dwell, L.longest + s.dwell + ' s']);
     }
     return rows;
   }
-  function readout(el, tool) {
-    el.innerHTML = facts(tool).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+  function readout(el, tool, points) {
+    el.innerHTML = facts(tool, points).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
   }
 
-  /* ---------- the block on the ToolIF page ---------- */
-  function mount(root) {
-    var TOOLS = window.XL_TOOLS;
-    var canvas = root.querySelector('canvas'), tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
-    var read = root.querySelector('.live__read'), pan = root.querySelector('.live__panel');
-    if (!TOOLS || !canvas || !pan) return;
-    var view = new Viewer(canvas), live = null;
-    view.onframe = function (dt) { if (live) view.act = live.tick(dt); };
-    function show(tab, reveal) {
-      var tool = TOOLS[tab.getAttribute('data-tool')];
-      if (!tool) return;
-      tabs.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
-      if (read) readout(read, tool);
-      live = panel(pan, tool, { onchange: function () { view.kick(); } });
-      view.set(tool, reveal);
-    }
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () { show(tab, true); });
-      tab.addEventListener('keydown', function (e) {
-        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!d) return;
-        var next = tabs[(i + d + tabs.length) % tabs.length];
-        next.focus();
-        show(next, true);
-      });
-    });
-    root.classList.add('is-live');
-    if (tabs.length) show(tabs[0], true);
-  }
-
-  window.XLLive = { Viewer: Viewer, panel: panel, readout: readout, facts: facts, human: human, shapeOf: shapeOf };
-  Array.prototype.forEach.call(document.querySelectorAll('[data-live]'), mount);
+  window.XLLive = { Viewer: Viewer, sim: sim, panel: panel, readout: readout, facts: facts, human: human, reading: reading, num: num, shapeOf: shapeOf };
 })();

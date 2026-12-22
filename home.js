@@ -16,7 +16,8 @@
   var setEl = document.getElementById('dock-set'), repEl = document.getElementById('dock-rep');
   var canvas = document.getElementById('dock-view');
   var view = LIVE && canvas ? new LIVE.Viewer(canvas, { labels: false }) : null;
-  var stage = null, cur = null, sim = null, steps = [], doneRow = null, raf = 0, last = 0;
+  var play = root.querySelector('[data-play]'), small = window.matchMedia('(max-width: 900px)').matches || !!(navigator.connection && navigator.connection.saveData);
+  var stage = null, asleep = false, asked = null, points = null, cur = null, sim = null, steps = [], doneRow = null, raf = 0, last = 0, evenAt = 0;
 
   function el(tag, text, cls) {
     var n = document.createElement(tag);
@@ -50,6 +51,17 @@
     if (row.scrollTo) row.scrollTo({ left: to, behavior: 'smooth' }); else row.scrollLeft = to;
   }
 
+  /* the points of all tools, fetched once and only when something shows them. Settles in any case: without them the card still stands */
+  function shapes() {
+    points = points || new Promise(function (done) {
+      var s = el('script');
+      s.src = '/toolif/shapes.js' + (ver ? '?v=' + ver : '');
+      s.onload = s.onerror = done;
+      document.head.appendChild(s);
+    });
+    return points;
+  }
+
   /* ---------- the dock ---------- */
   function show(key, reveal) {
     var tool = TOOLS[key];
@@ -57,6 +69,28 @@
     cur = key;
     dock.setAttribute('data-state', 'tool');
     dock.classList.remove('is-waiting');
+    if (evenAt !== dock.offsetWidth) even();
+    fill(tool);
+    if (view) shapes().then(function () { if (cur === key) { size(tool, true); view.set(tool, reveal); } });
+    mark(key);
+    if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+  }
+  /* On a narrow screen the columns stand one below the other and every tool is of another length. The dock takes the length of the longest,
+     so that the page below stands still while the tools change. On a wide one the style sheet sees to that */
+  function even() {
+    var most = 0;
+    evenAt = dock.offsetWidth;
+    dock.style.minHeight = '';
+    if (!window.matchMedia('(max-width: 900px)').matches) return;
+    picks.forEach(function (b) {
+      var t = TOOLS[b.getAttribute('data-pick')];
+      if (t) { fill(t); most = Math.max(most, dock.offsetHeight); }
+    });
+    dock.style.minHeight = most + 'px';
+  }
+  window.addEventListener('resize', function () { if (evenAt && evenAt !== dock.offsetWidth) { evenAt = 0; dock.style.minHeight = ''; } });
+  /* card, figures and lists of one tool */
+  function fill(tool) {
     cardEl.textContent = '';
     row(cardEl, 'what', tool.card.what);
     var ol = el('ol');
@@ -66,9 +100,7 @@
     doneRow = row(cardEl, 'done', tool.card.done);
     doneRow.lastChild.className = 'is-quiet';
 
-    if (view) view.set(tool, reveal);
-    var f = LIVE ? LIVE.facts(tool) : [];
-    factsEl.textContent = f.slice(0, 3).map(function (r) { return r[1]; }).join(' \u00b7 ');
+    size(tool, !!window.XL_SHAPES);
 
     sim = { tool: tool, cmd: {}, time: {}, now: {}, set: {}, rep: [] };
     setEl.textContent = '';
@@ -79,8 +111,10 @@
     });
     (tool.obs || []).forEach(function (o) { sim.rep.push(row(repEl, o.name, '').lastChild); });
     paint(0);
-    mark(key);
-    if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+  }
+  /* number of points, outer size and mass. How many points there are is known when they have been fetched. A line may end after a dot, not inside a size */
+  function size(tool, counted) {
+    factsEl.textContent = (LIVE ? LIVE.facts(tool) : []).slice(counted ? 0 : 1, 3).map(function (r) { return r[1].replace(/ /g, '\u00a0'); }).join('\u00a0\u00b7 ');
   }
   function base() {
     cur = null; sim = null; steps = []; doneRow = null;
@@ -151,9 +185,12 @@
   picks.forEach(function (b) {
     b.addEventListener('click', function () {
       var key = b.getAttribute('data-pick');
-      if (key === 'base') { if (stage) stage.showBase(); else base(); return; }
-      if (stage) stage.pick(key);
-      else if (cur === key) base(); else show(key, true);
+      if (asleep) wake(key);
+      else if (stage) { if (key === 'base') stage.showBase(); else stage.pick(key); }
+      else {          /* the scene is not there, or not yet: the dock answers by itself */
+        asked = cur === key ? 'base' : key;
+        if (asked === 'base') base(); else show(key, true);
+      }
     });
   });
 
@@ -190,10 +227,46 @@
   function can3d() {
     try { var c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (err) { return false; }
   }
-  if (can3d()) {
-    import('/stage/stage.mjs' + (ver ? '?v=' + ver : '')).then(function (m) { stage = m.start(root); }).catch(function (err) {
-      stage = null;
-      if (window.console) console.warn('Stage not started:', err && err.message);
+  function begin() {
+    if (!can3d()) return Promise.reject(new Error('no WebGL 2'));
+    return Promise.all([import('/stage/stage.mjs' + (ver ? '?v=' + ver : '')), shapes()]).then(function (m) { stage = m[0].start(root); });
+  }
+  function failed(err) {
+    stage = null;
+    if (window.console && err) console.warn('Stage not started:', err.message);
+  }
+  /* what was picked while the scene was loading is done now. The dock shows that tool already and goes on showing it */
+  function start() {
+    begin().then(function () {
+      if (asked === 'base') stage.showBase();
+      else if (asked) { stage.pick(asked); show(asked); }
+    }, failed);
+  }
+  /* On a phone the still picture stands until somebody touches it or picks a tool: the scene and its points weigh a megabyte.
+     What was asked for meanwhile is done as soon as the scene is there; if it cannot be drawn, the dock shows the tool. */
+  function wake(key) {
+    var first = !asked;
+    asked = key;
+    mark(null, key);
+    if (!first) return;
+    play.setAttribute('aria-busy', 'true');
+    begin().then(function () {
+      if (asked === 'touch') stage.pick('iron', false); else if (asked === 'base') stage.showBase(); else stage.pick(asked);
+    }, function (err) {
+      failed(err);
+      if (asked !== 'base') show(asked === 'touch' ? 'iron' : asked, true);
+    }).then(function () {
+      asleep = false;
+      if (document.activeElement === play) picks[0].focus({ preventScroll: true });          /* the button goes, the focus stays in the row beside it */
+      play.hidden = true;
     });
   }
+  if (small && play && window.WebGL2RenderingContext) {
+    asleep = true;
+    play.hidden = false;
+    play.addEventListener('click', function () { wake('touch'); });
+    /* a tap or a sideways drag; a finger that scrolls the page ends in pointercancel and loads nothing */
+    root.querySelector('canvas').addEventListener('pointerup', function () { if (asleep) wake('touch'); });
+  } else if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });          /* a page the browser has loaded ahead of a click stays still until somebody looks at it */
+  else start();
 })();

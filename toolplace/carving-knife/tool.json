@@ -1,0 +1,108 @@
+{
+  "format": "toolplace-listing/1",
+  "id": "carving-knife",
+  "revision": 2,
+  "changed": "2026-12-22",
+  "name": {
+    "en": "Carving knife",
+    "zh": "电动刀"
+  },
+  "maker": "Xilume",
+  "status": "coming next",
+  "page": "https://xilume.co/toolplace/carving-knife/",
+  "mount": "Xilume Basalt",
+  "frame": {
+    "origin": "centre of the mount face",
+    "z": "out of the mount face, away from the arm",
+    "handedness": "right",
+    "units": "m, kg, s, N"
+  },
+  "description": {
+    "protocol": "ToolIF 1.0",
+    "level": 2,
+    "card": {
+      "what": "electric carving knife",
+      "does": "Cuts food with two serrated blades that slide back and forth.",
+      "use": "Set speed to 60. Rest the blade on the food. Move down slowly and let the blades do the cutting.",
+      "avoid": "Do not touch the blades. Do not cut bone, metal or frozen food. Do not press harder than 20 N.",
+      "done": "The food is cut all the way through.",
+      "fail": "The motor stops after 60 s: set speed to 0, then set speed again."
+    },
+    "mass_kg": 0.62,
+    "centre_of_mass_m": [
+      0,
+      0,
+      0.12
+    ],
+    "bounds_m": [
+      [
+        -0.03,
+        -0.03,
+        0
+      ],
+      [
+        0.03,
+        0.03,
+        0.44
+      ]
+    ],
+    "working_part": {
+      "name": "blade",
+      "kind": "edge",
+      "at_m": [
+        0,
+        0.012,
+        0.34
+      ],
+      "size_m": [
+        0.2,
+        0.002
+      ],
+      "press_n": [
+        1,
+        20
+      ],
+      "max_speed_mps": 0.05,
+      "max_dwell_s": 5
+    },
+    "controls": [
+      {
+        "name": "speed",
+        "type": "level",
+        "unit": "%",
+        "min": 0,
+        "max": 100,
+        "off": 0
+      }
+    ],
+    "readings": [
+      {
+        "name": "speed_now",
+        "type": "number",
+        "of": "speed",
+        "unit": "%"
+      },
+      {
+        "name": "supply_v",
+        "type": "number",
+        "unit": "V"
+      },
+      {
+        "name": "on_time",
+        "type": "timer",
+        "of": "speed",
+        "unit": "s",
+        "max": 60
+      }
+    ]
+  },
+  "hazards": {
+    "en": "Moving blade.",
+    "zh": "刀片会动"
+  },
+  "hazards_after_off": {
+    "en": "The edge stays sharp when stopped.",
+    "zh": "停下后刀刃仍然锋利"
+  },
+  "shape": "https://xilume.co/toolplace/carving-knife/shape.ply"
+}
