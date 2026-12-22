@@ -196,7 +196,7 @@
           <p class="dcf-included-lead">DualCANFD 随附全高扩展挡板<wbr>和两条 DB9 转接线，便于安装模块<wbr>并引出两路 CAN&nbsp;/&nbsp;CAN&nbsp;FD 接口</p>
           <dl class="dcf-included-list">
             <div><dt>全高扩展挡板</dt><dd>随模块附赠</dd></div>
-            <div><dt>DB9 转接线 × 2</dt><dd>每路 CAN&nbsp;/&nbsp;CAN&nbsp;FD 通道各配一条</dd></div>
+            <div><dt>DB9 转接线 × 2</dt><dd>每路 CAN&nbsp;/&nbsp;CAN&nbsp;FD 通道<wbr>各配一条</dd></div>
           </dl>
           <a class="dcf-included-link" href="/zh-cn/documentation/dual-canfd/#package">在线安装指南</a>
         </div>
@@ -240,7 +240,7 @@
           <div><dt>最大数据比特率</dt><dd><strong>8 Mbit/s</strong> CAN FD 数据相位</dd></div>
           <div><dt>信号隔离</dt><dd>隔离 CAN 信号路径</dd></div>
           <div><dt>主机数据接口</dt><dd>通过 Mini&nbsp;PCIe 使用 USB&nbsp;2.0</dd></div>
-          <div><dt>Windows 接口</dt><dd>2&nbsp;个用于熙联迈 CAN&nbsp;FD 传输的命名 COM 端口</dd></div>
+          <div><dt>Windows 接口</dt><dd>2&nbsp;个用于<wbr>熙联迈 CAN&nbsp;FD 传输的<wbr>命名 COM 端口</dd></div>
           <div><dt>Linux 接口</dt><dd>两个 SocketCAN 接口</dd></div>
           <div><dt>操作系统</dt><dd>Windows 与 Linux</dd></div>
           <div><dt>随附配件</dt><dd>全高扩展挡板 + <wbr>两条 DB9 转接线</dd></div>
@@ -263,9 +263,9 @@
         <div class="dcf-file-panel" role="group" aria-label="随附资料目录">
           <ul class="dcf-file-list">
             <li><div><strong>01_用户手册</strong><span>安装、接线与使用说明</span></div></li>
-            <li><div><strong>02_SDK</strong><span>用于二次开发与应用集成的软件开发工具包</span></div></li>
+            <li><div><strong>02_SDK</strong><span>用于二次开发<wbr>与应用集成的<wbr>软件开发工具包</span></div></li>
             <li><div><strong>03_驱动</strong><span>Windows 与 Linux 驱动</span></div></li>
-            <li><div><strong>README_开始这里.md</strong><span>优先阅读，了解资料内容与安装顺序</span></div></li>
+            <li><div><strong>README_开始这里.md</strong><span>优先阅读，了解资料内容<wbr>与安装顺序</span></div></li>
           </ul>
           <a class="dcf-file-footer" href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">联系获取完整资料包</a>
         </div>
@@ -277,11 +277,11 @@
         <div class="dcf-spec-heading"><h2 id="dcf-selection-title">兼容性确认</h2></div>
         <div>
         <dl class="ref-technical-list">
-          <div><dt>所有 Mini&nbsp;PCIe 插槽都能使用吗？</dt><dd>插槽必须引出 USB&nbsp;2.0 信号，模块采用 Mini&nbsp;PCIe 外形与 USB 数据通路，仅提供 PCIe 信号的插槽无法连接此模块，请按<a href="/zh-cn/documentation/dual-canfd/#connection">安装指南</a>核对供电、固定位置和主机针脚</dd></div>
-          <div><dt>Windows 与 Linux 如何访问通道？</dt><dd>Windows 提供两个供熙联迈软件与协议使用的 CAN&nbsp;FD COM 端点，并非通用串口；Linux 安装驱动后提供两个 SocketCAN 接口，需要 DKMS、编译工具及匹配当前内核的头文件，详见 <a href="/zh-cn/documentation/dual-canfd/#linux">Linux 安装条件</a></dd></div>
+          <div><dt>所有 Mini&nbsp;PCIe 插槽都能使用吗？</dt><dd>插槽必须<wbr>引出 USB&nbsp;2.0 信号，模块采用 Mini&nbsp;PCIe 外形<wbr>与 USB 数据通路，仅提供 PCIe 信号的插槽<wbr>无法连接此模块，请按<a href="/zh-cn/documentation/dual-canfd/#connection">安装指南</a><wbr>核对供电、固定位置<wbr>和主机针脚</dd></div>
+          <div><dt>Windows 与 Linux 如何访问通道？</dt><dd>Windows 提供两个供<wbr>熙联迈软件<wbr>与协议使用的 CAN&nbsp;FD COM 端点，并非通用串口；Linux 安装驱动后<wbr>提供两个 SocketCAN 接口，需要 DKMS、编译工具<wbr>及匹配当前内核的<wbr>头文件，详见 <a href="/zh-cn/documentation/dual-canfd/#linux">Linux 安装条件</a></dd></div>
           <div><dt>采购前需核对哪些 CAN 帧要求？</dt><dd>当前 CAN 文本协议不表示 RTR 远程帧，也不区分数值 ID 不大于 0x7FF 的扩展帧与标准帧；8 Mbit/s 指 CAN FD 数据相位速率，请结合应用核对<a href="/zh-cn/documentation/dual-canfd/#compatibility">接口兼容范围</a></dd></div>
         </dl>
-        <div class="ref-integration-note"><strong>确认集成条件，咨询批量采购</strong><p>可提供主机型号、操作系统或 Linux 内核、所需 CAN 帧类型、数量与收货国家，完整手册、SDK、驱动和入门 README 的范围见<a href="/zh-cn/documentation/dual-canfd/#support-package">随附资料说明</a></p><a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询 DualCANFD 集成</a></div>
+        <div class="ref-integration-note"><strong>确认集成条件，咨询批量采购</strong><p>可提供主机型号、操作系统<wbr>或 Linux 内核、所需 CAN 帧类型、数量<wbr>与收货国家，完整手册、SDK、驱动<wbr>和入门 README 的范围<wbr>见<a href="/zh-cn/documentation/dual-canfd/#support-package">随附资料说明</a></p><a href="/zh-cn/contact/?product=dualcanfd&amp;intent=integration">咨询 DualCANFD 集成</a></div>
         </div>
       </div>
     </section>

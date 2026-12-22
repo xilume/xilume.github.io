@@ -245,7 +245,7 @@ export function buildKnife(mats) {
     const C = 5, L = zs.length;
     for (let i = 0; i < L - 1; i++) for (let k = 0; k < C; k++) { const a = i * C + k, b = i * C + (k + 1) % C; idx.push(a, b, a + C, b, b + C, a + C); }
     for (const e of [0, (L - 1) * C]) for (let k = 1; k < C - 1; k++) { if (e) idx.push(e, e + k + 1, e + k); else idx.push(e, e + k, e + k + 1); }
-    if (sx > 0) for (let k = 0; k < idx.length; k += 3) { const v = idx[k]; idx[k] = idx[k + 1]; idx[k + 1] = v; }
+    if (sx < 0) for (let k = 0; k < idx.length; k += 3) { const v = idx[k]; idx[k] = idx[k + 1]; idx[k + 1] = v; }
     const b = new THREE.BufferGeometry();
     b.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     b.setIndex(idx);

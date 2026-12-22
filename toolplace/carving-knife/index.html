@@ -186,7 +186,7 @@
           <div class="band__head"><h2 id="reads-title" class="t-h2">What the robot reads</h2><p>This text is stored in the tool. The controls below are built from the same description, so you can try them here.</p></div>
           <div class="tl-reads">
             <dl class="card" lang="en"><div><dt>what</dt><dd>electric carving knife</dd></div><div><dt>does</dt><dd>Cuts food with two serrated blades that slide back and forth.</dd></div><div><dt>use</dt><dd>Set speed to 60. Rest the blade on the food. Move down slowly and let the blades do the cutting.</dd></div><div><dt>avoid</dt><dd>Do not touch the blades. Do not cut bone, metal or frozen food. Do not press harder than 20 N.</dd></div><div><dt>done</dt><dd>The food is cut all the way through.</dd></div><div><dt>fail</dt><dd>The motor stops after 60 s: set speed to 0, then set speed again.</dd></div></dl>
-            <details class="tryit" open data-fold><summary>Try the controls</summary><div class="live__panel" data-panel><h3>Controls</h3><div class="ctl"><label class="ctl__name" for="ctl-speed">Speed</label><input id="ctl-speed" type="range" min="0" max="100" step="1" value="0" data-act="speed" data-unit="%" disabled><output for="ctl-speed">0 %</output></div><h3>Readings</h3><dl class="obs"><div><dt>Speed now</dt><dd data-obs="follow" data-of="speed" data-unit="%">0 %</dd></div><div><dt>Supply voltage</dt><dd data-obs="fixed" data-unit="V">24.0 V</dd></div><div><dt>On time</dt><dd data-obs="timer" data-of="speed" data-unit="s" data-max="60">0.0 s</dd></div></dl><p class="tryit__note">The readings here are computed in this page.</p><noscript><p class="live__none">Turn on JavaScript to try the controls.</p></noscript></div></details>
+            <details class="tryit" open data-fold><summary>Try the controls</summary><div class="live__panel" data-panel><h3>Controls</h3><div class="ctl"><label class="ctl__name" for="ctl-speed">Speed</label><input id="ctl-speed" type="range" min="0" max="100" step="1" value="0" aria-valuetext="0 %" data-act="speed" data-unit="%" disabled><output for="ctl-speed">0 %</output></div><h3>Readings</h3><dl class="obs"><div><dt>Speed now</dt><dd data-obs="follow" data-of="speed" data-unit="%">0 %</dd></div><div><dt>Supply voltage</dt><dd data-obs="fixed" data-unit="V">24.0 V</dd></div><div><dt>On time</dt><dd data-obs="timer" data-of="speed" data-unit="s" data-max="60">0.0 s</dd></div></dl><p class="tryit__note">The readings here are computed in this page.</p><noscript><p class="live__none">Turn on JavaScript to try the controls.</p></noscript></div></details>
           </div>
           <p class="under"><span>374 / 512 bytes</span><span>ToolIF 1.0</span><a class="line-link" href="/toolif/">How ToolIF works</a></p>
         </div>
@@ -214,7 +214,7 @@
               <h3 class="t-h3">Payload</h3>
               <p class="pay__arm" data-pay-arm hidden><span></span><a class="line-link" href="/toolplace/arms/">Change</a></p>
               <div class="field field--unit" data-pay-field hidden><label for="pay-kg">Payload of your arm</label><input id="pay-kg" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pay-hint" maxlength="12"><i>kg</i></div>
-              <p class="field__hint" id="pay-hint" data-pay-hint hidden>Enter a payload to see how much of it this tool takes.</p>
+              <p class="field__hint" id="pay-hint" aria-live="polite" data-pay-hint hidden>Enter a payload to see how much of it this tool takes.</p>
               <div class="pay__bar" data-pay-bar hidden aria-hidden="true"><i></i><span>0</span><span data-pay-end></span></div>
               <div aria-live="polite"><p class="pay__line" data-pay-weight hidden></p></div>
               <p class="pay__note">This is the tool alone. Basalt and the workpiece add to the load.</p>
@@ -247,7 +247,7 @@
             <div class="band__head"><h2 id="files-title" class="t-h2">Files</h2><p>The address of each file stays the same. The content can change: check <code class="mono">revision</code> and <code class="mono">changed</code> in the file.</p></div>
             <div class="files__rows">
               <a class="rowlink" href="/toolplace/carving-knife/tool.json" download="carving-knife.json"><b>Description</b><span>Mass, limits, controls, hazards and the card of this tool.</span><small>JSON, 2 KB</small></a>
-              <a class="rowlink" href="/toolplace/carving-knife/shape.ply" download="carving-knife.ply"><b>Shape</b><span>3,391 points on the surface of the tool, in metres.</span><small>PLY, 83 KB</small></a>
+              <a class="rowlink" href="/toolplace/carving-knife/shape.ply" download="carving-knife.ply"><b>Shape</b><span>3,390 points on the surface of the tool, in metres.</span><small>PLY, 83 KB</small></a>
               <button type="button" class="rowlink" data-print><b>Data sheet</b><span>One page to print or save as PDF.</span><small>A4</small></button>
               <p class="files__note">Lengths are in metres. The origin is the centre of the mount face.</p>
             </div>

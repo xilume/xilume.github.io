@@ -186,7 +186,7 @@
           <div class="band__head"><h2 id="reads-title" class="t-h2">机器人读到的内容</h2><p>这段文字存在工具里。下面的控制项由同一份描述生成，可以直接在这里试</p></div>
           <div class="tl-reads">
             <dl class="card" lang="en"><div><dt>what</dt><dd>electric carving knife</dd></div><div><dt>does</dt><dd>Cuts food with two serrated blades that slide back and forth.</dd></div><div><dt>use</dt><dd>Set speed to 60. Rest the blade on the food. Move down slowly and let the blades do the cutting.</dd></div><div><dt>avoid</dt><dd>Do not touch the blades. Do not cut bone, metal or frozen food. Do not press harder than 20 N.</dd></div><div><dt>done</dt><dd>The food is cut all the way through.</dd></div><div><dt>fail</dt><dd>The motor stops after 60 s: set speed to 0, then set speed again.</dd></div></dl>
-            <details class="tryit" open data-fold><summary>试用控制项</summary><div class="live__panel" data-panel><h3>控制项</h3><div class="ctl"><label class="ctl__name" for="ctl-speed">速度 <code class="mono">speed</code></label><input id="ctl-speed" type="range" min="0" max="100" step="1" value="0" data-act="speed" data-unit="%" disabled><output for="ctl-speed">0 %</output></div><h3>读数</h3><dl class="obs"><div><dt>当前速度</dt><dd data-obs="follow" data-of="speed" data-unit="%">0 %</dd></div><div><dt>供电电压</dt><dd data-obs="fixed" data-unit="V">24.0 V</dd></div><div><dt>已开启时间</dt><dd data-obs="timer" data-of="speed" data-unit="s" data-max="60">0.0 s</dd></div></dl><p class="tryit__note">这里的读数由页面计算得出</p><noscript><p class="live__none">启用 JavaScript 后可以试用控制项</p></noscript></div></details>
+            <details class="tryit" open data-fold><summary>试用控制项</summary><div class="live__panel" data-panel><h3>控制项</h3><div class="ctl"><label class="ctl__name" for="ctl-speed">速度 <code class="mono">speed</code></label><input id="ctl-speed" type="range" min="0" max="100" step="1" value="0" aria-valuetext="0 %" data-act="speed" data-unit="%" disabled><output for="ctl-speed">0 %</output></div><h3>读数</h3><dl class="obs"><div><dt>当前速度</dt><dd data-obs="follow" data-of="speed" data-unit="%">0 %</dd></div><div><dt>供电电压</dt><dd data-obs="fixed" data-unit="V">24.0 V</dd></div><div><dt>已开启时间</dt><dd data-obs="timer" data-of="speed" data-unit="s" data-max="60">0.0 s</dd></div></dl><p class="tryit__note">这里的读数由页面计算得出</p><noscript><p class="live__none">启用 JavaScript 后可以试用控制项</p></noscript></div></details>
           </div>
           <p class="under"><span>374 / 512 字节</span><span>ToolIF 1.0</span><a class="line-link" href="/zh-cn/toolif/">ToolIF 工作原理</a></p>
         </div>
@@ -214,7 +214,7 @@
               <h3 class="t-h3">负载</h3>
               <p class="pay__arm" data-pay-arm hidden><span></span><a class="line-link" href="/zh-cn/toolplace/arms/">修改</a></p>
               <div class="field field--unit" data-pay-field hidden><label for="pay-kg">你的机械臂负载</label><input id="pay-kg" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pay-hint" maxlength="12"><i>kg</i></div>
-              <p class="field__hint" id="pay-hint" data-pay-hint hidden>填入负载，就能看到这把工具占多少</p>
+              <p class="field__hint" id="pay-hint" aria-live="polite" data-pay-hint hidden>填入负载，就能看到这把工具占多少</p>
               <div class="pay__bar" data-pay-bar hidden aria-hidden="true"><i></i><span>0</span><span data-pay-end></span></div>
               <div aria-live="polite"><p class="pay__line" data-pay-weight hidden></p></div>
               <p class="pay__note">只算工具本身，Basalt 和工件的重量要另外加上</p>
@@ -247,7 +247,7 @@
             <div class="band__head"><h2 id="files-title" class="t-h2">文件</h2><p>每个文件的地址保持不变，内容可能更新，请查看文件里的 <code class="mono">revision</code> 和 <code class="mono">changed</code></p></div>
             <div class="files__rows">
               <a class="rowlink" href="/toolplace/carving-knife/tool.json" download="carving-knife.json"><b>描述</b><span>这把工具的质量、限值、控制项、危险和工具卡</span><small>JSON，2 KB</small></a>
-              <a class="rowlink" href="/toolplace/carving-knife/shape.ply" download="carving-knife.ply"><b>外形</b><span>工具表面的 3,391 个点，单位为米</span><small>PLY，83 KB</small></a>
+              <a class="rowlink" href="/toolplace/carving-knife/shape.ply" download="carving-knife.ply"><b>外形</b><span>工具表面的 3,390 个点，单位为米</span><small>PLY，83 KB</small></a>
               <button type="button" class="rowlink" data-print><b>规格页</b><span>一页，可打印或存为 PDF</span><small>A4</small></button>
               <p class="files__note">长度单位是米，原点在安装面中心</p>
             </div>

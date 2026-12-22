@@ -46,7 +46,7 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 :lang(zh) .th__row { --name: 48px; }
 :lang(zh) .th h1 { letter-spacing: -0.046em; font-weight: 640; line-height: 0.9; }
 .th__copy p { max-width: 27em; margin-top: clamp(14px, 2.4svh, 24px); font-size: var(--lead); line-height: 1.42; color: var(--mist); text-wrap: balance; }
-.th__copy p span { display: inline-block; text-wrap: balance; }          /* each sentence has a line of its own */
+.th__copy p span, .yours__text p span { display: inline-block; text-wrap: balance; }          /* each sentence has a line of its own */
 /* a line of Chinese ends at a comma, at a space or at a <wbr>, never inside a word */
 :lang(zh) :is(.th__copy p, .mountrow p, .mountrow .line-link, .found p, .loadnote p, .wc__text p, .wf p, .nothing h3, .nothing p, .makers h2, .makers p, .yours :is(b, .yours__over), .rb > span, .rail__note, .path p, .path__note, .side p, .band__head p, .rowlink span) { word-break: keep-all; overflow-wrap: anywhere; }
 .th__copy .actions { margin-top: clamp(18px, 3svh, 30px); }
@@ -197,7 +197,7 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
   .yours__pick .yours__tap { display: inline; }
 }
 .yours__text { display: grid; align-content: center; justify-items: start; gap: 12px; padding: clamp(24px, 3vw, 44px); }
-.yours__text h3, .side h3 { font-size: var(--big); line-height: 1.08; font-weight: 620; font-stretch: 114%; letter-spacing: -0.018em; }
+.yours__text h3, .side h3 { font-size: var(--big); line-height: 1.08; font-weight: 620; font-stretch: 114%; letter-spacing: -0.018em; text-wrap: balance; }
 :lang(zh) :is(.yours__text, .side) h3 { letter-spacing: 0; font-weight: 600; line-height: 1.25; }
 .yours__text p { max-width: 22em; font-size: 16px; color: var(--ink-2); text-wrap: balance; }
 .yours__text .btn { margin-top: 14px; }
@@ -231,6 +231,7 @@ body.xl { --small: 14px; --lead: clamp(18px, 1.46vw, 21px); --big: clamp(27px, 2
 .path h3 { font-size: 21px; font-weight: 620; font-stretch: 108%; line-height: 1.2; }
 .path p { max-width: 21em; margin-top: 8px; font-size: 16px; color: var(--mist); text-wrap: balance; }
 .path__note { margin-top: 34px; font-size: var(--small); color: var(--mist); text-wrap: balance; }
+@media (min-width: 901px) and (max-width: 1250px) { .path wbr.s { display: none; } }          /* these columns have room for whole clauses */
 
 /* ---------- where to start: two columns and a hairline. Headings, texts and buttons share their rows ---------- */
 .sides { display: grid; grid-template: auto auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); margin-top: clamp(28px, 4.4vh, 44px); border-top: 1px solid var(--hair); }

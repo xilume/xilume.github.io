@@ -220,7 +220,7 @@
           </article>
           <article class="hub-use-case">
             <h3>高校实验室</h3>
-            <p>在同一台主机上开展 <span class="dt-name">RS-232</span>、<span class="dt-name">RS-485</span>、CAN 与 CAN&nbsp;FD 通信实验</p>
+            <p>在同一台主机上<wbr>开展 <span class="dt-name">RS-232</span>、<span class="dt-name">RS-485</span>、CAN 与 CAN&nbsp;FD 通信实验</p>
           </article>
         </div>
       </div>
@@ -252,7 +252,7 @@
           </article>
           <article>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4V5Zm2 2v10h12V7H6Zm1.4 2.1 1.1-1 3 3-3 3-1.1-1 2-2-2-2Zm4.4 4.6h4.8v1.5h-4.8v-1.5Z"/></svg>
-            <div><small>Linux</small><strong>2&nbsp;路 SocketCAN + 6&nbsp;路串行设备</strong></div>
+            <div><small>Linux</small><strong>2&nbsp;路 SocketCAN <wbr>+ 6&nbsp;路串行设备</strong></div>
             <span>支持</span>
           </article>
         </div>
@@ -266,14 +266,14 @@
           <a href="/zh-cn/contact/?product=octant&amp;intent=integration">咨询技术问题</a>
         </div>
         <dl class="hub-spec-list">
-          <div><dt>产品角色</dt><dd>USB 主机接口扩展，由电脑运行应用程序</dd></div>
+          <div><dt>产品角色</dt><dd>USB 主机接口扩展，由电脑<wbr>运行应用程序</dd></div>
           <div><dt>主机</dt><dd>USB&nbsp;2.0 全速</dd></div>
-          <div><dt>CAN</dt><dd>2&nbsp;路独立 CAN&nbsp;/&nbsp;CAN&nbsp;FD 通道</dd></div>
+          <div><dt>CAN</dt><dd>2&nbsp;路独立<wbr> CAN&nbsp;/&nbsp;CAN&nbsp;FD&nbsp;通道</dd></div>
           <div><dt>最高数据比特率</dt><dd>CAN FD 数据相位 <strong>8 Mbit/s</strong></dd></div>
           <div><dt>标准串行配置</dt><dd>4&nbsp;×&nbsp;<span class="dt-name">RS-485</span> + 2&nbsp;×&nbsp;<span class="dt-name">RS-232</span></dd></div>
           <div><dt>现场接口</dt><dd>2 × DE9 + 2×9 / 3.5 mm 插拔式接线端子</dd></div>
           <div><dt>Windows 主机接口</dt><dd>6&nbsp;个串行 COM 口 + <wbr>2&nbsp;个&nbsp;CAN&nbsp;FD COM 端点</dd></div>
-          <div><dt>Linux 主机接口</dt><dd>2&nbsp;路 SocketCAN + 6&nbsp;路串行设备</dd></div>
+          <div><dt>Linux 主机接口</dt><dd>2&nbsp;路 SocketCAN <wbr>+ 6&nbsp;路串行设备</dd></div>
           <div><dt>外壳</dt><dd>黑色 1.2 mm 钣金 · 约 100 × 96 × 40 mm</dd></div>
         </dl>
       </div>
@@ -295,11 +295,11 @@
         <div class="hub-spec-heading"><h2 id="hub-selection-title">选型说明</h2></div>
         <div>
         <dl class="ref-technical-list">
-          <div><dt>选 Octant 还是内置模块？</dt><dd>Octant 适合笔记本或测试电脑的外置 USB 连接；需要固定安装于设备内部时，可对比 <a href="/zh-cn/products/8hub-embedded/">XE826 内置 USB 模块</a>或 <a href="/zh-cn/products/mini-pcie-dual-can-fd/">DualCANFD Mini&nbsp;PCIe 模块</a>，应用与控制逻辑继续由主机运行</dd></div>
-          <div><dt>自己的软件如何访问各通道？</dt><dd>Windows 提供六个标准串口 COM 和两个使用熙联迈软件或协议的 CAN&nbsp;FD COM 端点；Linux 提供两个 SocketCAN 接口和六个串行设备，驱动要求 <span class="dt-name">x86-64</span> 或 aarch64 平台的 Linux 5.4 及以上、DKMS、编译工具及匹配内核的头文件，详见<a href="/zh-cn/documentation/octant-xe826/#linux">驱动安装条件</a></dd></div>
+          <div><dt>选 Octant 还是内置模块？</dt><dd>Octant 适合笔记本<wbr>或测试电脑的<wbr>外置 USB 连接；需要固定安装于<wbr>设备内部时，可对比 <a href="/zh-cn/products/8hub-embedded/">XE826 内置 USB 模块</a><wbr>或 <a href="/zh-cn/products/mini-pcie-dual-can-fd/">DualCANFD Mini&nbsp;PCIe 模块</a>，应用与控制逻辑<wbr>继续由主机运行</dd></div>
+          <div><dt>自己的软件如何访问各通道？</dt><dd>Windows 提供六个标准串口 COM 和两个使用<wbr>熙联迈软件<wbr>或协议的 CAN&nbsp;FD COM 端点；Linux 提供两个 SocketCAN 接口<wbr>和六个<wbr>串行设备，驱动要求 <span class="dt-name">x86-64</span> 或 aarch64 平台的 Linux 5.4 及以上、DKMS、编译工具<wbr>及匹配内核的<wbr>头文件，详见<a href="/zh-cn/documentation/octant-xe826/#linux">驱动安装条件</a></dd></div>
           <div><dt>CAN 测试前需要核对什么？</dt><dd>接线、终端电阻和总线速率须与目标设备匹配，8 Mbit/s 指 CAN FD 数据相位；当前 CAN 文本协议不表示 RTR 远程帧，也不区分数值 ID 不大于 0x7FF 的扩展帧与标准帧，请核对<a href="/zh-cn/documentation/octant-xe826/#compatibility">接口兼容范围</a></dd></div>
         </dl>
-        <div class="ref-integration-note"><strong>咨询台架连接与批量采购</strong><p>可提供需要连接的设备、通道数量、操作系统、采购数量与收货国家，选型前可先查看<a href="/zh-cn/documentation/octant-xe826/">安装指南</a>与<a href="/zh-cn/downloads/#octant-xe826-driver">驱动包</a></p><a href="/zh-cn/contact/?product=octant&amp;intent=integration">咨询 Octant 连接方案</a></div>
+        <div class="ref-integration-note"><strong>咨询台架连接与批量采购</strong><p>可提供<wbr>需要连接的设备、通道数量、操作系统、采购数量<wbr>与收货国家，选型前<wbr>可先查看<a href="/zh-cn/documentation/octant-xe826/"><wbr>安装指南</a><wbr>与<a href="/zh-cn/downloads/#octant-xe826-driver">驱动包</a></p><a href="/zh-cn/contact/?product=octant&amp;intent=integration">咨询 Octant 连接方案</a></div>
         </div>
       </div>
     </section>

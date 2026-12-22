@@ -3,9 +3,8 @@
 
 /* ---------- home, first screen ----------
    A stage: the arm with the base on its wrist, a rack of tools, a bench. Under it, what the tool just told the robot. */
-.hero { position: relative; background: var(--night); }
+.hero { --dock: 247px; position: relative; background: var(--night); }          /* the dock is this high in every state: the page below stands still while the tools change */
 .st {
-  --dock: 244px;
   --edge: calc(max(var(--gutter), (100% - var(--wrap)) / 2) + min(520px, 38%) + 14px);          /* where the headline's side ends (see .st__copy); the stage script sets the same in pixels */
   position: relative;
   display: grid;          /* the text sets the least height, so it never meets the header or the row of tools */
@@ -141,7 +140,7 @@
 
 /* under the stage: what the tool told the robot */
 .dock { position: relative; z-index: 2; border-top: 1px solid var(--hair); background: linear-gradient(#050c1c, var(--night)); }
-.dock__in { max-width: calc(var(--wrap) + 2 * var(--gutter)); min-height: 244px; margin: 0 auto; padding: 0 var(--gutter); }
+.dock__in { max-width: calc(var(--wrap) + 2 * var(--gutter)); min-height: var(--dock); margin: 0 auto; padding: 0 var(--gutter); }
 .dock[data-state="base"] .dock__tool, .dock[data-state="tool"] .dock__base { display: none; }
 .dock.is-waiting .dock__tool { opacity: 0.3; transition: opacity 0.15s; }
 /* the base alone: what it is, what it looks like, what plugs in */
@@ -183,8 +182,8 @@
 .dock h3 { margin: 12px 0 2px; font: 500 11.5px/1.4 var(--mono); color: var(--dim); }
 .dock h2 + h3 { margin-top: 0; }
 .card--dock { padding: 0; background: none; box-shadow: none; }
-.card--dock > div { grid-template-columns: 50px minmax(0, 1fr); padding: 5px 0; }
-.card--dock dd { animation: none; }
+.card--dock > div { grid-template-columns: 50px minmax(0, 1fr); padding: 4px 0; }
+.card--dock dd { animation: none; text-wrap: balance; }
 .card--dock ol { margin: 0; padding: 0; list-style: none; counter-reset: use; }
 .card--dock li { position: relative; padding-left: 20px; counter-increment: use; color: var(--mist); transition: color 0.25s; }
 .card--dock li::before { content: counter(use); position: absolute; left: 0; color: var(--dim); transition: color 0.25s; }
@@ -197,14 +196,22 @@
 .card--dock dd.is-quiet { color: var(--mist); }
 .dock__shape canvas { display: block; width: 100%; height: 172px; margin-top: -8px; cursor: grab; touch-action: pan-y; }
 .dock__shape canvas.is-held { cursor: grabbing; }
-.dock__facts { margin: 4px 0 0; font: 500 11.5px/1.5 var(--mono); color: var(--mist); }
+.dock__facts { margin: 4px 0 0; font: 500 11.5px/1.5 var(--mono); color: var(--mist); text-wrap: balance; }
 .dock__live dl { margin: 0; }
-.dock__live dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-top: 1px solid rgba(168, 190, 235, 0.09); font: 500 12.5px/1.5 var(--mono); }
+.dock__live dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; border-top: 1px solid rgba(168, 190, 235, 0.09); font: 500 12.5px/1.5 var(--mono); }
 .dock__live dl > div:first-child { border-top: 0; }
 .dock__live dt { color: var(--mist); }
 .dock__live dd { margin: 0; color: var(--fog); font-variant-numeric: tabular-nums; }
 .dock__live dd.is-on { color: #ffe1a3; }
 .dock__live .is-new dd { animation: flash 0.9s var(--ease); }
+/* on a narrower screen the letters get narrower, so that the lines do not get more */
+@media (min-width: 901px) and (max-width: 1389px) { .dock__facts { font-stretch: 75%; } }
+@media (min-width: 901px) and (max-width: 1240px) { .card--dock { font-stretch: 75%; } }
+/* narrower still, the figures need two lines: the drawing gives them its height, and the card gets more of the width */
+@media (min-width: 901px) and (max-width: 1219px) {
+  .dock__tool { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.95fr) minmax(0, 0.65fr); }
+  .dock__shape canvas { height: 155px; }
+}
 @keyframes flash { from { background: rgba(234, 182, 90, 0.4); box-shadow: 0 0 0 4px rgba(234, 182, 90, 0.4); } to { background: rgba(234, 182, 90, 0); box-shadow: 0 0 0 4px rgba(234, 182, 90, 0); } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 

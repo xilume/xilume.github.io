@@ -36,7 +36,8 @@ main strong { font-weight: 600; }
 /* a name or a word with a hyphen that stays on one line; the hyphen itself stays an ordinary one, so the search of the page finds it */
 main .dt-name { all: unset !important; white-space: nowrap !important; }
 /* Chinese: headings, and short texts with marked places, break only between words */
-main :is(h1, h2, h3, h4, :has(> wbr), .pd-product-content > p, .family-body > p):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+main :is(h1, h2, h3, h4, :has(> wbr), .pd-product-content > p, .family-body > p, .result-top p, .result-option span):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+main :is(.docs-article :is(p, td), .ref-technical-list dd, .ic-product-description):lang(zh) { text-wrap: pretty; }
 main svg:not([class]) { flex: none; width: 17px; height: 17px; fill: currentColor; }
 main code { font-family: var(--mono); font-stretch: 87.5%; font-size: 0.8em; letter-spacing: 0; }
 main :not(pre) > code { overflow-wrap: anywhere; }
@@ -800,7 +801,7 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
 .checkout-selection:not([hidden]) { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; gap: 0 var(--dt-gap); }
 .checkout-selection-links {
   grid-column: 2; grid-row: 1 / span 3;
-  a.shop-button { display: flex; justify-content: space-between; min-height: 64px; padding: 14px 0; border-radius: 0; border-top: 1px solid var(--rule); background: none; box-shadow: none; color: var(--ink); font-size: 18px; font-weight: 600; text-align: left; }
+  a.shop-button { display: flex; justify-content: space-between; min-height: 64px; padding: 14px 0; border-radius: 0; border-top: 1px solid var(--rule); background: none; box-shadow: none; color: var(--ink); font-size: 18px; font-weight: 600; text-align: left; text-wrap: wrap; word-break: keep-all; }
   a.shop-button:last-child { border-bottom: 1px solid var(--rule); }
   .shop-button::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid currentColor; border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); transition: translate 0.25s var(--ease); }
   a.shop-button:is(:hover, :focus) { background: none; box-shadow: none; }

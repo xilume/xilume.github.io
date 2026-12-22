@@ -77,6 +77,8 @@
 .choose--small img { width: 80px; height: 80px; min-height: 0; padding: 12px; object-fit: contain; }
 .choose--small span { padding: 10px 44px 10px 2px; font-size: 17px; }
 .choose--small input { top: calc(50% - 11px); right: 14px; }
+.choose--small .noart { grid-template-columns: minmax(0, 1fr); }          /* a design without a shape file has no picture */
+.choose--small .noart span { padding-left: 14px; }
 
 /* ---------- the arm ---------- */
 /* eight flange patterns stand in even columns: no pattern is left alone on a line */

@@ -24,7 +24,9 @@
     el.addEventListener('input', function (e) {
       var r = e.target, unit = r.getAttribute('data-unit');
       if (r.type !== 'range') return;
-      r.nextElementSibling.textContent = r.value + (unit ? ' ' + unit : '');
+      var text = r.value + (unit ? ' ' + unit : '');
+      r.nextElementSibling.textContent = text;
+      r.setAttribute('aria-valuetext', text);
       r.style.setProperty('--fill', ((r.value - r.min) / ((r.max - r.min) || 1) * 100) + '%');
       set(r.getAttribute('data-act'), +r.value);
     });

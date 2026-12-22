@@ -196,7 +196,7 @@ def glance(t):
 
 
 def bolt(t):
-    return figure(t('Four screws under Basalt point up through it into the arm flange.', '四颗螺丝在 Basalt 下方，朝上穿过它，拧进机械臂法兰'), Sheet(510, 470, Put('fix', 0.5, 0, 0)).go(58, 378, UP), [
+    return figure(t('Four screws under Basalt point up through it into the arm flange.', '四颗螺钉在 Basalt 下方，朝上穿过它，拧进机械臂法兰'), Sheet(510, 470, Put('fix', 0.5, 0, 0)).go(58, 378, UP), [
         Tag(t('Arm flange', '机械臂法兰'), '', (0, 0, 75, 0, 33), ('r', 344, 150)),
         Tag('Basalt', '', (0, 0, 36.5, 0, 30.5), ('r', 344, 150)),
         Tag('4 × M6', '', (0, 19.43, -11, -15.73, 2.4), ('r', 344, 150))])
@@ -318,7 +318,7 @@ def manual(t):
         ('mount', t('Mount it on the arm', '装到机械臂上'), '',
          warn('Switch the arm off before you connect the cable.', '接线前先关掉机械臂电源')
          + acts([bolt(t), plug(t)], [
-             (t('Bolt', '上螺丝'), said(t(f'Fix Basalt to the flange with four M6 screws on a 50 mm circle. The pattern is {iso}.', f'用四颗 M6 螺丝把 Basalt 固定在法兰上，孔位在 50 mm 圆周上。标准是 {iso}'))),
+             (t('Bolt', '拧上螺钉'), said(t(f'Fix Basalt to the flange with four M6 screws on a 50 mm circle. The pattern is {iso}.', f'用四颗 M6 螺钉把 Basalt 固定在法兰上，孔位在 50 mm 圆周上。标准是 {iso}'))),
              (t('Connect', '接线'), t(f'Connect 24 V and one bus, CAN&nbsp;or&nbsp;{RS}, through the flange or a side port.', f'接上 24 V 和一路总线（CAN 或 {RS}），经法兰或侧面接口走线'))], cls=' mn-acts--2')
          + under(arm_line(t))),
         ('differs', t('When the arm differs', '接口不一样怎么办'),
@@ -359,7 +359,7 @@ def manual(t):
     make = [
         ('stack', t('What a tool is made of', '工具的组成'), '', framed(stack(t))),
         ('module', t('The tool module', '工具模块'),
-         t('Each tool carries one. All modules run the same firmware, so you do not write any.', '每把工具装一个，所有模块用同一份固件，不需要你写程序'),
+         t('Each tool carries one. All modules run the same firmware, so you do not write any.', '每把工具装一个，所有模块用同一套固件，不需要你写程序'),
          f'<div class="mn-duo">{framed(module_figure(t))}<div><h3>{t("What the mount gives you", "底座能提供什么")}</h3>{kv(mount_rows(t))}{note("The tool module is coming next.", "工具模块即将推出")}</div></div>'),
         ('level', t('Choose a level', '选择等级'), t('There are three levels, by what the tool does on the bus.', '按工具在总线上做什么，分为三个等级'),
          kv([(t('0, passive', '0，无源'), t('Identification only. No controls.', '只有身份，没有控制项') + small(f'For example the {brief("kitchen-turner", "kitchen turner")} and the {brief("brush", "brush")}.', f'例如{brief("kitchen-turner", "锅铲")}和{brief("brush", "刷子")}')),

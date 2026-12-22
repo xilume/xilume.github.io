@@ -230,6 +230,11 @@
   }
 ];
 
+  // A product name stays on one line.
+  function keep(text) {
+    return text.replace(/CAN FD|Mini PCIe/g, (name) => name.replace(" ", "\u00a0")).replace(/RS-\d+|XL\d+-A/g, '<span class="dt-name">$&</span>');
+  }
+
   function resolveHref(root, href) {
     const prefix = root.dataset.pathPrefix || "";
     return prefix + href;
@@ -257,10 +262,10 @@
       const formats = state.format === "both" ? ["module", "controller"] : [state.format];
       const availableItems = formats.flatMap((type) => solution[type] || []).filter(Boolean);
       const options = availableItems.length
-        ? availableItems.map((item) => `<a class="result-option" href="${resolveHref(root,item.href)}"><div><strong>${item.name}</strong><span>${item.description} · ${item.status}</span><em>${item.price}</em></div><b>→</b></a>`).join("")
+        ? availableItems.map((item) => `<a class="result-option" href="${resolveHref(root,item.href)}"><div><strong>${keep(item.name)}</strong><span>${keep(item.description)} · ${keep(item.status)}</span><em>${item.price}</em></div><b>→</b></a>`).join("")
         : `<div class="result-option"><div><strong>${isSimplifiedChinese ? "联系销售确认可选产品" : "Contact sales to choose an interface IC"}</strong><span>${isSimplifiedChinese ? "请提供接口和系统要求，熙联迈将推荐合适器件" : "We will recommend the right device for your interface and system requirements."}</span></div></div>`;
 
-      result.innerHTML = `<div class="result-path"><span class="path-node">${label(state.host)}</span><span class="path-line"></span><span class="path-node">${label(state.target)}</span></div><div class="result-content"><div class="result-top"><div><h3><a href="${resolveHref(root,solution.href)}">${solution.title}</a></h3><p>${solution.summary}</p></div><span class="status">${isSimplifiedChinese ? "产品系列" : "Product family"}</span></div><div class="result-options">${options}</div></div>`;
+      result.innerHTML = `<div class="result-path"><span class="path-node">${label(state.host)}</span><span class="path-line"></span><span class="path-node">${label(state.target)}</span></div><div class="result-content"><div class="result-top"><div><h3><a href="${resolveHref(root,solution.href)}">${keep(solution.title)}</a></h3><p>${keep(solution.summary)}</p></div><span class="status">${isSimplifiedChinese ? "产品系列" : "Product family"}</span></div><div class="result-options">${options}</div></div>`;
     }
 
     function label(value) {

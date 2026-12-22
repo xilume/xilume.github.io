@@ -17,7 +17,7 @@
     },
     {
       "key": "knife", "slug": "carving-knife", "side": 44, "len": 440, "turn": 76, "w": 300, "h": 580, "up": 30, "front": 5, "tall": true,
-      "maker": "Xilume", "steps": 2, "revision": 2, "changed": "2026-12-22", "data": "6e0a3b11a4a5",
+      "maker": "Xilume", "steps": 2, "revision": 2, "changed": "2026-12-22", "data": "9a26679aecc7",
       "does": { "en": "Slices food with two blades that slide past each other.", "zh": "两片刀刃来回滑动，把食物切开" },
       "alt": { "en": "An electric carving knife. The mount is on top and two long serrated blades point down.", "zh": "电动刀，接口在上，两片带锯齿的长刀刃朝下" },
       "words": "knife|carving knife|cut|cutting|slice|slicing|carve|food|meat|bread|melon|fruit|vegetable|kitchen|cook|cooking|foam|电动刀|刀|切|切割|切食物|切菜|切肉|切片|食物|面包|水果|西瓜|蔬菜|厨房|做菜|烹饪|泡沫"

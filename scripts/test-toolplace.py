@@ -526,10 +526,20 @@ class Makers(unittest.TestCase):
         self.assertEqual(sorted(listed[len(TOOLS):]), sorted(self.LISTED))
 
     def test_what_a_maker_writes_stays_text(self):
-        for html in self.pages('odd-one'):
+        for html in self.pages('odd-one') + self.pages('request') + self.pages('.'):          # its own page, the request form and the wall
             for bad in ('<script>alert', '<b>one', '<i>东西', '<img src=x'):
                 self.assertNotIn(bad, html)
             self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', html)
+
+    def test_the_wall_and_the_request_form_show_every_design(self):
+        for wall, form in zip(self.pages('.'), self.pages('request')):
+            for slug in self.LISTED:
+                with self.subTest(slug=slug):
+                    self.assertEqual(wall.count(f'data-tool="{slug}"'), 1)
+                    self.assertEqual(form.count(f'data-pick="{slug}"'), 1)
+                self.assertNotIn(f'data-tool="{slug}" data-next', wall)
+            self.assertNotIn('gone-tool', wall + form)
+            self.assertRegex(wall, r'4 more come from other makers|另有 4 把来自其他设计者')
 
     def test_a_design_that_was_taken_down_leaves_one_line(self):
         for html in self.pages('gone-tool'):

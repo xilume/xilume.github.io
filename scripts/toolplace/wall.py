@@ -1,7 +1,9 @@
 """/toolplace/: the first screen, the finder, the wall of tools, the place for makers, open briefs, how it works and where to start."""
 from html import escape
 
-from .core import BRIEFS, BY, CATALOG, NB, SITE, TOOLS, arm_line, ask, card, controls, does, img, kg, kv, marks, page, rail, size, twin
+from . import designs
+from .core import BRIEFS, BY, CATALOG, DESIGNS, NB, SITE, TOOLS, arm_line, ask, card, controls, does, img, kg, kv, marks, page, rail, size, twin
+from .design import design_card
 from .tool import LEVELS
 
 # Words people type that the catalogue's own lists do not hold. They are search words only and are never shown.
@@ -45,6 +47,14 @@ def focus(t, tool):
             </div>'''
 
 
+def who(t):
+    """The line above the wall: whose tools these are and how far they are."""
+    n = len(DESIGNS)
+    if not n:
+        return t.say('five')
+    return t(f'The five tools from Xilume are coming next. {n} more {"comes" if n == 1 else "come"} from other makers.', f'熙联迈的五把工具即将推出，另有 {n} 把来自其他设计者')
+
+
 def close_brief(t, b):
     """One open brief inside the panel that stands in for the wall when no tool matches."""
     return f'''<li data-brief="{b['key']}" hidden>{img(f"mini-{b['key']}-day", 220, 220, '', ' loading="lazy"')}<div><h4><a href="{t.tool(b)}">{t.of(b['name'])}</a></h4><p>{does(t, b)}</p></div><div class="actions">{ask(t, b, 'btn btn--ink')}<a class="line-link" href="{t.url('publish/')}?brief={b['slug']}">{t.say('design')}</a></div></li>'''
@@ -62,7 +72,7 @@ def place(t):
               </div>
               <input class="visually-hidden" type="file" accept=".stl,.obj,.3mf,model/stl,model/obj,model/3mf" tabindex="-1" aria-hidden="true" data-file>
             </div>
-            <div class="yours__text"><h3>{t('Your tool', '你的工具')}</h3><p>{t('See it on the arm before you decide. The file stays on your device.', '先看它装在机械臂上的样子，再决定是否发布。文件只留在你的设备上')}</p><a class="btn btn--ink" href="{t.url('publish/')}">{t.say('publish')}</a></div>
+            <div class="yours__text"><h3>{t('Your tool', '你的工具')}</h3><p>{t('<span>See it on the arm before you decide.</span> <span>The file stays on your device.</span>', '<span>先看它装在机械臂上的样子，再决定是否发布。</span><span>文件只留在你的设备上</span>')}</p><a class="btn btn--ink" href="{t.url('publish/')}">{t.say('publish')}</a></div>
           </div>'''
 
 
@@ -70,13 +80,13 @@ def home(t):
     hero = ''.join(f'''
         <a class="ht" data-tool="{tool['key']}" href="{t.tool(tool)}">{twin(tool, 'night', '', True)}{img('basalt-night', 282, 131, '', ' class="ht__base"')}{img('wrist-night', 282, 259, '', ' class="ht__wrist"')}<span class="ht__name"><b>{t.of(tool['name'])}</b><span>{kg(tool['spec']['mass'])} kg</span></span></a>''' for tool in FIRST)
     jobs = ''.join(f'<button type="button" data-job="{j}" aria-pressed="false">{j}</button>' for j in CATALOG['jobs'][t.key])
-    cards = '\n            '.join(card(t, tool, False, ALSO.get(tool['key'], '')) for tool in TOOLS)
+    cards = '\n            '.join([card(t, tool, False, ALSO.get(tool['key'], '')) for tool in TOOLS] + [design_card(t, d) for d in DESIGNS])
     panels = '\n            '.join(focus(t, tool) for tool in TOOLS)
     close = ''.join(close_brief(t, b) for b in BRIEFS)
     basalt = f'<a href="{t.p}/products/basalt/">Basalt</a>'
     path = [
         ('driver-line-night', t('Design', '设计'), t('A maker shares the files and picks a licence.', '设计者公开文件，并选好许可')),
-        ('driver-points-night', t('Description', '描述'), t('Xilume writes the ToolIF description with the maker: shape, limits and controls.', '熙联迈和设计者一起写 ToolIF&nbsp;描述，包括<wbr>外形、限值和控制项')),
+        ('driver-points-night', t('Description', '描述'), t('Xilume writes the ToolIF description with the maker: shape, limits and controls.', '熙联迈和设计者一起写 ToolIF&nbsp;描述，包括<wbr class="s">外形、限值和控制项')),
         ('driver-night', t('Build', '制作'), t('The maker, a workshop or the buyer’s own team builds it around a tool module.', '由设计者、加工厂<wbr>或买方自己的团队<wbr>围绕工具模块制作')),
         ('driver-night', t('Mount', '安装'), t('Press, twist&nbsp;40° and lift. The robot reads the description and builds the controls.', '按下，旋转&nbsp;40°，抬起。机器人读取<wbr class="s">描述，并<wbr class="s">生成控制项')),
     ]
@@ -106,7 +116,7 @@ def home(t):
             <div class="jobs" role="group" aria-label="{t('Common jobs', '常见任务')}">{jobs}</div>
           </form>
           <div class="mountrow"><p>{t(f'Every tool goes on {basalt}, the base on your arm', f'所有工具都装在 {basalt} 上，Basalt 装在机械臂法兰上')}</p><ul><li>{t(f'Flange {FLANGE}', f'法兰 {FLANGE}')}</li><li>{t('24 V DC', '24 V 直流')}</li><li>{t(f'CAN or RS{NB}485', f'CAN 或 RS{NB}485')}</li></ul>{arm_line(t)}</div>
-          <div class="found"><p data-found role="status" tabindex="-1">{t.say('five')}</p><p class="found__note" data-note="look">{t('All tools are drawn at one scale. Lines are 50&nbsp;mm apart.', '所有工具按同一比例绘制，刻度线间隔 50&nbsp;mm')}</p><p class="found__note" data-note="robot" hidden>{t('The shape each tool stores, as points. Amber marks the working part.', '每把工具存的外形，用点表示，琥珀色是工作部位')}</p></div>
+          <div class="found"><p data-found role="status" tabindex="-1">{who(t)}</p><p class="found__note" data-note="look">{t('All tools are drawn at one scale. Lines are 50&nbsp;mm apart.', '所有工具按同一比例绘制，刻度线间隔 50&nbsp;mm')}</p><p class="found__note" data-note="robot" hidden>{t('The shape each tool stores, as points. Amber marks the working part.', '每把工具存的外形，用点表示，琥珀色是工作部位')}</p></div>
           <div class="wall" data-wall>
             {cards}
             {panels}
@@ -172,7 +182,8 @@ def home(t):
         <a class="rowlink" href="{t.p}/products/"><img src="/images/tiles/octant.webp" width="900" height="563" alt="" loading="lazy" decoding="async"><b>{t('Debug tools', '调试工具')}</b><span>{t('CAN FD and serial adapters for robot development.', '机器人开发调试用的 CAN FD 与串口适配器')}</span></a>
       </div>
     </section>'''
-    listing = {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t.of(tool['name']), 'url': f'{SITE}{t.tool(tool)}'} for i, tool in enumerate(TOOLS)]}
+    listing = {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t.of(tool['name']), 'url': f'{SITE}{t.tool(tool)}'} for i, tool in enumerate(TOOLS)]
+               + [{'@type': 'ListItem', 'position': len(TOOLS) + i + 1, 'name': designs.values(d, t.zh)['name'], 'url': f'{SITE}{t.url(d["slug"] + "/")}'} for i, d in enumerate(DESIGNS)]}
     page(t, '', t('ToolPlace: end effectors for robot arms on one mount | Xilume', 'ToolPlace：同一个接口的机械臂末端工具 | 熙联迈'),
          t('Tools for the end of a robot arm. Every tool uses the same mount and stores its own description. Find a tool, request it, or publish your own.',
            '机械臂的末端工具（末端执行器），都用同一个接口，并存有自己的描述。可以找工具、提交需求，或发布你的设计'),

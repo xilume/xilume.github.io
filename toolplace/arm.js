@@ -43,7 +43,7 @@ window.XLArmRows = (function () {
     },
     supply: {
       24: { state: 'says', lead: ['24 V at the wrist.', '法兰处有 24 V。'], rest: ['Basalt takes 24 V from the wrist. The arm’s manual lists the current, and a tool can draw no more than that.', 'Basalt 从法兰处取 24 V。电流见机械臂手册，工具最多只能用到这个值'] },
-      amps: { state: 'says', lead: ['24 V, {a} A at the wrist.', '法兰处 24 V，{a} A。'], rest: ['From the wrist a tool can draw no more than that.', '工具从法兰取电最多只能用到这个值'] },
+      amps: { state: 'says', lead: ['24 V, {a} A at the wrist.', '法兰处 24 V，{a} A。'], rest: ['A tool on this connector can draw no more than that.', '接在这个接口上的工具最多只能用到这个值'] },
       '*': { state: 'ask', rest: ['Basalt needs 24 V DC.', 'Basalt 需要 24 V 直流'] },
       unsure: { state: 'ask', rest: ['The arm’s manual lists the supply at the tool connector.', '机械臂手册里有工具接口的供电参数'] }
     },

@@ -1,7 +1,8 @@
 """/toolplace/request/: ask for tools, or describe a job. The arm comes along from the arm check."""
 from html import escape
 
-from .core import BRIEFS, SITE, TOOLS, img, page, top
+from . import designs
+from .core import BRIEFS, DESIGNS, SITE, TOOLS, img, page, top
 from .forms import arm_rows, chips, end_of_form, hidden, reply
 
 
@@ -20,6 +21,19 @@ def request(t):
         if brief:
             return f'<label>{box}{art}<span>{t.of(item["name"])}</span></label>'
         return f'<label style="--len:{item["len"]}">{box}<i>{art}</i><span>{t.of(item["name"])}{state}</span></label>'
+
+    def made(d):
+        """A design by another maker. Its name and the maker's are text from a stranger, so they are escaped."""
+        v, slug = designs.values(d, t.zh), escape(d['slug'], quote=True)
+        art = ''
+        if 'art' in v:
+            w, h = v['art']['sizes']['points-day']
+            art = f'<img src="/toolplace/{slug}/points-day.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">'
+        box = f'<input type="checkbox" name="tool_{slug.replace("-", "_")}" value="yes" id="p-{slug}" data-pick="{slug}" data-name="{escape(designs.values(d, False)["name"], quote=True)}">'
+        return f'<label{"" if art else ' class="noart"'}>{box}{art}<span>{escape(v["name"])}<small>{escape(v["by"])}</small></span></label>'
+
+    others = f'''
+              <fieldset class="field"><legend class="choosehead">{t('Tools from other makers', '其他设计者的工具')}</legend><div class="choose choose--small">{''.join(made(d) for d in DESIGNS)}</div></fieldset>''' if DESIGNS else ''
 
     # Basalt is the one part that can be ordered today, so it is the first thing that can be picked
     basalt = f'''<fieldset class="field pickbase"><legend class="visually-hidden">{t('Base on the arm', '机械臂上的底座')}</legend>
@@ -42,7 +56,7 @@ def request(t):
               <h2 id="tools-title">{t('What you need', '你需要的东西')}</h2>
               <p class="reqcount" role="status" data-count-line data-none="{t('Nothing picked yet. Pick below or describe the job.', '还没有选，在下面勾选，或直接描述任务')}" hidden></p>
               {basalt}
-              <fieldset class="field"><legend class="choosehead">{t('Tools from Xilume', '熙联迈的工具')}<small>{t('Lines are 100&nbsp;mm apart', '刻度线间隔 100&nbsp;mm')}</small></legend><div class="choose">{''.join(pick(x) for x in tools)}</div></fieldset>
+              <fieldset class="field"><legend class="choosehead">{t('Tools from Xilume', '熙联迈的工具')}<small>{t('Lines are 100&nbsp;mm apart', '刻度线间隔 100&nbsp;mm')}</small></legend><div class="choose">{''.join(pick(x) for x in tools)}</div></fieldset>{others}
               <fieldset class="field"><legend class="choosehead">{t('Open briefs', '公开征集')}<small>{t('No design yet', '还没有设计')}</small></legend><div class="choose choose--small">{''.join(pick(x) for x in BRIEFS)}</div></fieldset>
               <div class="field" id="job"><label for="r-job">{t('Something else', '其他任务')}{opt}</label><textarea id="r-job" name="other_tool" rows="3" maxlength="3000" placeholder="{t('What should the arm do? For example: peel oranges, 200 an hour.', '机械臂要做什么？例如：剥橙子，每小时 200 个')}" data-job-text></textarea></div>
             </div>

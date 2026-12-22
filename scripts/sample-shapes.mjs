@@ -130,7 +130,7 @@ for (const [key, tool] of Object.entries(TOOLS)) {
   result[key] = { n: keep.length, p: b64(P), m: b64(Nn) };
   console.log(key, 'points', keep.length, 'on the working part', sites, '| bounds mm', [mm(box.min.x), mm(box.min.y), mm(box.min.z)], [mm(box.max.x), mm(box.max.y), mm(box.max.z)], '| area cm2', Math.round(total * 1e4), '| meshes', meshes.length, 'triangles', all.length);
 }
-const text = '/* Shape of the two tools as surface points. Written by scripts/sample-shapes.mjs from stage/geo.mjs.\n' +
+const text = '/* Shape of each tool as surface points. Written by scripts/sample-shapes.mjs from stage/geo.mjs.\n' +
   '   p: int16 x, y, z in 0.1 mm, origin on the mount face. m: int8 normal x, y, z, then 1 where the point is on the working part. */\n' +
   'window.XL_SHAPES = ' + JSON.stringify(result) + ';\n';
 writeFileSync(new URL('../toolif/shapes.js', import.meta.url), text);

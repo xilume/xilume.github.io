@@ -98,7 +98,7 @@ function init() {
     switch (e.code) {
       case 'unsupported': {
         const f = String(e.format || 'unknown');
-        if (PICTURE.test(f)) return T('This is a picture, and the stage needs a 3D shape. Choose an STL, OBJ or 3MF file, or fill in the form without one.', '这是图片，这里需要三维外形。请选择 STL、OBJ 或 3MF 文件，没有也可以直接填表单');
+        if (PICTURE.test(f)) return T('This is a picture. Export the tool from your CAD program as STL, OBJ or 3MF, or fill in the form without a file.', '这是图片。请在 CAD 软件里把工具导出为 STL、OBJ 或 3MF，没有也可以直接填表单');
         if (f === 'unknown') return T('This page reads STL, OBJ and 3MF files. Export the tool as one of them, or fill in the form without a file.', '本页可以读取 STL、OBJ 和 3MF 文件。请导出其中一种，没有也可以直接填表单');
         const k = KIND[f] || '.' + f;
         return T(`This is a ${k} file. Export the tool from your CAD program as STL, OBJ or 3MF, or fill in the form without a file.`, `这是 ${k} 文件。请在 CAD 软件里把工具导出为 STL、OBJ 或 3MF，没有也可以直接填表单`);

@@ -675,7 +675,7 @@ def values(d, zh=False):
     if 'press' in v:
         facts.append((f'{v["press"][0]:g}–{v["press"][1]:g} N', '下压力' if zh else 'Press force'))
     elif 'level' in v:
-        facts.append((f'{v["level"]}{"，" if zh else ", "}{(("passive", "无源"), ("sensing", "可感知"), ("actuating", "可控制"))[v["level"]][pick]}', '等级' if zh else 'Level'))
+        facts.append((f'{v["level"]}{"，" if zh else ", "}{(("passive", "无源"), ("sensing", "可读数"), ("actuating", "可控制"))[v["level"]][pick]}', '等级' if zh else 'Level'))
     v['facts'] = facts[:3]
     return v
 

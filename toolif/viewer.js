@@ -231,10 +231,10 @@
     var across = Math.sqrt(dx * dx + dy * dy);
     var fit = flat ? Math.min(W * (this.labels ? 0.74 : 0.9) / (dz + 0.02), H * 0.6 / Math.max(dx, dy))
       : this.labels ? Math.min(Math.min(W, H) * (s3 ? 0.5 : 0.44) / R, H * 0.76 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.03))          /* a tall thin tool still leaves room for its labels */
-      : Math.min(W * 0.92 / across, H * 0.9 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.02));
+      : Math.min(W * 0.92 / across, H * 0.87 / (dz * Math.cos(this.pitch) + across * Math.abs(Math.sin(this.pitch)) + 0.02));
     var s = fit;
     var cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    var ox = W / 2 + (flat ? s * 0.009 : 0), oy = H / 2 + (!this.labels ? 0 : !flat && tool.site && tool.site.press ? H * -0.03 : 4);          /* the arrow below counts as part of the drawing */
+    var ox = W / 2 + (flat ? s * 0.009 : 0), oy = H / 2 + (!this.labels ? (flat ? 0 : 9) : !flat && tool.site && tool.site.press ? H * -0.03 : 4);          /* the arrow below counts as part of the drawing. A small drawing leaves its top line to the numbers of a point */
     /* a hanging tool: z runs down the screen. a flat one: z runs across it and the working edge faces down */
     function P(p) {
       var x = p[0] - mid[0], y = p[1] - mid[1], z = p[2] - mid[2], t;

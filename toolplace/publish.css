@@ -44,7 +44,7 @@
 .dropstage__cap { position: absolute; z-index: 1; right: var(--cap-x, calc(100% - var(--ax) + 30 * var(--k) + 14px)); top: var(--cap-y, calc((var(--y0) + 2) * var(--k))); width: min(11.5em, 34cqw); font-size: 13px; line-height: 1.4; color: var(--mist); text-align: right; text-wrap: balance; pointer-events: none; transition: opacity 0.2s; }
 :lang(zh) .dropstage__cap { width: max-content; }
 .dropstage__cap .nb { display: block; }
-.dropstage[data-brief] .dropstage__cap, .dropstage[data-state="busy"] .dropstage__cap, .dropstage.is-flat .dropstage__cap { opacity: 0; }
+.dropstage[data-brief]:not([data-state="placed"]) .dropstage__cap, .dropstage[data-state="busy"] .dropstage__cap, .dropstage.is-flat .dropstage__cap { opacity: 0; }
 .dropstage__view { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; transition: opacity 0.4s; }
 .dropstage__view[hidden] { display: none; }
 .dropstage.is-live .dropstage__view, .dropstage.is-flat .dropstage__view { opacity: 1; }
@@ -62,6 +62,7 @@
 :lang(zh) .dropstage__empty h2 { font-size: clamp(21px, 4.2cqw, 26px); line-height: 1.26; font-weight: 600; letter-spacing: 0; }
 .dropstage__line { font-size: 15px; line-height: 1.45; color: var(--mist); text-wrap: balance; }
 .dropstage.is-error .dropstage__line { font-size: 17px; color: var(--fog); }
+:lang(zh) .dropstage.is-error .dropstage__empty .dropstage__line { word-break: normal; }          /* long clauses with STL and OBJ in them */
 .dropstage.is-error .dropstage__empty h2 { display: none; }
 .dropstage__go { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px 18px; width: max-content; margin-top: 8px; white-space: nowrap; }
 .dropstage__go .btn { flex: none; height: 48px; }
@@ -162,6 +163,7 @@ a.lineup__tool[style*="--len:440"] span { left: calc(50% + 24 * var(--k)); top: 
 .pub .field > legend.pub-h { margin-bottom: 14px; }
 .pub .lic span, .pub .pub-check { font-size: 15px; text-wrap: pretty; }
 .pub .field.is-off input { background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); color: var(--ink-2); }
+.pub label { -webkit-tap-highlight-color: transparent; }          /* the answer itself shows the tap */
 .pub .lic label.is-off { opacity: 0.5; cursor: default; }
 .pub .lic label.is-off:hover { box-shadow: inset 0 0 0 1px var(--rule); }
 .pub-nolink { display: flex; gap: 20px; }

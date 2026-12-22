@@ -25,6 +25,7 @@
 .tl__bar { position: absolute; left: var(--gutter); bottom: 28px; display: flex; align-items: center; gap: 18px; }
 .tl__hint { font-size: 14px; color: var(--mist); opacity: 0; transition: opacity 0.3s; }
 .tl__stage:is(.is-live, .is-asking) .tl__hint { opacity: 1; }
+@container (max-width: 350px) { .tl__hint { display: none; } }
 /* what needs a script is not offered without one */
 @media (scripting: none) { .tl__bar, .tl__stage > canvas, .files button.rowlink { display: none; } .files a.rowlink:last-of-type { border-bottom: 1px solid var(--rule); } }
 
@@ -52,7 +53,8 @@
   .tl__info .facts { column-gap: 20px; }
   .tl__info .facts b { font-size: 18px; }
 }
-@container (max-width: 368px) {
+@container (max-width: 400px) { .tl__info .facts { column-gap: 16px; } }
+@container (max-width: 378px) {
   .tl__info .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
   .tl__info .facts li:nth-child(2) { grid-column: 1 / -1; order: 1; }
 }

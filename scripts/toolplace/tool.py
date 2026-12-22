@@ -9,7 +9,7 @@ from .core import ROOT, SETS, SHAPES, SITE, TOOLS, ask, card, kg, kv, mm, need, 
 from .data import FILE_KB
 
 PARTS = {'sole': '底板', 'blade': '刀刃', 'bit': '批头', 'lens': '镜头', 'tip': '胶嘴'}
-LEVELS = {0: ('passive', '无源'), 1: ('sensing', '可感知'), 2: ('actuating', '可控制')}
+LEVELS = {0: ('passive', '无源'), 1: ('sensing', '可读数'), 2: ('actuating', '可控制')}
 READS = {'supply_v': ('Supply voltage', '供电电压'), 'on_time': ('On time', '已开启时间'), 'ready': ('Ready', '就绪'), 'heat_on': ('Heat on', '加热中'),
          'feed_now': ('Feed now', '当前出胶量'), 'speed_now': ('Speed now', '当前速度'), 'turn_now': ('Turn now', '当前转速'), 'light_now': ('Light now', '当前亮度')}
 STATES = {'off': '关', 'on': '开', 'no': '否', 'yes': '是'}
@@ -185,7 +185,7 @@ def panel(t, tool):
             else:
                 low, unit = a.get('min', 0), f' {a["unit"]}' if a.get('unit') else ''
                 out.append(f'<div class="ctl"><label class="ctl__name" for="{ident}">{name}</label>'
-                           f'<input id="{ident}" type="range" min="{low}" max="{a["max"]}" step="1" value="{low}" data-act="{a["name"]}" data-unit="{a.get("unit", "")}" disabled>'
+                           f'<input id="{ident}" type="range" min="{low}" max="{a["max"]}" step="1" value="{low}" aria-valuetext="{low}{unit}" data-act="{a["name"]}" data-unit="{a.get("unit", "")}" disabled>'
                            f'<output for="{ident}">{low}{unit}</output></div>')
     if s.get('obs'):
         out.append(f'<h3>{t("Readings", "读数")}</h3><dl class="obs">')
@@ -299,7 +299,7 @@ def tool_page(t, tool):
               <h3 class="t-h3">{t('Payload', '负载')}</h3>
               <p class="pay__arm" data-pay-arm hidden><span></span><a class="line-link" href="{t.url('arms/')}">{t('Change', '修改')}</a></p>
               <div class="field field--unit" data-pay-field hidden><label for="pay-kg">{t('Payload of your arm', '你的机械臂负载')}</label><input id="pay-kg" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="pay-hint" maxlength="12"><i>kg</i></div>
-              <p class="field__hint" id="pay-hint" data-pay-hint hidden>{t('Enter a payload to see how much of it this tool takes.', '填入负载，就能看到这把工具占多少')}</p>
+              <p class="field__hint" id="pay-hint" aria-live="polite" data-pay-hint hidden>{t('Enter a payload to see how much of it this tool takes.', '填入负载，就能看到这把工具占多少')}</p>
               <div class="pay__bar" data-pay-bar hidden aria-hidden="true"><i></i><span>0</span><span data-pay-end></span></div>
               <div aria-live="polite"><p class="pay__line" data-pay-weight hidden></p></div>
               <p class="pay__note">{t.say('load')}</p>

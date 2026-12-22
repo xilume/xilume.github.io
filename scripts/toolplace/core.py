@@ -93,7 +93,6 @@ WORDS = {
     'community': ('The design and its numbers come from the maker. Xilume has not run this tool on an arm.', '设计和数据由设计者提供，熙联迈没有在机械臂上运行过这把工具'),
     'files': ('Your files stay at your link. ToolPlace shows a page, a description and a shape made of points from your design.', '文件留在你的链接里。ToolPlace 展示页面、描述，以及由你的设计生成的点云外形'),
 }
-WORDS['soon'] = WORDS['coming']
 
 
 # ---------------------------------------------------------------- one language at a time

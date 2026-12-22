@@ -275,7 +275,7 @@ def publish(t):
         <h1 id="top-title" class="t-display">{t.say('publish')}</h1>
         <div class="pubtop__intro" data-intro>
           <p class="pubtop__lede" data-lede>{t('Keep your files where they are. ToolPlace adds a page, a description that robots can read, and requests from people who use robot arms.', '文件留在原处。ToolPlace 为你的设计加上页面、机器人能读的描述，以及用机械臂的人提交的需求')}</p>
-          <p class="pubtop__lede" data-lede-brief hidden>{t('You are answering the open brief: <b data-brief-name></b>. No design yet? Send the form now, and we reply within one working day.', '你正在回应公开征集：<b data-brief-name></b>。还没有设计？可以先发送表单，我们在一个工作日内回复')} <a class="line-link" href="{t.url('publish/')}">{t('Not this one', '不是这个')}</a></p>
+          <p class="pubtop__lede" data-lede-brief hidden>{t('You are answering the open brief: <b data-brief-name></b>. If you have no design yet, send the form now, and we reply within one working day.', '你正在回应公开征集：<b data-brief-name></b>。还没有设计的话，可以先发送表单，我们在一个工作日内回复')} <a class="line-link" href="{t.url('publish/')}">{t('Not this one', '不是这个')}</a></p>
           <div class="pubtop__facts">
             {facts}
             <p><a class="line-link" href="{t.url('screwdriver/')}">{t('See what a tool page looks like', '看看工具页的样子')}</a></p>
