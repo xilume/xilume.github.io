@@ -1,0 +1,53 @@
+/* ToolPlace, step 4: one field beside the order, and the pages after a form. The order itself is the wide cart of toolplace.css. */
+.orderpage { min-height: 100vh; }
+/* the cart and the form are filled from the order; until then they are not seen, so nothing jumps */
+.tpjs .orderpage:not(.is-on) .tpcols { visibility: hidden; animation: order-late 0.01s 2.5s forwards !important; }
+@keyframes order-late { to { visibility: visible; } }
+.orderpage .tpcols.is-alone { grid-template-columns: minmax(0, 1fr); }
+.orderpage .tpcols.is-alone > .tpcols__side { display: none; }
+.oform { display: grid; gap: 12px; padding: 16px 20px 20px; }
+.oform h2 { font-size: 20px; line-height: 28px; font-weight: 650; }
+.osum { border-top: 1px solid var(--line); }
+.osum > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.osum dt { font-size: 13px; line-height: 22px; color: var(--ink3); }
+.osum dd { text-align: right; }
+.osum strong { font-weight: 650; }
+.oform__pay { line-height: 22px; }
+.orderpage p, .osent p, .osent dd { text-wrap: pretty; }
+.oform .form__status, .oform .note { margin: 0; }
+.tp .oform [data-copy], .tp .oform [data-copy-form] { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; cursor: pointer; }
+.tp .oform :is(.form__status, .note) a { color: var(--blue); }
+.tp .oform :is(.form__status, .note) :is(a, button):hover { text-decoration: underline; }
+
+/* the item number and "Remove" on one line, so that twelve tools fit where ten did */
+@media (min-width: 700px) {
+  .orderpage .cart--order .ti__rm { grid-area: 2 / 2; margin-left: 72px; }
+  .orderpage .cart--order .ti__row { grid-template-columns: auto minmax(0, 1fr) 112px 122px 92px; column-gap: 14px; }          /* "Price on request" is 120 px wide */
+}
+/* with a finger: what one taps is as high as a finger, without moving the lines apart */
+@media (max-width: 699px), (pointer: coarse) {
+  .orderpage .cart--order .cart__foot > a:not([class*="btn"]) { display: inline-block; margin: -11px 0; padding: 11px 0; }
+}
+
+/* after sending */
+.osent { max-width: 760px; min-height: 60vh; padding-top: 12px; }
+.osent .phead { margin-bottom: 20px; }
+.osent__pane { margin-bottom: 20px; padding: 20px; }
+.osteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 16px; padding: 0; list-style: none; counter-reset: step; }
+.osteps li { position: relative; padding: 22px 20px 0 0; line-height: 21px; color: var(--ink2); }
+.osteps li::before { content: ""; position: absolute; left: 0; top: 0; width: 11px; height: 11px; border: 1px solid var(--edge); border-radius: 1px; background: #fff; }
+.osteps li::after { content: ""; position: absolute; left: 19px; right: 8px; top: 5px; height: 1px; background: var(--line); }
+.osteps li:last-child::after { content: none; }
+.osteps .is-done { font-weight: 620; color: var(--ink); }
+.osteps .is-done::before { border-color: var(--ink); background: var(--ink); }
+.osteps + .pv { margin-top: 0; }
+@media (max-width: 699px) {
+  .osent__pane { padding: 16px; }
+  .osteps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .osteps li { padding: 0 0 0 24px; }
+  .osteps li::before { top: 5px; }
+  .osteps li::after { left: 5px; right: auto; top: 20px; bottom: -16px; width: 1px; height: auto; }
+}
+@media (forced-colors: active) {
+  .osteps .is-done::before { forced-color-adjust: none; background: CanvasText; }
+}

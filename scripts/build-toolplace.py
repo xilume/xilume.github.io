@@ -2,11 +2,19 @@
 """Write the pages and data files under /toolplace/ and /zh-cn/toolplace/.
 
     python scripts/build-toolplace.py                 every page
-    python scripts/build-toolplace.py manual arms     only these pages
+    python scripts/build-toolplace.py shop arms       only these pages
+    python scripts/build-toolplace.py kit             the kit: every part of the frame in every state. Only by name, never published
     python scripts/sync-site-chrome.py                then fills in the header, the footer and the asset versions
 
-One module per page in scripts/toolplace/. The list of tools and briefs is scripts/toolplace/catalog.json, the arms are in arms.json.
-Mass, size, limits, controls and card text are read from toolif/tools.js, the points from toolif/shapes.js: nothing is typed twice.
+One module per page in scripts/toolplace/, named in PAGES. Each module has one function with the name of the module;
+it is called once for every language with a Lang (core.py) and writes its pages with core.page():
+
+    def shop(t): ...          # scripts/toolplace/shop.py writes /toolplace/ in the language of t
+    def tool(t): ...          # scripts/toolplace/tool.py writes the page of every tool in core.TOOLS
+
+A module that is missing or fails stops the build. home is the one that writes into pages made by hand: the five product cards
+on / and /zh-cn/, between two comments, and nothing else there.
+The frame of every page (bar, steps, cart, cards, forms) is scripts/toolplace/core.py, its data scripts/toolplace/data.py.
 A design by another maker is a folder in scripts/toolplace/designs/ and comes with "tool": docs/TOOLPLACE_LISTING.md.
 Standard library only. The output is committed, like every other page.
 """
@@ -14,32 +22,51 @@ from importlib import import_module
 import shutil
 import sys
 
-from toolplace.core import DESIGNS, REMOVED, ROOT, TOOLS, Lang
+from toolplace.core import DESIGNS, REMOVED, ROOT, Lang
 
-PAGES = {'home': 'wall', 'tool': 'tool', 'briefs': 'briefs', 'arms': 'arms', 'publish': 'publish', 'publish_sent': 'publish_sent', 'request': 'request', 'request_sent': 'request_sent', 'manual': 'manual', 'policy': 'policy'}
+# page -> module in scripts/toolplace/ (and the name of its function). In the order of a visit.
+PAGES = {
+    'shop': 'shop',                    # /toolplace/
+    'arms': 'arms',                    # /toolplace/arms/ and /toolplace/arms/<maker>/
+    'base': 'base',                    # /toolplace/base/
+    'tool': 'tool',                    # /toolplace/<tool>/
+    'order': 'order',                  # /toolplace/order/
+    'order_sent': 'order_sent',        # /toolplace/order/sent/
+    'publish': 'publish',              # /toolplace/publish/
+    'scan': 'scan',                    # /toolplace/publish/scan/
+    'files': 'files',                  # /toolplace/publish/files/
+    'publish_sent': 'publish_sent',    # /toolplace/publish/sent/
+    'guide': 'guide',                  # /toolplace/design/
+    'suppliers': 'suppliers',          # /toolplace/suppliers/
+    'manual': 'manual',                # /toolplace/manual/
+    'policy': 'policy',                # /toolplace/policy/
+    'design': 'design',                # what is left of a design that was taken down
+    'home': 'home',                    # the product cards on / and /zh-cn/
+}
+KIT = 'kit'          # /toolplace/kit/: for the people who build the pages
 
-wanted = sys.argv[1:] or list(PAGES)
-unknown = [name for name in wanted if name not in PAGES]
+names = sys.argv[1:]
+unknown = [name for name in names if name not in PAGES and name != KIT]
 if unknown:
-    sys.exit(f'Unknown page: {", ".join(unknown)}. Choose from {", ".join(PAGES)}')
-count = 0
-for name in wanted:
-    module = import_module(f'toolplace.{PAGES[name]}')
+    sys.exit(f'Unknown page: {", ".join(unknown)}. Choose from {", ".join(PAGES)}, or {KIT}')
+
+done = []
+for name in names or list(PAGES):
+    module = KIT if name == KIT else PAGES[name]
+    write = getattr(import_module(f'toolplace.{module}'), module, None)
+    if write is None:
+        sys.exit(f'scripts/toolplace/{module}.py has no function {module}(t). It is called once for each language.')
     for zh in (False, True):
-        if name == 'tool':
-            for item in TOOLS:
-                module.tool_page(Lang(zh), item)
-                count += 1
-            from toolplace import design
-            for item in DESIGNS:
-                design.design_page(Lang(zh), item)
-                count += 1
-            for item in REMOVED:
-                design.removed_page(Lang(zh), item)
-                count += 1
-        else:
-            getattr(module, name)(Lang(zh))
-            count += 1
+        write(Lang(zh))
+    done.append(name)
+
+# The kit is built only when it is named. What an earlier run left behind goes, so that it cannot be published.
+left = []
+if KIT not in names:
+    for folder in (ROOT / 'toolplace' / KIT, ROOT / 'zh-cn' / 'toolplace' / KIT):
+        shutil.rmtree(folder, ignore_errors=True)
+        if folder.exists():
+            left.append(str(folder.relative_to(ROOT)))
 # A folder with this mark was written for a maker's design. When the design is gone the folder goes too; no other folder is ever touched.
 listed, gone = {d['slug'] for d in DESIGNS}, {r['slug'] for r in REMOVED}
 for mark in (ROOT / 'toolplace').glob('*/design.marker'):
@@ -53,4 +80,9 @@ for mark in (ROOT / 'toolplace').glob('*/design.marker'):
             for file in folder.glob('*'):
                 if file.name != 'index.html':
                     file.unlink()
-print(f'Wrote {count} pages')
+
+print(f'Wrote {len(done)}: {", ".join(done)}')
+if KIT in names:
+    print('The kit is for the builders only. The next run without its name removes it; do not commit it.')
+if left:
+    sys.exit(f'The kit could not be removed and must not be published. Delete by hand: {", ".join(left)}')

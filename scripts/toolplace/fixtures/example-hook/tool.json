@@ -1,22 +1,57 @@
 {
-  "format": "toolplace-listing/1",
+  "format": "toolplace-listing/2",
   "name": {
-    "en": "bag hook"
+    "zh": "提袋钩",
+    "en": "Bag hook"
   },
-  "design": "https://example.net/bag-hook",
-  "licence": "Non-commercial (for example CC BY-NC)",
-  "mount": "Xilume Basalt",
+  "does": {
+    "zh": "钩住提手把袋子提起来",
+    "en": "Lifts a bag by its handle."
+  },
+  "category": "grip",
+  "licence": "CC BY 4.0",
+  "mount": "Xilume Lumi",
   "frame": {
-    "origin": "centre of the mount face",
-    "z": "out of the mount face, away from the arm",
+    "origin": "middle of the sheet of A4",
+    "x": "along the long side of the sheet",
+    "y": "up, out of the sheet",
     "handedness": "right",
     "units": "m, kg, s, N"
   },
   "description": {
     "protocol": "ToolIF 1.0",
-    "card": {
-      "what": "bag hook",
-      "does": "Lifts a bag by its handle."
+    "level": 0,
+    "mass_kg": 0.065,
+    "bounds_m": [
+      [
+        -0.1141,
+        0,
+        -0.0556
+      ],
+      [
+        0.0525,
+        0.025,
+        0.058
+      ]
+    ],
+    "grip": {
+      "at_m": [
+        -0.062,
+        0.025,
+        -0.03
+      ]
+    },
+    "working_part": {
+      "at_m": [
+        0.0465,
+        0.008,
+        0.0379
+      ]
     }
+  },
+  "model": {
+    "from": "scan",
+    "triangles": 4040,
+    "frames": 96
   }
 }

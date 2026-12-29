@@ -1,145 +1,731 @@
-/* XILUME ToolPlace. Loaded after xl.css and xl-pages.css on every page under /toolplace/.
-   Pictures of tools share one scale: 3.2 pixels per millimetre, the mount face 8 mm below the top edge.
-   --k is the length of one millimetre on screen; every position below is written in millimetres times --k.
-   Only what several pages use is here. Each page has its own file beside this one: wall, tool, briefs, arms, forms, manual, policy. */
+/* ToolPlace: the frame of the shop. Loaded after xl.css and xl-pages.css on every page below /toolplace/.
+   The dark site header and the footer are untouched; everything between them is defined here. The parts are made by
+   scripts/toolplace/core.py and moved by toolplace/toolplace.js; the kit page shows every one of them in every state.
 
-/* a band that continues the one above it */
-.band--join { padding-top: 0; }
+   Grid      wrap 1344 + gutter. Pages with a cart: content | 24 | 320. Product cards at least 232 wide and 16 apart, two on a phone from 360.
+   Type      12 (codes, counts) · 13 (labels, second lines) · 15 (text, names, buttons) · 16 (a large button, name and price on a product card) ·
+             20 (heads, the name of a list) · 28 (the one name of a page that is not a list)
+   Colour    ink on white on #f3f4f7. Blue = a link and what is chosen. Gold = buying, nothing else. Red = a mistake in a form, nothing else.
+             Grey text of 13 px and smaller is --ink2; --ink3 only for a label beside its value, on white.
+   Lines     one hairline colour. White panes have no shadow; only what lies over the page has one (a dialog, the cart as a sheet, the message).
+   Corners   10 for panes, panels and sheets, 6 for controls and pictures.
+   Status    a small square: full = there, half = coming or to be confirmed, empty and grey = not yet, empty and ink = a fact that stands against
+             something (not supported yet). Always with its word; on a cover the two are a white tag.
+   Widths    1040: the cart leaves its column and opens as a sheet. 980: the links of the bar go into the site menu. 700: phone. 360: one card per row.
+   Names     no class of xl.css or xl-pages.css is used again with another meaning (.sheet, .steps, .st, .closing, .menu, .stepper, .note and .btn are taken). */
 
-/* ---------- a tool in two views: how it looks, and the points a robot reads. A line passes over it and swaps one for the other ---------- */
-@property --scan { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
-.twin { position: relative; display: grid; --scan: 0%; transition: --scan 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-.twin img { grid-area: 1 / 1; width: 100%; height: auto; max-width: none; }
-.twin__a { -webkit-mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 0.4%)); }
-.twin__b { -webkit-mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); mask-image: linear-gradient(to bottom, #000 var(--scan), transparent calc(var(--scan) + 0.4%)); }
-.twin__b:not([src]) { visibility: hidden; }          /* no picture yet: some browsers draw the edge of its box */
-.twin::after { content: ""; position: absolute; left: 0; right: 0; top: var(--scan); height: 1.5px; background: linear-gradient(90deg, transparent, var(--signal-soft) 18%, var(--signal-soft) 82%, transparent); opacity: 0; }
-.twin.is-ready.is-robot { --scan: 100%; }
-.twin.is-ready.is-moving::after { opacity: 1; }
-@media (hover: hover) {
-  :is(.ht, .wc):hover .twin.is-ready { --scan: 100%; }
+/* Until Hubot Sans has arrived, Latin text stands in Arial, set as wide and as high as Hubot Sans, so that no line breaks anew when the
+   font comes. Letters, figures, blanks, and points with brackets are measured apart, text and bold as well. Chinese and every sign that
+   Hubot Sans lacks stay with the system */
+@font-face { font-family: "Xilume Text"; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"); font-weight: 200 540; unicode-range: U+21-27, U+2A-2B, U+2D, U+2F, U+3C-7E, U+A1-AC, U+AE-B6, U+B8-FF, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2212; size-adjust: 105.8%; ascent-override: 103.0%; descent-override: 30.2%; line-gap-override: 0%; }
+@font-face { font-family: "Xilume Text"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"); font-weight: 541 900; unicode-range: U+21-27, U+2A-2B, U+2D, U+2F, U+3C-7E, U+A1-AC, U+AE-B6, U+B8-FF, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2212; size-adjust: 104.8%; ascent-override: 104.0%; descent-override: 30.5%; line-gap-override: 0%; }
+@font-face { font-family: "Xilume Text"; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"); font-weight: 200 540; unicode-range: U+30-39; size-adjust: 106%; ascent-override: 102.8%; descent-override: 30.2%; line-gap-override: 0%; }
+@font-face { font-family: "Xilume Text"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"); font-weight: 541 900; unicode-range: U+30-39; size-adjust: 108.5%; ascent-override: 100.5%; descent-override: 29.5%; line-gap-override: 0%; }
+@font-face { font-family: "Xilume Text"; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"); font-weight: 200 540; unicode-range: U+20, U+A0; size-adjust: 64.2%; ascent-override: 169.8%; descent-override: 49.8%; line-gap-override: 0%; }
+@font-face { font-family: "Xilume Text"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"); font-weight: 541 900; unicode-range: U+20, U+A0; size-adjust: 65.5%; ascent-override: 166.4%; descent-override: 48.9%; line-gap-override: 0%; }
+@font-face { font-family: "Xilume Text"; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"); font-weight: 200 540; unicode-range: U+28-29, U+2C, U+2E, U+3A-3B, U+B7, U+2013-2014; size-adjust: 88%; ascent-override: 123.9%; descent-override: 36.4%; line-gap-override: 0%; }
+@font-face { font-family: "Xilume Text"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"); font-weight: 541 900; unicode-range: U+28-29, U+2C, U+2E, U+3A-3B, U+B7, U+2013-2014; size-adjust: 90%; ascent-override: 121.1%; descent-override: 35.6%; line-gap-override: 0%; }
+/* .tp as well: the home page shows the product cards of the shop in a .tp of its own, on a page that is not one of the shop */
+body.tpbody, .tp {
+  --sans: "Hubot Sans", "Xilume Text", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --bg: #f3f4f7; --ink2: #4b566c; --ink3: #5f6a80; --line: #dfe3ea; --edge: #8791a5; --blue: #0a56d8; --tint: #eef4ff;
+  --gold: #eab65a; --gold-d: #dfa646; --ground: #e7ebee; --dash: #aab2c0; --r: 10px; --rc: 6px; --bar-h: 56px; --side: 320px;
+  --fold: 35px;          /* one line of filter values: what a row that folds shows of them */
 }
-:is(.ht, .wc):focus-visible .twin.is-ready { --scan: 100%; }
+html:has(> .tpbody) { scroll-padding-top: 116px; }
+html.tp-lock { overflow: hidden; }
+/* .tp holds the shop bar, the step line and <main>. The bar and the steps stand before <main>: "Skip to content" leads past them */
+.tp { display: block; color: var(--ink); font-size: 15px; line-height: 1.5; }
+:where(.tpbody) > .tp { min-height: 60vh; background: var(--bg); }
+/* the menu of the site covers the page on a small screen and site.js takes <main> out of reach; the bar and the steps go with it */
+html.menu-open :is(.tpbar, .tpsteps) { visibility: hidden; }
+.tp [hidden] { display: none !important; }
+.tp a { text-decoration: none; }
+.tp :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tp button, .tp input, .tp select, .tp textarea { font-family: var(--sans); letter-spacing: inherit; }
+.tp small { font-size: 12px; }
+.code { font-family: var(--mono); font-stretch: 87.5%; font-size: 12px; letter-spacing: 0; color: var(--ink2); white-space: nowrap; }
+.nw { white-space: nowrap; }
+.h1 { margin: 8px 0 12px; font-size: 28px; line-height: 1.2; font-weight: 650; font-stretch: 108%; letter-spacing: -0.01em; }
+:lang(zh) .h1 { font-weight: 600; letter-spacing: 0; }
+.tlink { color: var(--blue); }
+.tlink:hover { text-decoration: underline; }
 
-/* ---------- which of the two views ---------- */
-.flip { display: inline-flex; padding: 4px; border-radius: 999px; background: #dde1e9; }
-/* on the wall the two views are two radio buttons */
-.flip label { position: relative; display: flex; flex: 1; }
-.flip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.flip span { display: flex; flex: 1; align-items: center; justify-content: center; height: 52px; padding: 0 20px; border-radius: 999px; color: var(--ink-2); font: 520 16px/1 var(--sans); white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
-.flip label:hover span { color: var(--ink); }
-.flip input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(11, 19, 38, 0.14); }
-.flip input:focus-visible + span { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.flip button { height: 52px; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 520 16px/1 var(--sans); white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
-.flip button:hover { color: var(--ink); }
-.flip button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(11, 19, 38, 0.14); }
-.flip--night { background: rgba(168, 190, 235, 0.13); }
-.flip--night button { height: 40px; padding: 0 18px; color: var(--mist); font-size: 14px; }
-.flip--night button:hover { color: var(--fog); }
-.flip--night button[aria-pressed="true"] { background: var(--fog); color: var(--night); box-shadow: none; }
+/* ---------- the column of a page, white panes, content beside the cart ---------- */
+.tpwrap { max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 12px var(--gutter) 72px; }
+.pane { background: #fff; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
+.tpcols { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 16px 24px; align-items: start; }
+.tpcols__main { min-width: 0; }
+.tpcols__side { position: sticky; top: calc(var(--bar-h) + 12px); display: grid; gap: 12px; min-width: 0; }
+.acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 
-/* ---------- a tool on its card. It plugs into the top edge, every card has the same scale, a line every 50 mm.
-   The board has a height of its own (254 mm hold the longest of the short tools), so the names of a row stand on one line
-   whatever is written under them ---------- */
-.wc { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; border-radius: var(--r-card); background: var(--paper); color: var(--ink); text-decoration: none; overflow: hidden; transition: box-shadow 0.25s var(--ease); }
-.wc[hidden] { display: none; }
-a.wc:hover { box-shadow: 0 0 0 1px var(--ink); }
-a.wc:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 3px; border-radius: var(--r-card); }
-.wc__board { position: relative; min-height: calc(254 * var(--k)); overflow: hidden; }
-/* the scale: lines behind the tool, numbers beside it. It ends with the last whole 50 mm, so no number is cut at the lower edge */
-.wc__board::before, .wc__board > div { position: absolute; inset: 0 0 auto; height: calc(100% - 14px); height: calc(round(down, 100% - 22px, 50 * var(--k)) + 8px); overflow: hidden; pointer-events: none; }
-.wc__board::before { content: ""; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k) - 1px), rgba(190, 198, 211, 0.5) calc(50 * var(--k))); }
-.wc--tall .wc__board { min-height: calc(456 * var(--k)); }
-.wc__board .twin { position: absolute; left: 50%; top: calc(-8 * var(--k)); width: calc(var(--side) * 2 * var(--k)); transform: translateX(-50%); }
-.wc__mm { position: absolute; left: 10px; top: calc(var(--at) * var(--k)); padding: 0 5px 0 4px; background: var(--paper); font: 400 11px/1 var(--mono); font-stretch: 80%; color: #5b667c; transform: translateY(-50%); }
-.wc__mm i { font-style: normal; }
-.wc__text { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: baseline; gap: 5px 14px; padding: 14px 22px 20px; }
-.wc__text > * { grid-column: 1 / -1; }
-.wc__text > h3 { grid-column: 1; }
-.wc__text > .wc__state { grid-column: 2; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
-.wc__text p { font-size: 16px; line-height: 1.42; color: var(--ink-2); text-wrap: balance; }
-/* stored numbers, so mono: the mass, how far the tool reaches below the mount face, and what a robot can set */
-.wc__text .wc__nums { margin-top: 5px; font: 400 12px/1.6 var(--mono); font-stretch: 87.5%; color: var(--ink); text-wrap: wrap; }
-.wc__text .wc__sets { margin-top: -5px; }
-.wc__nums:not(.wc__sets) span + span::before { content: "\00b7"; margin: 0 0.6em; color: var(--ink-2); }
-.wc__set { white-space: nowrap; }
-.wc__nums i { font-style: normal; color: var(--ink-2); }
-/* the mono face has no Chinese: digits keep it, the words around them come from the text face */
-:lang(zh) .wc__text .wc__nums { font-family: "Martian Mono", var(--sans); }
-.wc__text .asked { margin-top: 6px; color: var(--ink); }
-.wc[data-tool="iron"] { --side: 130; --len: 124; }
-.wc[data-tool="torch"] { --side: 44; --len: 152; }
-.wc[data-tool="glue"] { --side: 44; --len: 200; }
-.wc[data-tool="driver"] { --side: 44; --len: 235; }
-.wc[data-tool="knife"] { --side: 44; --len: 440; }
+/* ---------- the head of a page ---------- */
+.crumbs { margin: 0 0 10px; font-size: 13px; color: var(--ink2); }
+.crumbs ol { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+.crumbs li { display: flex; align-items: center; gap: 8px; }
+.crumbs li + li::before { content: "›"; color: var(--ink2); }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.crumbs [aria-current] { color: var(--ink); }
+.phead { margin: 0 0 16px; }
+.phead .crumbs { margin-bottom: 2px; }
+.phead__lead { max-width: 760px; color: var(--ink2); }
+.phead .acts { margin-top: 14px; }
 
-/* how much of the chosen arm's payload a tool uses */
-.load { display: grid; gap: 6px; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
-.load[hidden] { display: none; }
-.load span { text-wrap: balance; }
-.load i { position: relative; display: block; height: 5px; border-radius: 5px; background: #dfe3ea; overflow: hidden; }
-.load i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); border-radius: 5px; background: #c98a1b; transition: width 0.5s var(--ease); }
-.load.is-over i::before { background: var(--alert); }
+/* ---------- status ---------- */
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; white-space: nowrap; color: var(--ink); }
+.status::before { content: ""; flex: none; width: 9px; height: 9px; border: 1px solid var(--ink); border-radius: 1px; }
+.status--full::before { background: var(--ink); }
+.status--half::before { box-shadow: inset 4px 0 0 var(--ink); }
+.status--none { color: var(--ink2); }
+.status--none::before { border-color: var(--edge); }
+/* .status--not: a fact that stands against something (not supported yet, different, lower). Ink with the outlined square, never red or blue */
+.mark { font-size: 13px; color: var(--ink2); white-space: nowrap; }
 
-/* ---------- the request control: a button, or "in your request" with two links ---------- */
-.ask { display: inline-flex; min-height: 48px; align-items: center; }
-.ask [hidden] { display: none; }
-.ask__in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
-.ask__in > b, .asked { display: inline-flex; align-items: center; gap: 9px; font-weight: 580; }
-.ask__in > b::before, .asked::before { content: ""; flex: none; width: 11px; height: 6px; margin-top: -3px; border: solid var(--contact); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-.sheet :is(.ask__in > b, .asked)::before { border-color: #c98a1b; }
-/* the number of picks: the round badge of the navigation, dark on a sheet and light on the night */
-.ask__go { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; white-space: nowrap; }
-.ask__go:hover .line-link { text-decoration-color: currentColor; }
-.ask__go b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--fog); color: var(--night); font-size: 12px; font-weight: 620; line-height: 1; }
-.sheet .ask__go b { background: var(--ink); color: #fff; }
-.ask__in button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-.asked { font-size: 14px; }
-.asked[hidden] { display: none; }
+/* ---------- buttons ---------- */
+.btn-buy, .btn-ink, .btn-line { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px; border: 0; border-radius: var(--rc); font: 560 15px/1 var(--sans); letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
+.btn-buy { padding: 0 14px; background: var(--gold); color: var(--ink); font-weight: 580; }
+.btn-buy:hover { background: var(--gold-d); }
+.btn-buy:active { background: #d39a35; }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-ink:hover { background: #1c2742; }
+.btn-line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
+.btn-line:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.btn--s { height: 32px; padding: 0 12px; }
+.btn--l { height: 44px; padding: 0 22px; font-size: 16px; font-weight: 620; }
+.btn--xl { height: 48px; padding: 0 26px; font-size: 16px; font-weight: 620; }
+.btn--full { display: flex; width: 100%; }
+:is(.btn-buy, .btn-ink, .btn-line):is([aria-disabled="true"], :disabled) { background: #e9ecf1; color: #6d778b; box-shadow: none; cursor: default; }
+/* the site's own button, as the form pages write it (forms.py) */
+.tp .btn { height: 44px; padding: 0 22px; border-radius: var(--rc); font-size: 16px; font-weight: 620; font-stretch: 100%; }
+.tp .btn--ink:hover { background: #1c2742; box-shadow: none; }
+.tp .btn--line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
+.tp .btn--line:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
-/* ---------- a heading with a link at its right end ---------- */
-.headrow { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: clamp(28px, 4.4vh, 44px); }
-.headrow .band__head { margin-bottom: 0; }
-.under { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 20px; font-size: 15px; color: var(--ink-2); }
+/* ---------- quantity ---------- */
+.qty { display: inline-flex; align-items: stretch; height: 36px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; vertical-align: middle; }
+.qty button { width: 32px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--ink); font-size: 17px; line-height: 1; cursor: pointer; }
+.qty button:hover { background: var(--bg); }
+.qty button:disabled { color: #a3acbb; background: none; cursor: default; }
+.qty output { display: grid; place-items: center; min-width: 30px; font-size: 15px; font-weight: 580; }
+.buy { display: inline-flex; vertical-align: middle; }
+.buy--l .qty { height: 44px; }
+.buy--l .qty button { width: 44px; }
+.buy--l .qty output { min-width: 44px; font-size: 16px; }
+/* Basalt does not support the chosen arm (html.tp-no, set before the first paint): nothing can go into the cart now. The control keeps its
+   size, its place and its word, without the gold, and so does every other gold button. A click says why and leads to the base page */
+html.tp-no .tp .btn-buy { background: #fff; box-shadow: inset 0 0 0 1px var(--edge); }
+html.tp-no .tp .btn-buy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
-/* ---------- page top with a trail ---------- */
-.trail { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--dim); }
-.trail a { color: var(--mist); text-decoration: none; }
-.trail a:hover { color: var(--fog); }
-.trail a::after { content: "/"; margin-left: 10px; color: var(--dim); }
-.ptop { padding: clamp(40px, 7vh, 80px) 0 clamp(40px, 6.4vh, 68px); }
-.ptop h1 { max-width: 14em; }
-.ptop p { max-width: 32em; margin-top: 18px; font-size: clamp(17px, 1.4vw, 20px); color: var(--mist); }
-.ptop .actions { margin-top: 30px; }
+/* ---------- the white bar of the shop ---------- */
+.tpbar { position: sticky; top: 0; z-index: 8; background: #fff; color: var(--ink); box-shadow: 0 1px 0 var(--line); view-transition-name: sub-nav; }
+.tpbar__in { display: flex; align-items: center; gap: 24px; height: var(--bar-h); max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.tpbar__name { flex: none; font-size: 20px; font-weight: 680; font-stretch: 112%; letter-spacing: -0.012em; }
+.tpsearch { position: relative; display: flex; flex: 1 1 360px; min-width: 0; max-width: 620px; height: 40px; }
+.tpsearch__f { display: flex; flex: 1; min-width: 0; border: 1px solid var(--edge); border-right: 0; border-radius: var(--rc) 0 0 var(--rc); background: #fff; }
+.tpsearch__f:has(input:focus-visible) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.tpsearch input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 0 0 12px; border: 0; border-radius: var(--rc) 0 0 var(--rc); background: none; color: var(--ink); font-size: 15px; -webkit-appearance: none; appearance: none; }
+.tpsearch input:focus-visible { outline: none; }
+.tpsearch input::placeholder { color: var(--ink3); opacity: 1; }
+.tpsearch input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.tpsearch__x { flex: none; width: 36px; padding: 0; border: 0; background: none; color: var(--ink2); font-size: 20px; line-height: 1; cursor: pointer; }
+.tpsearch__x:hover { color: var(--ink); }
+.tpsearch__x:focus-visible { outline-offset: -4px; }
+.tpsearch__go { flex: none; height: 100%; padding: 0 18px; border: 0; border-radius: 0 var(--rc) var(--rc) 0; background: var(--ink); color: #fff; font-size: 15px; font-weight: 560; cursor: pointer; }
+.tpsearch__go:hover { background: #1c2742; }
+/* what the empty field offers */
+.tpsearch__often { position: absolute; z-index: 2; left: 0; right: 0; top: calc(100% + 6px); display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: var(--rc); background: #fff; box-shadow: 0 12px 32px rgba(11, 19, 38, 0.14); }
+.tpsearch__often span { flex: 0 0 100%; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.tpsearch__often a { padding: 0 10px; border-radius: 4px; background: var(--bg); font-size: 13px; line-height: 32px; white-space: nowrap; }
+.tpsearch__often a:hover { background: var(--tint); color: var(--blue); }
+.tpbar__links { display: flex; gap: 26px; margin-left: auto; }
+.tpbar__links a { color: var(--ink2); white-space: nowrap; }
+.tpbar__links a:hover, .tpbar__links a[aria-current] { color: var(--ink); }
+.tpbar__links a[aria-current] { font-weight: 580; }
+.tpbar__cart { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--rc); box-shadow: inset 0 0 0 1px var(--edge); font-weight: 580; white-space: nowrap; }
+.tpbar__cart:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+/* the count keeps its place while the cart is empty, so the bar does not move when the page reads the order */
+.tp .tpbar__cart [data-count] { display: inline-grid !important; place-items: center; min-width: 20px; height: 20px; margin: 0; padding: 0 6px; border-radius: 10px; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 680; }
+.tp .tpbar__cart [data-count][hidden] { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font-weight: 580; }
 
-/* ---------- drawing with sizes ---------- */
-.draw { display: grid; align-items: center; padding: 18px 0; border-radius: var(--r-card); background: var(--paper); overflow-x: auto; }
-.draw svg { display: block; width: 100%; height: auto; min-width: 460px; }
-.draw text { font: 500 var(--fs, 8px) var(--sans); fill: var(--ink); }
-.draw .dim { stroke: var(--ink-2); stroke-width: 0.45; fill: none; }
-.draw .ext { stroke: #b4bccb; stroke-width: 0.4; fill: none; }
-.draw .axis { stroke: var(--signal-ink); stroke-width: 0.5; stroke-dasharray: 5 2 1 2; fill: none; }
-.draw .work { stroke: #c98a1b; stroke-width: 2.2; stroke-linecap: round; fill: none; }
-.draw .workdot { fill: #c98a1b; }
-.draw .com { fill: var(--signal-ink); }
-.draw .soft { fill: var(--ink-2); font-weight: 400; }
-@media (max-width: 1040px) {
-  .flip { justify-self: stretch; }
+/* ---------- the four steps ---------- */
+.tpsteps { background: #fff; box-shadow: 0 1px 0 var(--line); }
+/* steps 1 to 3 stand over the content, step 4 over the column on the right, where the order is placed */
+.tpsteps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) var(--side); max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.tpsteps li { min-width: 0; }
+.tpsteps__i { display: flex; align-items: center; gap: 8px; height: 44px; color: var(--ink2); font-size: 13px; white-space: nowrap; }
+.tpsteps li + li .tpsteps__i { padding-left: 20px; border-left: 1px solid var(--line); }
+.tpsteps li:last-child .tpsteps__i { padding-left: 16px; }
+.tpsteps strong { font-weight: 580; }
+.tpsteps em { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; color: var(--ink2); }
+.tpsteps em i { font-style: normal; }
+.tpsteps b { position: relative; display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border: 1px solid #a3acbb; border-radius: 3px; font: 600 11px/1 var(--mono); font-stretch: 87.5%; color: var(--ink2); }
+.tpsteps .s-done .tpsteps__i, .tpsteps .s-now .tpsteps__i { color: var(--ink); }
+.tpsteps .s-now .tpsteps__i { box-shadow: inset 0 -2px 0 var(--blue); }
+.tpsteps .s-now b { background: var(--blue); border-color: var(--blue); color: #fff; }
+/* a step that is done: a check in place of its number */
+.tpsteps .s-done b { background: var(--ink); border-color: var(--ink); font-size: 0; }
+.tpsteps .s-done b::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 5px; margin: -4.5px 0 0 -4.5px; border: solid #fff; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+.tpsteps .s-shut b { border-color: #c9cfd9; }
+.tpsteps a:hover strong { text-decoration: underline; }
+.tpsteps a:focus-visible { outline-offset: -2px; }
+
+/* ---------- the picture of a tool: always a square on the ground of the covers ---------- */
+.pic { display: block; aspect-ratio: 1; overflow: hidden; background: var(--ground); }
+.pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pic svg { display: block; width: 100%; height: 100%; }
+.pic svg path { fill: #f8f8f8; }
+.pic--round { border-radius: var(--rc); }
+/* Lumi where things are shown as they stack: a block with its name, and nothing that suggests a shape */
+.lumi { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid var(--ink); border-radius: var(--rc); background: #fff; font-size: 11px; line-height: 1; font-weight: 580; color: var(--ink); }
+.lumi--l { width: 120px; height: 120px; border-width: 1.5px; font-size: 20px; font-weight: 620; }
+
+/* ---------- product cards: a white sheet each, directly on the ground of the page, never in a .pane (BUILD.md, points 11 and 13) ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 0 16px; margin-bottom: -16px; }
+.pc { position: relative; display: grid; grid-template-rows: auto auto auto auto auto 1fr auto auto; min-width: 0; margin-bottom: 16px; padding-bottom: 14px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+/* the lines of all cards in a row stand at the same height */
+@supports (grid-template-rows: subgrid) { .pc { grid-row: span 8; grid-template-rows: subgrid; row-gap: 0; } }
+.pc:hover { border-color: var(--edge); }
+.pc > * { min-width: 0; padding: 0 14px; }
+.pc > .pc__pic { position: relative; padding: 0; }
+.pc__pic .pic { border-radius: 9px 9px 0 0; }
+/* what the tool is today: a white tag in the lower left corner of its picture, the one corner that every cover leaves empty */
+.pc__pic .status { position: absolute; left: 10px; bottom: 10px; height: 24px; padding: 0 8px; border-radius: 4px; background: #fff; color: var(--ink); font-size: 12px; line-height: 24px; }
+.pc__top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 10px; line-height: 18px; }
+.pc__top .mark { min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.pc__name { padding-top: 5px; font-size: 16px; line-height: 24px; font-weight: 640; }
+/* the picture leads to the tool as well: the link of the name reaches over it */
+.pc__name a::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; }
+.pc__name a:hover { color: var(--blue); text-decoration: underline; }
+.pc__name a:focus-visible { outline: none; }
+.pc:has(.pc__name a:focus-visible) { outline: 2px solid var(--blue); outline-offset: -2px; }
+.pc__does { font-size: 13px; line-height: 19px; color: var(--ink2); }
+.pc__seat { padding-top: 8px; font-size: 13px; line-height: 20px; }
+.pc__figs { align-self: start; }
+.pc__figs > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; font-size: 13px; line-height: 20px; }
+.pc__figs dt { color: var(--ink2); }
+.pc__figs dd { margin-left: auto; text-align: right; }
+.pc__price { padding-top: 10px; font-size: 16px; line-height: 24px; font-weight: 650; white-space: nowrap; }
+.pc > .buy { display: flex; margin-top: 8px; }
+.pc > .buy > *, .pc > .buy .qty > * { flex: 1; }
+/* the stepper of a tool that lies in the cart: on a light gold, in the place of the button */
+.buy .qty { border-color: var(--gold-d); background: #fdf5e4; }
+.buy .qty button:hover { background: #fae8c4; }
+html.tp-no .buy .qty { border-color: var(--edge); background: #fff; }
+html.tp-no .buy .qty button:hover { background: var(--bg); }
+/* cards in one full row: as many as fit, the rest is left out (similar tools on the page of a tool, the home page). On a phone the row
+   holds all five and moves sideways */
+.cardsrow { container-type: inline-size; overflow: hidden; }
+.cards--row { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: -16px; }
+.cards--row > :nth-child(n + 3) { display: none; }
+@container (min-width: 640px) {
+  .cards--row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards--row > :nth-child(3) { display: grid; }
 }
-@media (max-width: 700px) {
-  /* a card is half a phone wide: the scale stands at the right edge, above the picture, where no tool reaches it */
-  .wc__board > div { z-index: 1; }
-  .wc__mm { left: auto; right: 6px; padding: 0 2px 0 3px; }
-  .wc__mm i { display: none; }
-  .wc__text { gap: 4px; padding: 10px 14px 16px; }
-  .wc__text > .wc__state { grid-column: 1 / -1; margin: -3px 0 2px; }
-  .wc__nums:not(.wc__sets) i, :lang(zh) .wc__nums:not(.wc__sets) span { display: block; }
-  :lang(zh) .wc__nums:not(.wc__sets) i { display: inline; }
-  :lang(zh) .wc__nums:not(.wc__sets) span + span::before { content: none; }
-  .wc__sets i { display: none; }
-  .wc__text p { font-size: 14px; }
-  .wc__text .t-h3 { font-size: 18px; }
+@container (min-width: 900px) {
+  .cards--row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards--row > :nth-child(4) { display: grid; }
+}
+@container (min-width: 1200px) {
+  .cards--row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cards--row > :nth-child(5) { display: grid; }
+}
+
+/* ---------- the cart: the arm, the base on it, the tools on the base ---------- */
+.cart { display: flex; flex-direction: column; min-width: 0; background: #fff; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
+.cart:focus-visible { outline-offset: 0; }
+.cart.is-hit { box-shadow: 0 0 0 2px var(--blue); }
+.cart--panel { max-height: calc(100vh - var(--bar-h) - 24px); max-height: calc(100dvh - var(--bar-h) - 24px); }
+.cart[data-cart="sheet"] { display: none; }
+/* the page has an order to show (html.tp-wait, set before the first paint): cart and steps are seen once toolplace.js has filled them, so that
+   nobody reads "no arm is chosen yet" first and nothing moves. Should the script fail, they are seen after four seconds */
+html.tpjs.tp-wait :is(.cart, .tpsteps ol) { visibility: hidden; animation: tp-seen 0s 4s forwards; }
+@keyframes tp-seen { to { visibility: visible; } }
+.cart__head { display: flex; align-items: baseline; gap: 8px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.cart__head h2 { font-size: 15px; font-weight: 650; }
+.cart__n { margin-left: auto; font-size: 13px; color: var(--ink2); }
+.cart__close { display: none; }
+.cart__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px; }
+.cart__msg { padding: 14px 0 16px; }
+.cart__msg p + p { margin-top: 8px; }
+.cart__way { font-size: 13px; color: var(--ink2); }
+.cart__notes { padding: 2px 0 12px; }
+.cart__notes p { font-size: 13px; line-height: 19px; color: var(--ink2); }
+.cart__notes p + p { margin-top: 6px; }
+.cart__notes .status { display: inline; line-height: inherit; white-space: normal; color: inherit; }
+.cart__notes .status::before { display: inline-block; margin-right: 6px; }
+/* a line that must not be missed (Lumi at 0 while tools need it): ink and a little heavier. Red is kept for mistakes in a form */
+.cart__warn { color: var(--ink) !important; font-weight: 560; }
+.cart__foot { padding: 11px 16px 14px; border-top: 1px solid var(--line); }
+.cart__foot:empty { display: none; }
+.cart__sum { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; font-size: 13px; color: var(--ink2); }
+.cart__sum strong { font-size: 15px; font-weight: 650; color: var(--ink); }
+.cart__foot .btn--full + .btn--full { margin-top: 8px; }
+.cart__fine { margin-top: 8px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.cart__fine + .cart__fine { margin-top: 2px; }
+
+.tree { padding: 10px 0 6px; }
+/* the arm: its drawing with the name beside it, its figures below. The line from its flange runs down the left edge to the base */
+.tree__arm { position: relative; display: grid; grid-template-columns: 144px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 8px; padding-bottom: 10px; }
+.tree__arm::before { content: ""; position: absolute; left: 23.5px; top: 131px; bottom: 0; width: 1px; background: var(--ink); }
+.tree__arm.is-open::before { width: 0; background: none; border-left: 1px dashed var(--dash); }
+.tree__draw { grid-area: 1 / 1 / span 2 / 2; width: 144px; height: 132px; }
+.tree__draw svg { display: block; transform: translateX(0.5px); }          /* its line covers whole pixels and meets the line below without a step */
+.tree__armtext { grid-area: 1 / 2; display: grid; justify-items: start; min-width: 0; padding-top: 8px; }
+.tree__k { font-size: 13px; line-height: 18px; color: var(--ink3); }
+.tree__model { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; line-height: 21px; font-weight: 620; overflow-wrap: anywhere; }
+.tree__d { font-size: 13px; line-height: 19px; color: var(--ink2); overflow-wrap: anywhere; }
+.tree__armtext .tree__d { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tree__lk { grid-area: 2 / 2; justify-self: start; align-self: start; margin-top: 2px; font-size: 13px; line-height: 19px; color: var(--blue); }
+.tree__lk:hover { text-decoration: underline; }
+.tree__figs { grid-area: 3 / 1 / auto / -1; padding: 2px 0 0 40px; }
+.tree__figs > span { display: block; }
+/* without its drawing (arm-draw.js did not arrive) the arm is named in plain lines */
+.tree__arm--plain { grid-template-columns: minmax(0, 1fr); }
+.tree__arm--plain::before { content: none; }
+.tree__arm--plain .tree__armtext { grid-area: 1 / 1; padding-top: 2px; }
+.tree__arm--plain .tree__lk { grid-area: 2 / 1; }
+.tree__arm--plain .tree__figs { padding-left: 0; }
+/* every row hangs on the line with a short branch; the tools without electricity hang on Lumi */
+.tree__list, .tree__sub, .ti { position: relative; }
+.tree__list > .ti::before, .tree__sub > .ti::before { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); }
+.tree__list > .ti::before { left: 23.5px; }
+.tree__sub > .ti::before { left: 19.5px; }
+.tree__list > .ti:last-child::before, .tree__sub > .ti:last-child::before { bottom: auto; height: 26px; }
+.tree__list > .ti--base:last-child::before { height: 6px; }
+.tree__list > :is(.ti--tool, .ti--lumi, .ti--none) { padding-left: 40px; }
+.tree__sub > .ti { padding-left: 36px; }
+.tree__list > :is(.ti--tool, .ti--lumi, .ti--none) > .ti__row::before, .tree__sub > .ti > .ti__row::before { content: ""; position: absolute; top: 26px; width: 16px; height: 1px; background: var(--ink); }
+.tree__list > .ti > .ti__row::before { left: 24px; }
+.tree__sub > .ti > .ti__row::before { left: 20px; }
+.ti--note { padding: 0 0 8px 40px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+/* one row: the small picture, and beside it the name (two lines at most), a small line, then quantity and "Remove".
+   The name has the whole width, so that a long English name does not have to share its line with the quantity */
+.ti__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 6px 0; }
+.ti__thumb { grid-area: 1 / 1 / span 3 / 2; position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--rc); background: var(--ground); }
+.ti__thumb img, .ti__thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ti__thumb svg path { fill: #f8f8f8; }
+.ti__thumb--base { width: 48px; height: 48px; background: #fff; }          /* 48 wide: the line from the arm ends in its middle */
+.ti__thumb--base img { padding: 3px; object-fit: contain; }
+.ti__thumb--lumi { border: 0; background: #fff; }
+.ti__name { grid-area: 1 / 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; font-size: 15px; line-height: 20px; font-weight: 620; overflow-wrap: anywhere; }
+.ti__name strong { font-weight: inherit; }
+a.ti__name:hover { color: var(--blue); text-decoration: underline; }
+.ti__name .status { margin-left: 8px; font-weight: 400; vertical-align: 1px; }
+.ti__small { grid-area: 2 / 2; min-width: 0; font-size: 13px; line-height: 19px; color: var(--ink2); }
+/* parts with a dot between them: the line breaks between two parts, and the dot at a break is cut away with the left edge */
+.bits { display: flex; flex-wrap: wrap; margin-left: -11px; clip-path: inset(0 0 0 11px); }
+.bits > * { position: relative; padding-left: 11px; white-space: nowrap; }
+.bits > *::before { content: "\00b7"; position: absolute; left: 0; width: 11px; font: 400 13px/19px var(--sans); text-align: center; }
+.ti__acts { grid-area: 3 / 2; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; min-width: 0; margin-top: 5px; }
+.ti__acts:empty { display: none; }
+.ti__acts .qty { height: 32px; }
+.ti__acts .qty button { width: 28px; }
+.ti__x { font-size: 13px; line-height: 20px; color: var(--ink2); white-space: nowrap; }
+.ti__rm { padding: 0; border: 0; background: none; color: var(--ink2); font-size: 13px; line-height: 19px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.ti__rm:hover { color: var(--ink); }
+.ti__c3, .ti__c4 { display: none; }
+.ti__note { position: relative; padding: 0 0 6px 50px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+/* from Lumi down to the tools it holds */
+.ti--kids > .ti__row::after { content: ""; grid-area: 1 / 1 / span 3 / 2; align-self: stretch; justify-self: center; width: 1px; margin: 40px 0 -6px; background: var(--ink); }
+.ti--kids > .ti__note::before { content: ""; position: absolute; left: 19.5px; top: 0; bottom: 0; width: 1px; background: var(--ink); }
+/* not there yet: dashed */
+.ti--ghost > .ti__row > .ti__thumb, .ti--stop > .ti__row > .ti__thumb { border: 1px dashed var(--dash); background: #fff; }
+.ti--ghost > .ti__row > .ti__thumb--lumi { border: 0; }
+.ti--ghost .lumi { border: 1px dashed var(--dash); color: var(--ink2); }
+.tree__list.is-open > .ti::before, .tree__sub.is-open > .ti::before, .tree__list > .ti--none::before, .ti--ghost.ti--kids > .ti__row::after, .ti--ghost.ti--kids > .ti__note::before { width: 0; background: none; border-left: 1px dashed var(--dash); }
+.tree__list.is-open > .ti > .ti__row::before, .tree__sub.is-open > .ti > .ti__row::before, .tree__list > .ti--none > .ti__row::before { height: 0; background: none; border-top: 1px dashed var(--dash); }
+/* tools that are kept while there is no arm: a plain list */
+.tree__list--loose > .ti { padding-left: 0; }
+.tree__list--loose > .ti::before, .tree__list--loose > .ti > .ti__row::before { content: none; }
+.ti.is-new > .ti__row { animation: tp-arrive 0.9s var(--ease); }
+@keyframes tp-arrive { from { background: #fbefd5; } to { background: transparent; } }
+
+/* the same tree on the order page: wider, with status and price in columns of their own */
+.cart--order .cart__head { display: none; }
+.cart--order .cart__body { overflow: visible; padding: 0 20px; }
+.cart--order .cart__foot { padding: 12px 20px 16px; }
+.cart--order .cart__msg { padding: 18px 0; }
+.cart--order .tree { padding: 14px 0 8px; }
+.cart--order .tree__arm { grid-template-rows: auto auto 1fr; column-gap: 14px; }
+.cart--order .tree__draw { grid-area: 1 / 1 / span 3 / 2; }
+.cart--order .tree__figs { grid-area: 2 / 2; padding: 0; }
+.cart--order .tree__lk { grid-area: 3 / 2; }
+.cart--order .tree__figs > span { display: inline; }
+.cart--order .tree__figs > span + span::before { content: " · "; }
+.cart--order .ti__row { grid-template-columns: auto minmax(0, 1fr) 132px 112px 92px; column-gap: 14px; }
+.cart--order .ti__name { align-self: center; }
+.cart--order .ti__c3 { display: block; grid-area: 1 / 3; align-self: center; line-height: 20px; }
+.cart--order .ti__c4 { display: block; grid-area: 1 / 4; align-self: center; font-weight: 620; text-align: right; white-space: nowrap; }
+.cart--order .ti__acts { display: contents; }
+.cart--order .ti__acts .qty, .cart--order .ti__x { grid-area: 1 / 5; justify-self: end; align-self: center; }
+.cart--order .ti__rm { grid-area: 3 / 2; justify-self: start; }
+.cart--order .ti__in { display: none; }
+.cart--order .ti__say { grid-column: 2 / -1; max-width: 640px; }
+
+/* the bar at the lower edge of a phone: arm and count, and the next step */
+.cartbar { display: none; }
+
+/* ---------- what lies over the page: a dialog, a sheet ---------- */
+.tpsheet { position: fixed; inset: 0; width: min(560px, calc(100vw - 32px)); max-width: none; height: fit-content; max-height: min(720px, calc(100dvh - 48px)); margin: auto; padding: 0; border: 0; border-radius: var(--r); background: #fff; color: var(--ink); box-shadow: 0 24px 64px rgba(11, 19, 38, 0.28); overflow: hidden; }
+.tpsheet[open] { display: flex; flex-direction: column; }
+.tpsheet::backdrop { background: rgba(11, 19, 38, 0.42); }
+.tpsheet--wide { width: min(880px, calc(100vw - 32px)); }
+.tpsheet__head { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 20px; border-bottom: 1px solid var(--line); }
+.tpsheet__head h2 { flex: 1; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 650; }
+.tpsheet__close, .tpsheet .cart__close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--rc); background: none; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.tpsheet__close:hover, .tpsheet .cart__close:hover { background: var(--bg); }
+.tpsheet__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 20px; }
+.tpsheet__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
+/* the cart as a sheet: a drawer at the right */
+.tpsheet--cart { inset: 0 0 0 auto; width: min(400px, 100vw); height: 100%; max-height: none; margin: 0; border-radius: 0; box-shadow: -12px 0 40px rgba(11, 19, 38, 0.2); }
+dialog.tpsheet .cart[data-cart] { display: flex; flex: 1 1 auto; min-height: 0; max-height: none; border-radius: 0; box-shadow: none; }
+.tpsheet .cart__head { align-items: center; padding: 6px 6px 6px 16px; }
+.tpsheet .cart__close { margin-left: 4px; }
+.tpsheet .cart__foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.tpsheet .toast { top: 16px; bottom: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .tpsheet[open] { transition: transform 0.22s var(--ease), opacity 0.22s; }
+  @starting-style { .tpsheet[open] { opacity: 0; transform: translateY(12px); } .tpsheet--cart[open] { opacity: 1; transform: translateX(100%); } }
+}
+
+/* ---------- the message after an action: one live region on every page ---------- */
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 40; width: max-content; max-width: min(600px, calc(100vw - 32px)); margin: 0; padding: 10px 16px; transform: translateX(-50%); border-radius: var(--rc); background: var(--ink); color: #fff; box-shadow: 0 8px 28px rgba(11, 19, 38, 0.22); opacity: 0; visibility: hidden; pointer-events: none; }
+.toast.is-on { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { .toast { transition: opacity 0.18s, visibility 0.18s; } }
+
+/* ---------- lists: filters, what is chosen, sort ---------- */
+.filters { border-bottom: 1px solid var(--line); }
+.frow { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: start; min-height: 36px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); }
+.frow:last-child { border-bottom: 0; }
+.frow:lang(en) { grid-template-columns: 84px minmax(0, 1fr) auto; }
+.frow__k { font-size: 13px; line-height: 36px; color: var(--ink3); }
+.frow__v { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 4px 0 3px; }
+.fval { display: inline-flex; align-items: baseline; gap: 5px; height: 28px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--ink); font-size: 13px; line-height: 28px; white-space: nowrap; cursor: pointer; }
+.fval small { font-size: 12px; color: var(--ink2); }
+.fval:hover { background: var(--bg); }
+.fval[aria-pressed="true"] { background: var(--tint); color: var(--blue); }
+.fval[aria-pressed="true"] small { color: inherit; }
+/* a value that would give nothing now: it keeps its place and cannot be chosen */
+.fval:disabled, .fval:disabled small { background: none; color: #a3acbb; cursor: default; }
+.frow--more .frow__v { max-height: var(--fold); overflow: hidden; }
+.frow--more.is-open .frow__v { max-height: none; }
+.frow__more { height: 28px; margin: 4px 0 0 8px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--blue); font-size: 13px; white-space: nowrap; cursor: pointer; }
+.frow__more:hover { text-decoration: underline; }
+.frow__help { grid-column: 2 / -1; padding: 0 8px 6px; font-size: 12px; line-height: 17px; color: var(--ink2); }
+.filters__open { display: none; }
+/* the head line of a list stands on the ground, between the filters and the product cards; inside a pane it is a row of the pane */
+.sortbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 24px; min-height: 44px; margin: 12px 0 8px; }
+.pane > .sortbar { min-height: 40px; margin: 0; padding: 2px 8px 2px 16px; border-bottom: 1px solid var(--line); }
+.sortbar__l { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.sortbar__h { font-size: 20px; line-height: 28px; font-weight: 650; }
+.pane > .sortbar .sortbar__h { font-size: 15px; line-height: 22px; }
+.sortbar__n { font-size: 13px; color: var(--ink2); }
+/* the filters in a pane of their own */
+.pane > .filters:last-child { border-bottom: 0; }
+.picked { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.picked__k { font-size: 13px; color: var(--ink2); }
+.picked button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--tint); color: var(--blue); font-size: 13px; cursor: pointer; }
+.picked button::after { content: "×"; font-size: 15px; line-height: 1; }
+.picked button:hover { background: #dfeaff; }
+.picked button.picked__all { background: none; text-decoration: underline; text-underline-offset: 2px; }
+.picked button.picked__all::after { content: none; }
+.sortbar__r { display: flex; align-items: center; gap: 4px 12px; margin-left: auto; }
+.sorts, .sorts__v, .views { display: flex; align-items: center; gap: 2px; }
+.sorts > span { margin-right: 6px; font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.views { padding-left: 12px; border-left: 1px solid var(--line); }
+.pick { display: flex; flex-wrap: wrap; gap: 2px; }
+.more { margin-top: 16px; text-align: center; }
+.more--end { font-size: 13px; color: var(--ink2); }
+.empty { max-width: 560px; padding: 44px 16px 56px; }
+.empty :is(h2, h3) { font-size: 20px; line-height: 1.3; font-weight: 650; }
+.empty p { margin-top: 10px; color: var(--ink2); }
+.empty .acts { margin-top: 24px; }
+/* without the script nothing can filter, search, sort, change the view or show the rest of a list: those controls are not there */
+html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r, .more, .tpsearch) { display: none; }
+
+/* ---------- text and figures ---------- */
+.tscroll { overflow-x: auto; container-type: inline-size; }
+.tscroll:focus-visible { outline-offset: -2px; }
+.mini { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 19px; }
+.mini caption { padding-bottom: 2px; font-size: 13px; font-weight: 650; text-align: left; }
+/* the caption is as wide as the place of the table, not as the table, and stays there while the table scrolls sideways */
+.mini caption span { display: block; position: sticky; left: 0; max-width: 100%; max-width: 100cqw; }
+.mini th, .mini td { padding: 7px 16px 7px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.mini thead th { font-weight: 580; color: var(--ink2); white-space: nowrap; vertical-align: bottom; }
+.mini tbody th { font-weight: 400; color: var(--ink3); }
+.mini tbody th:not(.num) { min-width: 7.5em; }          /* a narrow screen scrolls the table before it breaks a name into three lines */
+.mini :is(td, th):last-child { padding-right: 0; }
+.mini .num { text-align: right; white-space: nowrap; }
+.mini small { display: block; color: var(--ink2); }
+.pv { border-top: 1px solid var(--line); }
+.pv > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pv:lang(en) > div { grid-template-columns: 104px minmax(0, 1fr); }
+.pv dt { font-size: 13px; line-height: 22px; color: var(--ink3); }
+.pv dd { min-width: 0; overflow-wrap: anywhere; }
+.pv dd small { display: block; font-size: 13px; color: var(--ink2); }
+.pv dd a { color: var(--blue); }
+.pv dd a:hover { text-decoration: underline; }
+.pv--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.usesteps { border-top: 1px solid var(--line); counter-reset: step; }
+.usesteps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); padding: 8px 0; border-bottom: 1px solid var(--line); counter-increment: step; }
+.usesteps li::before { content: counter(step); font: 500 12px/22px var(--mono); font-stretch: 87.5%; color: var(--ink2); }
+.usesteps strong { font-weight: 620; }
+.usesteps div p { color: var(--ink2); }
+.tnote { max-width: 760px; margin: 12px 0 0; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.tnote a, .notes a { color: var(--blue); }
+.tnote a:hover, .notes a:hover { text-decoration: underline; }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 48px; margin: 20px 0 0; padding: 0 16px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.endband { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; padding: 16px 20px; }
+.endband p { font-size: 20px; line-height: 28px; font-weight: 650; }
+
+/* ---------- a long page: its small menu and its sections ---------- */
+.tmenu { position: sticky; top: var(--bar-h); z-index: 3; display: flex; gap: 28px; padding: 0 20px; overflow-x: auto; background: #fff; border-radius: var(--r) var(--r) 0 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.tmenu::-webkit-scrollbar { display: none; }
+.tmenu a { flex: none; line-height: 44px; color: var(--ink2); white-space: nowrap; }
+.tmenu a:hover { color: var(--ink); }
+.tmenu a[aria-current] { color: var(--ink); font-weight: 580; box-shadow: inset 0 -2px 0 var(--ink); }
+.tmenu a:focus-visible { outline-offset: -2px; }
+.tsec { padding: 18px 20px 24px; border-bottom: 1px solid var(--line); }
+.tsec:last-child { border-bottom: 0; }
+.tsec > :is(h2, h3):first-child { margin-bottom: 10px; font-size: 20px; line-height: 28px; font-weight: 650; }
+
+/* ---------- forms: the fields of the site, in the measures of the shop ---------- */
+.tp .field { gap: 4px; }
+.tp .field > label, .tp .field > legend { font-size: 13px; line-height: 19px; font-weight: 400; color: var(--ink2); }
+.tp .field > legend { margin-bottom: 4px; }
+.tp .field > label small, .tp .field > legend small { margin-left: 8px; font-size: 12px; color: var(--ink2); }
+.tp .field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]), .tp .field select, .tp .field textarea { min-height: 40px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--rc); font-size: 15px; line-height: 22px; }
+.tp .field select { padding-right: 32px; cursor: pointer; }
+.tp .field textarea { min-height: 96px; }
+.tp .field input:focus-visible, .tp .field select:focus-visible, .tp .field textarea:focus-visible { outline: none; border-color: var(--blue); border-radius: var(--rc); box-shadow: inset 0 0 0 1px var(--blue); }
+.tp .field :is(input, select, textarea)[aria-invalid="true"]:focus-visible { border-color: var(--alert); box-shadow: inset 0 0 0 1px var(--alert); }
+.tp .field ::placeholder { color: var(--ink3); opacity: 1; }
+.tp .field__hint { font-size: 13px; line-height: 19px; color: var(--ink2); }
+.tp .field__error { font-size: 13px; line-height: 19px; }
+.tp .field--unit > i { margin-right: 12px; font-size: 13px; }
+.tp .field--unit input { padding-right: 44px !important; }
+.tp .chips span { min-height: 40px; padding: 0 14px; border-radius: var(--rc); box-shadow: inset 0 0 0 1px var(--edge); }
+.tp .chips input:hover + span { box-shadow: inset 0 0 0 1px var(--ink); }
+.tp .chips input:checked + span { background: var(--tint); color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
+.tp .chips input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tp .form__status, .tp .note { font-size: 13px; line-height: 19px; color: var(--ink2); }
+.tp .form__status[data-state="error"] { color: var(--alert); }
+/* rows to choose from: one (radio) or several (check) */
+.opts { display: grid; gap: 6px; }
+.opt { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; min-height: 40px; padding: 9px 12px; border-radius: var(--rc); background: #fff; box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; }
+.opt:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.opt input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--blue); cursor: pointer; }
+.opt span { min-width: 0; line-height: 22px; }
+.opt small { display: block; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.opt:has(input:checked) { background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--blue); }
+.opt:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.opt input:focus-visible { outline: none; }
+
+/* ---------- the drawings of arms (toolplace/arm-draw.js) ---------- */
+.armdraw { overflow: visible; }
+.armdim { font: 500 13px var(--sans); fill: var(--ink); }
+
+/* ---------- narrower ---------- */
+@media (max-width: 1039px) {
+  /* arm and base carry what was chosen and get more room than tools and order; the base is never narrower than what it says ("Not supported yet") */
+  .tpsteps ol { grid-template-columns: minmax(0, 3fr) minmax(max-content, 3fr) minmax(0, 2fr) minmax(0, 2fr); }
+  .tpsteps li:last-child .tpsteps__i { padding-left: 20px; }
+  .tpcols { grid-template-columns: minmax(0, 1fr); }
+  .tpcols__side { position: static; }
+  /* the cart leaves the page and opens as a sheet; without the script it stays where it is */
+  .tpjs .cart[data-cart="panel"] { display: none; }
+  .tpjs .tpcols__side:not(:has(> :not([data-cart]))) { display: none; }
+  .cart--panel { max-height: none; }
+  .cartbar:not([hidden]) { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -1px 0 var(--line); }
+  .cartbar__open { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+  .cartbar__open strong { display: flex; overflow: hidden; font-size: 15px; line-height: 22px; font-weight: 620; white-space: nowrap; }
+  .cartbar__open i { font-style: normal; }
+  .cartbar__m { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }          /* the model gives way */
+  .cartbar__w { flex: none; white-space: pre; }          /* " · 3 tools", " · Not supported yet": never cut */
+  .cartbar__open span { display: block; font-size: 13px; line-height: 18px; color: var(--blue); }
+  .cartbar__next { flex: none; }
+  .has-cartbar .site-footer { padding-bottom: 96px; }
+  .has-cartbar .toast { bottom: 76px; }
+}
+@media (max-width: 979px) {
+  .tpbar__links { display: none; }
+  .tpsearch { max-width: none; }
+  .tpbar__cart { margin-left: auto; }
+  .cart--order .ti__row { grid-template-columns: auto minmax(0, 1fr) 112px 104px 92px; column-gap: 10px; }
+}
+@media (max-width: 699px) {
+  body.tpbody, .tp { --bar-h: 52px; }
+  .tpwrap { padding-top: 10px; padding-bottom: 56px; }
+  .tpbar__in { gap: 10px; }
+  .tpjs .tpbar__name { display: none; }          /* its place belongs to the search field, which needs the script */
+  .tpsearch__go { padding: 0 12px; }
+  .tpsearch__often a { padding: 0 12px; line-height: 44px; }
+  .tpbar__cart { padding: 0 10px; }
+  /* a label that is too long for the screen takes a second line instead of leaving the page */
+  .btn-buy, .btn-ink, .btn-line { height: auto; min-height: 44px; max-width: 100%; padding-top: 6px; padding-bottom: 6px; line-height: 1.25; text-align: center; white-space: normal; }
+  .btn--l, .btn--xl { height: auto; min-height: 48px; }
+  .qty { height: 44px; }
+  .qty button { width: 40px; }
+  /* the four steps: number and name in one line, what was chosen in a second one.
+     Each step is as wide as its name needs and they share the rest, so a name is never cut or pushed under its number.
+     The model of the arm has no width of its own: it takes most of the rest and is cut with an ellipsis when it is long.
+     What the base says is one of a few short words and counts for the width of its step, so that "Not supported" and
+     "Basalt + Lumi" stand whole; on a very narrow screen that step gives way first, and no name is cut */
+  .tpsteps ol { display: flex; }
+  .tpsteps li { flex: 2 0 auto; }
+  .tpsteps li:first-child:has(em) { flex-grow: 6; }
+  .tpsteps li:nth-child(2) { flex-shrink: 1; }
+  .tpsteps__i { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 4px; height: 50px; }
+  .tpsteps li + li .tpsteps__i, .tpsteps li:last-child .tpsteps__i { padding-left: 7px; }
+  .tpsteps strong { overflow: hidden; text-overflow: ellipsis; }
+  .tpsteps em { grid-column: 1 / -1; width: 0; min-width: 100%; font-size: 12px; line-height: 16px; }
+  .tpsteps li:nth-child(2) em { width: auto; min-width: 0; }
+  .tpsteps b { width: 16px; height: 16px; font-size: 10px; }
+  .tpsteps .s-done b { font-size: 0; }
+  .tpsteps .s-done b::after { width: 8px; height: 4px; margin: -4px 0 0 -4px; }
+  /* two cards in a row. The labels of mass and size go (screen readers keep them): the units say what a figure is */
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; margin-bottom: -10px; }
+  .pc { margin-bottom: 10px; padding-bottom: 12px; }
+  .pc > * { padding-right: 11px; padding-left: 11px; }
+  .pc__pic .status { left: 8px; bottom: 8px; }
+  .pc__top { flex-wrap: wrap; gap: 0 8px; }
+  .pc__top .mark { margin-left: 0; }
+  .pc__figs dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pc__figs dd { margin-left: 0; text-align: left; }
+  .pc__price { white-space: normal; }
+  /* one row of cards: two and the edge of the third, which says that there is more to the side. The rows of the cards are laid out once for
+     all of them, so their lines stand at the same height */
+  .cardsrow { container-type: normal; margin: 0 calc(-1 * var(--gutter)); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .cardsrow::-webkit-scrollbar { display: none; }
+  .cards--row { grid-template-columns: none; grid-template-rows: repeat(8, auto); grid-auto-flow: column; grid-auto-columns: max(140px, (100vw - var(--gutter) - 64px) / 2); width: max-content; padding: 0 var(--gutter); }
+  .cards--row > .pc { display: grid; grid-row: 1 / span 8; scroll-snap-align: start; }
+  .cards--row .pc__price { font-size: 15px; letter-spacing: -.01em; }          /* "Price on request" on one line */
+  .cards--row .pc__seat { word-break: keep-all; text-wrap: balance; }          /* a narrow card breaks it behind the comma, not inside a Chinese word */
+  /* filters behind one button that opens them as a sheet. tp-away: toolplace.js marks the pane whose part lies in the sheet */
+  .tpjs .filters[data-sheet="phone"], .tpjs .pane:has(> .filters[data-sheet="phone"]:only-child), .tpjs .pane.tp-away:empty { display: none; }
+  .tpjs .tpsheet .filters[data-sheet="phone"] { display: block; border: 0; }
+  .tpjs .filters__open { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border: 0; border-radius: var(--rc); background: #fff; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font-size: 15px; font-weight: 580; white-space: nowrap; cursor: pointer; }
+  .frow, .frow:lang(en) { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 8px 6px 16px; }
+  .tpsheet .frow, .tpsheet .frow:lang(en) { padding: 6px 0 8px; }
+  .frow__k { grid-column: 1 / -1; line-height: 22px; }
+  .frow__v { grid-column: 1 / -1; gap: 4px; margin-left: -10px; padding: 0 0 2px; }          /* the words of the values stand under the name of the row */
+  .fval { height: 44px; padding: 0 10px; line-height: 44px; }
+  .tpsheet .frow--more .frow__v { max-height: none; }
+  .tpsheet .frow__more { display: none; }
+  .frow__more { grid-column: 1 / -1; justify-self: start; height: 44px; margin: 0 0 0 -10px; padding: 0 10px; }
+  .frow__help { grid-column: 1 / -1; padding: 0 0 4px; }
+  .sortbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; margin: 0 0 6px; }
+  .pane > .sortbar { padding: 8px 8px 4px 16px; }
+  .sortbar__r { display: contents; }
+  .sortbar__l { min-height: 44px; align-content: center; }
+  .filters__open { grid-area: 1 / 2; align-self: start; justify-self: end; }          /* beside the first line of the head, however many lines the chosen filters take */
+  .sorts { grid-area: 2 / 1; min-width: 0; margin-left: -8px; overflow-x: auto; scrollbar-width: none; }
+  .sorts > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sorts__v .fval, .views .fval { height: 44px; padding: 0 8px; line-height: 44px; }
+  .views { grid-area: 2 / 2; margin-right: -8px; padding-left: 0; border-left: 0; }
+  .pane > .sortbar .views { margin-right: 0; }
+  .picked button { height: 36px; }
+  .pv--two { grid-template-columns: minmax(0, 1fr); }
+  .notes { grid-template-columns: minmax(0, 1fr); padding: 0 4px; }
+  .tsec { padding: 16px 16px 20px; }
+  .tmenu { gap: 22px; padding: 0 16px; }
+  .endband { padding: 16px; }
+  .tp .field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]), .tp .field select { min-height: 44px; padding: 10px 12px; font-size: 16px; }
+  .tp .chips span, .opt { min-height: 44px; }
+  .opt { padding: 11px 12px; }
+  .toast { bottom: 16px; }
+  /* the bar at the lower edge for an arm that is not supported: the model and the word stand under each other, so that the model
+     is not cut for the word. The bar is 78 px high then, and messages and the footer keep clear of it */
+  .cartbar--no strong, .cartbar--no .cartbar__m, .cartbar--no .cartbar__w { display: block; }
+  .cartbar--no .cartbar__s { display: none; }
+  .tpbody:has(.cartbar--no:not([hidden])) .site-footer { padding-bottom: 110px; }
+  .tp:has(.cartbar--no:not([hidden])) > main > .toast { bottom: 90px; }
+  /* a dialog is a sheet from the lower edge, and so is the cart */
+  .tpsheet, .tpsheet--cart { inset: auto 0 0 0; width: 100%; height: auto; max-height: 86dvh; margin: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 40px rgba(11, 19, 38, 0.2); }
+  .tpsheet__foot > * { flex: 1 1 auto; }
+  .ti__acts { margin-top: 4px; }
+  .ti__acts .qty { height: 44px; }
+  .ti__acts .qty button { width: 40px; }
+  .ti__rm, .tree__lk { min-height: 44px; line-height: 44px; }
+  .tree__lk { margin-top: -6px; }
+  /* the order: the rows of the panel again, status and price move into the small line */
+  .cart--order .cart__body { padding: 0 16px; }
+  .cart--order .cart__foot { padding: 12px 16px 16px; }
+  .cart--order .tree__arm { grid-template-rows: auto 1fr auto; column-gap: 8px; }
+  .cart--order .tree__draw { grid-area: 1 / 1 / span 2 / 2; }
+  .cart--order .tree__lk { grid-area: 2 / 2; }
+  .cart--order .tree__figs { grid-area: 3 / 1 / auto / -1; padding: 2px 0 0 40px; }
+  .cart--order .tree__figs > span { display: block; }
+  .cart--order .tree__figs > span + span::before { content: none; }
+  .cart--order .ti__row { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+  .cart--order .ti__name { align-self: start; }
+  .cart--order .ti__c3, .cart--order .ti__c4 { display: none; }
+  .cart--order .ti__acts { display: flex; }
+  .cart--order .ti__in { display: inline; }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style { .tpsheet[open], .tpsheet--cart[open] { opacity: 1; transform: translateY(100%); } }
+  }
+}
+/* phones of 360 px: the numbers of the steps are a little smaller, which leaves the room for what was chosen */
+@media (max-width: 374px) {
+  .tpsteps b { width: 14px; height: 14px; font-size: 9px; }
+  .tpsteps .s-done b { font-size: 0; }
+  .tpsteps .s-done b::after { width: 7px; height: 3.5px; margin: -3.5px 0 0 -3.5px; }
+  .tpsteps li + li .tpsteps__i, .tpsteps li:last-child .tpsteps__i { padding-left: 6px; }
+}
+@media (max-width: 359px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards--row { grid-template-columns: none; grid-auto-columns: min(220px, 100vw - 100px); }
+  .tpsearch__go { padding: 0 10px; }
+}
+/* the base has a short word below 400 px: "Not supported" stands whole beside the names of the four steps */
+@media (max-width: 399px) {
+  .tpsteps__yet { display: none; }
+}
+/* a screen of 320 px: only the current step keeps its number, so that the word of the base stands whole there too */
+@media (max-width: 339px) {
+  .tpsteps li:not(.s-now) b { display: none; }
+  .tpsteps li:not(.s-now) strong { grid-column: 1 / -1; }
+}
+/* with a finger the values are 44 px high: in the sort line the chosen one is marked by its colour and weight, a tint of that size would stand out of the line */
+@media (max-width: 699px), (pointer: coarse) {
+  .sortbar :is(.sorts__v, .views) .fval[aria-pressed="true"] { background: none; font-weight: 640; }
+}
+@media (min-width: 700px) and (pointer: coarse) {
+  body.tpbody, .tp { --fold: 51px; }
+  .frow__k { line-height: 52px; }
+}
+/* a finger instead of a mouse: what one taps in a list is at least 44 px high, on a tablet as well */
+@media (pointer: coarse) {
+  /* the name of a tool: its line stays where it is, the place for the finger reaches over the lines beside it, which hold no link.
+     .pc__name lies over them without being the frame of the link that covers the picture */
+  .pc__name { z-index: 1; }
+  .pc__name a { display: block; margin-block: -10px; padding-block: 10px; }
+  a.ti__name::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 46px; }          /* the picture beside the name as well */
+  .ti__acts > * { position: relative; z-index: 3; }
+  .btn-buy, .btn-ink, .btn-line { min-height: 44px; }
+  .qty, .ti__acts .qty { height: 44px; }
+  .qty button, .ti__acts .qty button { width: 40px; }
+  .fval, .sorts__v .fval, .views .fval { height: 44px; line-height: 44px; }
+  .frow__more { height: 44px; }
+  .picked button { height: 44px; }
+  .ti__rm, .tree__lk { min-height: 44px; line-height: 44px; }
+  .tpsearch__often a { line-height: 44px; }
+  .crumbs a { display: inline-block; line-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .twin { transition: none; }
+  .ti.is-new > .ti__row { animation: none; }
+}
+/* Windows high contrast takes backgrounds and shadows away: what they said is said with borders */
+@media (forced-colors: active) {
+  .status::before { forced-color-adjust: none; border-color: CanvasText; }
+  .status--full::before { background: CanvasText; }
+  .status--half::before { box-shadow: inset 4px 0 0 CanvasText; }
+  .btn-buy, .btn-ink, .btn-line, .qty, .tpbar__cart, .opt, .tp .chips span, .pane, .cart, .tpsheet, .toast, .pc { border: 1px solid ButtonText; }
+  .fval[aria-pressed="true"], .sortbar :is(.sorts__v, .views) .fval[aria-pressed="true"], .opt:has(input:checked), .tp .chips input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .tpsteps .s-now .tpsteps__i { border-bottom: 2px solid Highlight; }
+  .tmenu a[aria-current] { border-bottom: 2px solid CanvasText; }
+}
+@media print {
+  .tpbar, .cartbar, .toast { display: none !important; }
 }

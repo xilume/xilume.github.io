@@ -1,5 +1,12 @@
 {
+  "no": "TP-2002",
   "slug": "example-hook",
+  "status": "available",
+  "category": "grip",
+  "by": {
+    "name": "",
+    "url": ""
+  },
   "name": {
     "en": "Bag hook",
     "zh": "提袋钩"
@@ -8,26 +15,22 @@
     "en": "Lifts a bag by its handle.",
     "zh": "钩住提手把袋子提起来"
   },
-  "alt": {
-    "en": "",
-    "zh": ""
+  "price": null,
+  "grip": {
+    "en": "The handle",
+    "zh": "手柄"
   },
-  "words": "bag hook|hook|bag|挂钩|袋子",
-  "maker": {
-    "name": ""
+  "working": {
+    "en": "The inside of the hook",
+    "zh": "钩子内侧"
   },
-  "design": "https://example.net/bag-hook",
   "licence": {
-    "key": "ask",
-    "name": ""
+    "key": "by",
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "build": "ask",
-  "listed": "2027-01-20",
-  "changed": "2027-01-20",
+  "listed": "2027-01-15",
+  "changed": "2027-01-15",
   "revision": 1,
-  "part": {
-    "en": "",
-    "zh": ""
-  },
-  "turn": 20
+  "words": "bag hook|bag|hook|提袋钩"
 }

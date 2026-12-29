@@ -1,6 +1,6 @@
 # 快捷联系表单维护
 
-日期：2026-09-25
+日期：2026-12-28
 
 ## 2026-12-22 新表单与“已发出”页面
 
@@ -9,9 +9,12 @@
 | 页面 | 用途 | 脚本 | 验证完成后回到 |
 | --- | --- | --- | --- |
 | `/contact/` | 一般咨询、调试工具价格 | `contact/contact.js` | `/contact/sent/` |
-| `/integration/` | 做机械臂的团队咨询集成 | `toolplace/arm.js`（机械臂四项） | `/contact/sent/` |
-| `/toolplace/publish/` | 发布设计 | `toolplace/publish.js`、`toolplace/drop.mjs` | `/toolplace/publish/sent/` |
-| `/toolplace/request/` | 提交工具需求 | `toolplace/request.js` | `/toolplace/request/sent/` |
+| `/integration/` | 做机械臂的团队咨询集成 | `integration/integration.js`、`toolplace/forms.js` | `/contact/sent/` |
+| `/toolplace/order/` | 下单，只问一个邮箱 | `toolplace/order.js` | `/toolplace/order/sent/` |
+| `/toolif/describe/` | 请熙联迈写一份 ToolIF 描述 | `toolif/describe/describe.js` | `/contact/sent/` |
+| `/toolplace/base/` | 机械臂暂不支持时，有底座就通知我 | `toolplace/base.js` | `/toolplace/base/sent/` |
+| `/toolplace/publish/scan/` | 发布不用电的工具 | `toolplace/scan-page.js` | `/toolplace/publish/sent/` |
+| `/toolplace/publish/files/` | 发布用电的工具 | `toolplace/files.js`、`toolplace/drop.mjs` | `/toolplace/publish/sent/` |
 
 中文页面各自对应 `zh-cn/` 下的同名地址。ToolPlace 的表单标记由 `scripts/toolplace/forms.py` 生成。
 
@@ -19,11 +22,14 @@
 - “已发出”页面 `noindex, follow`，不进 sitemap。它们只说明下一步会发生什么，不声称邮件已送达；直接输入地址打开时，文字同样成立
 - 每个表单都有一条后路：验证页面打不开时，访客点“复制填好的内容”，把内容用邮件发到 `contact@xilume.co`。按钮是 `data-copy-form`，由 `site.js` 处理；复制的是页面上看得见的标签和填写的内容。FormSubmit 的验证码来自 Google，在中国大陆的网络下可能打不开，这条后路主要为此准备
 - 每个表单下面的隐私说明链接到规则页的“你的数据”（`/toolplace/policy/#data`）和 FormSubmit 自己的政策
-- 需求单（`xl-request`）与机械臂数据（`xl-arm`）存在访客自己的浏览器里。只有访客提交表单时，内容才随表单发出。提交过需求的标记也只在本机。“需求已发送”页面只有看到这个标记（`sessionStorage` 里的 `xl-sent`，发送时由 `toolplace/forms.js` 写下）才清空需求单；直接输入地址打开时什么都不改
-- 发布页读取的模型文件不上传，文件名也不写进表单；表单里只有从文件量出的尺寸和访客自己填的内容。隐藏字段 `tool_json` 带着同样的内容，供 `scripts/add-design.py` 直接使用
+- 订单（机械臂、底座、工具）存在访客自己的浏览器里，键名 `xl-order`，由 `site.js` 的 `XLOrder` 读写。只有访客提交表单时，内容才随表单发出：主题 `ToolPlace order`，字段 Robot arm、Base、Tools、email。“订单已提交”页面只有看到本机的标记（`sessionStorage` 里的 `xl-sent`，发送时由 `toolplace/forms.js` 写下）才清空工具，机械臂和底座留着；直接输入地址打开时什么都不改
+- 底座通知只问一个邮箱，附带访客选的机械臂和法兰（字段 Robot arm、Flange、email）。规则页写明邮箱只用于这一件事。它有自己的“已提交”页，因为一般咨询的“已发出”页承诺一个工作日内回复，对底座通知不成立
+- 集成咨询的字段是 arm、message、email、name，隐藏字段 `arm_data` 带着访客在机械臂库里选中的那一行；只有 email 必填
+- ToolIF 描述表单从上到下是：工具做什么、六行工具卡、质量和尺寸、工作部位、控制项、读数、供电。只有工具名称和邮箱必填，隐藏字段 `description` 是页面拼好的描述
+- 扫描用的视频和发布页读取的模型文件不上传，文件名也不写进表单；表单里只有从文件量出的尺寸和访客自己填的内容。隐藏字段 `tool_json` 带着同样的内容，供 `scripts/add-design.py` 直接使用
 - 发送按钮下面只有两行：怎么发送（含“复制填好的内容”），以及数据怎么处理。表单里没有预先选好的答案
 
-**激活：** FormSubmit 按来源页面激活。2026-09 首次上线时，`https://xilume.co/contact/` 的第一次真实提交需要在业务邮箱里另点一次激活邮件。新的来源页面（`/toolplace/publish/`、`/toolplace/request/`、`/integration/` 及中文页）第一次真实提交很可能同样需要激活，激活前的提交由服务商保留 30 天。上线后请用真实来源各提交一次并在业务邮箱确认；没有做过这一步之前，不要写“已实收”。
+**激活：** FormSubmit 按来源页面激活。2026-09 首次上线时，`https://xilume.co/contact/` 的第一次真实提交需要在业务邮箱里另点一次激活邮件。新的来源页面（`/toolplace/order/`、`/toolplace/base/`、`/toolplace/publish/scan/`、`/toolplace/publish/files/`、`/integration/` 及中文页）第一次真实提交很可能同样需要激活，激活前的提交由服务商保留 30 天。上线后请用真实来源各提交一次并在业务邮箱确认；没有做过这一步之前，不要写“已实收”。
 
 ## 2026-10-11 正式来源实收
 

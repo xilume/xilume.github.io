@@ -1,5 +1,12 @@
 {
+  "no": "TP-2001",
   "slug": "example-stripper",
+  "status": "available",
+  "category": "cut",
+  "by": {
+    "name": "Example Maker",
+    "url": "https://example.com/example-maker"
+  },
   "name": {
     "en": "Cable stripper",
     "zh": "剥线钳"
@@ -8,28 +15,59 @@
     "en": "Strips the insulation from the end of a cable.",
     "zh": "剥掉电缆端头的绝缘层"
   },
-  "alt": {
-    "en": "Line drawing of a cable stripper with two jaws, mount on top.",
-    "zh": "剥线钳的线稿，下端有两个钳口，接口在上"
+  "price": null,
+  "use": {
+    "en": [
+      "Set grip to 0.",
+      "Put the cable end between the jaws.",
+      "Set grip to 60.",
+      "Pull back 20 mm along the cable."
+    ],
+    "zh": [
+      "把 grip 设为 0",
+      "把电缆端头放到两个钳口之间",
+      "把 grip 设为 60",
+      "沿电缆方向向后拉 20 mm"
+    ]
   },
-  "words": "cable stripper|stripper|wire|insulation|剥线|电线|电缆|example maker",
-  "maker": {
-    "name": "Example Maker",
-    "url": "https://example.com/example-maker"
+  "avoid": {
+    "en": [
+      "Do not close the jaws on a finger.",
+      "Do not strip a cable that carries current."
+    ],
+    "zh": [
+      "不要让钳口夹到手指",
+      "不要剥通着电的电缆"
+    ]
+  },
+  "done": {
+    "en": "The bare wire shows and no strand is cut.",
+    "zh": "露出裸线，没有一根铜丝被切断"
+  },
+  "fail": {
+    "en": "The insulation stays on: set grip to 0 and start again.",
+    "zh": "绝缘层没有剥下来：把 grip 设为 0，重新开始"
+  },
+  "working": {
+    "en": "jaws",
+    "zh": "钳口"
+  },
+  "names": {
+    "jaw_opening": "钳口开度"
+  },
+  "hazards": {
+    "en": "Sharp edge.",
+    "zh": "锋利边缘"
   },
   "design": "https://example.com/example-maker/cable-stripper",
+  "build": "workshop",
   "licence": {
     "key": "sell",
     "name": "CERN-OHL-P-2.0",
     "url": "https://example.com/example-maker/cable-stripper/LICENCE"
   },
-  "build": "workshop",
   "listed": "2027-01-15",
   "changed": "2027-01-15",
   "revision": 1,
-  "part": {
-    "en": "jaws",
-    "zh": "钳口"
-  },
-  "turn": 20
+  "words": "cable stripper|stripper|wire|insulation|剥线|电线|电缆|example maker"
 }

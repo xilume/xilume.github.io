@@ -11,7 +11,10 @@ window.XLForm = (function () {
   function XLForm(form, rules, before) {
     var send = form.querySelector('[type="submit"]'), label = send.textContent;
     form.noValidate = true;
+    /* a field made by core.field() has a place for the message, <id>-err, that stays */
+    function own(el) { return document.getElementById(el.id + '-err'); }
     function clear(el) {
+      if (own(el)) { own(el).textContent = ''; el.removeAttribute('aria-invalid'); return; }
       var line = document.getElementById(el.id + '-error');
       if (line) line.remove();
       el.removeAttribute('aria-invalid');
@@ -19,14 +22,19 @@ window.XLForm = (function () {
     }
     function show(el, text, under) {
       clear(el);
-      var line = document.createElement('p'), field = el.closest('.field') || el.parentNode;
-      line.className = 'field__error';
-      line.id = el.id + '-error';
+      var field = el.closest('.field') || el.parentNode, line = own(el);
+      if (!line) {
+        line = document.createElement('p');
+        line.className = 'field__error';
+        line.id = el.id + '-error';
+        if (under) under.after(line); else field.appendChild(line);
+        el.setAttribute('aria-describedby', line.id);
+      }
       line.textContent = text;
-      if (under) under.after(line); else field.appendChild(line);
       el.setAttribute('aria-invalid', 'true');
-      el.setAttribute('aria-describedby', line.id);
-      (under || field).scrollIntoView({ block: 'start' });
+      /* move the page only when the field is not wholly in view below the bar */
+      var place = (under || field).getBoundingClientRect();
+      if (place.top < 80 || place.bottom > window.innerHeight) (under || field).scrollIntoView({ block: 'center' });
       el.focus({ preventScroll: true });
       field.addEventListener('input', function gone() { clear(el); field.removeEventListener('input', gone); });
     }
@@ -54,8 +62,8 @@ window.XLForm = (function () {
   XLForm.email = function (el) {
     return { at: el, problem: function () {
       var v = el.value.trim();
-      if (!v) return zh ? '请填写邮箱，我们才能回复' : 'Enter an email address so we can reply.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '这不像一个邮箱地址' : 'This does not look like an email address.';
+      if (!v) return zh ? '请填写邮箱' : 'Enter your email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '邮箱格式不对，例如 you@example.com' : 'This is not an email address. Example: you@example.com';
     } };
   };
   return XLForm;

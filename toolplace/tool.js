@@ -1,202 +1,163 @@
-/* A tool page: the live model and its two views, the panel built from the description, and how much of the visitor's payload
-   the tool takes. The page reads complete without this file. */
+/* The page of one tool. Two things happen here, and the page reads complete without either:
+     the pictures   Picture · Turn it · Dimensions. "Turn it" shows the 24 views at once (drag sideways, left and right arrow keys)
+                    and loads the model (model-view.mjs) only on that click; when the model cannot be shown, the 24 views stay.
+     the buying box the arm of the order beside the mass of this tool, and the way to the order once the tool is in the cart.
+   Adding, the quantity and what is said about them belong to toolplace.js. */
 (function () {
   'use strict';
-  var d = document, zh = TP.zh, $ = TP.$, $$ = TP.$$, own = d.currentScript;
-  var media = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
+  var d = document, TP = window.XLToolPlace || {}, words = {};
+  try { words = JSON.parse(d.getElementById('tool-words').textContent) || {}; } catch (e) { words = {}; }
+  var esc = TP.esc || function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var fill = function (text, values) { return String(text || '').replace(/\{(\w+)\}/g, function (m, k) { return values[k] == null ? '' : values[k]; }); };
+  var media = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
 
-  /* ---------- the panel: controls and readings, computed here from what the description says ---------- */
-  $$('[data-panel]').forEach(function (el) {
-    var acts = {}, outs = $$('[data-obs]', el), raf = 0, last = 0, seen = false;
-    $$('[data-act]', el).forEach(function (c) {
-      var name = c.getAttribute('data-act');
-      acts[name] = acts[name] || { cmd: 0, now: 0, time: 0, trip: false, level: c.type === 'range' };
-      c.disabled = false;
-    });
-    function on(name) { var a = acts[name]; return !!a && a.cmd > 0 && !a.trip; }
-    function set(name, v) { var a = acts[name]; a.cmd = v; if (!v) { a.time = 0; a.trip = false; } go(); }
-    el.addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-act]');
-      if (!b) return;
-      $$('button', b.parentNode).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      set(b.getAttribute('data-act'), +b.getAttribute('data-v'));
-    });
-    el.addEventListener('input', function (e) {
-      var r = e.target, unit = r.getAttribute('data-unit');
-      if (r.type !== 'range') return;
-      var text = r.value + (unit ? ' ' + unit : '');
-      r.nextElementSibling.textContent = text;
-      r.setAttribute('aria-valuetext', text);
-      r.style.setProperty('--fill', ((r.value - r.min) / ((r.max - r.min) || 1) * 100) + '%');
-      set(r.getAttribute('data-act'), +r.value);
-    });
-    function tick(dt) {
-      var busy = false, name, a, target;
-      for (name in acts) {
-        a = acts[name]; target = on(name) ? a.cmd : 0;
-        if (a.level) {
-          a.now += (target - a.now) * Math.min(1, dt * 2.4);
-          if (Math.abs(target - a.now) < 0.4) a.now = target; else busy = true;
-        }
-        if (on(name)) { a.time += dt; busy = true; }
-      }
-      outs.forEach(function (n) {
-        var kind = n.getAttribute('data-obs'), of = acts[n.getAttribute('data-of')], unit = n.getAttribute('data-unit'), max = +n.getAttribute('data-max'), text;
-        if (!of) return;
-        if (kind === 'timer') {
-          /* the tool switches itself off when its timer is full, as its card says */
-          if (max && of.time >= max) { of.time = max; of.trip = true; }
-          text = of.time.toFixed(1) + ' ' + (unit || 's');
-        } else if (kind === 'state') text = n.getAttribute('data-labels').split('|')[on(n.getAttribute('data-of')) ? 1 : 0];
-        else if (kind === 'follow') text = Math.round(of.now) + (unit ? ' ' + unit : '');
-        else return;
-        if (n.textContent !== text) n.textContent = text;
+  /* ---------- the pictures ---------- */
+  var gal = d.querySelector('[data-gal]');
+  if (gal) (function () {
+    var stage = gal.querySelector('[data-stage]'), help = gal.querySelector('[data-help]'), cap = gal.querySelector('[data-cap]');
+    var sprite = gal.getAttribute('data-turn'), glb = gal.getAttribute('data-glb'), label = fill(words.turn, { name: gal.getAttribute('data-name') });
+    var turn = null, host = null, view = null, asked = false, at = 0;
+    if (!stage) return;
+
+    function place() {
+      turn.style.backgroundPosition = (at % 6) * 20 + '% ' + Math.floor(at / 6) * 100 / 3 + '%';
+      turn.setAttribute('aria-valuenow', at * 15);
+      turn.setAttribute('aria-valuetext', fill(words.view, { n: at + 1 }));
+    }
+    function go(to) { at = ((to % 24) + 24) % 24; if (turn) place(); if (view) view.set({ turn: at * 15 }); }
+
+    /* the 24 views: one picture of 6 × 4 tiles. It covers the cover only once it has arrived */
+    function build() {
+      var picture = new Image();
+      turn = d.createElement('div');
+      turn.className = 'toolgal__turn';
+      turn.hidden = true;
+      turn.tabIndex = 0;
+      turn.setAttribute('role', 'slider');
+      turn.setAttribute('aria-label', label);
+      turn.setAttribute('aria-valuemin', '0');
+      turn.setAttribute('aria-valuemax', '345');
+      place();
+      picture.onload = function () { turn.style.backgroundImage = 'url("' + sprite + '")'; if (!view) turn.hidden = false; };
+      picture.src = sprite;
+      stage.appendChild(turn);
+    }
+
+    /* pulling sideways turns the tool, on the cover as well: the first few pixels of a pull bring the 24 views */
+    var from = null;
+    if (sprite) {
+      stage.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.button || stage.getAttribute('data-view') === 'size' || (view && e.target === view.canvas)) return;
+        from = { x: e.clientX, at: at };
       });
-      return busy;
+      stage.addEventListener('pointermove', function (e) {
+        if (!from) return;
+        var by = e.clientX - from.x;
+        if (!from.pulled) {
+          if (Math.abs(by) < 6) return;
+          from.pulled = true;
+          try { stage.setPointerCapture(e.pointerId); } catch (x) { /* the pointer is gone already */ }
+          stage.classList.add('is-held');
+          if (stage.getAttribute('data-view') !== 'turn') { var tab = gal.querySelector('[data-value="turn"]'); if (tab) tab.click(); }
+        }
+        go(from.at + Math.round(by / (stage.clientWidth || 1) * 14));
+      });
+      ['pointerup', 'pointercancel'].forEach(function (kind) { stage.addEventListener(kind, function () { from = null; stage.classList.remove('is-held'); }); });
     }
-    function step(now) { raf = 0; var busy = tick(Math.min(0.05, (now - (last || now)) / 1000)); last = now; if (busy && seen) raf = requestAnimationFrame(step); }
-    function go() { if (!raf && seen) { last = 0; raf = requestAnimationFrame(step); } }
-    new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; go(); }).observe(el);
-  });
-  /* on a phone the panel, and the rows about mount, power and bus, are one line each until they are asked for. A wide page always shows them */
-  var narrow = window.matchMedia && matchMedia('(max-width: 700px)');
-  if (narrow) {
-    var fold = function () { $$('[data-fold]').forEach(function (f) { f.open = !narrow.matches; $('summary', f).tabIndex = narrow.matches ? 0 : -1; }); };
-    fold();
-    narrow.addEventListener('change', fold);
-  }
 
-  /* ---------- the first picture: a still, then the live model. The switch works with either ---------- */
-  var stage = $('[data-model]');
-  if (stage) {
-    var buttons = $$('[data-view]', stage), hint = $('.tl__hint', stage), points = $('.tl__points', stage), said = hint.textContent;
-    var model = null, live = false, asked = false, robot = /(?:^|[?&])view=robot(?:&|$)/.test(location.search);
-    var press = function () { buttons.forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-view') === 'robot') === robot)); }); };
-    var address = function () {
-      var q = location.search.replace(/(^\?|&)view=[^&]*/g, '').replace(/^&/, '?');
-      if (robot) q += (q ? '&' : '?') + 'view=robot';
-      try { history.replaceState(history.state, '', location.pathname + q + location.hash); } catch (e) { return; }
-      window.dispatchEvent(new Event('popstate'));      /* site.js then writes the new address into the language link */
-    };
-    /* until the model runs, and where it cannot, Robot view is a still picture of the same points in the same place */
-    var still = function () {
-      if (!robot) { stage.classList.remove('is-robot'); return; }
-      var src = points.getAttribute('data-src'), done = function () { if (robot && !live) stage.classList.add('is-robot'); };
-      if (!src) { done(); return; }
-      points.removeAttribute('data-src');
-      points.addEventListener('load', done);
-      points.src = src;
-    };
-    var fall = function () {
-      model = null; live = false;
-      stage.classList.remove('is-live', 'is-asking'); stage.classList.add('is-still');
-      still();
-    };
-    var show = function () {
-      press();
-      if (!live) { still(); if (model) model.view(robot, true).catch(fall); return; }
-      var want = robot;
-      model.view(want).catch(function () { if (robot === want) fall(); });
-    };
-    /* fetches the model once. The address carries the version of this file, so that both are always of one age */
-    var begin = function () {
-      if (asked) return;
-      asked = true; hint.textContent = hint.getAttribute('data-wait');
-      import('/toolplace/model.mjs' + (own.src.match(/\?.*$/) || [''])[0]).then(function (m) {
-        model = m.start(stage, { robot: robot, hello: !touch, onlost: fall, onlive: function () { live = true; hint.textContent = said; } });
-        window.xlModel = model;
-      }).catch(fall);
-    };
-    buttons.forEach(function (b) { b.addEventListener('click', function () { robot = b.getAttribute('data-view') === 'robot'; address(); show(); }); });
-    press();
-    still();
-    /* asked of a canvas of its own, so that a browser without WebGL shows the still and prints nothing in the console */
-    var gl = null, touch = media('(pointer: coarse)') || media('(max-width: 699px)');
-    try { gl = d.createElement('canvas').getContext('webgl2'); } catch (e) { gl = null; }
-    var lose = gl && gl.getExtension('WEBGL_lose_context');
-    if (lose) lose.loseContext();
-    if (!gl || navigator.connection && navigator.connection.saveData) fall();
-    else if (touch) {
-      /* on a phone the model is a megabyte nobody asked for yet: the first touch of the picture fetches it */
-      stage.classList.add('is-asking');
-      ['pointerdown', 'keydown'].forEach(function (n) { stage.addEventListener(n, function (e) { if (n !== 'keydown' || /^(Arrow|Enter| )/.test(e.key)) begin(); }); });
-    } else {
-      /* reading comes first: the model is fetched when the page has loaded and has nothing better to do, and only for a page that is looked at */
-      var idle = window.requestIdleCallback ? function () { requestIdleCallback(begin, { timeout: 1500 }); } : function () { setTimeout(begin, 200); };
-      var ready = function () { if (d.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true }); };
-      if (d.prerendering) d.addEventListener('prerenderingchange', ready, { once: true }); else ready();
+    /* the model takes the place of the 24 views at the angle they show. Any failure leaves the 24 views where they are */
+    function lost() {
+      view = null;
+      if (host) { host.remove(); host = null; }
+      if (turn) turn.hidden = false;
     }
-  }
+    function model() {
+      if (asked || !glb) return;
+      asked = true;
+      if (navigator.connection && navigator.connection.saveData) return;
+      host = d.createElement('div');
+      host.className = 'toolgal__3d';
+      stage.appendChild(host);
+      var mine = host;
+      import('/toolplace/model-view.mjs').then(function (m) {
+        return m.open(mine, { src: glb, label: label, help: gal.getAttribute('data-keys') || '', turn: at * 15, onlost: lost });
+      }).then(function (v) {
+        if (host !== mine) { v.close(); return; }
+        view = v;
+        if (Math.round(v.turn / 15) !== at) v.set({ turn: at * 15 });
+        var held = turn && d.activeElement === turn;
+        if (turn) turn.hidden = true;
+        if (held) v.canvas.focus({ preventScroll: true });
+      }).catch(lost);
+    }
 
-  /* ---------- "ToolPlace" in the trail goes back to where the visitor was on the wall ---------- */
-  var back = $('[data-back]');
-  if (back) back.addEventListener('click', function (e) {
-    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || history.length < 2) return;
-    var from = d.referrer && new URL(d.referrer);
-    if (!from || from.origin !== location.origin || from.pathname !== new URL(back.href).pathname) return;
-    e.preventDefault();
-    history.back();
-  });
-
-  /* ---------- payload: how much of it the tool takes ---------- */
-  var pay = $('[data-pay]');
-  if (pay) {
-    var mass = +pay.getAttribute('data-mass'), wait = 0, typed = false;
-    var field = $('[data-pay-field]', pay), input = $('input', field), note = $('[data-pay-hint]', pay), bar = $('[data-pay-bar]', pay), share = $('[data-pay-weight]', pay);
-    var line = $('[data-pay-arm]', pay), empty = note.textContent;
-    var kg = function (n) { return String(+n.toFixed(2)); };
-    /* what people type: "5", "3,5", "5 kg", "５．５公斤". Full-width signs come from a Chinese keyboard */
-    var plain = function (text) {
-      return text.replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).trim().replace(/\s*(kg|千克|公斤)$/i, '').replace(',', '.');
-    };
-    var read = function (text) { text = plain(text); return /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? parseFloat(text) : NaN; };
-    var fits = function (n) { return n >= 0.1 && n <= 500; };
-    var draw = function (n) {
-      bar.hidden = share.hidden = !(n > 0);
-      if (!(n > 0)) { share.textContent = ''; return; }
-      bar.style.setProperty('--tool', Math.min(100, mass / n * 100) + '%');
-      $('[data-pay-end]', bar).textContent = kg(n) + ' kg';
-      share.textContent = (mass > n ? (zh ? '这把工具比你填写的负载重' : 'This tool is heavier than the payload you entered.')
-        : zh ? '负载 ' + kg(n) + ' kg，工具占 ' + kg(mass) + ' kg' : kg(mass) + ' kg of ' + kg(n) + ' kg payload.').replace(/ kg/g, '\u00a0kg');
-    };
-    var say = function (text, bad) {
-      note.textContent = text; note.hidden = !text;
-      note.className = bad ? 'field__error' : 'field__hint';
-      if (bad) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-    };
-    var wrong = function (n) {
-      return isNaN(n) ? (zh ? '请填写以千克为单位的负载，例如 5' : 'Enter the payload in kilograms, for example 5.')
-        : zh ? '请填写 0.1 到 500 kg 之间的负载' : 'Enter a payload between 0.1 and 500 kg.';
-    };
-    /* an arm from the arm check is shown as one line; a payload alone stays in the field, where it can be changed */
-    var arm = function () {
-      if (typed && d.activeElement === input) return;
-      var mine = XLArm.get() || {}, n = +mine.payload || 0, whole = n > 0 && Object.keys(mine).some(function (k) { return k !== 'payload'; });
-      line.hidden = !whole; field.hidden = whole;
-      if (whole) { $('span', line).textContent = (zh ? '你的机械臂：' : 'Your arm: ') + XLArm.line(mine); say('', false); draw(n); return; }
-      input.value = n ? kg(n) : '';
-      say(n ? '' : empty, false); draw(n);
-    };
-    input.addEventListener('input', function () {
-      typed = true; clearTimeout(wait);
-      var text = plain(input.value), n = read(input.value), mine = XLArm.get() || {};
-      if (!text) { say(empty, false); draw(0); delete mine.payload; XLArm.set(mine); return; }
-      if (fits(n)) { say('', false); draw(n); mine.payload = n; XLArm.set(mine); return; }
-      draw(0);
-      /* "0" and "0." are on the way to 0.5: they are called wrong only when nothing more comes */
-      if (/^0?\.?0*$/.test(text)) { say(empty, false); wait = setTimeout(function () { say(wrong(n), true); }, 900); } else say(wrong(n), true);
+    function show(name) {
+      stage.setAttribute('data-view', name);
+      if (name === 'turn') {
+        if (!turn && sprite) build();
+        model();
+      }
+      if (help && cap) {          /* one line under the pictures: what the cover shows, how to turn, where the sizes count from */
+        var line = name === 'turn' ? (gal.getAttribute('data-drag') || '') + (media('(pointer: coarse)') ? '' : ' · ' + (gal.getAttribute('data-keys') || ''))
+          : name === 'size' ? gal.getAttribute('data-size-help') || '' : '';
+        help.textContent = line;
+        cap.classList.toggle('is-off', !!line);
+      }
+    }
+    stage.setAttribute('data-view', 'picture');
+    /* the frame around the picture is for the keyboard, not for a pull with the mouse */
+    stage.addEventListener('pointerdown', function () { stage.classList.add('is-pointed'); }, true);
+    d.addEventListener('keydown', function () { stage.classList.remove('is-pointed'); }, true);
+    /* left and right turn the tool from its button as well as from the picture; the model has keys of its own */
+    gal.addEventListener('keydown', function (e) {
+      var by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+      if (stage.getAttribute('data-view') !== 'turn' || (!by && e.key !== 'Home') || e.ctrlKey || e.metaKey || e.altKey || (view && e.target === view.canvas)) return;
+      e.preventDefault();
+      if (view) view.set({ turn: by ? (Math.round(view.turn / 15) + by) * 15 : 0 }); else go(by ? at + by : 0);
     });
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
-    input.addEventListener('blur', function () {
-      typed = false; clearTimeout(wait);
-      var n = read(input.value);
-      if (fits(n)) arm(); else if (plain(input.value)) say(wrong(n), true);
-    });
-    arm();
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { typed = false; arm(); } });
-    window.addEventListener('xl-arm', arm);
-  }
+    gal.addEventListener('xl-pick', function (e) { if (e.detail && e.detail.name === 'toolview') show(e.detail.value || 'picture'); });
+  })();
 
-  /* ---------- the data sheet is this page, printed ---------- */
-  $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+  /* ---------- the buying box ---------- */
+  var box = d.querySelector('[data-toolbuy]');
+  if (box) (function () {
+    var slug = box.getAttribute('data-toolbuy'), mass = box.getAttribute('data-mass');
+    var arm = box.querySelector('[data-tool-arm]'), go = box.querySelector('[data-tool-go]'), open = box.querySelector('[data-tool-in]');
+    var first = arm ? arm.innerHTML : '', drawn = null;
+    var kg = function (n) { return String(Math.round(n * 100) / 100) + '\u00a0kg'; };
+
+    function sketch(a) {
+      try { return window.XLArmDraw.draw({ kind: a.kind || 'cobot', axes: a.axes, reach_mm: a.mm, payload_kg: a.kg }, { mode: 'row' }); } catch (e) { return '<span></span>'; }
+    }
+    function draw() {
+      var o = null;
+      try { o = window.XLOrder.get(); } catch (e) { o = null; }
+      var items = (o && o.items) || [], mine = items.filter(function (i) { return i.slug === slug; })[0];
+      var has = !!(mine && mine.qty > 0);
+      box.classList.toggle('is-in', has);
+      if (go) go.hidden = !has || !!(o.arm && o.arm.basalt === 'no');          /* without a base for the arm there is nothing to order yet: the lines below say so */
+      if (open) open.hidden = !has;
+      if (!arm) return;
+      var a = o && o.arm, html;
+      if (!a) html = first;
+      else {
+        var name = TP.armName ? TP.armName(a) : a.model, model = esc(a.model || name);
+        html = '<h2>' + esc(words.your) + '</h2><div class="toolarm">' + sketch(a) + '<b>' + esc(name) + '</b>'
+          + '<a class="tlink" href="' + esc(words.arms) + '" aria-label="' + esc(words.change_arm) + '">' + esc(words.change) + '</a></div>';
+        if (a.basalt === 'no') html += '<p>' + esc(fill(words.not_now, { arm: name })) + '</p><p><a class="tlink" href="' + esc(words.base) + '#notify">' + esc(words.notify) + '</a></p>';
+        else {
+          html += '<dl class="toolload"><div><dt>' + fill(esc(words.payload), { model: model }) + '</dt>'
+            + (a.kg > 0 ? '<dd>' + kg(a.kg) + '</dd>' : '<dd class="is-none">' + esc(words.no_payload) + '</dd>') + '</div>'
+            + '<div><dt>' + esc(words.this) + '</dt>' + (mass ? '<dd>' + esc(mass) + '\u00a0kg</dd>' : '<dd class="is-none">' + esc(words.no_mass) + '</dd>') + '</div></dl>';
+          html += o.base ? (mass ? '<p>' + esc(words.load) + '</p>' : '')
+            : '<p>' + esc(words.no_base) + '</p><p><a class="tlink" href="' + esc(words.base) + '">' + esc(words.pick_base) + '</a></p>';
+        }
+      }
+      if (html !== drawn) { arm.innerHTML = html; drawn = html; }
+      box.classList.add('is-drawn');
+    }
+    window.addEventListener('xl-order', draw);
+    draw();
+  })();
 })();

@@ -8,10 +8,10 @@ This is a plain HTML, CSS, and JavaScript site, with no application build step. 
 
 ## Pages
 
-- `/` — what Xilume makes and the two ways to start: find a tool, publish a design
-- `/toolplace/` — ToolPlace, open tool designs for robot arms; `/toolplace/<tool>/` one page per tool with `tool.json` and `shape.ply`
-- `/toolplace/briefs/`, `/toolplace/arms/`, `/toolplace/manual/`, `/toolplace/policy/` — open briefs, arm check with published arm data, manual, rules
-- `/toolplace/publish/` and `/toolplace/request/` — the two forms, each with a `sent/` page that stays out of search
+- `/` — what Xilume makes and the ways to start: shop tools, list a tool, integrate an arm
+- `/toolplace/` — ToolPlace, the shop for robot arm tools: search, filters, cart. The order goes one page per step: `/toolplace/arms/` (arm library with a page per maker), `/toolplace/base/` (the base for that arm), `/toolplace/` (tools), `/toolplace/order/` (one email address, nothing is paid)
+- `/toolplace/<tool>/` — one page of the same kind for every tool, with `tool.json`, `shape.ply` and a PDF data sheet where the tool has figures
+- `/toolplace/publish/` — three ways to bring a tool: `publish/scan/` (no electricity: one video around the tool on a sheet of A4), `publish/files/` (powered tools, after the guide `/toolplace/design/`), `/toolplace/suppliers/` (manufacturers write to us). `/toolplace/manual/` and `/toolplace/policy/` are the manual and the rules. Pages after a form end in `sent/` and stay out of search
 - `/products/basalt/`, `/toolif/`, `/integration/` — the base on the arm, the open protocol, integration work
 - `/products/` — debug tools (CAN FD and serial hardware)
 - `/shop/` — priced hardware and purchase options (prepared; see `docs/WEBSITE_SHOP.md` before activation)
@@ -40,8 +40,13 @@ Use Python 3.12+ and Node.js 24. From the repository root, run:
 
 ```sh
 python scripts/test-site-tools.py
+python scripts/test-pages.py
 python scripts/test-toolplace.py
+python scripts/test-designs.py
 node scripts/test-mesh.mjs
+node scripts/test-scan.mjs
+node scripts/test-order.cjs
+node scripts/test-base.cjs
 node scripts/test-language-navigation.cjs
 node scripts/test-contact-form.cjs
 node scripts/test-shop.cjs
@@ -75,11 +80,11 @@ python scripts/test-pages.py                    # every published page: names, h
 Daily upkeep is described in `docs/TOOLPLACE.md` (Chinese). A maker's design goes live with `python scripts/add-design.py`; the steps, from the mail to the published page, are in `docs/TOOLPLACE_LISTING.md`.
 
 - One module per page in `scripts/toolplace/`; words used in more than one place are in `WORDS` in `core.py`.
-- Tools and briefs are listed in `scripts/toolplace/catalog.json`. Mass, size, limits, controls and card text come from `toolif/tools.js`, points from `toolif/shapes.js`; nothing is typed twice. Each tool has a fingerprint: when its data changes, raise `revision`, set `changed` and copy the new fingerprint the generator prints.
-- Robot arms are in `scripts/toolplace/arms.json`. A value is copied from the maker's own document, with the address of that document; what the maker does not state stays `null`. The test refuses an arm without a source.
-- Status words are fixed. A tool that has not run on an arm is never said to fit or to work with one; the pages show numbers instead.
-- The Publish page reads STL, OBJ and 3MF files in the browser (`toolplace/mesh.mjs`, `toolplace/mesh-worker.mjs`, `toolplace/drop.mjs`). Nothing is uploaded. `scripts/test-mesh.mjs` checks the engine.
-- Pictures of tools, briefs, arms and the manual are drawn by `scripts/render/render.cjs` from the same shapes as the stage; share pictures by `scripts/render/share.cjs`. Both need Chrome, `playwright-core` and `sharp` in `NODE_PATH`; the site itself needs neither.
+- Tools are listed in `scripts/toolplace/catalog.json`, ours and planned ones; a tool by another maker is a folder in `scripts/toolplace/designs/`. For our five tools mass, size, limits, controls and card text come from `toolif/tools.js`, points from `toolif/shapes.js`; nothing is typed twice. Each tool with figures has a fingerprint: when its data changes, raise `revision`, set `changed` and copy the new fingerprint the generator prints.
+- Robot arms are in `scripts/toolplace/arms.json` and come in with `scripts/import-arms.py`. A value is copied from the maker's own document, with the address of that document; what the maker does not state stays `null`. Whether Basalt goes onto a flange is computed in `scripts/toolplace/armdata.py`, never typed.
+- Status words are fixed. "Supported", "not supported yet" and "to be confirmed" are said only about a base and an arm. A tool that has not run on an arm is never said to fit or to work with one; the pages show numbers instead.
+- The page for powered tools reads STL, OBJ and 3MF files in the browser (`toolplace/mesh.mjs`, `toolplace/mesh-worker.mjs`, `toolplace/drop.mjs`); the page for tools without electricity makes a model from a phone video (`toolplace/scan/`). Nothing is uploaded. `scripts/test-mesh.mjs` and `scripts/test-scan.mjs` check the two engines.
+- Every product picture shows the tool on the same sheet of A4 (`scripts/scan/cover.cjs`). Pictures of the manual and the guide are drawn by `scripts/render/render.cjs`, share pictures by `scripts/render/share.cjs`, data sheets by `scripts/render/datasheet.cjs`. All of them need Chrome, `playwright-core` and `sharp` in `NODE_PATH`; the site itself needs neither.
 
 ## Two layers of pages
 

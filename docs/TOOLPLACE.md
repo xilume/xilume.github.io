@@ -1,17 +1,38 @@
 # ToolPlace 日常维护
 
-适用：`/toolplace/` 下的中英文页面。整理日期：2026-12-22。
+适用：`/toolplace/` 下的中英文页面。整理日期：2026-12-28。
 
-这些页面由脚本生成，HTML 不手改。先改数据或 `scripts/toolplace/` 里的模块，再运行下面的命令。设计者发来的作品另见 `docs/TOOLPLACE_LISTING.md`，表单见 `docs/WEBSITE_CONTACT.md`，页面为什么是现在的样子见 `docs/WEBSITE_CONTEXT.md`。
+ToolPlace 是机械臂工具的商城。买方按一个方向走，一步一页：选机械臂 → 选底座 → 选工具 → 填邮箱下单。这些页面由脚本生成，HTML 不手改：先改数据或 `scripts/toolplace/` 里的模块，再运行下面的命令。别人发来的工具另见 `docs/TOOLPLACE_LISTING.md`，表单见 `docs/WEBSITE_CONTACT.md`，页面为什么是现在的样子见 `docs/WEBSITE_CONTEXT.md` 的“2026-12-22 第六轮”。
+
+## 页面
+
+| 页面 | 地址 | 模块 |
+| --- | --- | --- |
+| 商城 | `/toolplace/` | `shop.py` |
+| 首页上的五张商品卡 | `/` 里两行 `product cards` 注释之间 | `home.py`，用 `build-toolplace.py home` 生成，不手改 |
+| 工具的商品页，全部用同一个模板 | `/toolplace/<slug>/` | `tool.py` |
+| 机械臂库，以及每家厂商一页对照表 | `/toolplace/arms/`、`/toolplace/arms/<厂商>/` | `arms.py` |
+| 底座 | `/toolplace/base/` | `base.py` |
+| 订单、已提交 | `/toolplace/order/`、`/toolplace/order/sent/` | `order.py`、`order_sent.py` |
+| 发布工具（三种办法的入口） | `/toolplace/publish/` | `publish.py` |
+| 不用电的工具：A4 纸扫描 | `/toolplace/publish/scan/` | `scan.py` |
+| 用电的工具：发来设计文件 | `/toolplace/publish/files/` | `files.py` |
+| 设计教程 | `/toolplace/design/` | `guide.py` |
+| 工具厂家合作 | `/toolplace/suppliers/` | `suppliers.py` |
+| 使用手册、规则 | `/toolplace/manual/`、`/toolplace/policy/` | `manual.py`、`policy.py` |
+
+模块在 `scripts/toolplace/`，同名的样式和脚本在 `toolplace/`。中文页面在 `zh-cn/` 下的同名地址。页面框架、顶栏、四步进度、商品卡片和购物车在 `core.py`、`toolplace.css`、`toolplace.js`，只有一份。
 
 ## 每次都一样的几步
 
 ```sh
-python scripts/build-toolplace.py                        # 全部页面；只生成几页：build-toolplace.py arms request
+python scripts/build-toolplace.py                        # 全部页面；只生成几页：build-toolplace.py arms order
 python scripts/sync-site-chrome.py                       # 页头、页脚、资源版本、分享图地址
-python scripts/build-sitemap.py 2026-12-22 /toolplace/   # 当天日期和改动的前缀
+python scripts/build-sitemap.py 2026-12-28 /toolplace/ /zh-cn/toolplace/   # 当天日期和改动的前缀
 python scripts/test-pages.py
 python scripts/test-toolplace.py
+node scripts/test-order.cjs
+node scripts/test-base.cjs
 python scripts/build-site.py
 python scripts/check-site.py _site
 ```
@@ -22,35 +43,65 @@ python scripts/check-site.py _site
 
 | 要改什么 | 改哪里 |
 | --- | --- |
-| 工具的质量、尺寸、限值、控制项、读数、六行描述 | `toolif/tools.js`。首页、ToolIF 页和 ToolPlace 都从这里取 |
-| 工具的外形点 | 先改 `stage/geo.mjs`，再运行 `node scripts/sample-shapes.mjs` 写出 `toolif/shapes.js` |
-| 工具在 ToolPlace 上的一句话、搜索词、图片说明、进度 | `scripts/toolplace/catalog.json` 的 `tools` |
-| 征集 | `scripts/toolplace/catalog.json` 的 `briefs` |
-| 机械臂数据 | `scripts/toolplace/arms.json` |
+| 熙联迈五把工具的质量、尺寸、限值、控制项、读数、六行描述 | `toolif/tools.js`。首页、ToolIF 页和 ToolPlace 都从这里取 |
+| 工具的编号、名称、一句话、类目、状态、价格、搜索词、使用方法 | `scripts/toolplace/catalog.json` 的 `tools` |
+| 类目 | 同一个文件的 `categories` |
+| 机械臂 | `scripts/toolplace/arms.json`，用 `scripts/import-arms.py` 写，不直接编辑 |
+| 哪些机械臂排在最前 | `scripts/toolplace/armdata.py` 的 `COMMON` |
 | 多个页面共用的句子和状态名 | `scripts/toolplace/core.py` 的 `WORDS` |
-| 某一页的版式和文字 | `scripts/toolplace/<页名>.py`，样式和脚本在 `toolplace/<页名>.css`、`.js` |
+| 工具的图片和 3D 模型 | `images/toolplace/tools/<slug>.webp`、`-s.webp`、`-turn.webp`、`.glb` |
+| 数据手册 PDF | `node scripts/render/datasheet.cjs`，数字来自上面的数据，不手写 |
 | 导航、页脚、分享图对应关系 | `scripts/sync-site-chrome.py` |
+| 旧地址转到哪里 | 根目录的 `_redirects` |
 
 ## 常见的事
 
-**加一台机械臂，或改一个数值。** 只抄厂商自己的资料，写上资料地址和数值所在的文件名。厂商没有写的留 `null`，不从相似型号推断。`flange_key`、`supply_key`、`bus_key` 是核对页的选项，拿不准就留 `null`，由访客自己选。厂商对负载或电流有补充时，写成中英文各一条短语，不带句号和括号：`note` 说负载，`supply_note` 说电流，例如用几根针脚、在哪个接口；表格里排成小字，核对结果和需求单里放在电流后面的括号里。没有补充就不写这两个字段。改完把 `checked` 改成当月，再运行上面几步；页面上的台数、厂商数和 CSV、JSON 文件会一起更新。
+**给工具定价格。** 在 `catalog.json` 把那把工具的 `price` 从 `null` 改成 `{ "usd": 0, "cny": 0 }` 里的真实数字，两种货币都由熙联迈给出，不换算、不估计。没有价格的写“询价”。至少两把工具有价格以后，商城才出现按价格筛选和排序。
 
-**一把工具往前走一步。** `catalog.json` 里的 `steps` 是已经完成的步数，一共四步：描述、外形、在机械臂上运行、实拍视频。没有日期和视频，不写“已在机械臂上运行”。工具能报价时才改状态名，状态名只用 `WORDS` 里有的几种。
+**工具往前走一步。** `status` 只有三种：`planned` 规划中、`soon` 即将推出、`available` 可以订购。规划中的工具没有质量、尺寸和价格，页面写明它还没有做出来。改成 `soon` 或 `available` 之前，数据必须是量出来的，图片必须是这把工具自己的：不用电的在 `catalog.json` 里写 `mass_kg`、`size_mm`、`reach_mm`，用电的写进 `toolif/tools.js`，步骤见 `docs/TOOLPLACE_LISTING.md` 的“我们自己的工具”。编号公开以后不再改，也不给别的工具用。
 
-**加一条征集。** 在 `briefs` 里照现有的写一条，图用 `node scripts/render/render.cjs` 画（外形在 `scripts/render/briefs.mjs`）。
+**加机械臂，或改一个数值。** 只抄厂商自己公开的资料，写上资料地址。厂商没有写的留 `null`，不从相似型号推断，不凭印象写。把新的行写进仓库外的一个 JSON 文件，例如：
 
-**改图。** 工具、征集、机械臂和手册的图由 `scripts/render/render.cjs` 画，分享图由 `scripts/render/share.cjs` 画，图上的字在 `scripts/render/share.json`。两者都要 Chrome，`NODE_PATH` 里要有 `playwright-core` 和 `sharp`。先用 `--out` 画到别的文件夹，看过再替换。
+```json
+{ "rows": [ { "id": "maker-model-900", "maker": "Maker", "maker_zh": "厂商中文名", "series": null, "model": "Model 900", "also": ["M900"], "kind": "cobot", "axes": 6,
+  "payload_kg": 5, "payload_note": null, "reach_mm": 900, "reach_note": null, "mass_kg": 22, "mass_note": null, "repeat_mm": 0.03,
+  "flange": "ISO 9409-1-50-4-M6", "pcd_mm": 50, "holes": 4, "thread": "M6",
+  "supply_v": [24], "supply_a": 1.5, "supply_note": null, "bus": ["RS-485", "DIO"], "bus_note": null,
+  "sold": "current", "source": "https://…", "source_flange": "https://…", "source_wrist": null, "flange_from": "maker" } ] }
+```
+
+```sh
+python scripts/import-arms.py D:\work\new-arms.json --month 2027-01 --dry     # 先看会改什么
+python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
+```
+
+- `id` 相同就替换旧的一行。改一个数值，也是从 `arms.json` 抄出那一行，改好再导入
+- “支持 / 暂不支持 / 待确认”不手写，由程序按法兰算：50 mm 圆周上四个 M6（七孔、八孔的样式包含这四个孔）是支持，别的孔位是暂不支持，没有查到法兰或螺钉公开数据的是待确认。六孔均布的样式不包含这四个孔。规则在 `scripts/toolplace/armdata.py` 的 `basalt()`；改了规则，再运行一次 `python scripts/import-arms.py`（不带文件），全部机械臂会按新规则重算
+- `bus` 里的 `wires` 是只有几根用户线、没有自己的供电和总线；`[]` 是明确没有；`null` 是没有查到公开数据，页面上写“未查到 / No data”。不写“厂商没有公布”：我们只知道自己没有查到
+- 并联机器人的 `reach_mm` 写工作范围的直径
+- 几个 `…_note` 说明旁边那个数字的条件，中英文各一句，不带句号
+- 厂商已经有后续型号或不再销售的写 `"sold": "ended"`，页面显示“旧款”
+
+导入以后运行 `python scripts/build-toolplace.py` 和 `python scripts/sync-site-chrome.py`。厂商页、公开的 `arms.csv`、`arms.json`、`list.json`、底座页用的小文件，以及全站写着的数量，都在这一次一起更新。`arms.json` 多了一个字段时，要在 `manual.py` 的“数据文件”一节补一行说明，`scripts/test-toolplace.py` 会检查。
+
+**改图片。** 所有工具的图都由同一个程序画：同一张 A4 纸、同一个角度、同一束光、同一个比例，大小可以直接比较。做法见 `docs/TOOLPLACE_LISTING.md`。不给单把工具另做图。机械臂的图由 `toolplace/arm-draw.js` 按类型、轴数、臂展和负载画出，不用厂商的照片。分享图由 `scripts/render/share.cjs` 画，图上的字在 `scripts/render/share.json`；工具的分享图自动生成。这些脚本要 Chrome，`NODE_PATH` 里要有 `playwright-core` 和 `sharp`。
+
+**改设计教程。** 文字在 `scripts/toolplace/guide-text.json`，中英文并排；尺寸图由 `guide_draw.py` 画。教程里的渲染图由 `scripts/scan/guide.cjs` 画，场景在 `scripts/scan/models/guide/scenes.mjs`。重画步骤图以后再运行 `node scripts/scan/models/guide/thumbs.cjs`（要有 sharp），它从步骤图裁出教程第一屏的八张小图。锚点（`#interface`、`#size`、`#supply`、`#step-1` 等）被别的页面引用，不改名。没有公布的数字（工具模块高度、允许的扭矩和下压力、工具质量上限、输入电容）不写进教程。
+
+**多一款底座。** 要改的地方：`armdata.py` 的 `basalt()`（哪种法兰配哪款底座）、`base.py`、`site.js` 里的 `XLOrder.setBase`、`docs/WEBSITE_CONTEXT.md` 里关于底座的决定。改之前先问用户规格和名称。
 
 **改了共用的脚本或样式。** 把 `scripts/sync-site-chrome.py` 的 `VERSION` 改成新值并同步，否则回访的浏览器会用旧文件。
 
 ## 写字的规矩
 
-- 没有在机械臂上运行过的工具只摆数字，不写能装、适配、兼容，英文不写 fits、works with、compatible。
+- “支持 / 暂不支持 / 待确认”只说底座和机械臂。工具不写能装、适配、兼容，英文不写 fits、works with、compatible，只把工具质量和机械臂负载并排摆出来。
+- 熙联迈的工具和别人的工具用同样的页面、图片和字段，最多标“熙联迈官方”。
+- “开发中 / In development”只用在以后的底座上。
 - “开放 / open”只说 ToolIF 协议和描述格式。ToolPlace 上的文件叫“公开 / public”。
-- 不放销量、收藏、评价、下载量。真有了也要能核对来源。
+- 不放销量、收藏、评价、下载量、库存和倒计时。真有了也要能核对来源。
 - 每个动作在全站只有一个名字。改名时把旧名字加进 `scripts/test-pages.py` 的 `RETIRED`，漏改的地方会被找出来。
 - 中英文一起改。`test-pages.py` 会比较两种语言的链接和结构。
 
 ## 地址
 
-已经公开的地址不变：`/toolplace/<slug>/`、`tool.json`、`shape.ply`、`catalog.json`、`arms.csv`、`arms.json`。机器人和别人的网页可能直接引用它们。`tool.json` 的字段含义写在手册的“数据文件”一节；改字段名就等于换格式，要先改手册并提高 `revision`。
+已经公开的地址不变：`/toolplace/<slug>/`、`tool.json`、`shape.ply`、`catalog.json`、`arms.csv`、`arms.json`。机器人和别人的网页可能直接引用它们。`tool.json` 的字段含义写在手册的“数据文件”一节；改字段名就等于换格式，要先改手册并提高 `revision`。页面要搬家时，在 `_redirects` 里加一行，`scripts/check-site.py` 会检查目标是否存在。

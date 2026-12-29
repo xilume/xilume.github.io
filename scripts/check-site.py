@@ -2,9 +2,10 @@
 """Check the built Xilume artifact, using only the Python standard library.
 
 Checks local HTML/CSS references, literal JS links, IDs, JSON-LD syntax and
-Product snippet essentials, manifest resources, the sitemap and bilingual SEO
-links. Does not execute JS, contact external sites, or validate product facts,
-full Google rich-result eligibility, downloads or visual layout.
+Product snippet essentials, manifest resources, the sitemap, bilingual SEO
+links, the numbers of tools and arms in the text, and the _redirects file.
+Does not execute JS, contact external sites, or validate product facts, full
+Google rich-result eligibility, downloads or visual layout.
 Usage: python scripts/check-site.py [PATH_TO_SITE]
 """
 import argparse
@@ -22,6 +23,13 @@ from site_files import ROOT_FILES, SITE_DIRS, published
 ORIGIN = "https://xilume.co"
 CSS_URL = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.I)
 CSS_IMPORT = re.compile(r"@import\s+['\"]([^'\"]+)['\"]", re.I)
+# A site address inside quotes or after ${...} in a JavaScript template, also without its first slash
+# (root + "toolplace/arms/"), and a full address anywhere in a text.
+WRITTEN_ADDRESS = re.compile(r"""(?:["'`}](?:(?:https?:)?//xilume\.co)?|https?://xilume\.co)(/[^"'`\s<>\\]*|[\w-]+/[^"'`\s<>\\]*)""")
+WRITTEN_IN = {".html", ".js", ".mjs", ".json", ".csv", ".txt", ".svg", ".webmanifest"}
+# Limits of Cloudflare Pages: developers.cloudflare.com/pages/configuration/redirects/ (read 2026-12-22)
+MAX_STATIC, MAX_DYNAMIC, MAX_LINE = 2000, 100, 1000
+COUNTS = ("tools", "soon", "planned", "arms", "makers", "supported")
 
 
 class Page(HTMLParser):
@@ -61,7 +69,7 @@ class Page(HTMLParser):
             self.lang = attrs.get("lang", "").lower()
         if tag == "header" and "site-header" in attrs.get("class", "").split():
             self.normal = True
-        for attr in ("href", "src", "poster", "data-src"):
+        for attr in ("href", "src", "poster", "data-src", "data-glb", "data-turn", "data-example", "action", "formaction"):
             if attrs.get(attr):
                 self.reference(attrs[attr])
         if attrs.get("srcset") and not attrs["srcset"].startswith("data:"):
@@ -70,6 +78,8 @@ class Page(HTMLParser):
                     self.reference(candidate.strip().split()[0])
         if attrs.get("style"):
             self.css(attrs["style"])
+        if tag == "input" and attrs.get("name") == "_next" and attrs.get("value"):
+            self.reference(attrs["value"])  # where the form service sends the visitor back to
         if tag == "link":
             relations = attrs.get("rel", "").lower().split()
             if "canonical" in relations:
@@ -89,7 +99,9 @@ class Page(HTMLParser):
             self.json_text = ""
         if tag == "style":
             self.style_text = ""
-        if attrs.get("data-catalog-count"):
+        if "data-catalog-count" in attrs:
+            if self.counting is not None:
+                self.counts.append(self.counting)
             self.counting = [attrs["data-catalog-count"], ""]
 
     def handle_startendtag(self, tag, attrs):
@@ -119,6 +131,101 @@ class Page(HTMLParser):
 def route(path):
     value = "/" + path.as_posix()
     return value[:-10] if value.endswith("index.html") else value
+
+
+def addresses(name):
+    """Every address under which Pages answers for one file, slash and extension forms included."""
+    path = "/" + name
+    if path.endswith("/index.html"):
+        folder = path[:-len("index.html")]
+        return {path, path[:-len(".html")], folder, folder.rstrip("/") or "/"}
+    if path.endswith(".html"):
+        return {path, path[:-len(".html")], path[:-len(".html")] + "/"}
+    return {path}
+
+
+def read_redirects(source):
+    """Return the rules of a _redirects file as (pattern, source, target, line), and what is wrong with it.
+
+    Cloudflare skips a line it does not understand without failing the
+    deployment, so every such line is an error here. The house rules are
+    narrower: only 301, and only fixed targets on this site.
+    """
+    rules, errors, dynamic = [], [], 0
+    for number, line in enumerate(source.splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        where = f"_redirects:{number}"
+        parts = line.split()
+        if len(line) > MAX_LINE:
+            errors.append(f"{where}: longer than {MAX_LINE} characters")
+            continue
+        if len(parts) != 3 or parts[2] != "301":
+            errors.append(f"{where}: write source, target and 301")
+            continue
+        old, new = parts[:2]
+        if not re.fullmatch(r"/(?!/)[^?#:]*", old) or old.count("*") > 1:
+            errors.append(f"{where}: the source is a path on this site with at most one *, without ? # or :")
+            continue
+        if not re.fullmatch(r"/(?!/)[^*:]*", new):
+            errors.append(f"{where}: the target is one fixed address on this site, without * or :")
+            continue
+        if re.search(r"/index$|\.html$", re.split(r"[?#]", new)[0]):
+            # Cloudflare skips a rule from .../ or .../* to an index page as a loop, and sends every .html address on once more.
+            errors.append(f"{where}: the target is the address of the page as visitors see it, without index.html or .html")
+            continue
+        first = next((rule for rule in rules if rule[0].fullmatch(old)), None)
+        if first:
+            errors.append(f"{where}: never applies, line {first[3]} ({first[1]}) already takes {old}")
+            continue
+        if "*" in old:
+            dynamic += 1
+        elif dynamic:
+            errors.append(f"{where}: rules without * stand before those with *")
+        rules.append((re.compile(".*".join(re.escape(part) for part in old.split("*"))), old, new, number))
+    if len(rules) - dynamic > MAX_STATIC or dynamic > MAX_DYNAMIC:
+        errors.append(f"_redirects: at most {MAX_STATIC} rules without * and {MAX_DYNAMIC} with *")
+    for _, old, new, number in rules:
+        # Once the folder is gone Pages no longer adds or drops the last slash: the other form would be a 404.
+        path = old[:-1] if old.endswith("/*") else old
+        other = path[:-1] if path.endswith("/") else path + "/"
+        if other and "*" not in other and "." not in path.rsplit("/", 1)[1]:
+            leads = moved(rules, other)
+            if leads is None or leads != new and "*" not in old:
+                errors.append(f"_redirects:{number}: {other} must lead to {new} as well, it " + (f"leads to {leads}" if leads else "has no rule"))
+    return rules, errors
+
+
+def moved(rules, path):
+    """The new address of a path, or None when no rule takes it. The first rule wins, as at Cloudflare."""
+    return next((new for pattern, _, new, _ in rules if pattern.fullmatch(path)), None)
+
+
+def catalogue_counts(root, files):
+    """The numbers a page may state with data-catalog-count, from the public data files."""
+    counts, errors = {}, []
+    for name, expected, key in (("toolplace/catalog.json", "toolplace-catalog/2", "tools"),
+                                ("toolplace/arms/arms.json", "toolplace-arms/2", "arms")):
+        if name not in files:
+            errors.append(f"{name}: missing, the numbers on the pages come from it")
+            continue
+        data = json.loads((root / name).read_text(encoding="utf-8"))
+        if data.get("format") != expected:
+            errors.append(f"{name}: format is {data.get('format')}, expected {expected}")
+            continue
+        rows = data.get(key)
+        if not isinstance(rows, list) or not rows:
+            errors.append(f"{name}: no list of {key}")
+            continue
+        counts[key] = len(rows)
+        if key == "tools":
+            for status in ("soon", "planned"):
+                counts[status] = sum(row.get("status") == status for row in rows)
+        else:
+            counts["makers"] = len({row.get("maker") for row in rows})
+            counts["supported"] = sum(row.get("basalt") == "yes" for row in rows)
+    return counts, errors
 
 
 def json_nodes(value):
@@ -199,6 +306,26 @@ def check(root):
         if not (root / name).is_dir():
             errors.append(f"{name}/: required publication directory is missing")
 
+    rules = []
+    if "_redirects" in files:
+        rules, problems = read_redirects((root / "_redirects").read_text(encoding="utf-8"))
+        errors.extend(problems)
+        for name in sorted(files):
+            hidden = next((rule for rule in rules if any(rule[0].fullmatch(address) for address in addresses(name))), None)
+            if hidden:
+                errors.append(f"_redirects:{hidden[3]}: {name} still exists, but {hidden[1]} leads to {hidden[2]}; delete the file or the rule")
+    told = set()
+
+    def old_address(source, value, path, line):
+        """Report a use of an address that moved, once per file and value."""
+        target = moved(rules, path)
+        if target is None:
+            return False
+        if (source, value) not in told:
+            told.add((source, value))
+            errors.append(f"{source}:{line}: {value} has moved, use {target}")
+        return True
+
     def reference(source, url, line=1):
         nonlocal references
         value = unescape(url.strip())
@@ -211,6 +338,8 @@ def check(root):
         relative = unquote(resolved.path).lstrip("/")
         if resolved.path.endswith("/"):
             relative += "index.html"
+        if old_address(source, value, unquote(resolved.path), line):
+            return
         # Compare POSIX spelling, even on Windows, so case-only path mistakes fail.
         if relative not in files:
             errors.append(f"{source}:{line}: missing local target {value}")
@@ -219,6 +348,8 @@ def check(root):
             if anchor not in pages[relative].ids:
                 errors.append(f"{source}:{line}: missing anchor {value}")
 
+    for _, _, new, line in rules:
+        reference("_redirects", new, line)
     for name, page in pages.items():
         for value, line in page.references:
             reference(name, value, line)
@@ -229,21 +360,27 @@ def check(root):
                 errors.append(f"{name}: invalid JSON-LD: {error}")
             else:
                 errors.extend(f"{name}: {error}" for error in product_snippet_errors(data))
-    if "toolplace/catalog.json" in files:
-        # The numbers of tools and open briefs are typed by hand on Home and Company.
-        catalogue = json.loads((root / "toolplace/catalog.json").read_text(encoding="utf-8"))
-        real = {"tools": str(sum(tool["maker"] == "Xilume" for tool in catalogue["tools"])),
-                "briefs": str(len(catalogue["briefs"]))}
-        for name, page in pages.items():
-            for what, shown in page.counts:
-                if shown.strip() != real.get(what):
-                    errors.append(f"{name}: says {shown.strip()} {what}, toolplace/catalog.json has {real.get(what)}")
-        for name in ("index.html", "zh-cn/index.html"):
-            if name in pages and {what for what, _ in pages[name].counts} != set(real):
-                errors.append(f"{name}: mark the numbers of tools and briefs with data-catalog-count")
+    # Numbers of tools and arms are typed by hand on pages outside ToolPlace.
+    counts, problems = catalogue_counts(root, files)
+    errors.extend(problems)
+    for name, page in pages.items():
+        for what, shown in page.counts:
+            shown = shown.strip()
+            if what not in COUNTS:
+                errors.append(f"{name}: data-catalog-count is one of {', '.join(COUNTS)}, not {what}")
+            elif what in counts and shown not in (str(counts[what]), f"{counts[what]:,}"):
+                errors.append(f"{name}: says {shown} {what}, the public data has {counts[what]}")
+    for name in sorted(files) if rules else ():
+        # Also addresses the reference check does not see: data attributes, JSON, texts, addresses put together in scripts.
+        if PurePosixPath(name).suffix.lower() in WRITTEN_IN:
+            source = (root / name).read_text(encoding="utf-8", errors="replace")
+            for match in WRITTEN_ADDRESS.finditer(source):
+                path = unquote(re.split(r"[?#]", match.group(1))[0])
+                old_address(name, match.group(0).lstrip("\"'`}"), path if path.startswith("/") else "/" + path,
+                            source.count("\n", 0, match.start()) + 1)
     for name in sorted(files):
         suffix = PurePosixPath(name).suffix.lower()
-        if suffix not in {".css", ".js"}:
+        if suffix not in {".css", ".js", ".mjs"}:
             continue
         source = (root / name).read_text(encoding="utf-8")
         if suffix == ".css":
@@ -252,10 +389,15 @@ def check(root):
             for match in CSS_IMPORT.finditer(source):
                 reference(name, match.group(1), source.count("\n", 0, match.start()) + 1)
         else:
+            # Modules a script loads, workers included. Comments may show an example, so they are blanked out, lines kept.
+            code = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group()), source, flags=re.S)
+            for match in re.finditer(r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\bnew URL\(\s*)['"](\.{0,2}/[^'"]+\.m?js)['"]""", code):
+                reference(name, match.group(1), code.count("\n", 0, match.start()) + 1)
             # Current scripts have literal HTML href/src attributes. Interpolated
             # links need browser tests and are deliberately not guessed here.
             for match in re.finditer(r"(?:href|src)\s*=\s*['\"]([^'\"]+)['\"]", source):
-                reference(name, match.group(1), source.count("\n", 0, match.start()) + 1)
+                if not re.search(r"[(\[]", match.group(1)):  # a regular expression that looks for src="…", no address
+                    reference(name, match.group(1), source.count("\n", 0, match.start()) + 1)
             if name == "finder.js":
                 # Finder resolves these catalog paths against either locale root.
                 for match in re.finditer(r'"href"\s*:\s*"([^"$]+)"', source):

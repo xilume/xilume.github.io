@@ -1,0 +1,15 @@
+Someone just submitted your form on https://xilume.co/toolplace/publish/files/. Here's what they had to say:
+
+Name	Value
+brief	
+tool_what	practice stripper
+design_link	https://example.com/example-maker/practice-stripper
+licence	Permissive (CERN-OHL-P, MIT, Apache-2.0, CC BY)
+build	Any workshop may build it
+category	cut
+email	maker@example.com
+name	Example Maker
+tool_does	Strips the insulation from the end of a cable.
+level	2
+hazard_sharp_edge	yes
+tool_json	{"format": "toolplace-listing/2", "name": {"en": "practice stripper"}, "does": {"en": "Strips the insulation from the end of a cable."}, "category": "cut", "maker": "Example Maker", "design": "https://example.com/example-maker/practice-stripper", "licence": "Permissive (CERN-OHL-P, MIT, Apache-2.0, CC BY)", "build": "Any workshop may build it", "mount": "Xilume Basalt", "frame": {"origin": "centre of the top of the maker's part, tool module not included", "z": "away from the arm", "handedness": "right", "units": "m, kg, s, N"}, "description": {"protocol": "ToolIF 1.0", "level": 2, "card": {"what": "practice stripper", "does": "Strips the insulation from the end of a cable.", "use": "Set grip to 0. Put the cable end between the jaws. Set grip to 60. Pull back 20 mm along the cable.", "avoid": "Do not close the jaws on a finger. Do not strip a cable that carries current.", "done": "The bare wire shows and no strand is cut.", "fail": "The insulation stays on: set grip to 0 and start again."}, "mass_kg": 0.42, "centre_of_mass_m": [0, 0, 0.045], "bounds_m": [[-0.023, -0.022, 0], [0.023, 0.022, 0.132]], "working_part": {"name": "jaws", "kind": "edge", "at_m": [0, 0, 0.132], "press_n": [0, 10]}, "controls": [{"name": "grip", "type": "level", "unit": "%", "min": 0, "max": 100, "off": 0}], "readings": [{"name": "jaw_opening", "unit": "mm"}], "max_current_a": 1.2}, "hazards": {"en": "Sharp edge."}, "model": {"from": "file", "unit": "mm", "side": 1, "quarter": 0, "points": 5000}}

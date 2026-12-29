@@ -1,56 +1,40 @@
 {
-  "format": "toolplace-listing/1",
+  "format": "toolplace-listing/2",
   "name": {
-    "en": "flat scraper"
+    "en": "Paint scraper",
+    "zh": "刮漆刀"
   },
-  "maker": "Example Maker",
-  "design": "https://example.org/designs/flat-scraper",
-  "licence": "Share-alike (CERN-OHL-S, CC BY-SA)",
+  "does": {
+    "en": "Scrapes old paint off a flat surface.",
+    "zh": "从平面上刮掉旧漆"
+  },
+  "category": "finish",
+  "design": "https://example.org/scraper",
+  "licence": "As in repository",
   "mount": "Xilume Basalt",
   "frame": {
-    "origin": "centre of the mount face",
-    "z": "out of the mount face, away from the arm",
+    "origin": "centre of the top of the maker's part, tool module not included",
+    "z": "away from the arm",
     "handedness": "right",
     "units": "m, kg, s, N"
   },
   "description": {
     "protocol": "ToolIF 1.0",
-    "level": 0,
-    "card": {
-      "what": "flat scraper",
-      "does": "Scrapes dried glue and paint from a flat surface.",
-      "use": "Hold the blade at 30 degrees to the surface. Push forward.",
-      "avoid": "Do not scrape glass or soft plastic.",
-      "done": "The surface is clean."
-    },
-    "mass_kg": 0.12,
+    "level": 1,
     "bounds_m": [
       [
-        -0.03,
-        -0.012,
+        -0.023,
+        -0.022,
         0
       ],
       [
-        0.03,
-        0.012,
-        0.142
+        0.023,
+        0.022,
+        0.132
       ]
-    ],
-    "working_part": {
-      "name": "blade",
-      "kind": "edge",
-      "at_m": [
-        0,
-        0,
-        0.142
-      ],
-      "press_n": [
-        0,
-        25
-      ]
-    }
+    ]
   },
-  "hazards": {
-    "en": "Sharp edge."
+  "model": {
+    "from": "file"
   }
 }

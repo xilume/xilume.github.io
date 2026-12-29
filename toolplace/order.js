@@ -1,0 +1,69 @@
+/* /toolplace/order/ and the pages after a form (/toolplace/order/sent/, /toolplace/base/sent/).
+   The order itself is drawn by toolplace.js. This file writes it into the form as readable text, shows the form only when arm and base are
+   chosen, and keeps the text of "copy the order" up to date. The browser sends the form; nothing is sent from here. */
+(() => {
+  'use strict';
+  const doc = document, order = window.XLOrder, zh = /^zh/i.test(doc.documentElement.lang);
+  const MARK = 'xl-sent';          /* set by forms.js when a form leaves, with the name of its page */
+  const mark = () => { try { return sessionStorage.getItem(MARK); } catch { return null; } };
+  const unmark = () => { try { sessionStorage.removeItem(MARK); } catch { /* nothing was kept */ } };
+
+  /* ---------- after sending ---------- */
+  const sent = doc.querySelector('[data-sent]');
+  if (sent) {
+    let from = '';
+    try { from = doc.referrer ? new URL(doc.referrer).hostname : ''; } catch { /* no address */ }
+    /* back from the form service: this browser has just sent the form, and the page before was not one of ours */
+    const back = mark() === sent.dataset.sent && (!from || from !== location.hostname);
+    if (mark() === sent.dataset.sent) unmark();
+    if (!back) return;
+    if (order && sent.dataset.sent === 'order') order.sent();
+    const title = sent.querySelector('h1');
+    title.textContent = title.dataset.sentTitle;
+    sent.querySelectorAll('[data-direct]').forEach((el) => { el.hidden = true; });
+    sent.querySelectorAll('[data-back]').forEach((el) => { el.hidden = false; });
+    return;
+  }
+
+  /* ---------- the order page ---------- */
+  const form = doc.querySelector('[data-order-form]'), words = doc.getElementById('order-words');
+  if (!form || !order || !words) return;
+  const W = JSON.parse(words.textContent), $ = (sel) => form.querySelector(sel), copy = $('[data-copy-form]'), email = form.elements.email;
+  const fill = (text, values) => Object.keys(values).reduce((all, key) => all.split(`{${key}}`).join(values[key]), text);
+  /* the copied order is written here line by line; site.js only copies it */
+  copy.removeAttribute('data-copy-form');
+
+  const text = () => {
+    const o = order.get(), said = order.text(zh ? 'zh' : 'en');
+    return {
+      arm: (o.arm && o.arm.own ? W.by_hand : '') + said.arm,
+      base: said.base,
+      tools: o.items.map((tool) => fill(W.item, { name: (zh ? tool.zh : tool.en) || tool.slug, n: tool.qty, more: [W.numbers[tool.slug], W[tool.status]].filter(Boolean).join(W.comma) })).join('\n') || W.none
+    };
+  };
+  const write = () => {
+    const said = text(), lines = [['[data-o-arm]', said.arm], ['[data-o-base]', said.base], ['[data-o-tools]', said.tools]].map(([sel, value]) => {
+      const field = $(sel);
+      field.value = value;
+      return value.includes('\n') ? `${field.dataset.say}${W.colon.trim()}\n${value}` : field.dataset.say + W.colon + value;
+    });
+    if (email.value.trim()) lines.push(email.labels[0].textContent.trim() + W.colon + email.value.trim());
+    copy.dataset.copy = [W.head, '', ...lines, '', W.ask].join('\n');
+  };
+  const show = () => {
+    const o = order.get(), ready = !!o.arm && o.arm.basalt !== 'no' && !!o.base;
+    form.hidden = !ready;
+    form.closest('.tpcols').classList.toggle('is-alone', !ready);
+    if (!ready) return;
+    $('[data-sum-base]').textContent = [`Basalt × ${o.base.qty}`, o.base.lumi && `Lumi × ${o.base.lumi}`].filter(Boolean).join(W.comma);
+    $('[data-sum-tools]').textContent = order.count() ? W.pieces.replace('{n}', order.count()) : W.none;
+    write();
+  };
+  email.addEventListener('input', write);
+  window.addEventListener('xl-order', show);
+  /* whoever stands on this page has not come back from the form service: the mark of an earlier try goes */
+  window.addEventListener('pageshow', unmark);
+  if (window.XLForm) window.XLForm(form, [window.XLForm.email(email)], write);
+  show();
+  doc.querySelector('.orderpage').classList.add('is-on');
+})();

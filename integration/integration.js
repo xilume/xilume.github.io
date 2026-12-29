@@ -1,101 +1,206 @@
-/* The integration form. The arm that the visitor entered on another page is already filled in. Each answer shows in words what it means
-   for Basalt, and the drawing beside the form shows the numbers of the arm above those of Basalt. The words come from toolplace/arm.js.
-   The form works without this file. Nothing is sent by a script. */
+/* The integration form. The field for the robot arm suggests arms of the library while the visitor types; any other name can be sent as well.
+   An arm that stands in the order is filled in. A line under the field says what is known about the arm, and the drawing beside the form
+   sets its published figures above those of Basalt.
+   Needs toolplace/find.js (search), toolplace/forms.js (checks) and /toolplace/arms/list.json, which is read when the field is used.
+   The form works without all of them. Nothing is sent by a script, and the order is never changed here. */
 (function () {
   'use strict';
   var form = document.querySelector('[data-integration-form]');
   if (!form) return;
-  var zh = /^zh/i.test(document.documentElement.lang || ''), means = {}, last = '';
-  var known = form.querySelector('[data-arm-from]'), open = form.querySelector('[data-arm-open]'), optional = form.querySelector('[for="arm-model"] small');
-  var rig = document.querySelector('[data-rig]');
+  var zh = /^zh/i.test(document.documentElement.lang || ''), field = form.querySelector('[data-arm-field]'), box = field.querySelector('.intg-find__box');
+  var input = form.elements.arm, data = form.elements.arm_data, from = field.querySelector('[data-arm-from]'), rig = document.querySelector('[data-rig]');
+  var say = function (en, cn) { return zh ? cn : en; }, MOST = 8;
+  var el = function (tag, name, text) { var e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };
 
-  /* one line under each row of choices */
-  ['flange', 'supply', 'bus'].forEach(function (row) {
-    var line = document.createElement('div');
-    line.className = 'intg-means';
-    line.innerHTML = '<div><p><b></b><span></span></p></div>';
-    form.querySelector('[name="arm_' + row + '"]').closest('fieldset').appendChild(line);
-    means[row] = line;
+  /* ---------- the library ---------- */
+  var arms = null, index = null, asked = null, byName = new Map(), byId = new Map();
+  var plain = function (text) { return text.toLowerCase().replace(/\s+/g, ' ').trim(); };
+  function library() {
+    if (!asked) asked = fetch('/toolplace/arms/list.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (list) {
+      var at = {};
+      list.columns.forEach(function (name, i) { at[name] = i; });
+      arms = list.arms.map(function (row) {
+        var get = function (name) { return row[at[name]]; }, maker = list.makers[get('maker')];
+        var a = { id: get('id'), maker: maker[0], zh: maker[1] || '', model: get('model'), series: get('series') || '', kind: list.kinds[get('kind')] || '', axes: get('axes'), kg: get('kg'), mm: get('mm'),
+          basalt: { y: 'yes', n: 'no' }[get('basalt')] || 'ask', flange: get('flange') || '', flange_zh: get('flange_zh') || get('flange') || '', volt: get('volt'), ampere: get('ampere'), bus: get('bus'), also: [].concat(get('also') || []) };
+        byId.set(a.id, a);
+        [a.maker + ' ' + a.model, a.zh + ' ' + a.model].forEach(function (n) { if (!byName.has(plain(n))) byName.set(plain(n), a); });
+        return a;
+      });
+    }).catch(function () { arms = []; asked = null; });          /* without the library the field is an ordinary one; the next visit to it tries again */
+    return asked || Promise.resolve();
+  }
+  var KIND = { cobot: 'cobot|协作', industrial: 'industrial|工业', scara: 'SCARA', desktop: 'desktop|桌面', dual: 'dual arm|双臂', palletizer: 'palletizer|码垛', delta: 'delta|并联' };
+  function search(text) {
+    if (!arms || !arms.length || !window.XLFind) return [];
+    index = index || XLFind.arms(arms.map(function (a) {
+      return { key: a.id, model: a.model, makers: [a.maker, a.zh, a.maker === 'Universal Robots' ? 'UR' : ''].filter(Boolean), also: a.also,
+        words: [KIND[a.kind], a.series, a.kg && a.kg + ' kg', a.axes && a.axes + ' axes', a.axes && a.axes + '轴'].filter(Boolean).join('|') };
+    }));
+    var hits = index.find(text), near = hits && !hits.length && index.near(text);
+    if (near) hits = index.find(near);
+    return (hits || []).slice(0, MOST).map(function (h) { return byId.get(h.key); });
+  }
+  var name = function (a) { return (say(a.maker, a.zh || a.maker) + ' ' + a.model).trim(); };
+
+  /* ---------- the figures in words ---------- */
+  var BUS = { DIO: ['digital I/O', '数字量 I/O'], Ethernet: ['Ethernet', '以太网'], wires: ['user wires', '用户线'], other: ['another bus', '其他总线'] };
+  var firm = function (text) { return String(text).replace(/ISO [\d-]+(?:-M\d+)?/g, function (s) { return s.replace(/-/g, '\u2011'); }).replace(/RS-/g, 'RS\u2011').replace(/(\d) (?=(?:mm|kg|V|A|×)(?![a-z]))/g, '$1\u00a0'); };
+  function facts(a, en) {
+    var t = function (e, c) { return en || !zh ? e : c; };
+    var bus = String(a.bus || '').split(/[ |]+/).filter(Boolean).map(function (b) { return BUS[b] ? t(BUS[b][0], BUS[b][1]) : b; }).join(t(', ', '、'));
+    return {
+      flange: t(a.flange, a.flange_zh),
+      supply: a.volt == null ? '' : a.volt === '' ? t('no supply', '没有供电') : String(a.volt).split('/').join(t(' or ', ' 或 ')) + ' V' + (a.ampere ? t(', ', '，') + a.ampere + ' A' : ''),
+      bus: a.bus == null ? '' : bus || t('no bus', '没有总线')
+    };
+  }
+
+  /* ---------- what is known about the arm ---------- */
+  var line = el('div', 'intg-said'), sentence = el('p'), list = el('dl');
+  sentence.setAttribute('aria-live', 'polite');
+  line.append(sentence, list);
+  line.hidden = true;
+  box.after(line);
+  var chosen = null, shown = '';
+  function tell(a, text) {
+    var key = a ? a.id || a.model : text ? '?' + text : '', f = a && a.id ? facts(a) : {}, none = say('not published', '未公布');
+    data.value = a && a.own ? 'flange: ' + (a.basalt === 'no' ? 'another flange' : 'ISO 9409-1-50-4-M6') + (a.kg ? '; payload: ' + a.kg + ' kg' : '') : a && a.id ? [a.id, 'flange: ' + (facts(a, true).flange || 'not published'), 'supply: ' + (facts(a, true).supply || 'not published'), 'bus: ' + (facts(a, true).bus || 'not published'),
+      a.kg && 'payload: ' + a.kg + ' kg', a.mm && 'reach: ' + a.mm + ' mm', 'Basalt: ' + { yes: 'supported', no: 'not supported', ask: 'to be confirmed' }[a.basalt]].filter(Boolean).join('; ') : '';
+    if (key === shown) return;
+    shown = key;
+    line.hidden = !key;
+    sentence.textContent = '';
+    list.textContent = '';
+    if (a && a.basalt === 'yes') {
+      sentence.append(say('Basalt supports this arm. ', 'Basalt 支持这款机械臂，'));
+      if (a.id) {
+        var link = el('a', '', say('Compare the two', '逐项对照'));
+        link.href = (zh ? '/zh-cn' : '') + '/toolplace/base/?arm=' + encodeURIComponent(a.id);
+        sentence.append(link);
+      } else sentence.textContent = say('Basalt supports this flange.', 'Basalt 支持这种法兰');
+    } else if (a && a.basalt === 'no') sentence.textContent = say('Basalt does not support this arm yet: its flange is different. Bases for other flanges are in development, so write to us anyway.', 'Basalt 暂不支持这款机械臂，它的法兰不同。其他规格的底座在开发中，欢迎照样写信给我们');
+    else if (a && a.id) sentence.textContent = say('The maker does not publish the flange. We check it and tell you in our reply.', '厂商没有公布法兰，我们核对后在回复里告诉你');
+    else if (key) sentence.textContent = say('This name is not in our library. You can send it all the same. Add the flange, supply and bus below if you know them.', '机械臂库里没有这个名字，照样可以发送。知道法兰、供电和总线的话，请写在下面');
+    if (a && a.id) [[say('Flange', '法兰'), f.flange], [say('Supply', '供电'), f.supply], [say('Bus', '总线'), f.bus]].forEach(function (pair) {
+      var row = el('div');
+      row.append(el('dt', '', pair[0]), el('dd', '', firm(pair[1] || none)));
+      list.append(row);
+    });
+    /* the drawing */
+    rig.querySelector('[data-rig-name]').textContent = a ? a.id ? name(a) : a.model : say('Your arm', '你的机械臂');
+    rig.classList.toggle('has-gap', !!a && a.basalt === 'no');
+    [['flange', say('Flange not published', '法兰未公布')], ['supply', say('Supply not published', '供电未公布')], ['bus', say('Bus not published', '总线未公布')]].forEach(function (pair) {
+      var own = rig.querySelector('[data-rig-own="' + pair[0] + '"]'), text = a && a.id ? f[pair[0]] || pair[1] : '';
+      text = firm(text && !zh ? text[0].toUpperCase() + text.slice(1) : text);
+      if (own.textContent === text) return;
+      own.textContent = text;
+      own.classList.remove('is-new');
+      void own.offsetWidth;
+      if (text && rig.classList.contains('is-live')) own.classList.add('is-new');
+    });
+  }
+  /* the text in the field: an arm of the library when it is exactly its name. left: the visitor has finished typing */
+  function read(left) {
+    var text = input.value.trim(), own = chosen && !chosen.id && chosen.model === text ? chosen : null;
+    var a = own || (chosen && chosen.id && name(chosen) === text ? chosen : byName.get(plain(text)) || null);
+    chosen = a;
+    tell(a, !a && left && arms && arms.length ? text : '');
+  }
+
+  /* ---------- the suggestions ---------- */
+  var menu = el('ul', 'intg-find__list'), hits = [], at = -1;
+  menu.id = 'i-arm-list';
+  menu.setAttribute('role', 'listbox');
+  menu.setAttribute('aria-label', say('Robot arms', '机械臂'));
+  menu.hidden = true;
+  box.append(menu);
+  [['role', 'combobox'], ['aria-autocomplete', 'list'], ['aria-expanded', 'false'], ['aria-controls', menu.id]].forEach(function (p) { input.setAttribute(p[0], p[1]); });
+  function close() { menu.hidden = true; at = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+  function mark(i) {
+    at = i;
+    Array.prototype.forEach.call(menu.children, function (li, n) { li.setAttribute('aria-selected', String(n === i)); if (n === i) li.scrollIntoView({ block: 'nearest' }); });
+    if (i < 0) input.removeAttribute('aria-activedescendant'); else input.setAttribute('aria-activedescendant', menu.children[i].id);
+  }
+  function open() {
+    var text = input.value;
+    hits = text.trim() ? search(text) : [];
+    if (!hits.length || (hits.length === 1 && name(hits[0]) === text.trim()) || document.activeElement !== input) return close();
+    menu.textContent = '';
+    hits.forEach(function (a, i) {
+      var li = el('li');
+      li.id = 'i-arm-' + i;
+      li.setAttribute('role', 'option');
+      li.append(el('b', '', name(a)), el('span', '', [a.kg && a.kg + ' kg', a.mm && a.mm + ' mm'].filter(Boolean).join(' · ')));
+      menu.append(li);
+    });
+    menu.hidden = false;
+    menu.scrollTop = 0;
+    input.setAttribute('aria-expanded', 'true');
+    mark(-1);
+  }
+  function pick(i) {
+    chosen = hits[i];
+    input.value = name(chosen);
+    from.hidden = true;
+    close();
+    input.dispatchEvent(new Event('input', { bubbles: true }));          /* takes an error line away */
+    close();
+  }
+  var busy = false;          /* a Chinese word is being put together */
+  function typed() {
+    from.hidden = true;
+    read(false);
+    library().then(function () { if (!busy) { read(false); if (!chosen) open(); else close(); } });
+  }
+  input.addEventListener('compositionstart', function () { busy = true; });
+  input.addEventListener('compositionend', function () { busy = false; typed(); });
+  input.addEventListener('input', function (e) { if (!busy && !e.isComposing) typed(); });
+  /* the browser's own list would cover ours, so it is off while the field is in use. Not longer: a field that is "off" is empty after Back */
+  input.addEventListener('focus', function () { input.setAttribute('autocomplete', 'off'); library(); });
+  ['blur', 'change'].forEach(function (when) { input.addEventListener(when, function () { input.removeAttribute('autocomplete'); }); });
+  window.addEventListener('pagehide', function () { input.removeAttribute('autocomplete'); });
+  form.addEventListener('submit', function () { input.removeAttribute('autocomplete'); });
+  input.addEventListener('blur', function () { close(); library().then(function () { if (document.activeElement !== input) read(true); }); });
+  input.addEventListener('keydown', function (e) {
+    if (e.isComposing) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && menu.hidden) { if (input.value.trim()) { e.preventDefault(); library().then(open); } return; }
+    if (menu.hidden) return;
+    var n = hits.length;
+    if (e.key === 'ArrowDown') { e.preventDefault(); mark(at + 1 < n ? at + 1 : 0); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); mark(at > 0 ? at - 1 : n - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (at >= 0) pick(at); else close(); }          /* the first Enter closes the list, it does not send the form */
+    else if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Tab' && at >= 0) pick(at);
   });
+  menu.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') e.preventDefault(); });          /* the field keeps the focus */
+  menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  menu.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) pick(Array.prototype.indexOf.call(menu.children, li)); });
 
-  /* an arm of the table: what its maker publishes, read from the file of the table when such an arm is in use */
-  var table = null, asked = false;
-  function published(arm, lang) {
-    if (!arm || !arm.id) return;
-    if (!asked) {
-      asked = true;
-      fetch('/toolplace/arms/arms.json').then(function (r) { return r.json(); }).then(function (data) {
-        table = {};
-        data.arms.forEach(function (a) { table[a.id] = a; });
-        explain(XLArm.get());
-      }).catch(function () { /* the lines then speak of the choices only */ });
-    }
-    return XLArmRows.published(table && table[arm.id], lang);
-  }
-  /* a row that still waits for a choice */
-  function waits(said) {
-    if (!said) return zh ? '厂家没有给出这一项，知道的话请选一下' : 'The maker does not state this. Choose it if you know it.';
-    return zh ? '厂家公布：' + said + '，请按你的实际情况选择' : 'As published: ' + said + '. Choose what applies to your arm.';
-  }
-  /* the numbers of the visitor's arm stand in the drawing, above those of Basalt. What is not known is left out */
-  var OWN = zh ? { flange: { other: '其他法兰' }, supply: { 24: '24 V', other: '其他电压', none: '没有 24 V' }, bus: { none: '没有总线' } }
-               : { flange: { other: 'Another flange' }, supply: { 24: '24 V', other: 'Another voltage', none: 'No 24 V' }, bus: { none: 'No bus' } };
-  function values(arm, pub) {
-    Object.keys(means).forEach(function (row) {
-      var key = arm && arm[row], line = rig.querySelector('[data-rig-own="' + row + '"]'), chip = key && form.querySelector('[name="arm_' + row + '"][value="' + key + '"] + span');
-      var text = !key || key === 'unsure' ? '' : OWN[row][key] || (chip ? chip.textContent : '');
-      if (key === 'other' && pub && table[arm.id][row + '_key'] === key) text = pub[row];          /* none of the choices: the words of the maker */
-      else if (row === 'supply' && key === '24' && arm.amps) text += (zh ? '，' : ', ') + arm.amps + ' A';
-      text = XLArmRows.firm(text);
-      if (line.textContent === text) return;
-      line.textContent = text;
-      line.classList.remove('is-new');
-      void line.offsetWidth;
-      if (text && rig.classList.contains('is-live')) line.classList.add('is-new');
+  /* ---------- the arm of the order ---------- */
+  var given = '';          /* what this script wrote into the field itself */
+  function fill() {
+    var a = window.XLOrder && XLOrder.get().arm, text = input.value.trim();
+    if (text && text !== given) { library().then(function () { read(true); }); return; }          /* the visitor's own words stay, also after Back */
+    given = !a ? '' : a.own ? a.model : name(a);
+    input.value = given;
+    from.hidden = !a;
+    chosen = null;
+    if (!a) { tell(null, ''); return; }
+    if (a.own) { chosen = a.basalt === 'ask' ? null : { own: true, model: a.model, kg: a.kg, basalt: a.basalt }; tell(chosen, chosen ? '' : a.model); return; }
+    library().then(function () {
+      if (input.value !== given) return;
+      chosen = byId.get(a.id) || null;
+      if (chosen) tell(chosen, '');
     });
   }
-  function explain(arm) {
-    var said = {}, pub = published(arm, zh ? 'zh' : 'en');
-    last = JSON.stringify(arm);
-    XLArmRows.states(arm, zh, pub).forEach(function (s) { said[s.row] = s; });
-    Object.keys(means).forEach(function (row) {
-      var s = said[row], first = means[row].querySelector('b'), then = means[row].querySelector('span');
-      means[row].classList.toggle('is-on', !!s);
-      if (!s) return;
-      /* what the row starts with: "We check", or the fact itself */
-      var head = s.word ? s.word + (zh ? '。' : '.') : XLArmRows.firm(s.lead), rest = XLArmRows.firm(s.state === 'open' ? waits(s.said) : s.rest);
-      if (head && !zh) head += ' ';
-      if (first.textContent === head && then.textContent === rest) return;
-      first.textContent = head;
-      then.textContent = rest;
-    });
-    /* we can only look an arm up when it has a name */
-    optional.hidden = ['flange', 'bus'].some(function (row) { return said[row] && said[row].state === 'ask'; });
-    form.elements.arm_check.value = XLArmRows.report(arm, published(arm, 'en'));          /* always current: "copy your answers" takes it too */
-    values(arm, pub);
-    rig.classList.toggle('has-plate', !!(said.flange && said.flange.plate));          /* another hole pattern takes a plate in between */
-  }
-  /* says where the values come from, unless they were entered here. The entry in the history remembers that for a reload or Back */
-  function origin() {
-    var arm = XLArm.get();
-    if (JSON.stringify(arm) === last || (history.state && history.state.armHere)) return;
-    known.hidden = !arm;
-    open.hidden = !!arm;
-  }
-  origin();
-  window.addEventListener('pageshow', origin);
-
-  var box = form.querySelector('[data-arm-rows]'), rows = XLArmRows(box, explain);
-  box.addEventListener('input', function () { if (known.hidden && !history.state) history.replaceState({ armHere: true }, ''); });
-  /* Chrome may have loaded this page ahead, before the arm was changed */
-  document.addEventListener('prerenderingchange', function () { origin(); rows.fill(); });
-  /* from now on: read out what an answer means, and move the parts of the drawing */
-  Object.keys(means).forEach(function (row) { means[row].querySelector('p').setAttribute('aria-live', 'polite'); });
+  fill();
+  window.addEventListener('pageshow', fill);          /* the browser has put back what was typed before */
+  window.addEventListener('xl-order', fill);
   requestAnimationFrame(function () { requestAnimationFrame(function () { rig.classList.add('is-live'); }); });
 
   XLForm(form, [
-    XLForm.email(form.elements.email),
-    { at: form.elements.arm_supply_a, problem: rows.ampsProblem },
-    { at: form.elements.arm_payload_kg, problem: rows.payProblem }
-  ], function () { explain(XLArm.get()); });
+    { at: input, under: box, problem: function () { return input.value.trim() || form.elements.message.value.trim() ? '' : say('Tell us the arm, or what it should do.', '请填写机械臂，或者说明要让它做什么'); } },
+    XLForm.email(form.elements.email)
+  ], function () { read(false); });
 })();

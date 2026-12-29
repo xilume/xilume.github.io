@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="baidu-site-verification" content="codeva-gvJr8gOMzI" />
-  <meta name="description" content="Xilume makes Basalt, a tool base for the robot arm flange, and ToolIF, the open protocol that describes each tool. ToolPlace is where the tools are found.">
+  <meta name="description" content="Xilume makes Basalt, a tool base for the robot arm flange, and ToolIF, the open protocol that describes each tool. ToolPlace is the shop for the tools.">
   <title>Xilume | Standard tool interface and tools for robot arms</title>
-  <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261222-shop" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-shop" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
@@ -16,10 +16,12 @@
   <link rel="preload" as="image" href="/images/stage/poster-900.webp" media="(max-width: 900px)">
   <link rel="modulepreload" href="/vendor/three/three.module.min.mjs" media="(min-width: 901px)">
   <link rel="modulepreload" href="/vendor/three/three.core.min.mjs" media="(min-width: 901px)">
-  <link rel="preload" as="script" href="/toolif/shapes.js?v=20261222-toolplace" media="(min-width: 901px)">
+  <link rel="preload" as="script" href="/toolif/shapes.js?v=20261222-shop" media="(min-width: 901px)">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl.css?v=20261222-shop">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261222-shop">
+  <link rel="stylesheet" href="/toolplace/toolplace.css?v=20261222-shop">
+  <link rel="stylesheet" href="/home.css?v=20261222-shop">
   <meta name="robots" content="index, follow, max-image-preview:none">
   <link rel="canonical" href="https://xilume.co/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/">
@@ -29,7 +31,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
   <meta property="og:title" content="Xilume | Standard tool interface and tools for robot arms">
-  <meta property="og:description" content="Xilume makes Basalt, a tool base for the robot arm flange, and ToolIF, the open protocol that describes each tool. ToolPlace is where the tools are found.">
+  <meta property="og:description" content="Xilume makes Basalt, a tool base for the robot arm flange, and ToolIF, the open protocol that describes each tool. ToolPlace is the shop for the tools.">
   <meta property="og:url" content="https://xilume.co/">
   <meta property="og:image" content="https://xilume.co/images/share/home.jpg">
   <meta property="og:image:width" content="1200">
@@ -44,7 +46,7 @@
       "@type": "Organization",
       "@id": "https://xilume.co/#organization",
       "name": "Xilume",
-      "description": "Xilume makes Basalt, a tool base for robot arms, ToolIF, the open protocol that describes each tool, and ToolPlace, where the tools are found.",
+      "description": "Xilume makes Basalt, a tool base for robot arms, ToolIF, the open protocol that describes each tool, and ToolPlace, the shop for the tools.",
       "alternateName": [
         "XILUME",
         "熙联迈"
@@ -80,13 +82,12 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261222-toolplace"></script>
-  <script defer src="/toolif/tools.js?v=20261222-toolplace"></script>
-  <script defer src="/toolif/viewer.js?v=20261222-toolplace"></script>
-  <script defer src="/home.js?v=20261222-toolplace"></script>
-  <script defer src="/network.js?v=20261222-toolplace"></script>
-  <script defer src="/toolplace/carry.js?v=20261222-toolplace"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script defer src="/site.js?v=20261222-shop"></script>
+  <script defer src="/toolif/tools.js?v=20261222-shop"></script>
+  <script defer src="/toolif/viewer.js?v=20261222-shop"></script>
+  <script defer src="/home.js?v=20261222-shop"></script>
+  <script defer src="/network.js?v=20261222-shop"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
@@ -95,13 +96,14 @@
     <div class="header-inner">
       <a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <a class="site-cart" href="/toolplace/#cart">Cart<b data-count hidden></b></a>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></span></div>
+      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Shop</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/publish/">List a tool</a><a href="/toolplace/design/">Design guide</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" href="/toolplace/">Shop tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">List a tool</a></span></div>
     </div>
   </header>
   <main id="main-content">
@@ -122,10 +124,10 @@
         <p class="st__hint" aria-hidden="true">Drag to rotate</p>
         <div class="st__copy">
           <h1 id="hero-title" class="t-display">Standard tool&nbsp;interface <span>for robot arms</span></h1>
-          <p class="hero__lede t-lede">Basalt bolts to the arm flange and stays there. Every tool on ToolPlace uses its mount and stores a ToolIF description, so the robot needs no separate driver for each tool.</p>
+          <p class="hero__lede t-lede">Basalt bolts to the arm flange and stays there. The tools are bought on ToolPlace, and each comes with a ToolIF description, so the robot needs no separate driver for each tool.</p>
           <div class="actions">
-            <a class="btn btn--light" href="/toolplace/#find">Find a tool</a>
-            <a class="line-link" href="/toolplace/publish/">Publish a design</a>
+            <a class="btn btn--light" href="/toolplace/">Shop tools</a>
+            <a class="line-link" href="/toolplace/publish/">List a tool</a>
           </div>
         </div>
         <button type="button" class="st__play" data-play hidden>See a tool change</button>
@@ -138,7 +140,7 @@
             <button type="button" data-pick="driver" aria-pressed="false">Screwdriver</button>
             <button type="button" data-pick="torch" aria-pressed="false">Work light</button>
             <button type="button" data-pick="glue" aria-pressed="false">Glue gun</button>
-            <a data-form href="/toolplace/publish/">Publish a design</a>
+            <a data-form href="/toolplace/publish/">List a tool</a>
           </div>
         </div>
       </div>
@@ -190,14 +192,14 @@
           </section>
         </div>
       </div>
-      <dialog class="zoom" id="zoom" aria-label="Basalt, enlarged"><form method="dialog"><button aria-label="Close"></button></form><img alt=""></dialog>
+      <dialog class="zoom" id="zoom" aria-label="Basalt, enlarged"><form method="dialog"><button type="button" aria-label="Close"></button></form><img alt=""></dialog>
     </section>
 
     <div class="sheet">
       <section class="band home-problem" id="problem" aria-labelledby="problem-title">
         <div class="wrap">
           <div class="band__head">
-            <h2 id="problem-title" class="t-h2">Today every tool is integrated again on every arm</h2>
+            <h2 id="problem-title" class="t-h2">Today every tool is integrated separately on every arm</h2>
             <p>A new tool needs its own bracket, wiring and driver for each arm model. Four arms and six tools mean 24 separate integrations.</p>
           </div>
           <figure class="net" data-net><div class="net__ctl" hidden><div class="stepper" role="group" aria-label="Arms"><span>Arms</span><button type="button" data-step="-1" data-of="arms" aria-label="One arm fewer"></button><output>4</output><button type="button" data-step="1" data-of="arms" aria-label="One arm more"></button></div><div class="stepper" role="group" aria-label="Tools"><span>Tools</span><button type="button" data-step="-1" data-of="tools" aria-label="One tool fewer"></button><output>6</output><button type="button" data-step="1" data-of="tools" aria-label="One tool more"></button></div></div><div class="net__halves"><div class="net__half net__half--now"><h3 class="t-h3">Today</h3><div class="net__plot"><svg viewBox="0 0 588 358" aria-hidden="true" focusable="false"><g class="net__lines"><path style="--i:0" pathLength="1" d="M73.5 152L49 284"/><path style="--i:1" pathLength="1" d="M73.5 152L147 284"/><path style="--i:2" pathLength="1" d="M73.5 152L245 284"/><path style="--i:3" pathLength="1" d="M73.5 152L343 284"/><path style="--i:4" pathLength="1" d="M73.5 152L441 284"/><path style="--i:5" pathLength="1" d="M73.5 152L539 284"/><path style="--i:6" pathLength="1" d="M220.5 152L49 284"/><path style="--i:7" pathLength="1" d="M220.5 152L147 284"/><path style="--i:8" pathLength="1" d="M220.5 152L245 284"/><path style="--i:9" pathLength="1" d="M220.5 152L343 284"/><path style="--i:10" pathLength="1" d="M220.5 152L441 284"/><path style="--i:11" pathLength="1" d="M220.5 152L539 284"/><path style="--i:12" pathLength="1" d="M367.5 152L49 284"/><path style="--i:13" pathLength="1" d="M367.5 152L147 284"/><path style="--i:14" pathLength="1" d="M367.5 152L245 284"/><path style="--i:15" pathLength="1" d="M367.5 152L343 284"/><path style="--i:16" pathLength="1" d="M367.5 152L441 284"/><path style="--i:17" pathLength="1" d="M367.5 152L539 284"/><path style="--i:18" pathLength="1" d="M514.5 152L49 284"/><path style="--i:19" pathLength="1" d="M514.5 152L147 284"/><path style="--i:20" pathLength="1" d="M514.5 152L245 284"/><path style="--i:21" pathLength="1" d="M514.5 152L343 284"/><path style="--i:22" pathLength="1" d="M514.5 152L441 284"/><path style="--i:23" pathLength="1" d="M514.5 152L539 284"/></g><g class="net__ends"><circle cx="73.5" cy="152" r="5"/><circle cx="220.5" cy="152" r="5"/><circle cx="367.5" cy="152" r="5"/><circle cx="514.5" cy="152" r="5"/><circle cx="49" cy="284" r="4.5"/><circle cx="147" cy="284" r="4.5"/><circle cx="245" cy="284" r="4.5"/><circle cx="343" cy="284" r="4.5"/><circle cx="441" cy="284" r="4.5"/><circle cx="539" cy="284" r="4.5"/></g><image href="/images/toolplace/arm-cobot-day.webp" width="66.9" height="132" x="40.1" y="4"/><image href="/images/toolplace/arm-desk-day.webp" width="93.9" height="132" x="173.6" y="4"/><image href="/images/toolplace/arm-scara-day.webp" width="120.8" height="132" x="307.1" y="4"/><image href="/images/toolplace/arm-mobile-day.webp" width="114.8" height="132" x="457.1" y="4"/><image href="/images/toolplace/mini-iron-day.webp" x="21" y="294" width="56" height="56"/><image href="/images/toolplace/mini-gripper-day.webp" x="119" y="294" width="56" height="56"/><image href="/images/toolplace/mini-driver-day.webp" x="217" y="294" width="56" height="56"/><image href="/images/toolplace/mini-suction-day.webp" x="315" y="294" width="56" height="56"/><image href="/images/toolplace/mini-torch-day.webp" x="413" y="294" width="56" height="56"/><image href="/images/toolplace/mini-glue-day.webp" x="511" y="294" width="56" height="56"/></svg></div><p class="net__sum"><b class="num">24</b><span><strong>integrations</strong><small>4 arms × 6 tools</small></span><i aria-hidden="true"></i></p><p class="net__text">Each line is a bracket, wiring and a driver.</p></div><div class="net__half net__half--one"><h3 class="t-h3">With one interface</h3><div class="net__plot"><svg viewBox="0 0 588 358" aria-hidden="true" focusable="false"><g class="net__lines"><path style="--i:0" pathLength="1" d="M73.5 152L73.5 198"/><path style="--i:1" pathLength="1" d="M220.5 152L220.5 198"/><path style="--i:2" pathLength="1" d="M367.5 152L367.5 198"/><path style="--i:3" pathLength="1" d="M514.5 152L514.5 198"/><path style="--i:4" pathLength="1" d="M49 238L49 284"/><path style="--i:5" pathLength="1" d="M147 238L147 284"/><path style="--i:6" pathLength="1" d="M245 238L245 284"/><path style="--i:7" pathLength="1" d="M343 238L343 284"/><path style="--i:8" pathLength="1" d="M441 238L441 284"/><path style="--i:9" pathLength="1" d="M539 238L539 284"/></g><rect class="net__bar" x="0" y="198" width="588" height="40" rx="10"/><text class="net__name" x="294" y="223.5" text-anchor="middle">Basalt + ToolIF</text><g class="net__ends"><circle cx="73.5" cy="152" r="5"/><circle cx="220.5" cy="152" r="5"/><circle cx="367.5" cy="152" r="5"/><circle cx="514.5" cy="152" r="5"/><circle cx="49" cy="284" r="4.5"/><circle cx="147" cy="284" r="4.5"/><circle cx="245" cy="284" r="4.5"/><circle cx="343" cy="284" r="4.5"/><circle cx="441" cy="284" r="4.5"/><circle cx="539" cy="284" r="4.5"/></g><image href="/images/toolplace/arm-cobot-night.webp" width="66.9" height="132" x="40.1" y="4"/><image href="/images/toolplace/arm-desk-night.webp" width="93.9" height="132" x="173.6" y="4"/><image href="/images/toolplace/arm-scara-night.webp" width="120.8" height="132" x="307.1" y="4"/><image href="/images/toolplace/arm-mobile-night.webp" width="114.8" height="132" x="457.1" y="4"/><image href="/images/toolplace/mini-iron-night.webp" x="21" y="294" width="56" height="56"/><image href="/images/toolplace/mini-gripper-night.webp" x="119" y="294" width="56" height="56"/><image href="/images/toolplace/mini-driver-night.webp" x="217" y="294" width="56" height="56"/><image href="/images/toolplace/mini-suction-night.webp" x="315" y="294" width="56" height="56"/><image href="/images/toolplace/mini-torch-night.webp" x="413" y="294" width="56" height="56"/><image href="/images/toolplace/mini-glue-night.webp" x="511" y="294" width="56" height="56"/></svg></div><p class="net__sum"><b class="num">10</b><span><strong>integrations</strong><small>4 arms + 6 tools</small></span><i aria-hidden="true"></i></p><p class="net__text"><span>Each arm model is integrated once.</span> <span>Each tool is described once.</span></p></div></div><figcaption class="visually-hidden" role="status">4 arms and 6 tools: 24 integrations today, 10 with one interface.</figcaption></figure>
@@ -228,41 +230,101 @@
               </div>
               <h3 class="t-h3">ToolIF</h3>
               <p class="home-trio__role">The description in the tool</p>
-              <p class="home-trio__text">Each tool stores what it is, its shape and mass, its limits, its controls and its readings. The robot reads this when the tool is attached and builds the controls from it.</p>
+              <p class="home-trio__text">Each electric tool stores what it is, its shape and mass, its limits, its controls and its readings. The robot reads this when the tool is attached and builds the controls from it.</p>
               <a class="line-link" href="/toolif/">How ToolIF works</a>
             </li>
             <li>
-              <div class="home-trio__art home-trio__art--hang"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="A slim electric screwdriver. The mount is on top and the steel bit points down." loading="lazy" decoding="async"><img src="/images/toolplace/driver-points-day.webp" width="282" height="810" alt="The same screwdriver as the points of its stored shape." loading="lazy" decoding="async"></div>
+              <div class="home-trio__art home-trio__art--cover"><img src="/images/toolplace/tools/screwdriver.webp" width="1000" height="1000" alt="A slim electric screwdriver with a steel bit, on a white sheet of A4 paper." loading="lazy" decoding="async"></div>
               <h3 class="t-h3">ToolPlace</h3>
-              <p class="home-trio__role">The place to find tools</p>
-              <p class="home-trio__text">Makers publish tool designs, and people who use robot arms request the tools they need. Every tool has the same mount and the same description format.</p>
-              <a class="line-link" href="/toolplace/#find">Find a tool</a>
+              <p class="home-trio__role">The shop for robot arm tools</p>
+              <p class="home-trio__text">Choose your arm, then the base, then the tools. Order with your email address and get a reply within one working day.</p>
+              <a class="line-link" href="/toolplace/">Shop tools</a>
             </li>
           </ul>
-          <a class="rowlink home-earns" href="/about/"><span>Xilume earns from one Basalt per arm and one module per tool.</span><small>Company</small></a>
+          <a class="rowlink home-earns" href="/about/"><span>Xilume earns from the base on the arm and the tool module in every electric tool.</span><small>Company</small></a>
         </div>
       </section>
 
-      <section class="band" aria-labelledby="tools-title">
+      <section class="band home-shop" aria-labelledby="tools-title">
         <div class="wrap">
           <div class="home-headrow">
             <h2 id="tools-title" class="t-h2">Tools on ToolPlace</h2>
-            <a class="line-link" href="/toolplace/#tools">All tools</a>
+            <a class="line-link" href="/toolplace/">Shop tools</a>
           </div>
-          <div class="home-hang">
-            <div class="home-row">
-              <a class="home-tool" style="--side:130;--len:124" href="/toolplace/clothes-iron/"><span class="home-tool__art"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="A white clothes iron with a dark handle. The mount sits on the handle and the steel sole points down." loading="lazy" decoding="async"></span><b>Clothes iron</b><small>0.76 kg</small><small>Coming next</small></a>
-              <a class="home-tool" style="--side:44;--len:152" href="/toolplace/work-light/"><span class="home-tool__art"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="A slim work light. The mount is on top and the round lens points down." loading="lazy" decoding="async"></span><b>Work light</b><small>0.24 kg</small><small>Coming next</small></a>
-              <a class="home-tool" style="--side:44;--len:200" href="/toolplace/glue-gun/"><span class="home-tool__art"><img src="/images/toolplace/glue-day.webp" width="282" height="698" alt="A hot glue gun shaped as a straight cylinder. The mount is on top and the brass tip points down." loading="lazy" decoding="async"></span><b>Glue gun</b><small>0.38 kg</small><small>Coming next</small></a>
-              <a class="home-tool" style="--side:44;--len:235" href="/toolplace/screwdriver/"><span class="home-tool__art"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="A slim electric screwdriver. The mount is on top and the steel bit points down." loading="lazy" decoding="async"></span><b>Screwdriver</b><small>0.41 kg</small><small>Coming next</small></a>
-              <a class="home-tool" style="--side:44;--len:440" href="/toolplace/carving-knife/"><span class="home-tool__art"><img src="/images/toolplace/knife-day.webp" width="282" height="1466" alt="An electric carving knife. The mount is on top and two long serrated blades point down." loading="lazy" decoding="async"></span><b>Carving knife</b><small>0.62 kg</small><small>Coming next</small></a>
-              <div class="home-row__scale" aria-hidden="true"><span style="--at:100">100</span><span style="--at:200">200</span><span style="--at:300">300</span><span style="--at:400">400 mm</span></div>
+          <div class="tp home-shop__in" data-added="“{name}” is in your cart.">
+            <div class="pane home-find">
+              <form class="home-find__form" role="search" action="/toolplace/arms/" data-armfind="/toolplace/base/" data-yes="Basalt supports it" data-ask="To be confirmed" data-no="Not supported yet" data-none="Nothing found for “{q}”. Filter the library, or enter the model and the flange by hand." data-near="Nothing found for “{q}”. These are the results for “{near}”." data-all="See all {n} results">
+                <label for="home-arm">Which robot arm do you have?</label>
+                <div class="home-find__f">
+                  <input id="home-arm" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" placeholder="Type the maker or the model, for example UR5e">
+                  <ul id="home-arm-list" role="listbox" aria-label="Robot arms" hidden></ul>
+                </div>
+              </form>
+              <p class="home-find__eg"><span>Common arms</span><a href="/toolplace/base/?arm=universal-robots-ur5e">UR5e</a><a href="/toolplace/base/?arm=franka-robotics-franka-research-3">Franka Research 3</a><a href="/toolplace/base/?arm=ufactory-xarm-6">xArm 6</a><a href="/toolplace/base/?arm=jaka-zu-5">JAKA Zu5</a><a href="/toolplace/base/?arm=universal-robots-ur10e">UR10e</a><a href="/toolplace/base/?arm=dobot-cr5a">Dobot CR5A</a></p>
+              <a class="home-find__all" href="/toolplace/arms/">Browse all <span data-catalog-count="arms">4,541</span> robot arms</a>
+              <p class="home-find__why">Tools go on a base, and the base bolts to the flange of your arm. That is why the order starts with the arm.</p>
             </div>
-            <div class="home-more">
-              <div class="rowlink"><b data-catalog-count="tools">5</b><span>tools from Xilume, coming next</span></div>
-              <a class="rowlink" href="/toolplace/briefs/"><b data-catalog-count="briefs">6</b><span>open briefs to design or request</span></a>
-              <a class="rowlink" href="/toolplace/publish/"><b aria-hidden="true">+</b><span>your design, published with a description that robots can read</span></a>
-            </div>
+            <!-- product cards: written by scripts/build-toolplace.py home, never by hand -->
+<script>(function(c){function f(){var o;try{o=JSON.parse(localStorage.getItem("xl-order"))}catch(e){}c.toggle("tp-no",!!(o&&o.arm&&o.arm.basalt==="no"))}f();addEventListener("xl-order",f);addEventListener("pageshow",f)})(document.documentElement.classList)</script>
+<div class="cardsrow"><ul class="cards cards--row">
+          <li class="pc" data-tool="screwdriver">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/screwdriver-s.webp" srcset="/images/toolplace/tools/screwdriver-s.webp 500w, /images/toolplace/tools/screwdriver.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="A slim electric screwdriver with a steel bit, on a white sheet of A4 paper." loading="lazy" decoding="async"></span><span class="status status--half">Coming soon</span></div>
+            <p class="pc__top"><span class="code">TP-1001</span><span class="mark">By Xilume</span></p>
+            <h3 class="pc__name"><a href="/toolplace/screwdriver/">Screwdriver</a></h3>
+            <p class="pc__does">Turns a screw until it is tight.</p>
+            <p class="pc__seat">Powered, on Basalt</p>
+            <dl class="pc__figs"><div><dt>Mass</dt><dd>0.41 kg</dd></div><div><dt>Size</dt><dd>60 × 60 × 235 mm</dd></div></dl>
+            <p class="pc__price">Price on request</p>
+            <span class="buy" data-buy="screwdriver" data-no="TP-1001" data-level="2" data-status="soon" data-en="Screwdriver" data-zh="电动螺丝刀"><a class="btn-buy" data-add href="/toolplace/arms/?tool=screwdriver">Add to cart</a><span class="qty" role="group" aria-label="Quantity of “Screwdriver”" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="One “Screwdriver” fewer">−</button><output data-qty>1</output><button type="button" data-more aria-label="One more “Screwdriver”">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="clothes-iron">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/clothes-iron-s.webp" srcset="/images/toolplace/tools/clothes-iron-s.webp 500w, /images/toolplace/tools/clothes-iron.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="A clothes iron with a curved handle and a flat soleplate, on a white sheet of A4 paper." loading="lazy" decoding="async"></span><span class="status status--half">Coming soon</span></div>
+            <p class="pc__top"><span class="code">TP-1002</span><span class="mark">By Xilume</span></p>
+            <h3 class="pc__name"><a href="/toolplace/clothes-iron/">Clothes iron</a></h3>
+            <p class="pc__does">Presses fabric flat with a heated soleplate.</p>
+            <p class="pc__seat">Powered, on Basalt</p>
+            <dl class="pc__figs"><div><dt>Mass</dt><dd>0.76 kg</dd></div><div><dt>Size</dt><dd>100 × 236 × 124 mm</dd></div></dl>
+            <p class="pc__price">Price on request</p>
+            <span class="buy" data-buy="clothes-iron" data-no="TP-1002" data-level="2" data-status="soon" data-en="Clothes iron" data-zh="熨斗"><a class="btn-buy" data-add href="/toolplace/arms/?tool=clothes-iron">Add to cart</a><span class="qty" role="group" aria-label="Quantity of “Clothes iron”" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="One “Clothes iron” fewer">−</button><output data-qty>1</output><button type="button" data-more aria-label="One more “Clothes iron”">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="glue-gun">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/glue-gun-s.webp" srcset="/images/toolplace/tools/glue-gun-s.webp 500w, /images/toolplace/tools/glue-gun.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="A straight, cylindrical hot glue gun with a brass tip, on a white sheet of A4 paper." loading="lazy" decoding="async"></span><span class="status status--half">Coming soon</span></div>
+            <p class="pc__top"><span class="code">TP-1003</span><span class="mark">By Xilume</span></p>
+            <h3 class="pc__name"><a href="/toolplace/glue-gun/">Glue gun</a></h3>
+            <p class="pc__does">Melts a glue stick and lays a line of glue.</p>
+            <p class="pc__seat">Powered, on Basalt</p>
+            <dl class="pc__figs"><div><dt>Mass</dt><dd>0.38 kg</dd></div><div><dt>Size</dt><dd>60 × 60 × 200 mm</dd></div></dl>
+            <p class="pc__price">Price on request</p>
+            <span class="buy" data-buy="glue-gun" data-no="TP-1003" data-level="2" data-status="soon" data-en="Glue gun" data-zh="热熔胶枪"><a class="btn-buy" data-add href="/toolplace/arms/?tool=glue-gun">Add to cart</a><span class="qty" role="group" aria-label="Quantity of “Glue gun”" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="One “Glue gun” fewer">−</button><output data-qty>1</output><button type="button" data-more aria-label="One more “Glue gun”">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="carving-knife">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/carving-knife-s.webp" srcset="/images/toolplace/tools/carving-knife-s.webp 500w, /images/toolplace/tools/carving-knife.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="An electric carving knife with two long serrated blades, on a white sheet of A4 paper." loading="lazy" decoding="async"></span><span class="status status--half">Coming soon</span></div>
+            <p class="pc__top"><span class="code">TP-1004</span><span class="mark">By Xilume</span></p>
+            <h3 class="pc__name"><a href="/toolplace/carving-knife/">Carving knife</a></h3>
+            <p class="pc__does">Slices food with two blades that slide back and forth.</p>
+            <p class="pc__seat">Powered, on Basalt</p>
+            <dl class="pc__figs"><div><dt>Mass</dt><dd>0.62 kg</dd></div><div><dt>Size</dt><dd>60 × 60 × 440 mm</dd></div></dl>
+            <p class="pc__price">Price on request</p>
+            <span class="buy" data-buy="carving-knife" data-no="TP-1004" data-level="2" data-status="soon" data-en="Carving knife" data-zh="电动刀"><a class="btn-buy" data-add href="/toolplace/arms/?tool=carving-knife">Add to cart</a><span class="qty" role="group" aria-label="Quantity of “Carving knife”" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="One “Carving knife” fewer">−</button><output data-qty>1</output><button type="button" data-more aria-label="One more “Carving knife”">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="work-light">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/work-light-s.webp" srcset="/images/toolplace/tools/work-light-s.webp 500w, /images/toolplace/tools/work-light.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="A slim work light with a round lens, on a white sheet of A4 paper." loading="lazy" decoding="async"></span><span class="status status--half">Coming soon</span></div>
+            <p class="pc__top"><span class="code">TP-1005</span><span class="mark">By Xilume</span></p>
+            <h3 class="pc__name"><a href="/toolplace/work-light/">Work light</a></h3>
+            <p class="pc__does">Lights the place it points at.</p>
+            <p class="pc__seat">Powered, on Basalt</p>
+            <dl class="pc__figs"><div><dt>Mass</dt><dd>0.24 kg</dd></div><div><dt>Size</dt><dd>62 × 62 × 152 mm</dd></div></dl>
+            <p class="pc__price">Price on request</p>
+            <span class="buy" data-buy="work-light" data-no="TP-1005" data-level="2" data-status="soon" data-en="Work light" data-zh="工作灯"><a class="btn-buy" data-add href="/toolplace/arms/?tool=work-light">Add to cart</a><span class="qty" role="group" aria-label="Quantity of “Work light”" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="One “Work light” fewer">−</button><output data-qty>1</output><button type="button" data-more aria-label="One more “Work light”">+</button></span></span>
+          </li>
+        </ul></div>
+            <!-- /product cards -->
+            <ul class="home-counts">
+              <li><b data-catalog-count="tools">40</b><span>Tools in the shop</span></li>
+              <li><b data-catalog-count="soon">5</b><span>Coming soon</span></li>
+              <li><b data-catalog-count="planned">35</b><span>Planned</span></li>
+              <li><b data-catalog-count="arms">4,541</b><span>Robot arms in the library</span></li>
+            </ul>
           </div>
         </div>
       </section>
@@ -275,24 +337,27 @@
           <div class="home-way home-way--arm">
             <div class="home-way__art"><img src="/images/toolplace/arm-cobot-night.webp" width="540" height="1065" alt="Line drawing of a six-axis robot arm with Basalt on its wrist." loading="lazy" decoding="async"></div>
             <h3 class="t-h3">You have a robot arm</h3>
-            <p>Find your arm and see its published numbers next to what Basalt needs. Then request the tools; every one mounts the same way.</p>
-            <a class="btn btn--light" href="/toolplace/arms/">Check your arm</a>
+            <p>Find your model in the library of robot arms. Then choose the base and the tools, and order with your email address. Nothing is paid now.</p>
+            <a class="btn btn--light" href="/toolplace/arms/">Choose your arm</a>
             <p class="note">We reply within one working day.</p>
           </div>
-          <div class="home-way home-way--maker" data-carry="/toolplace/publish/">
+          <div class="home-way home-way--maker">
             <div class="home-way__art"><img src="/images/toolplace/gripper-night.webp" width="384" height="538" alt="Line drawing of a two-finger gripper with the mount on top." loading="lazy" decoding="async"></div>
-            <h3 class="t-h3">You design tools</h3>
-            <p><span class="home-way__drop">Drop your file here and see the tool on an arm.</span><span class="home-way__pick">Choose your file on the next page and see the tool on an arm.</span> Then list it with a link, a licence and an email.</p>
-            <p class="home-way__over" aria-hidden="true">Release to see it on an arm</p>
-            <a class="btn btn--light" href="/toolplace/publish/">Publish a design</a>
+            <h3 class="t-h3">You build tools</h3>
+            <ul class="home-way__list">
+              <li><a href="/toolplace/publish/scan/">A tool without electricity</a><span>Put it on a sheet of A4 and film once around it with a phone.</span></li>
+              <li><a href="/toolplace/design/">An electric tool</a><span>Follow the design guide to convert or design it, then send us the files.</span></li>
+              <li><a href="/toolplace/suppliers/">Tool manufacturers</a><span>You make tools in quantity. Talk to us directly.</span></li>
+            </ul>
+            <a class="btn btn--light" href="/toolplace/publish/">List a tool</a>
             <p class="note">ToolPlace takes 0% commission and has no listing fee.</p>
           </div>
           <div class="home-way home-way--oem">
             <div class="home-way__art"><img src="/images/toolplace/manual-fix-night.webp" width="480" height="695" alt="Line drawing of Basalt between the wrist of an arm and the four screws that hold it." loading="lazy" decoding="async"></div>
-            <h3 class="t-h3">You build robot arms</h3>
+            <h3 class="t-h3">You make robot arms</h3>
             <p>Basalt needs an ISO&nbsp;9409&#8209;1&#8209;50&#8209;4&#8209;M6 flange, 24&nbsp;V&nbsp;DC and CAN or RS&#8209;485. Send your arm’s details and we go through mounting, power and bus with you.</p>
             <a class="btn btn--line" href="/integration/#start">Discuss a solution</a>
-            <p class="note">Basalt is ordered by enquiry.</p>
+            <p class="note">Basalt is ordered on ToolPlace, price on request.</p>
           </div>
         </div>
         <a class="rowlink" href="/products/"><img src="/images/shop-octant-studio-v1.webp" width="1586" height="992" alt="" loading="lazy" decoding="async"><b>Debug tools</b><span>CAN FD and serial adapters for robot development.</span></a>
@@ -303,9 +368,9 @@
     <div class="footer-inner">
       <div class="footer-cols">
         <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard tool interface for robot arms.</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/policy/">Rules</a></nav>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Shop</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/publish/">List a tool</a><a href="/toolplace/design/">Design guide</a><a href="/toolplace/suppliers/">For tool manufacturers</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/policy/">Rules</a></nav>
         <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a></nav>
-        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
+        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Debug tool shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/">简体中文</a></nav>
       </div>
       <div class="footer-end"><span>© 2026 Xilume <a href="/toolplace/policy/#data">Privacy</a></span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>

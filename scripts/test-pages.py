@@ -1,5 +1,6 @@
 """Reads every published page as a browser and a screen reader would, and checks what a visitor would stumble over:
 ids, names of links and fields, headings, pictures, the length of titles, and that both languages say and offer the same.
+No page may load anything from another host, and no page or script may use a name that the site gave up.
 Offline, a few seconds. Pages are found by themselves; a new page needs no entry here."""
 from collections import Counter
 from html.parser import HTMLParser
@@ -16,6 +17,8 @@ SILENT = ('script', 'style', 'template', 'noscript')
 DEBUG = re.compile(r'(?:zh-cn/)?(?:products/(?!basalt)|shop|solutions|applications|documentation|downloads|chip-selector)')
 # names an action used to have; docs/WEBSITE_CONTEXT.md lists the one name each action has now
 RETIRED = ('Copy values', 'Save tool.json', 'Submit tool details', 'I need this tool', 'Need help choosing', 'Is your tool not here', '加入需求单', '我要这把工具', '我来设计', '发出需求', '发出设计', '发出咨询', '已发出', 'ToolIF 怎么工作')
+# names of whole pages and of what stood on them, given up when ToolPlace became a shop. They appear nowhere: no page, no menu, no script
+GONE = re.compile(r'找工具|核对机械臂|提交需求|公开征集|需求单|发布设计|\bfind a tool\b|\bcheck your arm\b|\brequest tools?\b|\bopen briefs?\b|\bpublish a design\b', re.I)
 
 
 class Node:
@@ -77,7 +80,7 @@ class Page(HTMLParser):
         return next((''.join(k for k in n.kids if isinstance(k, str)).strip() for n in self.nodes if n.tag == 'title'), '')
 
 
-PAGES = {path.relative_to(ROOT).as_posix(): Page(path) for path in sorted(ROOT.rglob('*.html')) if published(path.relative_to(ROOT)) and path.parent.name != 'files'}          # files/ holds downloads
+PAGES = {path.relative_to(ROOT).as_posix(): Page(path) for path in sorted(ROOT.rglob('*.html')) if published(path.relative_to(ROOT)) and not re.match(r'(?:zh-cn/)?downloads/(?:.*/)?files/', path.relative_to(ROOT).as_posix())}          # what one can download is no page of ours
 PAGES = {name: page for name, page in PAGES.items() if not page.moved and page.title()}
 NEW = {name: page for name, page in PAGES.items() if not DEBUG.match(name)}
 PAIRS = [(name, page, PAGES['zh-cn/' + name]) for name, page in NEW.items() if not name.startswith('zh-cn/') and 'zh-cn/' + name in PAGES]
@@ -140,6 +143,7 @@ class Pages(unittest.TestCase):
             with self.subTest(page=name):
                 title, words = page.title(), page.meta('description')
                 size, most = (width, (30, 80)) if name.startswith('zh-cn/') else (len, (61, 155))
+                self.assertTrue(title.strip(), 'no title')
                 self.assertLessEqual(size(title), most[0], title)
                 self.assertLessEqual(size(words), most[1], words)
                 self.assertGreaterEqual(size(words), most[1] * .35, words)
@@ -158,6 +162,37 @@ class Pages(unittest.TestCase):
 
     def test_an_action_has_one_name(self):
         self.each(lambda page: self.assertEqual([word for word in RETIRED if word in page.main.text()], []), NEW)
+
+    def test_a_name_that_was_given_up_appears_nowhere(self):
+        """In every page as a whole: title, description, menus, texts for scripts. And in every script, with its comments, because the menu comes from one."""
+        said = []
+        for path in sorted(p for p in ROOT.rglob('*') if p.suffix in ('.html', '.js', '.mjs', '.webmanifest') and published(p.relative_to(ROOT)) and 'vendor' not in p.relative_to(ROOT).parts):
+            text = path.read_text(encoding='utf-8')
+            said += [f'{path.relative_to(ROOT).as_posix()}:{text.count(chr(10), 0, m.start()) + 1}: {m.group(0)}' for m in GONE.finditer(text)]
+        self.assertEqual(said, [])
+
+    def test_no_page_loads_anything_from_another_host(self):
+        """Pictures, scripts, styles and fonts come from xilume.co. A visitor who only reads is seen by nobody else, and no page breaks when another host is down.
+        A link to another site and the address of a form are no loading."""
+        away = lambda value: re.match(r'(?:https?:|wss?:)?//(?!xilume\.co(?:/|$))', (value or '').strip(), re.I)
+        names = {'canonical', 'alternate', 'author', 'license', 'me'}          # these name an address and load nothing
+        in_style = re.compile(r"""(?:url\(\s*['"]?|@import\s+['"])((?:https?:)?//[^'")]+)""", re.I)
+        in_script = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\bfetch\(\s*|\bnew (?:Worker|EventSource|WebSocket)\(\s*|\bimportScripts\(\s*|\.src\s*=\s*|\bsrc=\\?)['"`]((?:https?:|wss?:)?//[\w.-]+)""", re.I)
+        said = []
+        for name, page in PAGES.items():
+            for n in page.nodes:
+                own = [n.attrs.get(key) for key in ('src', 'poster', 'data', 'background', 'data-src')]
+                if n.tag == 'link' and not names & set(n.attrs.get('rel', '').lower().split()) or n.tag in ('use', 'image', 'feimage'):
+                    own += [n.attrs.get('href'), n.attrs.get('xlink:href')]
+                own += [part for key in ('srcset', 'imagesrcset') for part in (n.attrs.get(key) or '').split(',')]
+                own += in_style.findall(n.attrs.get('style') or '')
+                if n.tag in ('style', 'script') and 'json' not in n.attrs.get('type', ''):
+                    own += (in_style if n.tag == 'style' else in_script).findall(''.join(k for k in n.kids if isinstance(k, str)))
+                said += [f'{name}: <{n.tag}> loads {value.strip()}' for value in own if away(value)]
+        for path in sorted(p for p in ROOT.rglob('*') if p.suffix in ('.css', '.js', '.mjs', '.svg') and published(p.relative_to(ROOT))):
+            text = path.read_text(encoding='utf-8')
+            said += [f'{path.relative_to(ROOT).as_posix()}:{text.count(chr(10), 0, m.start()) + 1}: loads {m.group(1)}' for m in (in_script if 'js' in path.suffix else in_style).finditer(text) if away(m.group(1))]
+        self.assertEqual(said, [])
 
 
 if __name__ == '__main__':

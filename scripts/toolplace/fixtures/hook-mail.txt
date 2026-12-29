@@ -1,0 +1,12 @@
+Someone just submitted your form on https://xilume.co/zh-cn/toolplace/publish/scan/. Here's what they had to say:
+
+Name	Value
+tool_what	练习用提袋钩
+category	grip
+tool_does	钩住提手把袋子提起来
+mass_g	65
+licence	CC BY 4.0
+video_link	
+email	someone@example.com
+name	
+tool_json	{"format": "toolplace-listing/2", "name": {"zh": "练习用提袋钩"}, "does": {"zh": "钩住提手把袋子提起来"}, "category": "grip", "licence": "CC BY 4.0", "mount": "Xilume Lumi", "frame": {"origin": "middle of the sheet of A4", "x": "along the long side of the sheet", "y": "up, out of the sheet", "handedness": "right", "units": "m, kg, s, N"}, "description": {"protocol": "ToolIF 1.0", "level": 0, "mass_kg": 0.065, "bounds_m": [[-0.1141, 0, -0.0556], [0.0525, 0.025, 0.058]], "grip": {"at_m": [-0.062, 0.025, -0.03]}, "working_part": {"at_m": [0.0465, 0.008, 0.0379]}}, "model": {"from": "scan", "triangles": 4040, "frames": 78}}

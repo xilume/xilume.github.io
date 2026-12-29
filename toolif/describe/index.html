@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it back (first one free).">
+  <meta name="description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it to you (first one free).">
   <title>Add your tool to ToolIF | Xilume</title>
-  <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261222-shop" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-shop" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
   <meta name="theme-color" content="#010611">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl.css?v=20261222-shop">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261222-shop">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/toolif/describe/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/toolif/describe/">
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="Xilume">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Add your tool to ToolIF | Xilume">
-  <meta property="og:description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it back (first one free).">
+  <meta property="og:description" content="Describe your tool in a short form, online or as a PDF. Xilume writes its ToolIF description and emails it to you (first one free).">
   <meta property="og:url" content="https://xilume.co/toolif/describe/">
   <meta property="og:image" content="https://xilume.co/images/share/toolif.jpg">
   <meta property="og:image:width" content="1200">
@@ -59,10 +59,11 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261222-toolplace"></script>
-  <script defer src="/toolif/viewer.js?v=20261222-toolplace"></script>
-  <script defer src="/toolif/describe/describe.js?v=20261222-toolplace"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script defer src="/site.js?v=20261222-shop"></script>
+  <script defer src="/toolif/viewer.js?v=20261222-shop"></script>
+  <script defer src="/toolplace/forms.js?v=20261222-shop"></script>
+  <script defer src="/toolif/describe/describe.js?v=20261222-shop"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
@@ -71,21 +72,22 @@
     <div class="header-inner">
       <a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="Primary navigation"><a href="/toolplace/">ToolPlace</a><a href="/products/basalt/">Basalt</a><a href="/toolif/" aria-current="true">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <a class="site-cart" href="/toolplace/#cart">Cart<b data-count hidden></b></a>
       <a class="site-lang" data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolif/describe/">简体中文</a>
       <a class="site-cta btn btn--line" href="/contact/">Contact</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>Menu</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/" aria-current="true">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolif/describe/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/toolplace/request/">Request tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">Publish a design</a></span></div>
+      <nav aria-label="Primary navigation, small screens"><a href="/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/toolplace/">Shop</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/publish/">List a tool</a><a href="/toolplace/design/">Design guide</a><a href="/toolplace/manual/">Manual</a></span><a href="/products/basalt/">Basalt</a><a href="/toolif/" aria-current="true">ToolIF</a><a href="/integration/">Integration solutions</a><a href="/products/">Debug tools</a><a href="/about/">Company</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/contact/">Contact</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolif/describe/">简体中文</a></span><span class="menu__act"><a class="btn btn--light" href="/toolplace/">Shop tools<b data-count hidden></b></a><a class="btn btn--line" href="/toolplace/publish/">List a tool</a></span></div>
     </div>
   </header>
   <main id="main-content">
     <section class="top" aria-labelledby="top-title">
       <div class="wrap">
         <h1 id="top-title" class="t-display">Add your tool</h1>
-        <p class="t-lede">Fill in this form. We will write a ToolIF description for your tool and send it to you by email (first one free).</p>
-        <div class="actions"><a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">Blank form, PDF</a></div>
+        <p class="t-lede">Fill in this form. We write your tool’s ToolIF description and email it to you (first one free).</p>
+        <div class="actions"><a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">Blank form, PDF</a><a class="line-link" href="/toolplace/design/">Design guide</a></div>
       </div>
     </section>
 
@@ -94,18 +96,19 @@
         <div class="wrap builder">
           <form class="form" method="post" action="https://formsubmit.co/contact@xilume.co" data-tool-form>
             <input type="hidden" name="_url" value="https://xilume.co/toolif/describe/">
+            <input type="hidden" name="_next" value="https://xilume.co/contact/sent/">
             <input type="hidden" name="_subject" value="ToolIF tool form — English">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="language" value="en">
             <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="Thank you for sending your tool to Xilume&#10;&#10;Hello,&#10;We have received your tool form. We will write its ToolIF description and send it to this address.&#10;To add drawings, photos or a datasheet, simply reply to this email.&#10;&#10;Best regards,&#10;Xilume Team&#10;contact@xilume.co&#10;xilume.co&#10;&#10;This is an automated confirmation email.">
+            <input type="hidden" name="_autoresponse" value="Thank you for sending your tool to Xilume&#10;&#10;Hello,&#10;We have received your tool form. We will write its ToolIF description and send it to this address.&#10;To add drawings, photos or a data sheet, simply reply to this email.&#10;&#10;Best regards,&#10;Xilume Team&#10;contact@xilume.co&#10;xilume.co&#10;&#10;This is an automated confirmation email.">
             <p class="starter" data-starter hidden><button class="add" type="button" data-example>Fill with an example</button><button class="add" type="reset">Clear</button></p>
 
             <div class="group">
               <h2>The tool</h2>
               <div class="field"><label for="f-what">What it is</label><input id="f-what" name="tool_what" type="text" placeholder="electric clothes iron" maxlength="80" required data-k="what"></div>
               <div class="field"><label for="f-does">What it does<small>Optional</small></label><input id="f-does" name="tool_does" type="text" placeholder="Flattens fabric with a heated flat plate." maxlength="140" data-k="does"></div>
-              <fieldset class="field"><legend>Level</legend><div class="chips"><label><input type="radio" name="level" value="0 passive"><span>Passive</span></label><label><input type="radio" name="level" value="1 sensing"><span>Sensing</span></label><label><input type="radio" name="level" value="2 actuating" checked><span>Actuating</span></label></div><p class="field__hint">Passive: nothing to control. Sensing: reports readings. Actuating: takes commands.</p></fieldset>
+              <fieldset class="field"><legend>Level</legend><div class="chips"><label><input type="radio" name="level" value="0 passive"><span>No electricity</span></label><label><input type="radio" name="level" value="1 sensing"><span>Sensing</span></label><label><input type="radio" name="level" value="2 actuating" checked><span>Powered</span></label></div><p class="field__hint">No electricity: nothing to control. Sensing: reports readings. Powered: takes commands.</p></fieldset>
             </div>
 
             <div class="group">
@@ -126,8 +129,8 @@
                 <div class="field"><label for="f-y">Depth, mm</label><input id="f-y" name="size_y_mm" type="number" placeholder="236" step="any" min="0" inputmode="decimal"></div>
                 <div class="field"><label for="f-z">Length, mm</label><input id="f-z" name="size_z_mm" type="number" placeholder="124" step="any" min="0" inputmode="decimal"></div>
               </div>
-              <p class="field__hint">Length is measured from the mounting face.</p>
-              <div class="field"><label for="f-model">3D model, link<small>Optional</small></label><input id="f-model" name="model_link" type="url" placeholder="https://" maxlength="300" inputmode="url"><p class="field__hint">STEP or STL. We convert it into a point cloud for the description. Without a model, the dimensions above are used as a bounding box.</p></div>
+              <p class="field__hint">Length is measured from the mount face.</p>
+              <div class="field"><label for="f-model">3D model, link<small>Optional</small></label><input id="f-model" name="model_link" type="url" placeholder="https://" maxlength="300" inputmode="url"><p class="field__hint">STEP or STL. We convert it into the shape in the description. Without a model, we use a box with the size above.</p></div>
               <div class="form__row">
                 <div class="field"><label for="f-site">Working part</label><input id="f-site" name="working_part" type="text" placeholder="sole" maxlength="40"><p class="field__hint">The part that contacts the workpiece.</p></div>
                 <fieldset class="field"><legend>Contact shape</legend><div class="chips"><label><input type="radio" name="working_part_kind" value="plane" checked><span>Flat face</span></label><label><input type="radio" name="working_part_kind" value="edge"><span>Edge</span></label><label><input type="radio" name="working_part_kind" value="point"><span>Point</span></label></div></fieldset>
@@ -140,25 +143,25 @@
                 <div class="rowx rows__head" aria-hidden="true"><span>Name</span><span>Type</span><span>Unit</span><span>Min</span><span>Max</span></div>
                 <div class="rowx" data-row>
               <input name="control_1_name" aria-label="Control 1: name" placeholder="heat" maxlength="40">
-              <select name="control_1_type" aria-label="Control 1: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Level</option></select>
+              <select name="control_1_type" aria-label="Control 1: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Value</option></select>
               <input name="control_1_unit" aria-label="Control 1: unit" placeholder="%" maxlength="12">
               <input name="control_1_min" aria-label="Control 1: minimum" type="number" step="any" placeholder="0">
               <input name="control_1_max" aria-label="Control 1: maximum" type="number" step="any" placeholder="100">
             </div><div class="rowx" data-row>
               <input name="control_2_name" aria-label="Control 2: name" placeholder="speed" maxlength="40">
-              <select name="control_2_type" aria-label="Control 2: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Level</option></select>
+              <select name="control_2_type" aria-label="Control 2: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Value</option></select>
               <input name="control_2_unit" aria-label="Control 2: unit" placeholder="%" maxlength="12">
               <input name="control_2_min" aria-label="Control 2: minimum" type="number" step="any" placeholder="0">
               <input name="control_2_max" aria-label="Control 2: maximum" type="number" step="any" placeholder="100">
             </div><div class="rowx" data-row>
               <input name="control_3_name" aria-label="Control 3: name" placeholder="" maxlength="40">
-              <select name="control_3_type" aria-label="Control 3: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Level</option></select>
+              <select name="control_3_type" aria-label="Control 3: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Value</option></select>
               <input name="control_3_unit" aria-label="Control 3: unit" placeholder="%" maxlength="12">
               <input name="control_3_min" aria-label="Control 3: minimum" type="number" step="any" placeholder="0">
               <input name="control_3_max" aria-label="Control 3: maximum" type="number" step="any" placeholder="100">
             </div><div class="rowx" data-row>
               <input name="control_4_name" aria-label="Control 4: name" placeholder="" maxlength="40">
-              <select name="control_4_type" aria-label="Control 4: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Level</option></select>
+              <select name="control_4_type" aria-label="Control 4: type"><option value="">Type</option><option value="on/off">On / off</option><option value="level">Value</option></select>
               <input name="control_4_unit" aria-label="Control 4: unit" placeholder="%" maxlength="12">
               <input name="control_4_min" aria-label="Control 4: minimum" type="number" step="any" placeholder="0">
               <input name="control_4_max" aria-label="Control 4: maximum" type="number" step="any" placeholder="100">
@@ -211,7 +214,7 @@
                 <button class="btn btn--line" type="button" data-save hidden>Save a copy</button>
                 <a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">Blank form, PDF</a>
               </div>
-              <p class="form__status">Submitting opens FormSubmit, where you complete a verification step. You can also email the form to <a href="mailto:contact@xilume.co">contact@xilume.co</a></p>
+              <p class="form__status">Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy your answers</button> and email them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
               <p class="note">Used only to write your description. Sent via <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a>.</p>
             </div>
           </form>
@@ -231,9 +234,9 @@
     <div class="footer-inner">
       <div class="footer-cols">
         <div><a class="site-brand" href="/" aria-label="Xilume home"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="Xilume" loading="lazy"></a><p>The standard tool interface for robot arms.</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Tools</a><a href="/toolplace/briefs/">Open briefs</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/publish/">Publish a design</a><a href="/toolplace/request/">Request tools</a><a href="/toolplace/policy/">Rules</a></nav>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/toolplace/">Shop</a><a href="/toolplace/arms/">Robot arms</a><a href="/toolplace/publish/">List a tool</a><a href="/toolplace/design/">Design guide</a><a href="/toolplace/suppliers/">For tool manufacturers</a><a href="/toolplace/manual/">Manual</a><a href="/toolplace/policy/">Rules</a></nav>
         <nav aria-label="Platform"><h2>Platform</h2><a href="/products/basalt/">Basalt</a><a href="/toolif/">ToolIF</a><a href="/integration/">Integration solutions</a></nav>
-        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
+        <nav aria-label="Debug tools"><h2>Debug tools</h2><a href="/products/">All debug tools</a><a href="/shop/">Debug tool shop</a><a href="/downloads/">Software and drivers</a><a href="/documentation/">Documentation</a><a href="/solutions/">Selection guide</a><a href="/applications/">Installation examples</a></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about/">Company</a><a href="/contact/">Contact</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="zh-CN" hreflang="zh-CN" href="/zh-cn/toolif/describe/">简体中文</a></nav>
       </div>
       <div class="footer-end"><span>© 2026 Xilume <a href="/toolplace/policy/#data">Privacy</a></span> <span>ToolIF is an open protocol initiated by Xilume.</span></div>
