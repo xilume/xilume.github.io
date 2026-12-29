@@ -254,6 +254,42 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xilume.co/toolplace/arms/almond/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/almond/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/almond/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/almond/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/almond/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/almond/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/almond/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/almond/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/am-arm/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/am-arm/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/am-arm/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/am-arm/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/am-arm/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/am-arm/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/am-arm/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/am-arm/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xilume.co/toolplace/arms/annin-robotics/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/annin-robotics/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/annin-robotics/" />
@@ -267,6 +303,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/annin-robotics/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/annin-robotics/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/annin-robotics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/arctos-robotics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/arctos-robotics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/arctos-robotics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/arctos-robotics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/arctos-robotics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/arctos-robotics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/arctos-robotics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/arctos-robotics/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -452,6 +506,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xilume.co/toolplace/arms/boston-dynamics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/boston-dynamics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/boston-dynamics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/boston-dynamics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/boston-dynamics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/boston-dynamics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/boston-dynamics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/boston-dynamics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xilume.co/toolplace/arms/brooks-preciseflex/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/brooks-preciseflex/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/brooks-preciseflex/" />
@@ -614,6 +686,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xilume.co/toolplace/arms/cvte/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/cvte/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/cvte/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/cvte/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/cvte/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/cvte/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/cvte/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/cvte/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xilume.co/toolplace/arms/delta/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/delta/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/delta/" />
@@ -735,6 +825,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/dorna-robotics/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/dorna-robotics/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/dorna-robotics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/duatic/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/duatic/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/duatic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/duatic/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/duatic/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/duatic/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/duatic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/duatic/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -969,6 +1077,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/festo/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/festo/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/festo/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/fetch-robotics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/fetch-robotics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/fetch-robotics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/fetch-robotics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/fetch-robotics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/fetch-robotics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/fetch-robotics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/fetch-robotics/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1460,6 +1586,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xilume.co/toolplace/arms/innate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/innate/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/innate/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/innate/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/innate/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/innate/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/innate/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/innate/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xilume.co/toolplace/arms/inovance/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/inovance/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/inovance/" />
@@ -1671,6 +1815,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/kobelco/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/kobelco/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/kobelco/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/koch-jess-moss/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/koch-jess-moss/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/koch-jess-moss/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/koch-jess-moss/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/koch-jess-moss/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/koch-jess-moss/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/koch-jess-moss/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/koch-jess-moss/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -1946,6 +2108,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xilume.co/toolplace/arms/nexform/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/nexform/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/nexform/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/nexform/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/nexform/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/nexform/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/nexform/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/nexform/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xilume.co/toolplace/arms/niryo/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/niryo/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/niryo/" />
@@ -1977,6 +2157,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/omron/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/omron/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/omron/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/openarmx/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/openarmx/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/openarmx/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/openarmx/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/openarmx/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/openarmx/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/openarmx/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/openarmx/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -2306,6 +2504,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xilume.co/toolplace/arms/robstride/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/robstride/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/robstride/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/robstride/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/robstride/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/robstride/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/robstride/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/robstride/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xilume.co/toolplace/arms/rokae/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/rokae/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/rokae/" />
@@ -2594,6 +2810,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://xilume.co/toolplace/arms/systemantics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/systemantics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/systemantics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/systemantics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/systemantics/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/systemantics/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/systemantics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/systemantics/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://xilume.co/toolplace/arms/techman-robot/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/techman-robot/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/techman-robot/" />
@@ -2607,6 +2841,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/techman-robot/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/techman-robot/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/techman-robot/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/the-robot-learning-company/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/the-robot-learning-company/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/the-robot-learning-company/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/the-robot-learning-company/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/the-robot-learning-company/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/the-robot-learning-company/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/the-robot-learning-company/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/the-robot-learning-company/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -2679,6 +2931,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/tianji/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/tianji/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/tianji/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/tlibot/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/tlibot/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/tlibot/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/tlibot/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/tlibot/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/tlibot/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/tlibot/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/tlibot/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -2895,6 +3165,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/wlkata/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/wlkata/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/wlkata/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/toolplace/arms/x-square-robot/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/x-square-robot/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/x-square-robot/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/x-square-robot/" />
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://xilume.co/zh-cn/toolplace/arms/x-square-robot/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xilume.co/toolplace/arms/x-square-robot/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/toolplace/arms/x-square-robot/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xilume.co/toolplace/arms/x-square-robot/" />
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

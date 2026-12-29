@@ -58,6 +58,7 @@
 - 原生 POST：`https://formsubmit.co/contact@xilume.co`
 - 使用原生表单导航；不再调用 AJAX 接口，因为它不支持自动确认邮件
 - 表单值：`email`、`name`、`message`、`topic`；隐藏字段包含语言、固定公开来源页、主题、table 模板、验证码开关、用户提供的确认文案和蜜罐
+- 从设计教程点“联系工程师”会打开 `/contact/?product=tool-design`：主题选好“设计协助”（`topic=design`），问题框里有一句话和三行待填的内容，访客可以随意改。由 `shop/contact-prefill.js` 填写，只认这一个地址，不读地址里的其他内容
 - `email` 作为可回复地址；没有客户端密钥、邮件密码或 SMTP 凭据
 - 仅在提交时发送；不把输入存进 localStorage、日志、分析事件或仓库；唯一的例外在订单页：点语言链接时，邮箱放进本标签页的 sessionStorage，另一种语言的页面打开后读一次就删掉；提交 payload 与固定 `_url` 不携带访问 URL 的 query/hash。浏览器自行发送的 Referer 头不属于离线测试已验证的字段
 - 页面说明通过 FormSubmit 发送并链接其 [隐私政策](https://formsubmit.co/privacy.pdf)

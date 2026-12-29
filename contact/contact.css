@@ -38,6 +38,7 @@
 .ct-form:has([value="price"]:checked) [data-topic="price"],
 .ct-form:has([value="samples"]:checked) [data-topic="samples"],
 .ct-form:has([value="selection"]:checked) [data-topic="selection"],
+.ct-form:has([value="design"]:checked) [data-topic="design"],
 .ct-form:has([value="support"]:checked) [data-topic="support"],
 .ct-form:has([value="other"]:checked) [data-topic="other"] { visibility: visible; }
 .ct-hints a, .ct-send a { color: var(--ink); text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }

@@ -1045,6 +1045,20 @@ class Guide(Case):
                 self.assertNotRegex(row.replace('24 V', '').replace('5 V', ''), r'\d')
             self.assertNotRegex(self.words(html), r'\d\s*(?:mA|µF|μF)\b')
 
+    def test_our_engineers_offer_their_help_before_the_first_table(self):
+        for start, (free, button) in {'': ('free of charge', 'Contact an engineer'), 'zh-cn/': ('全部免费', '联系工程师')}.items():
+            with self.subTest(page=start):
+                html, to = self.html(start), f'/{start}contact/?product=tool-design'
+                band = re.search(r'<section class="gd-help".*?</section>', html, re.S)
+                self.assertTrue(band and band.start() < html.index('class="gd-glance"'), 'the offer stands above the first figures')
+                self.assertIn(free, self.words(band.group(0)))
+                for part in re.findall(r'<h2.*?</h2>|<a .*?</a>', band.group(0), re.S):
+                    self.assertNotRegex(self.words(part), r'(?i)\bfree\b|免费')
+                self.assertRegex(band.group(0), rf'<a class="btn-ink[^>]*href="{re.escape(to)}"[^>]*>{button}</a>')
+                self.assertGreaterEqual(html.count(f'href="{to}"'), 4, 'the offer, the side menu, the steps and the end')
+                contact = (ROOT / start / 'contact/index.html').read_text(encoding='utf-8')
+                self.assertRegex(contact, r'name="topic" value="design"')
+
     def test_the_guide_keeps_its_names(self):
         for start, names in self.CARD.items():
             html, seen = self.html(start), []
