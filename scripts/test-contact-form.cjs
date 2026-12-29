@@ -306,6 +306,24 @@ for (const language of ['en', 'zh-CN']) {
     });
   }
 
+  test(`${language}: the design guide leads to our engineers, and only that link does`, () => {
+    const en = language === 'en', prefix = en ? '' : '/zh-cn';
+    const p = page(language, undefined, { url: `https://xilume.co${prefix}/contact/?product=tool-design&email=DO_NOT_FORWARD#private-fragment` });
+    assert.equal(p.context.hidden, false);
+    assert.match(p.productName.textContent, en ? /robot tool/i : /机械臂末端工具/);
+    assert.equal(p.intentName.textContent, en ? 'Free of charge' : '全部免费');
+    assert.equal(p.productLink.href, prefix + '/toolplace/design/');
+    assert.deepEqual([p.fields.product.value, p.fields.intent.value, p.fields.topic.value], ['tool-design', 'design', 'design']);
+    assert.equal(p.fields.message.value.split('\n').length, 4, 'one sentence and three lines to fill in');
+    assert.equal(p.fields.email.value, '');
+    assert.doesNotMatch(JSON.stringify(Object.fromEntries(Object.entries(p.fields).map(([name, field]) => [name, field.value]))), /DO_NOT_FORWARD|private-fragment|US\$/);
+    for (const query of ['?product=tool-design&intent=quote', '?product=tool-design&intent=order', '?product=octant&intent=design', '?intent=design']) {
+      const blank = page(language, undefined, { url: 'https://xilume.co/contact/' + query });
+      assert.equal(blank.context.hidden, true, query);
+      assert.equal(blank.fields.message.value, '', query);
+    }
+  });
+
   test(`${language}: unknown, inherited and ambiguous query values leave a normal blank form`, () => {
     for (const query of ['', '?intent=samples', '?product=unknown', '?product=__proto__', '?product=constructor',
       '?product=toString', '?product=%3Cscript%3E', '?product=XL1326-A', '?product=xl1326-a&intent=unknown',

@@ -4,7 +4,8 @@ Every text stands in guide-text.json by its key, English and 中文 side by side
 （建议）/ (advice) a value we recommend, 算例 / Example value a reading that only shows how the sum works.
 
 The page is read in two depths. What everybody must do or know stands open: the first screen (interface, limits, the eight steps), then
-each section in a few lines with its picture. What only some readers need (a worked sum, the reason for a rule, a long table) is in a
+each section in a few lines with its picture. Above them stands who helps: our engineers, free of charge (user, 2026-12-29). The same link closes the menu,
+so it stays in view on a wide screen. What only some readers need (a worked sum, the reason for a rule, a long table) is in a
 fold(): closed, with a title that says what is inside. Limits and everything that keeps people safe are never folded."""
 import json
 import re
@@ -113,7 +114,10 @@ def guide(t):
               f'<div class="gd-q gd-q--2"><h2>{w("top.q2")}</h2>{spec([limit(i) for i in range(1, 6)], cls="gd-lim")}'
               f'<p class="gd-small">{w("top.open", ("top.open link", "#open"))}{t(" ", "。")}{w("top.q2 more", ("top.q2 link1", "#size"), ("top.q2 link2", "#supply"))}</p></div>'
               f'<div class="gd-q gd-q--3"><h2>{w("top.q3")}</h2><ol class="gd-strip" aria-label="{w("top.steps", raw=True)}">{strip}</ol></div></div>')
-    lead = (head(t, w('h1'), w('lead'), above=crumbs(t, [(w('h1'), '')])) + glance
+    ask = f'{t.p}/contact/?product=tool-design'          # shop/contact-prefill.js knows this address: the topic, and three lines to fill in
+    helps = (f'<section class="gd-help" id="help" aria-labelledby="help-h"><div><h2 id="help-h">{w("help.h2")}</h2><p>{w("help.p")}</p><p><strong>{w("help.free")}</strong></p></div>'
+             f'<div class="gd-help__go">{button(w("help.b"), ask, size="l")}<a class="tlink" href="{mail_link(w("help.subject", raw=True), w("help.body", raw=True))}">{MAIL}</a></div></section>')
+    lead = (head(t, w('h1'), w('lead'), above=crumbs(t, [(w('h1'), '')])) + helps + glance
             + f'<p class="gd-who">{w("sell")}{t(" ", "。")}{w("who", ("who link1", t.url("publish/scan/")), ("who link2", t.url("suppliers/")))}</p>'
             + note(w('fig.p')))
 
@@ -149,7 +153,7 @@ def guide(t):
     sums = [[a, ''.join(f'<span class="gd-sum">{part}</span>' for part in re.split(r'[；;] ?', re.sub('</?span[^>]*>', '', b)))] for a, b in rows('s4.table')]
     extra = {4: ('', table(heads('s4.table'), sums, t('Example values', '算例'), cls='gd-tsum')), 5: (draw.force(t, w), '')}
     links = {'s4.do.4': ('s4.do.4 link', '#ways'), 's5.5': ('s5.5 link', '#drawing'), 's6.6': ('s6.6 link', '#drawing'), 's8.1': ('s8.1 link', '#checks')}
-    steps = (p('ex.intro') + p('need.1.dd', ('need.1.dd link', '#drawing'))
+    steps = (p('ex.intro') + p('need.1.dd', ('need.1.dd link', '#drawing')) + p('help.step', ('help.step link', ask))
              + fold(w('fold.need'), spec([(w('need.2.dt'), w('need.2.dd')), (w('need.3.dt'), w('need.3.dd'))], cls='gd-why'), 'need'))
     for i in range(1, 9):
         number, name = re.split(r'[\s\u3000]+', w(f's{i}.h3'), maxsplit=1)
@@ -179,13 +183,14 @@ def guide(t):
 
     send = (p('send.intro') + dots([f'send.{i}' for i in (1, 2, 3)]) + p('send.next')
             + f'<blockquote class="gd-quote">{w("send.next quoted")}</blockquote>' + p('send.terms')
-            + f'<div class="acts">{button(w("send.b1"), t.url("publish/files/"), size="l")}<a class="tlink" href="{t.url("screwdriver/")}">{w("send.b2")}</a><a class="tlink" href="#drawing">{w("send.b3")}</a></div>')
+            + f'<div class="acts">{button(w("send.b1"), t.url("publish/files/"), size="l")}<a class="tlink" href="{t.url("screwdriver/")}">{w("send.b2")}</a><a class="tlink" href="#drawing">{w("send.b3")}</a><a class="tlink" href="{ask}">{w("help.b")}</a></div>')
 
     others = p('pub.intro') + '<ul class="gd-links">' + ''.join(f'<li><a class="tlink" href="{url}" target="_blank" rel="noopener">{w(f"pub.{i}")}</a></li>' for i, url in enumerate(PUBLISHED, 1)) + '</ul>'
 
     parts = [('candidates', 'cand.h2', cand), ('ways', 'ways.h2', ways), ('interface', 'if.h2', face), ('size', 'size.h2', limits), ('supply', 'sup.h2', power),
              ('example', 'ex.h2', steps), ('card', 'card.h2', six), ('checks', 'chk.h2', checks), ('send', 'send.h2', send), ('published', 'pub.h2', others)]
-    body = (f'<div class="gd"><div class="gd-top pane"><div class="gd-hero">{lead}</div></div>{menu(t, [(m["key"], t.of(m)) for m in DATA["menu"]])}'
+    contents = menu(t, [(m['key'], t.of(m)) for m in DATA['menu']]).replace('</nav>', f'<a class="gd-ask" href="{ask}">{w("help.b")}</a></nav>')
+    body = (f'<div class="gd"><div class="gd-top pane"><div class="gd-hero">{lead}</div></div>{contents}'
             f'<div class="gd-main pane">{"".join(section(key, w(name), text) for key, name, text in parts)}</div></div>')
     page(t, 'design/', w('title', raw=True), w('description', raw=True), wrap(body), current='guide', styles=('guide',), scripts=('/toolplace/guide.js',), share='design',
          kind='TechArticle', trail=[(w('h1'), f'{SITE}{t.url("design/")}')])

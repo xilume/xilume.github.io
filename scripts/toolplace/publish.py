@@ -41,7 +41,7 @@ def publish(t):
              t('Follow the design guide to convert or design it, then send us the files.', '按设计教程改装或设计，把文件发给我们'),
              [arm, 'Basalt', t('Tool module + your tool', '工具模块 + 你的工具')],
              [t('Read the design guide: interface, size limits and supply', '看设计教程：接口、尺寸限制和供电'),
-              t('Convert or design your tool, using the screwdriver as the example', '照着电动螺丝刀的例子改装或设计'),
+              t('Convert or design your tool like the screwdriver in the example, with free help from our engineers', '照着电动螺丝刀的例子改装或设计，工程师免费协助'),
               t('Send us the files', '把文件发给我们')],
              button(t('Read the design guide', '看设计教程'), t.url('design/'), size='l') + f'<a class="tlink" href="{t.url("publish/files/")}">{t("Already built: send your design", "已经做好了，发送设计")}</a>', True),
         door(t, 'makers', 'guide/door-maker', t('Eight identical nut runners standing in a row', '八把相同的电动扳手排成一排'),

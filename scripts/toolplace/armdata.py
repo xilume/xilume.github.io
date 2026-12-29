@@ -33,7 +33,7 @@ FITS = {'yes': ('Basalt supports it', 'Basalt 支持'), 'ask': ('To be confirmed
 # arms, then one or two of every other kind. This is a choice of ours, not a ranking by sales.
 COMMON = ('universal-robots-ur5e', 'franka-robotics-franka-research-3', 'ufactory-xarm-6', 'jaka-zu-5', 'universal-robots-ur10e', 'dobot-cr5a', 'aubo-i5', 'elite-robots-cs66',
           'universal-robots-ur3e', 'fanuc-crx-10ia-l', 'fairino-fr5', 'abb-gofa-crb-15000-5-0-95', 'kuka-lbr-iiwa-7-r800', 'techman-robot-tm5-900', 'doosan-robotics-m1013', 'realman-rm65-b',
-          'agilex-robotics-piper', 'kinova-gen3-7-axes', 'hans-e05', 'flexiv-rizon-4', 'universal-robots-ur20', 'ufactory-lite-6', 'duco-gcr5-910', 'rokae-sr4',
+          'seeed-rebot-arm-b601-dm', 'seeed-rebot-arm-b601-rs', 'agilex-robotics-piper', 'kinova-gen3-7-axes', 'hans-e05', 'flexiv-rizon-4', 'universal-robots-ur20', 'ufactory-lite-6', 'duco-gcr5-910', 'rokae-sr4',
           'yaskawa-hc10dtp', 'kuka-lbr-iisy-8-r930', 'ufactory-xarm-7', 'dobot-magician-e6', 'therobotstudio-so-101', 'elephant-robotics-mycobot-280', 'trossen-viperx-300-6dof', 'niryo-ned2',
           'annin-ar4-mk5', 'unitree-robotics-z1-pro', 'mecademic-meca500', 'denso-cobotta', 'fanuc-lr-mate-200id-7l', 'abb-irb-120-3-0-6', 'kuka-kr-6-r900-2', 'yaskawa-gp8',
           'abb-irb-1200-7-0-7', 'staubli-tx2-60', 'kawasaki-rs007l', 'epson-ls6-b602', 'fanuc-sr-6ia', 'abb-irb-14000', 'abb-irb-360-1-1130', 'rethink-robotics-sawyer')

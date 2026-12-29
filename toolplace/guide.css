@@ -14,7 +14,7 @@
 .gd-hero { padding-block: 20px 24px; }
 .gd-main > .tsec { padding-block: 36px 40px; }
 .gd-hero > *, .gd-main > .tsec > *, .gd-fold__in > * { max-width: 760px; }
-.gd-hero > .gd-glance, .gd-main > .tsec > :is(.gd-ways, .gd-step, .gd-a, .gd-b, .gd-checks, .gd-rules--two) { max-width: none; }
+.gd-hero > :is(.gd-glance, .gd-help), .gd-main > .tsec > :is(.gd-ways, .gd-step, .gd-a, .gd-b, .gd-checks, .gd-rules--two) { max-width: none; }
 .gd .h1 { margin: 6px 0 12px; }
 .gd .phead { margin-bottom: 0; }
 .gd .phead__lead { max-width: 760px; font-size: 16px; line-height: 26px; color: var(--ink); }
@@ -38,6 +38,16 @@
 
 /* ---------- the menu ---------- */
 .gd > .tmenu { margin: 0; border-radius: 0; }
+.gd > .tmenu .gd-ask { color: var(--blue); }
+.gd > .tmenu .gd-ask:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- who helps: our engineers. The only button of the first screen ---------- */
+.gd-help { display: grid; gap: 14px 40px; margin-top: 18px; padding: 16px; background: var(--tint); border-radius: var(--r); }
+.gd-help h2 { font-size: 18px; line-height: 26px; font-weight: 650; text-wrap: balance; }
+.gd-help p { margin-top: 4px; font-size: 15px; line-height: 23px; }
+.gd-help strong { font-weight: 620; }
+.gd-help__go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.gd-help__go .tlink { padding: 5px 0; }
 
 /* ---------- the first screen: interface, limits, the eight steps ---------- */
 .gd-glance { display: grid; gap: 28px 48px; margin-top: 20px; }
@@ -254,6 +264,8 @@ html:not(.tpjs) .gd-kept { display: none; }
   .gd-svg--a { --fs: 5.4px; }
 }
 @container gd (min-width: 760px) {
+  .gd-help { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 18px 24px; }
+  .gd-help__go { flex-direction: column; gap: 6px; }
   .gd-glance { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); row-gap: 18px; }
   .gd-q--1 .gd-svg { max-width: 264px; }
   .gd-q--3 { grid-column: 1 / -1; }
@@ -315,6 +327,7 @@ html:not(.tpjs) .gd-kept { display: none; }
   .gd > .tmenu { grid-column: 1; grid-row: 1 / span 2; top: calc(var(--bar-h) + 20px); display: grid; gap: 0; padding: 8px 0; margin-top: 12px; background: none; border: 0; overflow: visible; }
   .gd > .tmenu a { padding: 7px 0 7px 14px; line-height: 22px; white-space: normal; box-shadow: inset 1px 0 0 var(--edge); }
   .gd > .tmenu a[aria-current] { box-shadow: inset 3px 0 0 var(--ink); }
+  .gd > .tmenu .gd-ask { margin-top: 14px; padding-left: 0; box-shadow: none; }
   html:has(.gd) { scroll-padding-top: 72px; }
 }
 @media (max-width: 699px) {
