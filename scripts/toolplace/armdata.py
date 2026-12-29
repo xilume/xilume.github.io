@@ -20,7 +20,7 @@ FIELDS = {
     'payload_kg': (NUMBER, True), 'payload_note': (WORDS, True), 'reach_mm': (NUMBER, True), 'reach_note': (WORDS, True), 'mass_kg': (NUMBER, True), 'mass_note': (WORDS, True), 'repeat_mm': (NUMBER, True),
     'flange': (WORDS, True), 'pcd_mm': (NUMBER, True), 'holes': (NUMBER, True), 'thread': (TEXT, True),
     'supply_v': (LINES, True), 'supply_a': (NUMBER, True), 'supply_note': (WORDS, True), 'bus': (LINES, True), 'bus_note': (WORDS, True),
-    # sold: current, or ended when the maker names a successor or no longer sells the arm. The pages say 旧款 / Earlier model.
+    # sold: current, or ended when the maker names a successor or no longer sells the arm. The pages say 旧型号 / Earlier model.
     'sold': (TEXT, False), 'basalt': (TEXT, False), 'source': (TEXT, False), 'source_flange': (TEXT, True), 'source_wrist': (TEXT, True), 'flange_from': (TEXT, True)}
 KINDS = {'cobot': ('Cobot', '协作机械臂'), 'industrial': ('Industrial robot', '工业机器人'), 'scara': ('SCARA', 'SCARA'), 'desktop': ('Desktop arm', '桌面机械臂'),
          'dual': ('Dual-arm robot', '双臂机器人'), 'palletizer': ('Palletizer', '码垛机器人'), 'delta': ('Delta robot', '并联机器人')}

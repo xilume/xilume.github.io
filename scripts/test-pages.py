@@ -16,7 +16,8 @@ SILENT = ('script', 'style', 'template', 'noscript')
 # the debug tools keep the titles, texts and file names they had before the rebuild of December 2026
 DEBUG = re.compile(r'(?:zh-cn/)?(?:products/(?!basalt)|shop|solutions|applications|documentation|downloads|chip-selector)')
 # names an action used to have; docs/WEBSITE_CONTEXT.md lists the one name each action has now
-RETIRED = ('Copy values', 'Save tool.json', 'Submit tool details', 'I need this tool', 'Need help choosing', 'Is your tool not here', '加入需求单', '我要这把工具', '我来设计', '发出需求', '发出设计', '发出咨询', '已发出', 'ToolIF 怎么工作')
+RETIRED = ('Copy values', 'Save tool.json', 'Submit tool details', 'I need this tool', 'Need help choosing', 'Is your tool not here', '加入需求单', '我要这把工具', '我来设计', '发出需求', '发出设计', '发出咨询', '已发出', 'ToolIF 怎么工作',
+           'Email Xilume', 'Copy address', 'Send design', 'Send the design', 'send the design')
 # names of whole pages and of what stood on them, given up when ToolPlace became a shop. They appear nowhere: no page, no menu, no script
 GONE = re.compile(r'找工具|核对机械臂|提交需求|公开征集|需求单|发布设计|\bfind a tool\b|\bcheck your arm\b|\brequest tools?\b|\bopen briefs?\b|\bpublish a design\b', re.I)
 
@@ -165,7 +166,7 @@ class Pages(unittest.TestCase):
                 self.assertEqual(english, chinese)
 
     def test_an_action_has_one_name(self):
-        self.each(lambda page: self.assertEqual([word for word in RETIRED if word in page.main.text()], []), NEW)
+        self.each(lambda page: self.assertEqual([word for word in RETIRED if word in ' '.join((page.title(), page.meta('description') or '', page.main.text()))], []), NEW)
 
     def test_a_name_that_was_given_up_appears_nowhere(self):
         """In every page as a whole: title, description, menus, texts for scripts. And in every script, with its comments, because the menu comes from one."""

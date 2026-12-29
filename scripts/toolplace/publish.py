@@ -30,7 +30,7 @@ def publish(t):
     doors = [
         door(t, 'without', 'scan/door', t(f'A {t.of(filmed).lower()} on a sheet of A4, filmed with a phone held over it', f'一把{t.of(filmed)}放在 A4 纸上，手机举在上方拍摄'),
              t('A tool without electricity', '不用电的工具'), t('Level 0', '0 级'),
-             t('Put it on a sheet of A4, film once around it with a phone, and it can be listed.', '放在 A4 纸上，用手机拍一圈，就能上架'),
+             t('Put it on a sheet of A4, film once around it with a phone and send us the model.', '放在 A4 纸上，用手机拍一圈，把模型发给我们'),
              [arm, 'Basalt', 'Lumi', yours],
              [t('Put the tool on a sheet of A4 and film once around it', '把工具放在 A4 纸上，用手机绕着拍一圈'),
               t('The page makes the model, and you mark where it is held and where it works', '网页生成模型，你在模型上点出夹持位置和工作部位'),
@@ -43,7 +43,7 @@ def publish(t):
              [t('Read the design guide: interface, size limits and supply', '看设计教程：接口、尺寸限制和供电'),
               t('Convert or design your tool, using the screwdriver as the example', '照着电动螺丝刀的例子改装或设计'),
               t('Send us the files', '把文件发给我们')],
-             button(t('Read the design guide', '看设计教程'), t.url('design/'), size='l') + f'<a class="tlink" href="{t.url("publish/files/")}">{t("Already built: send the design", "已经做好了，发送设计")}</a>', True),
+             button(t('Read the design guide', '看设计教程'), t.url('design/'), size='l') + f'<a class="tlink" href="{t.url("publish/files/")}">{t("Already built: send your design", "已经做好了，发送设计")}</a>', True),
         door(t, 'makers', 'guide/door-maker', t('Eight identical nut runners standing in a row', '八把相同的电动扳手排成一排'),
              t('Tool manufacturers', '工具厂家'), '',
              t('You make tools in quantity. Talk to us directly.', '批量生产，直接和我们谈'),
@@ -59,14 +59,14 @@ def publish(t):
         (t('Picture', '商品图'), t('The tool on a sheet of A4 (210\u00a0×\u00a0297\u00a0mm), always from the same viewpoint. The sheet shows how large the tool is.', '工具放在一张 A4 纸（210\u00a0×\u00a0297\u00a0mm）上，视角都相同，对着纸就能看出工具有多大')),
         (t('Number', '编号'), t('Each tool has its own number. You can search for it, and it is shown in the order.', '每把工具一个，搜索时能找到它，订单里也写着它')),
         (t.say('provider'), t('Your name or that of your company. Xilume’s own tools say “By Xilume”.', '你的名字或者公司名。熙联迈自己的工具写“熙联迈官方”')),
-        (t('Data', '数据'), t('Mass and size on the card, everything else on the page of the tool.', '卡片上有质量和尺寸，其余的写在工具页上')),
+        (t('Data', '数据'), t('Mass and size on the card, everything else on the page of the tool.', '卡片上有质量和尺寸，其余的写在商品页上')),
         (t('Price', '价格'), t('A tool without a price says “Price on request”.', '没有价格的工具写“询价”')),
     ], cls='pub__parts')
     same = f'''<section class="pub__same" aria-labelledby="same-h">
         <div class="pub__card">{card(t, seen, h='h3', anchor=False, tag='div')}</div>
         <div class="pane pub__text">
           <h2 class="pub__h2" id="same-h">{t('Every picture and every page has the same format', '每把工具的商品图和页面格式相同')}</h2>
-          <p>{t('Every picture shows the tool on a sheet of A4. The page of a tool that has been built gives its specifications, its files and how to use it. Xilume’s own tools are listed in the same way.', '商品图里，工具都放在一张 A4 纸上。做出来的工具，页面上都有参数、文件和使用方法。熙联迈自己的工具也是这样上架的')}</p>
+          <p>{t('Every picture shows the tool on a sheet of A4. The page of a tool with a provider gives its specifications, its files and how to use it. Xilume’s own tools are listed in the same way.', '商品图里，工具都放在一张 A4 纸上。有提供方的工具，页面上都有参数、文件和使用方法。熙联迈自己的工具也是这样上架的')}</p>
           {parts}
           <p>{t.say('terms')}</p>
           <p class="acts"><a class="tlink" href="{t.url('policy/')}">{t('ToolPlace rules', 'ToolPlace 规则')}</a><a class="tlink" href="{t.tool(seen)}">{t('See a listed tool', '看一把已上架的工具')}</a></p>
@@ -81,6 +81,6 @@ def publish(t):
       {note(t('Basalt is the base on the robot arm. Lumi is a small base that plugs into Basalt and clamps tools without electricity. The tool module is the part with interface and board inside an electric tool.', 'Basalt 是装在机械臂末端的底座。Lumi 是插在 Basalt 上的小底座，用来夹住不用电的工具。工具模块是用电的工具里带接口和电路板的那一部分'), 'pub__words')}
       {same}''')
     page(t, 'publish/', t('List your tool for robot arms', '发布工具：把你的机械臂末端工具上架'),
-         t('Three ways to list a tool: film one without electricity on A4, send the design of an electric one, or write to us as a manufacturer. 0% commission.',
+         t('Three ways to list a tool: film one without electricity on A4, send your design of an electric one, or write to us as a manufacturer. 0% commission.',
            '三种方式把工具放上 ToolPlace：不用电的工具放在 A4 纸上拍一圈；用电的工具按设计教程改装后发文件；工具厂家直接写信。佣金 0%，没有上架费'),
          body, current='publish', styles=('publish',), share='publish', trail=[(title, SITE + t.url('publish/'))])

@@ -379,7 +379,7 @@ class Tools(Case):
                 self.assertEqual(same(shown.group(0)), same(want), 'run scripts/build-toolplace.py home')
 
     def test_a_planned_tool_shows_no_figures(self):
-        """Nobody has built it, so nobody can know what it weighs, measures or draws. The only figures on its page belong to Basalt and to the sheet of paper."""
+        """It has no provider, so nobody can know what it weighs, measures or draws. The only figures on its page belong to Basalt and to the sheet of paper."""
         unit = r'\d[\d.,–-]*(?:\s*×\s*\d[\d.,]*)*\s*(?:kg|g|mm|cm|m|N|Nm|N·m|W|A|mA|V|rpm|bar|kPa|ml|°C|s|%|USD|CNY|US\$|元)(?![\w·])|(?:US\$|\$|¥|€|£)\s*\d'
         known = {'210 × 297 mm', '24 V', '3 A', '0%'}          # A4, what Basalt gives, and the commission
         faults = []
@@ -533,8 +533,20 @@ class Arms(Case):
                     shown = re.sub(r'<[^>]+>', ' ', cell(html, 'c-fl'))
                     if row['pcd_mm'] and row['thread'] and not (re.search(rf'(?<![\d.]){re.escape(number(row["pcd_mm"]))}(?![\d.]*\d)', shown) and row['thread'] in shown):
                         faults.append(f'{where}: the flange "{" ".join(shown.split())}" is not {number(row["pcd_mm"])} mm, {row["thread"]}')
-                    if (row['sold'] == 'ended') != (('旧款' if start else 'Earlier model') in html):
+                    if (row['sold'] == 'ended') != (('旧型号' if start else 'Earlier model') in html):
                         faults.append(f'{where}: sold is "{row["sold"]}"')
+        self.none(faults)
+
+    def test_the_same_wrist_is_judged_the_same(self):
+        """Two arms whose wrist is described in the same document, with the same bus or supply: a note that takes the figure back stands at both or at none."""
+        groups, faults = {}, []
+        for row in ARMS:
+            if row['source_wrist']:
+                for what, value in (('bus', row['bus']), ('supply', [row['supply_v'], row['supply_a']])):
+                    groups.setdefault((what, row['source_wrist'], json.dumps(value)), []).append((row['id'], what in armdata.doubts(row)))
+        for (what, source, _), rows in groups.items():
+            if len({doubt for _, doubt in rows}) > 1:
+                faults.append(f'{what}, {source}: noted at {[i for i, doubt in rows if doubt][:3]}, not at {[i for i, doubt in rows if not doubt][:3]}')
         self.none(faults)
 
     def test_the_files_for_everybody_hold_every_arm(self):
@@ -747,7 +759,7 @@ class Shop(Case):
         for start in LANGS:
             p = page(f'{start}toolplace/order')
             letter = next(f['value'] for form in p.forms for f in form['fields'] if f.get('name') == '_autoresponse')
-            for words in ('收货的国家或地区和开票抬头', '由一个程序读取工具的描述', '还不能订的也会说明') if p.zh else ('your country and the name for the invoice', 'a program reads the description', 'cannot be ordered yet'):
+            for words in ('收货的国家或地区和开票抬头', '由一个程序读取工具的描述', '还不能发货的也会说明') if p.zh else ('your country and the name for the invoice', 'a program reads the description', 'cannot ship yet'):
                 self.assertIn(words, letter, rel(p.path))
             self.assertEqual(p.html.count('开票' if p.zh else 'the invoice'), 1, 'only the letter asks for it, not the page')
 
@@ -755,11 +767,11 @@ class Shop(Case):
         for tool in TOOLS:
             for start in LANGS:
                 p, silent = page(f'{start}toolplace/{tool["slug"]}'), tool['level'] == 0 or tool['amps']
-                said = re.search('电流还没有标出|电流由制作者提供' if p.zh else 'current of this tool is not stated here yet|gives its current', p.text()[0])
+                said = re.search('电流还没有标出|这把工具的电流，有提供方之后给出' if p.zh else 'current of this tool is not stated here yet|current of this tool is added once it has a provider', p.text()[0])
                 self.assertEqual(bool(said), not silent, rel(p.path))
 
     def test_one_set_of_names_for_the_lines_of_the_card_and_the_readings(self):
-        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人']), 'an old name')
+        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人', '由制作者', '还没有人做', r'\b[Nn]obody has built\b', 'Not built yet', '旧款', '抄自', '放进购物车', 'Lumi 里', '由提供方给出(?!，熙联迈没有)', 'Given by the provider', 'provider gives', '等有底座之后', 'has to wait until there is a base', '工具页']), 'an old name')
         for start in LANGS:
             text = page(f'{start}toolplace/screwdriver').text()[0]
             for words in ('怎么用', '不能做什么', '怎样算完成', '出错时怎么办', '工具卡') if start else ('How to use it', 'What to avoid', 'Done when', 'If it fails', 'Tool card', 'Actual turning speed'):

@@ -12,7 +12,7 @@ from .forms import chips, end_of_form, hidden, privacy, reply
 
 MEDIA = '/images/toolplace/scan/'
 LICENCES = [('CC BY 4.0', ('Anyone may use it if they name the source', '任何人都可以使用，注明来源'), ('Licence CC\u00a0BY\u00a04.0', '许可 CC\u00a0BY\u00a04.0')),
-            ('ToolPlace only', ('It is shown on ToolPlace only', '只在 ToolPlace 上展示'), ('The page offers no download of the model.', '页面上不提供模型下载')),
+            ('ToolPlace only', ('It is shown on ToolPlace only', '只在 ToolPlace 上展示'), ('The page offers no download of the model. The description and the shape as points are public, because robots read them.', '页面上不提供模型下载。描述和点云外形是公开的，机器人要读取它们')),
             ('Not decided', ('Not decided yet', '还没想好'), ('We ask you again by email. The page is public only after you choose.', '我们会用邮件再问你一次，选好之后页面才公开'))]
 # where the phone is in loop.mp4: degrees around the sheet and above the desk, at 29 moments spread evenly over the film
 PATH = [(20, 21), (38, 23), (53, 25), (61, 25), (61, 23), (66, 23), (74, 26), (84, 31), (98, 38), (116, 45), (135, 50), (151, 53), (163, 55), (168, 56), (176, 58),
@@ -199,7 +199,7 @@ def questions(t):
     licences = [(v, t(*a), *([t(*b)] if b else [])) for v, a, b in LICENCES]
     return pane(f'''
         <h2 class="scan__h">{t('About the tool', '这把工具')}</h2>
-        <p class="scan__brief" data-brief-strip hidden><span data-text="{t('You are building a planned tool: {name}.', '你要做的是规划中的工具：{name}')}"></span> <a class="tlink" href="{t.url('publish/scan/')}">{t('Not this one', '不是这把')}</a></p>
+        <p class="scan__brief" data-brief-strip hidden><span data-text="{t('You are listing a planned tool: {name}.', '你要上架的是规划中的工具：{name}')}"></span> <a class="tlink" href="{t.url('publish/scan/')}">{t('Not this one', '不是这把')}</a></p>
         <div class="scan__fields">
           {field(t, t('Name', '名称'), 'tool_what', required=True, placeholder=t.of(BY_SLUG['kitchen-turner']['name']), hint=t(*NAME_HINT), attrs='maxlength="60"')}
           {select(t, t('Use', '用途'), 'category', pick, required=True)}
@@ -239,7 +239,7 @@ def own_card(t, seat, wait):
 def scan(t):
     policy = t.url('policy/')
     auto = reply(t, 'We have received your tool. We look at it and reply within one working day.\nThe model file was not sent with the form. Please reply to this email with the model file you saved (.glb). If you gave the link to your video in the form, no file is needed.',
-                 '我们已收到你的工具，会先看一遍，并在一个工作日内回复。\n模型文件没有随表单发送。请回复本邮件，附上你保存的模型文件（.glb）。表单里已经填了视频的链接的话，不用再发文件。')
+                 '我们已收到你的工具，会先看一遍，并在一个工作日内回复。\n模型文件没有随表单发送。请回复本邮件，附上你保存的模型文件（.glb）。如果表单里已经填了视频链接，就不用再发文件。')
     planned = {x['slug']: {'name': t.of(x['name']), 'category': x['category'], 'does': t.of(x['does'])} for x in TOOLS if x['level'] == 0 and x['status'] == 'planned'}
     after = [t('We check the model and your entries and reply within one working day.', '我们核对模型和你填的内容，一个工作日内回复'),
              t('We send you the product page to look at.', '我们把商品页发给你看'),

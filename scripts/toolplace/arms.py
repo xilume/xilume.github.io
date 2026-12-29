@@ -336,7 +336,7 @@ def library(t, w):
         filter_row(t, 'mm', t('Reach', '臂展'), [(str(i), text, by_mm[i]) for i, text in span(MM, 'mm')], multi=True),
         filter_row(t, 'flange', t('Flange', '法兰'), [(k, flange_text(k), by_flange[k]) for k in COMMON_PATTERNS] + [('other', w['other'], by_flange['other']), ('none', w['unpublished'], by_flange['none'])], multi=True, more=True),
         filter_row(t, 'base', t.say('step2'), [(k[0], t.say(k), by_base[k]) for k in ('yes', 'no', 'ask')], multi=True),
-        filter_row(t, 'sold', t.say('status'), [('now', t('Current model', '现款'), len(ROWS) - ended), ('old', w['ended'], ended)], multi=True),
+        filter_row(t, 'sold', t.say('status'), [('now', t('Current model', '现行型号'), len(ROWS) - ended), ('old', w['ended'], ended)], multi=True),
     ]
     total = n_(len(ROWS))
     bar = sortbar(t, w['h1'], sorts=[('rel', t('Relevance', '综合')), ('maker', t.say('maker')), ('kg', t('Payload', '负载')), ('mm', t('Reach', '臂展'))],

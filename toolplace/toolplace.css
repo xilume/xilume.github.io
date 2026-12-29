@@ -228,9 +228,9 @@ html.tp-no .tp .btn-buy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .pc > .buy > *, .pc > .buy .qty > * { flex: 1; }
 /* the stepper of a tool that lies in the cart: on a light gold, in the place of the button */
 .buy .qty { border-color: var(--gold-d); background: #fdf5e4; }
-.buy .qty button:hover { background: #fae8c4; }
+.buy .qty button:hover:not(:disabled) { background: #fae8c4; }
 html.tp-no .buy .qty { border-color: var(--edge); background: #fff; }
-html.tp-no .buy .qty button:hover { background: var(--bg); }
+html.tp-no .buy .qty button:hover:not(:disabled) { background: var(--bg); }
 /* cards in one full row: as many as fit, the rest is left out (similar tools on the page of a tool, the home page). On a phone the row
    holds all five and moves sideways */
 .cardsrow { container-type: inline-size; overflow: hidden; }
@@ -429,6 +429,7 @@ dialog.tpsheet .toast { top: 16px; bottom: auto; }          /* stronger than eve
 /* ---------- the message after an action: one live region on every page ---------- */
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 40; width: max-content; max-width: min(600px, calc(100vw - 32px)); margin: 0; padding: 10px 16px; transform: translateX(-50%); border-radius: var(--rc); background: var(--ink); color: #fff; box-shadow: 0 8px 28px rgba(11, 19, 38, 0.22); opacity: 0; visibility: hidden; pointer-events: none; }
 .toast.is-on { opacity: 1; visibility: visible; }
+.toast.is-heard { clip-path: inset(50%); transition: none; }          /* read out, not drawn: the cart beside the tools shows it */
 @media (prefers-reduced-motion: no-preference) { .toast { transition: opacity 0.18s, visibility 0.18s; } }
 
 /* ---------- lists: filters, what is chosen, sort ---------- */
@@ -627,7 +628,7 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .pc { margin-bottom: 10px; padding-bottom: 12px; }
   .pc > * { padding-right: 11px; padding-left: 11px; }
   .pc__pic .status { left: 8px; bottom: 8px; }
-  .pc__top { flex-wrap: wrap; gap: 0 8px; }
+  .pc__top { flex-wrap: wrap; gap: 0 6px; }          /* number and provider on one line from 360 px on */
   .pc__top .mark { margin-left: 0; }
   .pc__figs dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .pc__figs dd { margin-left: 0; text-align: left; }

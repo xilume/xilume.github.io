@@ -25,8 +25,10 @@ window.XLFind = (function () {
   var ACTS = set('切 剪 拧 抓 夹 吸 刷 扫 焊 喷 涂 粘 贴 磨 抛 擦 铲 舀 搅 写 画 盖 测 拿 搬 钩 挂 烫 熨 缝 刮 滚 钉 锁 照 拍 吹 烘 挖 盛 捡 剥 炒 煎 翻');
 
   /* other words for a kind of arm -> the word of the library */
-  var KIND = { cobots: 'cobot', collaborative: 'cobot', scaras: 'scara', palletizers: 'palletizer', palletiser: 'palletizer', palletizing: 'palletizer', palletising: 'palletizer', parallel: 'delta', spider: 'delta', bimanual: 'dual',
+  var KIND = { cobots: 'cobot', collaborative: 'cobot', scaras: 'scara', palletizers: 'palletizer', palletiser: 'palletizer', palletizing: 'palletizer', palletising: 'palletizer', bimanual: 'dual',
     '蜘蛛手': '并联', '水平多关节': 'scara', '平面关节': 'scara' };
+  /* "Delta" is a kind of robot and a company. These words mean the kind alone. "delta robot" means the kind first, "delta" the company first */
+  var BOTH = 'delta', KIND_TOO = ['parallel', 'spider'], ROBOT = /\brobots?\b|机器人|机械手/;
   /* what an arm can do is said in figures: "5 kg", "payload 5", "850 mm", "6 axis", "六轴". [field, factor, pattern]: the figure is the second group.
      A figure inside a name ("sCara4-600-6kg") is none of these. fold() has written the text before */
   var COUNT = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7 };
@@ -284,7 +286,10 @@ window.XLFind = (function () {
       return {
         key: r.key, said: models, models: names, bare: names.map(bare), kg: amount(r, 'kg'), mm: amount(r, 'mm'), axes: amount(r, 'ax[ei]s'),
         maker: once(makers, r.makers, function (all) { return { said: all, names: all.map(tight), words: split(all) }; }),
-        kind: once(kinds, parts(r.words).filter(function (w) { return !/^\d+ mm$/.test(w); }), function (all) { return { said: all, names: all.map(tight), words: split(all) }; })
+        kind: once(kinds, parts(r.words).filter(function (w) { return !/^\d+ mm$/.test(w); }), function (all) {
+          if (all.some(function (w) { return split([w])[0] === BOTH; })) all = all.concat(KIND_TOO);
+          return { said: all, names: all.map(tight), words: split(all) };
+        })
       };
     });
     makers.forEach(function (m) { m.words.forEach(function (w) { if (HAN.test(w) && w.length > 1) chinese.push(w); }); });
@@ -339,7 +344,8 @@ window.XLFind = (function () {
       var raw = terms(text), want = raw.map(tight).filter(function (t) { return t && !SMALL_ARM.has(t); }), asked = new Map(), hits = [], top = 0;
       if (!want.length) return null;
       var joined = tight(raw.join(' '));
-      makers.forEach(function (m) { asked.set(m, ask(m, want, joined)); });
+      var type = want.length === 1 && want[0] === BOTH && ROBOT.test(fold(text, 100));
+      makers.forEach(function (m) { var a = ask(m, want, joined); if (type) a.all = Math.min(a.all, 89); asked.set(m, a); });          /* 90 is a kind that is named, see score() */
       list.forEach(function (r, at) { var s = score(r, asked.get(r.maker)); if (s) { hits.push({ key: r.key, at: at, score: s }); top = Math.max(top, s); } });
       if (!hits.length) {          /* a Chinese word nobody knows does not count: "法奥意威 fr5", "二手 ur5e" */
         var less = raw.filter(function (t) { return !HAN.test(t) || chinese.indexOf(t) >= 0; });

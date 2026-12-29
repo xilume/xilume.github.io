@@ -74,25 +74,32 @@
   /* ---------- the message after an action ---------- */
   const toast = $('.toast[data-say]');          /* hidden fields of the forms carry data-say as well */
   let sayTimer = 0, said = null, used = null;          /* used: where the control stood that was pressed last */
-  /* the message stands at the lower edge. Would it lie over the control that was just pressed, or on a narrow screen over any buying control,
-     it stands under the bar of the shop. A buying control is also the choice of the base and a quantity */
+  /* the message stands at the lower edge. Would it lie over the control that was just pressed, or over any other buying control, it stands under
+     the bar of the shop, unless it covers more of them there. A buying control is also the choice of the base and a quantity */
   const aside = () => {
     toast.style.top = toast.style.bottom = '';
-    if (toast.closest('dialog')) return;
-    const a = toast.getBoundingClientRect(), bar = $('.tpbar'), spots = wide.matches ? [] : $$('.buy, [data-choose], [data-order]', main).filter((buy) => !buy.closest('.cartbar')).map((buy) => buy.getBoundingClientRect());
-    if (used) spots.push(used);
-    if (spots.some((b) => b.width && a.left < b.right && a.right > b.left && a.top - 8 < b.bottom && a.bottom + 8 > b.top)) {
-      toast.style.top = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0) + 8 + 'px';
-      toast.style.bottom = 'auto';
-    }
+    if (toast.closest('dialog') || toast.classList.contains('is-heard')) return;
+    const bar = $('.tpbar'), spots = $$('.buy, [data-choose], [data-order]', main).filter((buy) => !buy.closest('.cartbar')).map((buy) => buy.getBoundingClientRect());
+    const over = () => {
+      const a = toast.getBoundingClientRect(), hit = (b) => b.width && a.left < b.right && a.right > b.left && a.top - 8 < b.bottom && a.bottom + 8 > b.top;
+      return spots.filter(hit).length + (used && hit(used) ? 99 : 0);
+    };
+    const below = over();
+    if (!below) return;
+    toast.style.top = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0) + 8 + 'px';
+    toast.style.bottom = 'auto';
+    if (over() >= below) toast.style.top = toast.style.bottom = '';
   };
-  const say = (text, again) => {          /* again: the page before said it already */
+  /* On a wide screen the cart stands beside the tools: the row that came in lights up there and a line says what to do next. A message with the same words
+     would only cover the tools, so it is then for screen readers alone. At the end of the list the cart leaves the window with its column: then it is drawn */
+  const beside = () => wide.matches && !!panel && !panel.closest('dialog') && panel.getBoundingClientRect().top >= 0;
+  const say = (text, again, heard) => {          /* again: the page before said it already. heard: it is seen in the cart, so it is read out and not drawn */
     if (!toast || !text) return;
     const place = $('dialog.tpsheet[open]') || main;          /* over a dialog nothing else is seen or read */
     if (toast.parentNode !== place) place.appendChild(toast);
     clearTimeout(sayTimer);
-    said = { text, at: Date.now(), again: again === true };
-    const put = () => { toast.textContent = text; aside(); toast.classList.add('is-on'); };
+    said = { text, at: Date.now(), again: again === true, heard: heard || false };
+    const put = () => { toast.textContent = text; toast.classList.toggle('is-heard', heard === true); aside(); toast.classList.add('is-on'); };
     if (toast.textContent === text) { toast.textContent = ''; window.requestAnimationFrame(put); } else put();          /* the same words again are said again */
     sayTimer = setTimeout(() => {
       toast.classList.remove('is-on');
@@ -100,7 +107,7 @@
     }, Math.min(9000, 1500 + text.length * (zh ? 110 : 55)));          /* about 2 seconds for a quantity, longer for a sentence with something new in it */
   };
   /* a message that the next page cut short is said there once more, and never a third time */
-  window.addEventListener('pagehide', () => { if (said && !said.again && Date.now() - said.at < 1500) remember('tp-say', [Date.now(), said.text]); });
+  window.addEventListener('pagehide', () => { if (said && !said.again && Date.now() - said.at < 1500) remember('tp-say', [Date.now(), said.text, said.heard]); });
 
   /* ---------- dialogs and sheets: one <dialog>, so focus stays inside and Escape closes ---------- */
   let host = null, held = null;
@@ -242,8 +249,8 @@
     } else if (comes) {
       const brought = tool.level === 0 && after.base && !after.base.lumiSet && zero(after).length === 1;
       const shares = tool.level === 0 && after.base && after.base.lumi > 0 && zero(after).length > 1;
-      say(t(brought ? 'added_lumi' : shares ? 'added_share' : before.items.length ? 'added' : 'added_first', { name }));
-    } else say(qty >= 99 ? t('limit') : t('qty', { name, n: qty }));
+      say(t(brought ? 'added_lumi' : shares ? 'added_share' : before.items.length ? 'added' : 'added_first', { name }), false, beside());
+    } else say(qty >= 99 ? t('limit') : t('qty', { name, n: qty }), false, qty < 99 && beside());
     if (from) refocus(from);
   };
   /* the control that was used may be gone after the change: focus goes to what took its place */
@@ -261,7 +268,7 @@
       add.hidden = n > 0;
       qty.hidden = !n;
       write($('[data-qty]', qty), n || 1);
-      $('[data-more]', qty).disabled = n >= 99;
+      $('[data-more]', qty).disabled = n >= 99 || !!(o.arm && o.arm.basalt === 'no');          /* what is in the cart stays there, and nothing more goes in while the arm has no base */
       if (ready) add.setAttribute('role', 'button'); else add.removeAttribute('role');          /* with arm and base it acts here; before that it leads to the next step */
     });
     $$('[data-in-cart]').forEach((line) => {
@@ -459,6 +466,14 @@
   let bar = null;
   const barWas = ['', ''];
   const ownBuy = $('[data-toolbuy] [data-buy]');          /* the page of one tool */
+  /* While the buying control of that page is in view, between the bar of the shop and the lower edge, the bar at the lower edge is away: the same gold
+     button does not stand twice on one screen. It stays while the keyboard is in it */
+  let ownSeen = !!ownBuy && 'IntersectionObserver' in window;          /* taken as in view until the observer has looked: the bar comes, it never goes away again at once */
+  const keyIn = () => { const at = doc.activeElement; if (!bar.contains(at)) return false; try { return at.matches(':focus-visible'); } catch (e) { return true; } };          /* a browser of 2020 does not know the word */
+  const dock = () => { if (bar && !keyIn()) bar.hidden = ownSeen; };
+  if (ownSeen) {
+    new IntersectionObserver((seen) => { ownSeen = seen[seen.length - 1].isIntersecting; if (body.classList.contains('has-cartbar')) dock(); }, { rootMargin: '-64px 0px -64px 0px', threshold: 0.6 }).observe(ownBuy.parentNode);
+  }
   const syncBar = (o) => {
     const on = !!($('[data-cart][data-cartbar]') && o.arm);
     if (!on) { if (bar) bar.hidden = true; body.classList.remove('has-cartbar'); return; }
@@ -467,6 +482,7 @@
       bar.className = 'cartbar';
       bar.innerHTML = `<button type="button" class="cartbar__open" data-cart-open aria-haspopup="dialog"><strong></strong><span>${t('open_cart')}</span></button><span class="cartbar__next" data-next></span>`;
       main.appendChild(bar);
+      bar.addEventListener('focusout', () => window.requestAnimationFrame(() => { if (body.classList.contains('has-cartbar')) dock(); }));          /* it stayed for the keyboard only */
     }
     const n = count(o), ok = o.arm.basalt !== 'no', at = '\u0001';
     /* the first line: a long model is cut with an ellipsis, the count or the word behind it always stands whole */
@@ -484,6 +500,7 @@
     }
     bar.classList.toggle('cartbar--no', !ok);
     bar.hidden = false;
+    dock();
     body.classList.add('has-cartbar');
   };
 
@@ -538,7 +555,7 @@
       once = { waited: names(came) };
       fresh = came.map((tool) => tool.slug);
       remember('tp-once', once);          /* the next page is the shop: its cart says it once more */
-      say(t('waited', { name: once.waited }));
+      say(t('waited', { name: once.waited }), false, beside() || 'cart');          /* 'cart': the cart of the next page shows it, where it stands beside the tools */
     } else if (why !== 'items' && why !== 'back') once = {};
     sync();
   });
@@ -816,7 +833,7 @@
     const cut = peek('tp-say'), late = recall('tp-once');
     if (late && typeof late === 'object' && late.waited && order().items.length) { once = { waited: String(late.waited) }; cartWas = ''; sync(); }
     if ($('[data-steps="4"]')) recall('tp-say');          /* the order page shows the order itself: "go to order" is not said there again */
-    else if (Array.isArray(cut) && Date.now() - cut[0] < 6000) setTimeout(() => { recall('tp-say'); if (!said) say(String(cut[1]), true); }, 400);          /* who leaves before that hears it on the next page */
+    else if (Array.isArray(cut) && Date.now() - cut[0] < 6000) setTimeout(() => { recall('tp-say'); if (!said) say(String(cut[1]), true, cut[2] === true || (cut[2] === 'cart' && beside())); }, 400);          /* who leaves before that hears it on the next page */
     if (window.location.hash === '#cart') openCart();
   };
   if (doc.prerendering) doc.addEventListener('prerenderingchange', arrive, { once: true }); else arrive();

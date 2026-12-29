@@ -62,7 +62,7 @@ WORDS = {
     'mail': ('Write an email', '写邮件'),
     'copy_mail': ('Copy the address', '复制邮箱'),
     'send_tool': ('Send the tool details', '发送工具资料'),
-    'send_design': ('Send design', '发送设计'),
+    'send_design': ('Send your design', '发送设计'),
     # 1.2 things
     'step1': ('Robot arm', '机械臂'),
     'step2': ('Base', '底座'),
@@ -85,7 +85,8 @@ WORDS = {
     'available': ('Available', '可订购'),
     'by_xilume': ('By Xilume', '熙联迈官方'),
     'by_name': ('By {name}', '{name} 提供'),
-    'no_maker': ('Not built yet', '还没有人做'),
+    'no_maker': ('No provider yet', '暂无提供方'),
+    'no_maker_card': ('No provider', '暂无提供方'),          # beside the number on the card, where a phone has room for one line
     'no_name': ('Provider not named', '提供方未署名'),
     'ask_price': ('Price on request', '询价'),
     'yes': ('Basalt supports it', 'Basalt 支持'),
@@ -95,25 +96,25 @@ WORDS = {
     'same': ('Matches', '一致'),
     'differs': ('Different', '不一致'),
     'unpublished': ('No data', '未查到'),
-    'ended': ('Earlier model', '旧款'),
+    'ended': ('Earlier model', '旧型号'),
     'none': ('—', '—'),
     'optional': ('Optional', '选填'),
     # 1.4 sentences used on more than one page
     'why_arm': ('Tools go on a base, and the base bolts to the flange of your arm. That is why the order starts with the arm.', '工具装在底座上，底座装在机械臂法兰上，所以先选机械臂'),
-    'no_pay': ('Nothing is paid now. You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot be ordered yet. You pay only after you accept the quote.', '现在不付款。一个工作日内收到回复：能报价的写明价格和交期，还不能订的也会说明。接受报价之后才付款'),
+    'no_pay': ('Nothing is paid now. You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot ship yet. You pay only after you accept the quote.', '现在不付款。一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明。接受报价之后才付款'),
     'reply': ('We reply within one working day.', '我们在一个工作日内回复'),
     'soon_note': ('Coming soon, so it cannot ship yet.', '即将推出，现在还不能发货'),
     'supports': (f'“Basalt supports it” means that the flange of the arm has the {ISO} pattern: four M6 holes on a 50 mm circle, which the seven-hole pattern also contains. Basalt then bolts straight on. Supply and bus come from the connector at the wrist where the arm has one, otherwise from a cable outside the arm.',
                  f'“Basalt 支持”的意思是：机械臂法兰上有 {ISO} 的孔位（50 mm 圆周上四个 M6，七孔法兰也包含这四个孔），Basalt 可以直接用螺钉装上。供电和总线优先用机械臂末端的接口，末端没有时从机械臂外部接电缆'),
     'basalt_is': ('Basalt is the tool base that stays on the arm. Four M6 screws hold it on the flange, and it gives electric tools 24 V and CAN. To change a tool: press, twist 40°, lift.', 'Basalt 是留在机械臂上的工具底座：用四颗 M6 螺钉装在法兰上，给用电的工具接通 24 V 和 CAN。换工具时按下，旋转 40°，抬起'),
     'lumi_is': ('Lumi is a small base that plugs into Basalt. It clamps tools that need no electricity, such as a spatula or a brush.', 'Lumi 是插在 Basalt 上的小底座，用来夹住锅铲、刷子这类不用电的工具'),
-    'load': ('This is the tool alone. Basalt and the workpiece add to the load. Our reply gives the mass of Basalt.', '只算工具本身，Basalt 和工件的重量要另外加上。Basalt 的质量在回复里给出'),
+    'load': ('This is the tool alone. Basalt and the workpiece add to the load. Our reply gives the mass of Basalt.', '只算工具本身，Basalt 和工件的质量要另外加上。Basalt 的质量在回复里给出'),
     'diagram': ('Makers publish payload for a load close to the flange. For a long tool, check the load diagram in the manual of your arm.', '厂商公布的负载按重物靠近法兰计算，工具较长时请对照机械臂手册里的负载图'),
     'risk': ('The limits protect the tool and the work, not the people near it. Whoever sets up the robot does the risk assessment for the whole cell.', '这些限值保护的是工具和工件，不保护旁边的人。整个工位的风险评估由负责安装调试的人来做'),
     'terms': ('ToolPlace takes 0% commission and has no listing fee. You keep all rights to your design. You need no account.', 'ToolPlace 佣金 0%，没有上架费。设计的全部权利归你。不用注册'),
     'community': ('The design and its figures come from the provider. Xilume has not run this tool on an arm.', '设计和数据由提供方给出，熙联迈没有在机械臂上运行过这把工具'),
     'picture': ('Every tool is shown on a sheet of A4 (210 × 297 mm), from the same viewpoint and at the same scale, so sizes can be compared by eye.', '每把工具都放在一张 A4 纸（210 × 297 mm）上，视角和比例都相同，大小可以直接比较'),
-    'sources': ('The figures are copied from the makers’ own public documents, and every row names its source. For a few arms the flange comes from the mounting documents of a tool manufacturer; the row says so. “No data” means that we found no public figure. A listing here does not mean that the maker endorses Xilume.', '数据抄自各厂商公开的资料，每一行都带来源。少数机械臂的法兰数据来自工具厂家的安装资料，该行会注明。“未查到”表示我们没有查到公开数据。列在这里不代表厂商认可熙联迈'),
+    'sources': ('The figures are copied from the makers’ own public documents, and every row names its source. For a few arms the flange comes from the mounting documents of a tool manufacturer; the row says so. “No data” means that we found no public figure. A listing here does not mean that the maker endorses Xilume.', '数据摘自各厂商公开的资料，每一行都带来源。少数机械臂的法兰数据来自工具厂家的安装资料，该行会注明。“未查到”表示我们没有查到公开数据。列在这里不代表厂商认可熙联迈'),
     'storage_off': ('This browser does not let the site save data, so the cart is not kept when you leave this page.', '这个浏览器不允许网站保存数据，离开这一页后购物车不会保留'),
     # {mail}: the address as a link, written by toolplace.js
     'storage_line': ('This browser does not let the site save data, so your arm and your tools are lost on the next page. Please email us the model of your arm and the tools you want: {mail}', '这个浏览器不允许网站保存数据，选好的机械臂和工具到下一页就没有了。请把机械臂型号和需要的工具发到 {mail}'),
@@ -139,7 +140,7 @@ WORDS = {
     'sort': ('Sort by', '排序'),
     'view': ('View', '显示方式'),
     'filters': ('Filters', '筛选'),
-    'show_more': ('Show more ({n} left)', '显示更多（还有 {n} 件）'),
+    'show_more': ('Show more ({n} left)', '显示更多（还有 {n} 把）'),
     'all_shown': ('All {n} tools are shown.', '已显示全部 {n} 把工具'),
     'show_more_arms': ('Show more ({n} left)', '显示更多（还有 {n} 款）'),
     'all_shown_arms': ('All {n} robot arms are shown.', '已显示全部 {n} 款机械臂'),
@@ -185,8 +186,8 @@ SAY = {
     'gone': ('{name} is no longer in the shop and was removed from your order.', '{name}已下架，已从订单移除'),
     'gone_all': ('{name} are no longer in the shop and were removed from your order.', '{name}已下架，已从订单移除'),
     'removed_lumi': ('“{name}” was removed. No tool without electricity is left, so Lumi was removed as well.', '“{name}”已移除。购物车里没有不用电的工具了，Lumi 也一并移除'),
-    'need_arm': ('Choose your arm and the base first. After that, {name} will go into the cart.', '先选机械臂和底座，选好后{name}会放进购物车'),
-    'need_base': ('Choose the base first. After that, {name} will go into the cart.', '先选底座，选好后{name}会放进购物车'),
+    'need_arm': ('Choose your arm and the base first. After that, {name} will go into the cart.', '先选机械臂和底座，选好后{name}会加入购物车'),
+    'need_base': ('Choose the base first. After that, {name} will go into the cart.', '先选底座，选好后{name}会加入购物车'),
     'not_now': ('Basalt does not support the {arm} yet, so tools cannot go into the cart now.', 'Basalt 暂不支持 {arm}，现在不能把工具加入购物车'),
     'arm_changed': ('The arm is now the {arm}.', '机械臂已换成 {arm}'),
     'arm_changed_both': ('The arm is now the {arm}. Base and tools are kept.', '机械臂已换成 {arm}，底座和工具保留'),
@@ -197,12 +198,12 @@ SAY = {
     'mail_copied': (f'{MAIL} copied.', f'已复制 {MAIL}'),
     # 2.2 the step line
     'by_hand_model': ('{model} (entered by hand)', '{model}（自己填写）'),
-    'pieces': ('{n}', '{n} 件'),
+    'pieces': ('{n}', '{n} 把'),
     # 4 the stepper of a tool
     'less': ('One “{name}” fewer', '减少“{name}”的数量'),
     'qty_name': ('Quantity of “{name}”', '“{name}”的数量'),
     'more': ('One more “{name}”', '增加“{name}”的数量'),
-    'in_cart': ('{n} in your cart', '购物车里有 {n} 件'),
+    'in_cart': ('{n} in your cart', '购物车里有 {n} 把'),
     # 5.1 the cart: what is always there
     'payload': ('Payload {kg} kg', '负载 {kg} kg'),
     'reach': ('Reach {mm} mm', '臂展 {mm} mm'),
@@ -219,13 +220,13 @@ SAY = {
     'n_kinds': ('{n} tools of {k} kinds', '共 {n} 把工具，{k} 种'),
     'n_kinds_1': ('{n} tools of 1 kind', '共 {n} 把工具，1 种'),
     'fine': ('Nothing is paid now. The next step asks for one thing, your email address.', '现在不付款。下一步只填一个邮箱'),
-    'bar_tools': ('{model} · {n} tools', '{model} · {n} 件'),
-    'bar_tools_1': ('{model} · 1 tool', '{model} · 1 件'),
+    'bar_tools': ('{model} · {n} tools', '{model} · {n} 把工具'),
+    'bar_tools_1': ('{model} · 1 tool', '{model} · 1 把工具'),
     'open_cart': ('Open the cart', '打开购物车'),
     # 5.2 the cart: its states
     'no_base': ('Choose the base next. After that, tools can go into the cart.', '下一步选底座。选好之后就可以把工具加入购物车'),
     'unsupported': (f'Basalt does not support this arm yet. Flange of the arm: {{flange}}. Basalt uses {ISO}. Bases for other flanges are in development.', f'Basalt 暂不支持这款机械臂：法兰是 {{flange}}，Basalt 用 {ISO}。其他规格的底座在开发中'),
-    'kept': ('The tools in your cart are kept. The order has to wait until there is a base.', '购物车里的工具会保留。订单要等有底座之后才能提交'),
+    'kept': ('The tools in your cart are kept. Order them after you change the arm, or once there is a base.', '购物车里的工具会保留，换一款机械臂或等到有底座时再下单'),
     'flange_ask': ('Flange to be confirmed: we found no complete public figures for it. You can go on with base and tools, and we confirm it with you in our reply.', '法兰待确认：没有查到完整的公开数据。可以继续选底座和工具，我们在回复里和你确认'),
     'flange_ask_own': ('Flange to be confirmed: you did not enter the flange. You can go on with base and tools, and we confirm it with you in our reply.', '法兰待确认：你没有填法兰。可以继续选底座和工具，我们在回复里和你确认'),
     'no_tools': ('No tools yet. Find the tool you need on the left and select “Add to cart”.', '还没有工具。在左边找到要用的工具，点“加入购物车”'),
@@ -236,7 +237,7 @@ SAY = {
     'lumi_zero': ('Your cart holds tools without electricity. They are clamped in Lumi and cannot go on Basalt without one.', '购物车里有不用电的工具，它们要夹在 Lumi 上，没有 Lumi 就装不到 Basalt 上'),
     'waited_line': ('Your cart now holds {name}, which you picked earlier.', '你之前选的{name}已加入购物车'),
     'soon_line': ('Coming soon. It cannot ship yet.', '即将推出，现在还不能发货'),
-    'planned_line': ('Planned. Nobody has built it yet.', '规划中，还没有人做出来'),
+    'planned_line': ('Planned. It has no provider yet.', '规划中，还没有提供方'),
     # 9 and 9.1 the same cart on the order page
     'o_no_arm': ('The order has no arm yet. Choose your arm first, then the base and the tools.', '订单里还没有机械臂。先选机械臂，再选底座和工具'),
     'o_no_base': ('The {arm} is chosen. The base is still missing.', '已选 {arm}，还没有选底座'),
@@ -406,12 +407,12 @@ def price(t, tool):
 
 
 def provider(t, tool):
-    """Who provides a tool, as the mark on its card: 熙联迈官方, '{name} 提供', 提供方未署名, and 还没有人做 for a planned tool."""
+    """Who provides a tool, as the mark on its card: 熙联迈官方, '{name} 提供', 提供方未署名, and 暂无提供方 for a planned tool."""
     by = tool['by']
     if by == 'xilume':
         return t.say('by_xilume')
     if not by:
-        return t.say('no_maker')
+        return t.say('no_maker_card')
     return t.say('by_name', name=escape(by['name'])) if by.get('name') else t.say('no_name')
 
 

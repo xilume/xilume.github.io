@@ -22,6 +22,7 @@ HAZARDS = [(en.lower().replace(' ', '_'), en, zh) for en, zh in designs.HAZARDS.
 LEVELS = [('1 sensing', ('1 Sensing', '1 带传感器')), ('2 actuating', ('2 Powered', '2 带驱动'))]
 SAY = {
     'figure': ('Enter a number, for example -100 or 1.5.', '请填写数字，例如 -100 或 1.5'),
+    'span': ('The first figure is higher than this one.', '前面的最小值比这个最大值大'),
     'measure': ('Enter one number in {unit}, for example {example}.', '请填写一个数字，单位是 {unit}，例如 {example}'),
     'planned': ('You are building a planned tool: {name}. If you have no design yet, send the form now, and we reply within one working day.', '你要做的是规划中的工具：{name}。还没有设计的话，也可以先发送表单，我们在一个工作日内回复'),
     'seat1': ('Sensing, on Basalt', '带传感器，装在 Basalt 上'), 'seat2': ('Powered, on Basalt', '带驱动，装在 Basalt 上'),
@@ -155,7 +156,7 @@ def details(t):
               <p class="field__hint files__over" role="status" data-amp></p>
             </section>
             <section><fieldset class="field"><legend>{t('Main hazards', '主要危险')}</legend>{hazards}</fieldset></section>
-            <section>{field(t, t('Notes', '备注'), 'notes', 'area', hint=t('Readings from the checks: largest torque (N·m), stall current, temperatures', '检查里的读数：最大扭矩（N·m）、堵转电流、温度'), attrs='maxlength="3000"')}
+            <section>{field(t, t('Notes', '备注'), 'notes', 'area', hint=t('Readings from the checks: largest torque (N·m), stall current, temperatures', '可以写你检查工具时量到的数：最大扭矩（N·m）、堵转电流、温度'), attrs='maxlength="3000"')}
               <label class="files__check"><input type="checkbox" name="goal" value="Only the ToolIF description" data-goal><span>{t('Do not list it. I only want the ToolIF description.', '暂不上架，我只需要 ToolIF 描述')}</span></label>
               <button type="button" class="tlink files__save" data-save-json hidden>{t("Save the description (tool.json)", "保存描述文件（tool.json）")}</button></section>
           </div>
@@ -204,8 +205,8 @@ def files(t):
                      + "<br>" + t('If you have not read the {} yet, read it first. It has the interface, the physical limits and one complete example.', '还没有看过{}的话，请先看，里面有接口、尺寸限制和一个完整的例子').format(f'<a class="tlink" href="{t.url("design/")}">{t("design guide", "设计教程")}</a>'),
                      above=crumbs(t, [(t.say('list'), t.url('publish/')), (name, '')]))
                 + form)
-    page(t, 'publish/files/', t('Send the design of an electric tool', '用电的工具：发送设计'),
-         t('Send the design of an electric tool built to the design guide. Open an STL, OBJ or 3MF file to see it on a sheet of A4 first. The file is not uploaded.',
+    page(t, 'publish/files/', t('Send your design of an electric tool', '用电的工具：发送设计'),
+         t('Send your design of an electric tool built to the design guide. Open an STL, OBJ or 3MF file to see it on a sheet of A4 first. The file is not uploaded.',
            '按设计教程改装或设计好用电的工具后，在这里发送设计。打开 STL、OBJ 或 3MF 文件，先看它放在 A4 纸上的商品图，文件不上传'),
          body, current='publish', styles=('forms', 'scan', 'files'), scripts=('/toolplace/forms.js', '/toolplace/files.js', '/toolplace/drop.mjs'), share='publish',
          trail=[(t.say('list'), SITE + t.url('publish/')), (name, SITE + t.url('publish/files/'))])

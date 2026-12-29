@@ -232,13 +232,13 @@ python scripts/add-design.py --remove cable-stripper                         # �
 
 ### 订单的价格和交期 / Price and delivery for your order
 
-买方只发来机械臂、底座、工具和邮箱。页面上答应的是一个工作日内回复：能报价的写明价格和交期，还不能订的也说明。页面还说了几件事由这封回信讲清楚，所以下面每一行都不能少：Basalt 的质量；机器人一侧的 ToolIF 程序在这款机械臂上怎么做；哪些工具需要从机械臂外面接 24 V 线。法兰“待确认”的，加上方括号里的问题。提供方当天没有给出价格，也在一个工作日内回信：写上已经有的价格，说明哪一把还在等，哪一天给出。
+买方只发来机械臂、底座、工具和邮箱。页面上答应的是一个工作日内回复：能报价的写明价格和交期，还不能发货的也会说明。页面还说了几件事由这封回信讲清楚，所以下面每一行都不能少：Basalt 的质量；机器人一侧的 ToolIF 程序在这款机械臂上怎么做；哪些工具需要从机械臂外面接 24 V 线。法兰“待确认”的，加上方括号里的问题。提供方当天没有给出价格，也在一个工作日内回信：写上已经有的价格，说明哪一把还在等，哪一天给出。
 
 > 你好，
 > 你的订单收到了，机械臂是 [型号]：
 > [Basalt] × [数量]　价格：[金额与币种]　交期：[日期或天数]　质量：[千克]
 > [TP-2001 工具名] × [数量]　价格：[金额与币种]　交期：[日期或天数]　由 [提供方] 制作
-> [工具名] × [数量]　现在还不能订。[什么时候能订；没有定的，写“能订的时候我们写信告诉你”]
+> [工具名] × [数量]　现在还不能发货。[什么时候能发货；没有定的，写“能发货的时候我们写信告诉你”]
 > 机器人一侧：[ToolIF 程序在这款机械臂上怎么做]。[工具名] 需要从机械臂外面接一根 24 V 线。
 > 寄送和开票要用到收货的国家或地区和开票抬头，请回复告诉我们。
 > 报价有效期至 [日期]。接受报价之后才付款，回这封邮件即可。[我们没有查到这台机械臂法兰的公开数据，请告诉我们螺孔的数量和孔距，或者发一张法兰的照片。][工具名] 的设计和数据由提供方给出，熙联迈没有在机械臂上运行过。
@@ -248,7 +248,7 @@ python scripts/add-design.py --remove cable-stripper                         # �
 > We have received your order for a [model of the arm]:
 > [Basalt] × [quantity]  Price: [amount and currency]  Delivery: [date or days]  Mass: [kg]
 > [TP-2001 tool name] × [quantity]  Price: [amount and currency]  Delivery: [date or days]  Built by: [provider]
-> [Tool name] × [quantity]  This tool cannot be ordered yet. [When it can be; if no date is set: "We write to you when it can be ordered."]
+> [Tool name] × [quantity]  This tool cannot ship yet. [When it can; if no date is set: "We write to you when it can ship."]
 > On the robot's side: [how the ToolIF program is done for this arm]. [Tool name] needs a 24 V cable from outside the arm.
 > For delivery and the invoice we need your country and the name for the invoice. Please reply with both.
 > The quote is valid until [date]. You pay only after you accept it; a reply to this email is enough. [We found no public figure for the flange of this arm. Please tell us the number of screw holes and the hole circle, or send a photo of the flange.] The design and the numbers of [tool name] come from its provider, and Xilume has not run it on an arm.

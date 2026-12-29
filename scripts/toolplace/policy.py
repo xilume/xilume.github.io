@@ -22,7 +22,7 @@ def policy(t):
     labels = [
         (status(t, 'available'), t('We quote a price and a lead time for it, and ship it.', '可以报价和发货')),
         (status(t, 'soon'), t('The tool cannot ship yet. Our reply to an order says what we can quote today.', '还不能发货。回复订单时，我们写明现在能不能报价'), number('soon')),
-        (status(t, 'planned'), t('Nobody has built the tool yet. Its picture shows a model. Anybody may build it and list it.', '还没有人做出来，图里是模型。谁都可以来做，做好后上架'), number('planned')),
+        (status(t, 'planned'), t('It has no provider yet. Its picture shows a model. Anybody may build it and list it.', '还没有提供方，图里是模型。谁都可以来做，做好后上架'), number('planned')),
         (t.say('by_xilume'), t('Xilume provides the tool. It has the same page, the same kind of picture and the same data as every other tool.', '由熙联迈提供。页面、商品图和数据的格式与其他工具相同')),
         (t('By another provider', '其他提供方'), t.say('community')),
         (f'{status(t, "yes")}', t(f'It means that Basalt can be mounted on the flange of this arm. It does not mean that a tool has run on it. {link("manual/#differs", "Which arms Basalt supports")}', f'表示 Basalt 可以装在这款机械臂的法兰上，不表示某把工具已经在这款机械臂上<span class="nw">运行过。</span>{link("manual/#differs", "Basalt 支持哪些机械臂")}'))]
@@ -39,12 +39,12 @@ def policy(t):
             t(f'To take it down, write to {mail}. We remove the page, the pictures and the files, and one line stays at its address.', f'想下架，写信到 {mail}。我们撤下页面、图片和文件，原地址只留一句说明'))),
         ('fees', t('Fees', '费用'), t('Fees', '费用'), li(
             t('ToolPlace takes 0% commission and has no listing fee.', 'ToolPlace 佣金 0%，没有上架费'),
-            t('Xilume earns from the base on the arm and the tool module in each electric tool.', '熙联迈的收入来自机械臂上的底座，和每把用电的工具里的工具模块'),
+            t('Xilume earns from the base on the arm and the tool module in each electric tool.', '熙联迈的收入来自底座 Basalt，以及每把用电的工具里的工具模块'),
             t('Xilume writes the ToolIF description of an electric tool with you. The first description costs nothing.', '用电的工具，ToolIF 描述由熙联迈和你一起写，第一份描述不收费'),
             t('If this changes, we say so here and by email before it starts.', '如果有变化，会在生效前在这里写明，并用邮件通知'))),
         ('buy', t('Buying', '购买'), t('Buying', '购买'), li(
             t('Placing an order costs nothing and does not commit you to buy.', '提交订单不收费，也不代表你一定要购买'),
-            t('You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot be ordered yet. A quote also says who builds the tool.', '一个工作日内收到回复：能报价的写明价格和交期，还不能订的也会说明。报价里还写明由谁制作'),
+            t('You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot ship yet. A quote also says who builds the tool.', '一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明。报价里还写明由谁制作'),
             t('You pay only after you accept the quote. Nothing is paid on this site.', '接受报价之后才付款，网站上不收款'),
             t('Each arm needs one Basalt. An electric tool holds a tool module from Xilume, and a tool without electricity is clamped in Lumi. The tool module and Lumi are coming soon.', '每台机械臂需要一个 Basalt。用电的工具里有一个熙联迈的工具模块，不用电的工具夹在 Lumi 上。工具模块和 Lumi 即将推出'),
             t(f'An order for an arm that Basalt does not support yet cannot be placed. Leave your email address on the {link("base/", "page of the base")} and we write to you when there is a base for it.', f'Basalt 暂不支持的机械臂，订单还不能提交。在{link("base/", "选底座")}页留下邮箱，有底座时我们通知你'))),
@@ -52,7 +52,7 @@ def policy(t):
         ('addresses', t('Numbers and addresses', '编号和地址'), t('Addresses', '地址'), li(
             t('A listed tool keeps its item number and its address.', '上架的工具，编号和地址都不变'),
             t(f'The addresses of its files stay the same as well. Their content can change: check {code("revision")} and {code("changed")} in the file.', f'文件的地址也不变，内容可能更新，请看文件里的 {code("revision")} 和 {code("changed")}'),
-            t('When somebody has built a planned tool, it gets a new number and a new address. The old address leads to the new page.', '规划中的工具有人做出来以后，会有新的编号和地址，原来的地址自动跳转到新页面'),
+            t('When a planned tool has a provider, it gets a new number and a new address. The old address leads to the new page.', '规划中的工具有了提供方以后，会有新的编号和地址，原来的地址自动跳转到新页面'),
             t('The number and the address of a tool that was taken down are not given to another tool.', '下架的工具，编号和地址不再给别的工具用'))),
         ('safe', t('Safety', '安全'), t('Safety', '安全'), li(
             t('Keep the robot inside the limits of the tool.', '机器人要在工具的限值之内运行'),
