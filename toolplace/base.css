@@ -1,0 +1,251 @@
+/* ToolPlace, step 2: the arm, Basalt on it, Lumi in Basalt; the comparison; the flanges no base serves yet. Parts of the frame: toolplace.css. */
+
+/* The page is filled from the order. Until base.js has done that nothing of it is seen, so nothing jumps; when the script does not come, it shows itself. */
+.basepage { min-height: 100vh; }
+.tpjs [data-base]:not(.is-on) { visibility: hidden; animation: base-late 0.01s 2.5s forwards !important; }          /* also with reduced motion: it only shows the page */
+@keyframes base-late { to { visibility: visible; } }
+.basepage [data-others] { scroll-margin-top: 120px; }
+.basepage h2 { font-size: 20px; line-height: 28px; font-weight: 650; }
+.basepage h2 small { display: block; font-size: 13px; line-height: 19px; font-weight: 400; color: var(--ink2); }
+.basepage h3 { font-size: 15px; line-height: 22px; font-weight: 620; }
+.bsmall { font-size: 13px; line-height: 19px; color: var(--ink2); }
+.bsmall .tlink { overflow-wrap: anywhere; }
+.btext .bits > *::before { font: inherit; }
+.bwaits { margin: -4px 0 12px; }
+
+/* ---------- the stack: one line runs from the flange of the arm through every row ---------- */
+.brow { display: grid; grid-template-columns: 240px minmax(0, 1fr) 336px; padding: 0 20px; }
+.brow > :is(.btext, .bside) { padding: 18px 0 20px; border-top: 1px solid var(--line); }
+.brow > .btext { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding-left: 28px; padding-right: 0; }
+.brow > .bside { min-width: 0; padding-left: 28px; }
+.brow > .btext > p { max-width: 640px; }
+.brow--arm > *, .brow--none > * { border-top: 0 !important; }
+.brow--arm .bside { text-align: right; }
+.bchange { display: inline-block; line-height: 28px; }
+/* From the flange the line runs to Basalt. Below Basalt it goes on at the left to the electric tools (--way), and a branch leads into Lumi,
+   from which a second line goes to the tools without electricity: both ways end at the tools. Without an arm there is no line. */
+.bfig { --way: 48px; --mid: 50%; position: relative; min-width: 0; }
+.bfig > :is(.bpic, .lumi, .bghost) { position: relative; z-index: 1; margin-left: auto; margin-right: auto; }
+.bfig--base { padding-bottom: 18px; }
+.brow--arm .bfig { min-height: 150px; }
+.brow--arm .bfig svg { display: block; transform: translateX(0.5px); }          /* its line covers whole pixels and meets the line below without a step */
+.bfig::before, .bfig::after, .bfig > i { position: absolute; width: 1px; background: var(--ink); }
+[data-state] .brow--arm .bfig::before { content: ""; top: 149px; bottom: 0; left: 50%; }
+:is([data-state="yes"], [data-state="ask"]) .brow--base .bfig::before { content: ""; top: 0; height: 40px; left: 50%; }
+:is([data-state="yes"], [data-state="ask"]) .brow--base .bfig::after { content: ""; top: 60px; bottom: 0; left: var(--way); }
+:is([data-state="yes"], [data-state="ask"]) .brow--lumi .bfig::before { content: ""; top: 0; bottom: 0; left: var(--way); }
+:is([data-state="yes"], [data-state="ask"]) .brow--lumi .bfig::after { content: ""; top: 50px; left: var(--way); width: calc(var(--mid) - var(--way)); height: 1px; }
+:is([data-state="yes"], [data-state="ask"]) .brow--lumi .bfig > i { top: 40px; bottom: 0; left: var(--mid); }
+.brow--next .bfig::before { content: ""; top: 0; height: 20px; left: var(--way); }
+.brow--next .bfig::after { content: ""; top: 0; height: 20px; left: var(--mid); }
+.bpic { display: block; width: 200px; margin-top: 18px; overflow: hidden; border-radius: var(--rc); background: #dedfe2; }
+.bpic img { display: block; width: 100%; height: auto; }
+.bpic > span { position: absolute; left: 10px; bottom: 6px; font-size: 12px; line-height: 18px; color: var(--ink2); }
+.bfig .lumi { width: 92px; height: 64px; margin-top: 18px; font-size: 15px; font-weight: 620; }
+.bghost { display: grid; place-items: center; width: 92px; height: 40px; margin-top: 12px; border: 1px dashed var(--edge); border-radius: var(--rc); background: #fff; font-size: 13px; color: var(--ink2); }
+.brow--next .bghost { width: 200px; margin-bottom: 16px; }
+.brow--next > .btext { grid-column: 2 / -1; align-content: center; padding-top: 12px; padding-bottom: 14px; }
+.brow--lumi h2 > span:not(.status) { margin-right: 12px; }
+.brow--lumi h2 .status { font-weight: 400; vertical-align: 1px; }
+/* an arm without a base: the line is dashed and ends at an empty place */
+[data-state="no"] .brow--no .bfig::before { content: ""; top: 0; left: 50%; width: 0; background: none; border-left: 1px dashed var(--dash); }
+[data-state="no"] .brow--arm .bfig::before { width: 0; background: none; border-left: 1px dashed var(--dash); }
+.brow--no .bfig::before { height: 18px; }
+.brow--no .bghost { height: 64px; margin-top: 18px; }
+
+/* nothing chosen yet: no buying box, so the text runs to the edge */
+[data-base]:not([data-state="yes"], [data-state="ask"]) :is(.brow--base, .brow--lumi, .brow--none) > .btext { grid-column: 2 / -1; }
+
+/* the arm of a link, on a slow network */
+[data-state="wait"] :is(.brow--none :is(p, .acts), [data-others]) { display: none; }
+.is-loading .bsum > a { visibility: hidden; }
+[data-state="wait"] .brow--none h2 { font-size: 15px; line-height: 22px; font-weight: 400; color: var(--ink2); }
+
+/* buying: price, number, the one button */
+.bbuy { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; }
+.bbuy > [data-choose] { min-width: 0; text-wrap: balance; padding-left: 12px; padding-right: 12px; white-space: normal; }
+.bprice { font-size: 20px; line-height: 28px; font-weight: 650; }
+.bqty { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.bqty small { font-size: 13px; color: var(--ink2); }
+
+/* the result of the comparison in one line, the rows of it are below */
+.bsum { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 24px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.bsum dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px 36px; margin: 0; }
+.bsum > a { flex: none; line-height: 22px; }
+#cmp-h { scroll-margin-top: 84px; }
+.basepage p, .basepage small, .basepage li { text-wrap: pretty; }
+.bsum dt { font-size: 13px; line-height: 19px; color: var(--ink3); }
+.bsum dd { min-height: 22px; line-height: 22px; }
+.bsum .status { font-size: 15px; line-height: 22px; }
+.bsum strong { font-weight: 580; }
+
+/* the hole patterns */
+.bpat { display: block; width: 100%; height: auto; aspect-ratio: 1; fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.bpat .p-body { fill: #fff; stroke-width: 1.4; }
+.bpat .p-ring { stroke: var(--edge); stroke-width: 0.8; stroke-dasharray: 3 2.4; }
+.bpat .p-axis { stroke: var(--edge); stroke-width: 0.8; stroke-dasharray: 6 2 1.5 2; }
+.bpat .p-hole { fill: #fff; stroke-width: 1.4; }
+.bpat .p-open { stroke: var(--dash); stroke-width: 1.4; stroke-dasharray: 3.5 3.5; }
+.bpat .p-dot { fill: var(--edge); stroke: none; }
+.bpat text { fill: var(--ink2); stroke: none; font: 560 30px var(--sans); }
+
+.bask { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bask__v { display: grid; grid-template-columns: repeat(4, minmax(0, 132px)); gap: 8px; margin-top: 10px; }
+.btile { display: grid; justify-items: center; gap: 6px; padding: 10px 6px 8px; border: 0; border-radius: var(--rc); background: #fff; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font-size: 13px; line-height: 19px; cursor: pointer; }
+.btile .bpat { width: 60px; }
+.btile:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.btile[aria-pressed="true"] { background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--blue); }
+
+.bpair { display: grid; grid-template-columns: repeat(2, minmax(0, 168px)); gap: 28px; margin-top: 10px; }
+.bpair figure { margin: 0; }
+.bpair figcaption { display: grid; margin-top: 8px; text-align: center; font-size: 13px; line-height: 19px; }
+.bpair strong { font-weight: 620; }
+.bpair span { color: var(--ink2); }
+
+.bnotify { display: grid; gap: 12px; }
+.bnotify__go > * { flex: 1 1 auto; }
+.bnotify .form__status, .bnotify .note { margin: 0; }
+.tp .bnotify [data-copy-form] { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; cursor: pointer; }
+.tp .bnotify :is(.form__status, .note) a { color: var(--blue); }
+.tp .bnotify :is(.form__status, .note) :is(a, button):hover { text-decoration: underline; }
+
+/* ---------- row by row ---------- */
+.bpane { margin-top: 16px; padding: 18px 20px 20px; }
+.bcmp { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; }
+.bcmp th, .bcmp td { padding: 11px 24px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.bcmp thead th { padding: 6px 24px 6px 0; font-size: 13px; line-height: 19px; font-weight: 580; color: var(--ink2); vertical-align: bottom; }
+.bcmp thead th:nth-child(1) { width: 96px; }
+.bcmp thead th:nth-child(2) { width: 27%; }
+.bcmp thead th:nth-child(3) { width: 20%; }
+.bcmp tbody th { font-size: 13px; line-height: 22px; font-weight: 400; color: var(--ink3); }
+.bcmp :is(th, td):last-child { padding-right: 0; }
+.bcmp td small { display: block; margin-top: 2px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.bcmp td p { margin-top: 2px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.bcmp td :is(.status, strong) { font-size: 15px; line-height: 22px; font-weight: 580; }
+.bcmp__k { display: none; }
+.bneed { margin-top: 16px; }
+.bneed ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.bneed li { position: relative; padding-left: 16px; }
+.bneed li::before { content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; background: var(--ink); }
+.bpane .tnote { max-width: 900px; }
+
+/* ---------- what comes later ---------- */
+.basepage [data-others] h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+.basepage [data-others] h2 .status { font-weight: 400; }
+.bmore__p { max-width: 760px; margin-top: 2px; color: var(--ink2); }
+.bflanges { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 0 24px; margin: 12px 0 0; padding: 0; list-style: none; }
+.bflanges li { display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.bflanges .bpat { grid-area: 1 / 1 / -1 / 2; width: 48px; stroke-width: 1.8; }
+.bflanges .bpat :is(.p-body, .p-hole) { stroke-width: 2; }
+.bflanges strong { grid-area: 2 / 2; font-weight: 580; line-height: 21px; }
+.bflanges span { grid-area: 3 / 2; font-size: 13px; line-height: 19px; color: var(--ink2); }
+
+/* four times "To be confirmed" is wider than the text beside the buying column */
+@media (max-width: 1339px) {
+  .bsum dl:lang(en) { grid-template-columns: repeat(2, auto); }
+}
+@media (max-width: 1179px) {
+  .brow { grid-template-columns: 200px minmax(0, 1fr) 320px; }
+  .bpic { width: 168px; }
+  .bfig { --way: 32px; }
+  .brow--next .bghost { width: 168px; }
+  .bsum dl { grid-template-columns: repeat(2, auto); column-gap: 20px; }
+}
+@media (max-width: 939px) {
+  .brow { grid-template-columns: 200px minmax(0, 1fr); }
+  .brow > .bfig { grid-row: 1 / span 2; }
+  .brow > .bside { grid-column: 2; padding: 0 0 20px 28px; border-top: 0; }
+  .brow > .btext { padding-bottom: 14px; }
+  .brow--arm { grid-template-columns: 200px minmax(0, 1fr) auto; }
+  .brow--arm > .bside { grid-column: 3; padding: 18px 0 0 12px; }
+  /* a designation such as ISO 9409-1-50-4-M6 does not break: its columns are as wide as it is */
+  .bcmp :is(thead, tbody) :is(th, td) { padding-right: 14px; }
+  .bcmp thead th:nth-child(1) { width: 76px; }
+  .bcmp thead th:is(:nth-child(2), :nth-child(3)) { width: 176px; }
+  .bbuy { max-width: 380px; }
+}
+@media (max-width: 699px) {
+  .brow { grid-template-columns: 64px minmax(0, 1fr); padding: 0 16px 0 8px; }
+  .brow > .btext { padding: 14px 0 12px 12px; }
+  .brow > .bside { padding: 0 0 18px 12px; }
+  .brow--arm { grid-template-columns: 112px minmax(0, 1fr); }
+  .brow--arm > .bfig { min-height: 104px; }
+  [data-state] .brow--arm .bfig::before { top: 103px; left: 32px; }
+  .bfig { --way: 8px; --mid: 40px; }
+  .brow--arm > .btext { padding: 12px 0 10px 4px; }
+  .brow--arm > .bside { position: absolute; right: 8px; padding: 2px 8px; }
+  .bstack { position: relative; }
+  .bchange { padding: 9px 8px; font-size: 13px; line-height: 26px; }
+  .brow--arm h2 small { padding-right: 48px; }
+  .bpic { width: 56px; margin-top: 16px; border-radius: 4px; }
+  .bpic > span { position: static; display: block; padding: 0 0 2px; background: #fff; font-size: 12px; text-align: center; }
+  .bfig .lumi { width: 44px; height: 40px; margin: 16px 2px 0 auto; font-size: 12px; }
+  .brow--lumi .bfig::after { top: 36px !important; }
+  .bghost, .brow--next .bghost { width: 56px; height: 32px; margin-bottom: 0; font-size: 12px; }
+  .brow--none { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
+  [data-base]:not([data-state="yes"], [data-state="ask"]) .brow--base { padding-bottom: 12px; }
+  .brow--none > .bfig { display: none; }
+  [data-base] .brow--none.brow > .btext { grid-column: 1 / -1 !important; padding-left: 0; }
+  /* without a base the page answers on the first screen: the text takes the whole width */
+  .brow--no { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
+  .brow--no > .bfig { display: none; }
+  .brow--no > .btext, .brow--no > .bside { grid-column: 1; padding-left: 0; }
+  [data-state="no"] .brow--arm .bfig::before { content: none; }
+  .bpair { grid-template-columns: repeat(2, minmax(0, 128px)); gap: 16px; margin-top: 6px; }
+  .bpair .bpat { width: 72px; margin: 0 auto; }
+  .bpair figcaption { margin-top: 4px; }
+  .bask__v { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .btile { grid-template-columns: 40px minmax(0, 1fr); align-items: center; justify-items: start; min-height: 56px; padding: 6px 8px; text-align: left; }
+  .btile .bpat { width: 40px; }
+  .bbuy { max-width: none; }
+  /* the button stands above the summary of the comparison, so that it is near the first screen */
+  .brow--base > .btext { display: contents; }
+  .brow--base > .btext > * { grid-column: 2; margin: 0 0 6px 12px; }
+  .brow--base > .btext > h2 { padding-top: 14px; border-top: 1px solid var(--line); }
+  .brow--base > .btext > .bask { margin-top: 6px; }
+  .brow--base > .bfig { grid-row: 1 / span 9; }
+  .brow--base > .bside { order: 1; grid-column: 2; padding-top: 6px; padding-bottom: 12px; }
+  .brow--base > .btext > .bsum { order: 2; margin-bottom: 10px; }
+  .brow--base > .btext > .bonly { order: 3; margin-bottom: 16px; }
+  .bbuy { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; }
+  .bprice { font-size: 15px; line-height: 22px; }
+  .bbuy > :not(.bprice, .bqty) { grid-column: 1 / -1; }
+  .bqty { justify-self: end; }
+  .bqty > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bqty small { display: none; }
+  .bpane { padding: 16px 16px 18px; }
+  .bsum dl { flex: 1 0 100%; grid-template-columns: repeat(2, minmax(0, auto)); gap: 4px 16px; }
+  .bsum > a { padding: 11px 0; margin: -4px 0 -10px; }
+  .bsum .status { font-size: 13px; }
+  .bfit .status { white-space: normal; align-items: baseline; }
+  .bnotify__go > * { flex-basis: 100%; }
+  /* every row of the comparison becomes a small block: its name, the two figures side by side, the result */
+  .bcmp, .bcmp tbody { display: block; }
+  .bcmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bcmp tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .bcmp tbody :is(th, td) { padding: 0; border: 0; }
+  .bcmp tbody th { grid-column: 1 / -1; font-size: 15px; font-weight: 620; color: var(--ink); }
+  .bcmp td[data-result] { grid-column: 1 / -1; }
+  .bcmp__k { display: block; font-size: 13px; line-height: 19px; color: var(--ink3); }
+  .bflanges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .bflanges li { grid-template-columns: 32px minmax(0, 1fr); column-gap: 7px; }
+  .bflanges .bpat { width: 32px; }
+  .bflanges strong { font-size: 13px; line-height: 19px; letter-spacing: -0.01em; }
+}
+@media (max-width: 385px) {
+  .bcmp tbody tr { grid-template-columns: minmax(0, 1fr); }          /* the name of a flange is wider than half of the table */
+}
+@media (max-width: 359px) {
+  .brow--arm h2 small { padding: 0; visibility: hidden; }
+  .bbuy { grid-template-columns: minmax(0, 1fr); }
+  .bqty { justify-self: start; }
+  .bsum dl { grid-template-columns: minmax(0, 1fr); }
+  .bflanges, .bask__v { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .btile, .bpic, .bfig .lumi { border: 1px solid ButtonText; }
+  .btile[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media print {
+  .bbuy > [data-choose], .bask, .bchange, .bsum > a { display: none; }          /* what only a screen can do */
+}

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="熙联迈做 Basalt 和 ToolIF：Basalt 是装在机械臂法兰上的工具底座，ToolIF 是描述工具的开放协议。工具都在 ToolPlace 上找">
+  <meta name="description" content="熙联迈做 Basalt 和 ToolIF：Basalt 是装在机械臂法兰上的工具底座，ToolIF 是描述工具的开放协议。工具在 ToolPlace 商城里买">
   <title>熙联迈 Xilume | 机械臂标准工具接口与末端工具</title>
-  <link rel="icon" href="/favicon.svg?v=20261222-toolplace" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261222-toolplace" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261229-shop" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261229-shop" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
@@ -15,10 +15,12 @@
   <link rel="preload" as="image" href="/images/stage/poster-900.webp" media="(max-width: 900px)">
   <link rel="modulepreload" href="/vendor/three/three.module.min.mjs" media="(min-width: 901px)">
   <link rel="modulepreload" href="/vendor/three/three.core.min.mjs" media="(min-width: 901px)">
-  <link rel="preload" as="script" href="/toolif/shapes.js?v=20261222-toolplace" media="(min-width: 901px)">
+  <link rel="preload" as="script" href="/toolif/shapes.js?v=20261229-shop" media="(min-width: 901px)">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261222-toolplace">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261222-toolplace">
+  <link rel="stylesheet" href="/xl.css?v=20261229-shop">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261229-shop">
+  <link rel="stylesheet" href="/toolplace/toolplace.css?v=20261229-shop">
+  <link rel="stylesheet" href="/home.css?v=20261229-shop">
   <meta name="robots" content="index, follow, max-image-preview:none">
   <link rel="canonical" href="https://xilume.co/zh-cn/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/">
@@ -28,7 +30,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="熙联迈 Xilume | 机械臂标准工具接口与末端工具">
-  <meta property="og:description" content="熙联迈做 Basalt 和 ToolIF：Basalt 是装在机械臂法兰上的工具底座，ToolIF 是描述工具的开放协议。工具都在 ToolPlace 上找">
+  <meta property="og:description" content="熙联迈做 Basalt 和 ToolIF：Basalt 是装在机械臂法兰上的工具底座，ToolIF 是描述工具的开放协议。工具在 ToolPlace 商城里买">
   <meta property="og:url" content="https://xilume.co/zh-cn/">
   <meta property="og:image" content="https://xilume.co/images/share/home-zh.jpg">
   <meta property="og:image:width" content="1200">
@@ -43,7 +45,7 @@
       "@type": "Organization",
       "@id": "https://xilume.co/zh-cn/#organization",
       "name": "熙联迈",
-      "description": "熙联迈做机械臂的工具底座 Basalt、描述工具的开放协议 ToolIF，以及找工具的地方 ToolPlace",
+      "description": "熙联迈做机械臂的工具底座 Basalt、描述工具的开放协议 ToolIF，以及买工具的商城 ToolPlace",
       "alternateName": [
         "XILUME",
         "熙联迈"
@@ -80,13 +82,12 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261222-toolplace"></script>
-  <script defer src="/toolif/tools.js?v=20261222-toolplace"></script>
-  <script defer src="/toolif/viewer.js?v=20261222-toolplace"></script>
-  <script defer src="/home.js?v=20261222-toolplace"></script>
-  <script defer src="/network.js?v=20261222-toolplace"></script>
-  <script defer src="/toolplace/carry.js?v=20261222-toolplace"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>
+  <script defer src="/site.js?v=20261229-shop"></script>
+  <script defer src="/toolif/tools.js?v=20261229-shop"></script>
+  <script defer src="/toolif/viewer.js?v=20261229-shop"></script>
+  <script defer src="/home.js?v=20261229-shop"></script>
+  <script defer src="/network.js?v=20261229-shop"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
@@ -95,13 +96,14 @@
     <div class="header-inner">
       <a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" fetchpriority="high"></a>
       <nav class="site-nav" aria-label="主导航"><a href="/zh-cn/toolplace/">ToolPlace</a><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <a class="site-cart" href="/zh-cn/toolplace/#cart">购物车<b data-count hidden></b></a>
       <a class="site-lang" data-language-link lang="en" hreflang="en" href="/">English</a>
       <a class="site-cta btn btn--line" href="/zh-cn/contact/">联系</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>菜单</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
-      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
-      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/">English</a></span><span class="menu__act"><a class="btn btn--light" data-request href="/zh-cn/toolplace/request/">提交需求<b data-count hidden></b></a><a class="btn btn--line" href="/zh-cn/toolplace/publish/">发布设计</a></span></div>
+      <nav aria-label="主导航，小屏"><a href="/zh-cn/toolplace/">ToolPlace</a><span class="menu__sub"><a href="/zh-cn/toolplace/">商城</a><a href="/zh-cn/toolplace/arms/">机械臂库</a><a href="/zh-cn/toolplace/publish/">发布工具</a><a href="/zh-cn/toolplace/design/">设计教程</a><a href="/zh-cn/toolplace/manual/">使用手册</a></span><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a><a href="/zh-cn/products/">调试工具</a><a href="/zh-cn/about/">公司</a></nav>
+      <div class="menu__end"><span class="menu__links"><a href="/zh-cn/contact/">联系</a><a data-language-link lang="en" hreflang="en" href="/">English</a></span><span class="menu__act"><a class="btn btn--light" href="/zh-cn/toolplace/">选购工具<b data-count hidden></b></a><a class="btn btn--line" href="/zh-cn/toolplace/publish/">发布工具</a></span></div>
     </div>
   </header>
   <main id="main-content">
@@ -122,10 +124,10 @@
         <p class="st__hint" aria-hidden="true">拖动旋转视角</p>
         <div class="st__copy">
           <h1 id="hero-title" class="t-display">机械臂的<wbr><span>标准工具接口</span></h1>
-          <p class="hero__lede t-lede">Basalt 装在机械臂法兰上，装一次<wbr>就留在臂上。ToolPlace 上的每把工具<wbr>都用这个接口，并存有一份&nbsp;ToolIF&nbsp;描述，不用再为每把工具单独写驱动</p>
+          <p class="hero__lede t-lede">Basalt 装在机械臂法兰上，装一次<wbr>就留在臂上。工具在 ToolPlace 上买，<wbr>每把都带一份&nbsp;ToolIF&nbsp;描述，不用再为每把工具单独写驱动</p>
           <div class="actions">
-            <a class="btn btn--light" href="/zh-cn/toolplace/#find">找工具</a>
-            <a class="line-link" href="/zh-cn/toolplace/publish/">发布设计</a>
+            <a class="btn btn--light" href="/zh-cn/toolplace/">选购工具</a>
+            <a class="line-link" href="/zh-cn/toolplace/publish/">发布工具</a>
           </div>
         </div>
         <button type="button" class="st__play" data-play hidden>看换工具的过程</button>
@@ -138,7 +140,7 @@
             <button type="button" data-pick="driver" aria-pressed="false">电动螺丝刀</button>
             <button type="button" data-pick="torch" aria-pressed="false">工作灯</button>
             <button type="button" data-pick="glue" aria-pressed="false">热熔胶枪</button>
-            <a data-form href="/zh-cn/toolplace/publish/">发布设计</a>
+            <a data-form href="/zh-cn/toolplace/publish/">发布工具</a>
           </div>
         </div>
       </div>
@@ -228,41 +230,101 @@
               </div>
               <h3 class="t-h3">ToolIF</h3>
               <p class="home-trio__role">存在工具里的描述</p>
-              <p class="home-trio__text">每把工具存有自己的用途、外形、质量、限值、控制项和读数。装上后机器人读取这份描述，并据此生成控制项</p>
+              <p class="home-trio__text">每把用电的工具存有自己的用途、外形、质量、限值、控制项和读数。装上后机器人读取这份描述，并据此生成控制项</p>
               <a class="line-link" href="/zh-cn/toolif/">ToolIF 工作原理</a>
             </li>
             <li>
-              <div class="home-trio__art home-trio__art--hang"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="细长的电动螺丝刀，接口在上，钢制批头朝下" loading="lazy" decoding="async"><img src="/images/toolplace/driver-points-day.webp" width="282" height="810" alt="同一把螺丝刀，用它存储的外形点画出" loading="lazy" decoding="async"></div>
+              <div class="home-trio__art home-trio__art--cover"><img src="/images/toolplace/tools/screwdriver.webp" width="1000" height="1000" alt="细长的电动螺丝刀，带一根钢制批头，放在一张白色 A4 纸上" loading="lazy" decoding="async"></div>
               <h3 class="t-h3">ToolPlace</h3>
-              <p class="home-trio__role">找工具的地方</p>
-              <p class="home-trio__text">设计者在这里发布工具设计，用机械臂的人在这里提交需求。每把工具都用同一个接口<wbr>和同一种描述格式</p>
-              <a class="line-link" href="/zh-cn/toolplace/#find">找工具</a>
+              <p class="home-trio__role">机械臂末端工具商城</p>
+              <p class="home-trio__text">先选机械臂，再选底座，然后选工具。留下邮箱提交订单，一个工作日内收到回复</p>
+              <a class="line-link" href="/zh-cn/toolplace/">选购工具</a>
             </li>
           </ul>
-          <a class="rowlink home-earns" href="/zh-cn/about/"><span>熙联迈的收入来自<wbr>每台机械臂一个 Basalt 和<wbr>每把工具一个模块</span><small>公司</small></a>
+          <a class="rowlink home-earns" href="/zh-cn/about/"><span>熙联迈的收入来自<wbr>机械臂上的底座，<wbr>和用电的工具里的<wbr>工具模块</span><small>公司</small></a>
         </div>
       </section>
 
-      <section class="band" aria-labelledby="tools-title">
+      <section class="band home-shop" aria-labelledby="tools-title">
         <div class="wrap">
           <div class="home-headrow">
             <h2 id="tools-title" class="t-h2">ToolPlace 上的工具</h2>
-            <a class="line-link" href="/zh-cn/toolplace/#tools">全部工具</a>
+            <a class="line-link" href="/zh-cn/toolplace/">选购工具</a>
           </div>
-          <div class="home-hang">
-            <div class="home-row">
-              <a class="home-tool" style="--side:130;--len:124" href="/zh-cn/toolplace/clothes-iron/"><span class="home-tool__art"><img src="/images/toolplace/iron-day.webp" width="832" height="454" alt="白色熨斗，深色提手，接口装在提手上，钢制底板朝下" loading="lazy" decoding="async"></span><b>熨斗</b><small>0.76 kg</small><small>即将推出</small></a>
-              <a class="home-tool" style="--side:44;--len:152" href="/zh-cn/toolplace/work-light/"><span class="home-tool__art"><img src="/images/toolplace/torch-day.webp" width="282" height="544" alt="细长的工作灯，接口在上，圆形镜头朝下" loading="lazy" decoding="async"></span><b>工作灯</b><small>0.24 kg</small><small>即将推出</small></a>
-              <a class="home-tool" style="--side:44;--len:200" href="/zh-cn/toolplace/glue-gun/"><span class="home-tool__art"><img src="/images/toolplace/glue-day.webp" width="282" height="698" alt="直筒形热熔胶枪，接口在上，黄铜胶嘴朝下" loading="lazy" decoding="async"></span><b>热熔胶枪</b><small>0.38 kg</small><small>即将推出</small></a>
-              <a class="home-tool" style="--side:44;--len:235" href="/zh-cn/toolplace/screwdriver/"><span class="home-tool__art"><img src="/images/toolplace/driver-day.webp" width="282" height="810" alt="细长的电动螺丝刀，接口在上，钢制批头朝下" loading="lazy" decoding="async"></span><b>电动螺丝刀</b><small>0.41 kg</small><small>即将推出</small></a>
-              <a class="home-tool" style="--side:44;--len:440" href="/zh-cn/toolplace/carving-knife/"><span class="home-tool__art"><img src="/images/toolplace/knife-day.webp" width="282" height="1466" alt="电动刀，接口在上，两片带锯齿的长刀刃朝下" loading="lazy" decoding="async"></span><b>电动刀</b><small>0.62 kg</small><small>即将推出</small></a>
-              <div class="home-row__scale" aria-hidden="true"><span style="--at:100">100</span><span style="--at:200">200</span><span style="--at:300">300</span><span style="--at:400">400 mm</span></div>
+          <div class="tp home-shop__in" data-added="“{name}”已加入购物车">
+            <div class="pane home-find">
+              <form class="home-find__form" role="search" action="/zh-cn/toolplace/arms/" data-armfind="/zh-cn/toolplace/base/" data-yes="Basalt 支持" data-ask="待确认" data-no="暂不支持" data-none="没有找到“{q}”。到机械臂库里筛选，或者自己填写型号和法兰" data-near="没有找到“{q}”，下面是“{near}”的结果" data-all="查看全部 {n} 个结果" data-found="找到 {n} 款机械臂" data-found-1="找到 1 款机械臂">
+                <label for="home-arm">你用哪款机械臂？</label>
+                <div class="home-find__f">
+                  <input id="home-arm" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" placeholder="输入厂商或型号，例如 UR5e">
+                  <ul id="home-arm-list" role="listbox" aria-label="机械臂" hidden></ul>
+                </div>
+              </form>
+              <p class="home-find__eg"><span>常见型号</span><a href="/zh-cn/toolplace/base/?arm=universal-robots-ur5e">UR5e</a><a href="/zh-cn/toolplace/base/?arm=franka-robotics-franka-research-3">Franka Research 3</a><a href="/zh-cn/toolplace/base/?arm=ufactory-xarm-6">众为创造 xArm 6</a><a href="/zh-cn/toolplace/base/?arm=jaka-zu-5">节卡 Zu5</a><a href="/zh-cn/toolplace/base/?arm=universal-robots-ur10e">UR10e</a><a href="/zh-cn/toolplace/base/?arm=dobot-cr5a">越疆 CR5A</a></p>
+              <a class="home-find__all" href="/zh-cn/toolplace/arms/">浏览全部 <span data-catalog-count="arms">4,541</span> 款机械臂</a>
+              <p class="home-find__why">工具装在底座上，底座装在机械臂法兰上，所以先选机械臂</p>
             </div>
-            <div class="home-more">
-              <div class="rowlink"><b data-catalog-count="tools">5</b><span>熙联迈设计的工具，即将推出</span></div>
-              <a class="rowlink" href="/zh-cn/toolplace/briefs/"><b data-catalog-count="briefs">6</b><span>公开征集，等你来设计</span></a>
-              <a class="rowlink" href="/zh-cn/toolplace/publish/"><b aria-hidden="true">+</b><span>你的设计，配上机器人能读的描述</span></a>
-            </div>
+            <!-- product cards: written by scripts/build-toolplace.py home, never by hand -->
+<script>(function(c){function f(){var o;try{o=JSON.parse(localStorage.getItem("xl-order"))}catch(e){}c.toggle("tp-no",!!(o&&o.arm&&o.arm.basalt==="no"))}f();addEventListener("xl-order",f);addEventListener("pageshow",f)})(document.documentElement.classList)</script>
+<div class="cardsrow"><ul class="cards cards--row">
+          <li class="pc" data-tool="screwdriver">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/screwdriver-s.webp" srcset="/images/toolplace/tools/screwdriver-s.webp 500w, /images/toolplace/tools/screwdriver.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="细长的电动螺丝刀，带钢制批头，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
+            <p class="pc__top"><span class="code">TP-1001</span><span class="mark">熙联迈官方</span></p>
+            <h3 class="pc__name"><a href="/zh-cn/toolplace/screwdriver/">电动螺丝刀</a></h3>
+            <p class="pc__does">把螺丝拧紧</p>
+            <p class="pc__seat">带驱动，装在 Basalt 上</p>
+            <dl class="pc__figs"><div><dt>质量</dt><dd>0.41 kg</dd></div><div><dt>尺寸</dt><dd>60 × 60 × 235 mm</dd></div></dl>
+            <p class="pc__price">询价</p>
+            <span class="buy" data-buy="screwdriver" data-no="TP-1001" data-level="2" data-status="soon" data-en="Screwdriver" data-zh="电动螺丝刀"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=screwdriver">加入购物车<span class="visually-hidden">“电动螺丝刀”</span></a><span class="qty" role="group" aria-label="“电动螺丝刀”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“电动螺丝刀”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“电动螺丝刀”的数量">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="clothes-iron">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/clothes-iron-s.webp" srcset="/images/toolplace/tools/clothes-iron-s.webp 500w, /images/toolplace/tools/clothes-iron.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="熨斗，带弧形提手和平底板，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
+            <p class="pc__top"><span class="code">TP-1002</span><span class="mark">熙联迈官方</span></p>
+            <h3 class="pc__name"><a href="/zh-cn/toolplace/clothes-iron/">熨斗</a></h3>
+            <p class="pc__does">用加热的底板把布料压平</p>
+            <p class="pc__seat">带驱动，装在 Basalt 上</p>
+            <dl class="pc__figs"><div><dt>质量</dt><dd>0.76 kg</dd></div><div><dt>尺寸</dt><dd>100 × 236 × 124 mm</dd></div></dl>
+            <p class="pc__price">询价</p>
+            <span class="buy" data-buy="clothes-iron" data-no="TP-1002" data-level="2" data-status="soon" data-en="Clothes iron" data-zh="熨斗"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=clothes-iron">加入购物车<span class="visually-hidden">“熨斗”</span></a><span class="qty" role="group" aria-label="“熨斗”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“熨斗”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“熨斗”的数量">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="glue-gun">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/glue-gun-s.webp" srcset="/images/toolplace/tools/glue-gun-s.webp 500w, /images/toolplace/tools/glue-gun.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="直筒形热熔胶枪，带黄铜胶嘴，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
+            <p class="pc__top"><span class="code">TP-1003</span><span class="mark">熙联迈官方</span></p>
+            <h3 class="pc__name"><a href="/zh-cn/toolplace/glue-gun/">热熔胶枪</a></h3>
+            <p class="pc__does">熔化胶棒，沿着路线涂出一道胶</p>
+            <p class="pc__seat">带驱动，装在 Basalt 上</p>
+            <dl class="pc__figs"><div><dt>质量</dt><dd>0.38 kg</dd></div><div><dt>尺寸</dt><dd>60 × 60 × 200 mm</dd></div></dl>
+            <p class="pc__price">询价</p>
+            <span class="buy" data-buy="glue-gun" data-no="TP-1003" data-level="2" data-status="soon" data-en="Glue gun" data-zh="热熔胶枪"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=glue-gun">加入购物车<span class="visually-hidden">“热熔胶枪”</span></a><span class="qty" role="group" aria-label="“热熔胶枪”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“热熔胶枪”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“热熔胶枪”的数量">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="carving-knife">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/carving-knife-s.webp" srcset="/images/toolplace/tools/carving-knife-s.webp 500w, /images/toolplace/tools/carving-knife.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="电动刀，带两片锯齿长刀片，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
+            <p class="pc__top"><span class="code">TP-1004</span><span class="mark">熙联迈官方</span></p>
+            <h3 class="pc__name"><a href="/zh-cn/toolplace/carving-knife/">电动刀</a></h3>
+            <p class="pc__does">两片锯齿刀片来回滑动，切开食物</p>
+            <p class="pc__seat">带驱动，装在 Basalt 上</p>
+            <dl class="pc__figs"><div><dt>质量</dt><dd>0.62 kg</dd></div><div><dt>尺寸</dt><dd>60 × 60 × 440 mm</dd></div></dl>
+            <p class="pc__price">询价</p>
+            <span class="buy" data-buy="carving-knife" data-no="TP-1004" data-level="2" data-status="soon" data-en="Carving knife" data-zh="电动刀"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=carving-knife">加入购物车<span class="visually-hidden">“电动刀”</span></a><span class="qty" role="group" aria-label="“电动刀”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“电动刀”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“电动刀”的数量">+</button></span></span>
+          </li>
+          <li class="pc" data-tool="work-light">
+            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/work-light-s.webp" srcset="/images/toolplace/tools/work-light-s.webp 500w, /images/toolplace/tools/work-light.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="细长的工作灯，带圆形灯头，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
+            <p class="pc__top"><span class="code">TP-1005</span><span class="mark">熙联迈官方</span></p>
+            <h3 class="pc__name"><a href="/zh-cn/toolplace/work-light/">工作灯</a></h3>
+            <p class="pc__does">照亮灯头对准的位置</p>
+            <p class="pc__seat">带驱动，装在 Basalt 上</p>
+            <dl class="pc__figs"><div><dt>质量</dt><dd>0.24 kg</dd></div><div><dt>尺寸</dt><dd>62 × 62 × 152 mm</dd></div></dl>
+            <p class="pc__price">询价</p>
+            <span class="buy" data-buy="work-light" data-no="TP-1005" data-level="2" data-status="soon" data-en="Work light" data-zh="工作灯"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=work-light">加入购物车<span class="visually-hidden">“工作灯”</span></a><span class="qty" role="group" aria-label="“工作灯”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“工作灯”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“工作灯”的数量">+</button></span></span>
+          </li>
+        </ul></div>
+            <!-- /product cards -->
+            <ul class="home-counts">
+              <li><b data-catalog-count="tools">40</b><span>商城里的工具</span></li>
+              <li><b data-catalog-count="soon">5</b><span>即将推出</span></li>
+              <li><b data-catalog-count="planned">35</b><span>规划中</span></li>
+              <li><b data-catalog-count="arms">4,541</b><span>机械臂库里的机械臂</span></li>
+            </ul>
           </div>
         </div>
       </section>
@@ -273,26 +335,29 @@
         <div class="band__head"><h2 id="start-title" class="t-h2">从哪里开始</h2></div>
         <div class="home-ways__row">
           <div class="home-way home-way--arm">
-            <div class="home-way__art"><img src="/images/toolplace/arm-cobot-night.webp" width="540" height="1065" alt="六轴机械臂的线稿，腕部装着 Basalt" loading="lazy" decoding="async"></div>
+            <div class="home-way__art"><img src="/images/toolplace/arm-cobot-night.webp" width="540" height="1065" alt="六轴机械臂的线稿，末端装着 Basalt" loading="lazy" decoding="async"></div>
             <h3 class="t-h3">你有机械臂</h3>
-            <p>找到你的机械臂，把它的公开数据<wbr>和&nbsp;Basalt 的要求放在一起对照。再提交工具需求，每把工具的装法都一样</p>
-            <a class="btn btn--light" href="/zh-cn/toolplace/arms/">核对机械臂</a>
+            <p>在机械臂库里找到你的型号，<wbr>再选底座和工具，留下邮箱提交订单。现在不付款</p>
+            <a class="btn btn--light" href="/zh-cn/toolplace/arms/">选机械臂</a>
             <p class="note">我们在一个工作日内回复</p>
           </div>
-          <div class="home-way home-way--maker" data-carry="/zh-cn/toolplace/publish/">
+          <div class="home-way home-way--maker">
             <div class="home-way__art"><img src="/images/toolplace/gripper-night.webp" width="384" height="538" alt="两指夹爪的线稿，接口在上" loading="lazy" decoding="async"></div>
-            <h3 class="t-h3">你设计工具</h3>
-            <p><span class="home-way__drop">把文件拖到这里，先看工具装在<wbr>机械臂上的样子。</span><span class="home-way__pick">在下一页选择文件，先看工具装在<wbr>机械臂上的样子。</span>再用一个链接、一份许可和一个邮箱上架</p>
-            <p class="home-way__over" aria-hidden="true">松开就能看到它装在机械臂上</p>
-            <a class="btn btn--light" href="/zh-cn/toolplace/publish/">发布设计</a>
+            <h3 class="t-h3">你做工具</h3>
+            <ul class="home-way__list">
+              <li><a href="/zh-cn/toolplace/publish/scan/">不用电的工具</a><span>放在 A4 纸上，用手机拍一圈</span></li>
+              <li><a href="/zh-cn/toolplace/design/">用电的工具</a><span>按设计教程改装或设计，把文件发给我们</span></li>
+              <li><a href="/zh-cn/toolplace/suppliers/">工具厂家</a><span>批量生产，直接和我们谈</span></li>
+            </ul>
+            <a class="btn btn--light" href="/zh-cn/toolplace/publish/">发布工具</a>
             <p class="note">ToolPlace 佣金 0%，没有上架费</p>
           </div>
           <div class="home-way home-way--oem">
-            <div class="home-way__art"><img src="/images/toolplace/manual-fix-night.webp" width="480" height="695" alt="线稿：Basalt 在机械臂腕部和四颗固定螺钉之间" loading="lazy" decoding="async"></div>
+            <div class="home-way__art"><img src="/images/toolplace/manual-fix-night.webp" width="480" height="695" alt="线稿：Basalt 在机械臂末端和四颗固定螺钉之间" loading="lazy" decoding="async"></div>
             <h3 class="t-h3">你做机械臂</h3>
             <p>Basalt 需要 ISO&nbsp;9409&#8209;1&#8209;50&#8209;4&#8209;M6 法兰、24&nbsp;V&nbsp;直流供电，以及&nbsp;CAN 或&nbsp;RS&#8209;485&nbsp;总线。发来机械臂资料，我们和你一起确认安装、供电和总线</p>
             <a class="btn btn--line" href="/zh-cn/integration/#start">咨询方案</a>
-            <p class="note">Basalt 询价订购</p>
+            <p class="note">Basalt 在 ToolPlace 下单，询价</p>
           </div>
         </div>
         <a class="rowlink" href="/zh-cn/products/"><img src="/images/shop-octant-studio-v1.webp" width="1586" height="992" alt="" loading="lazy" decoding="async"><b>调试工具</b><span>机器人开发调试用的 CAN&nbsp;FD 与串口适配器</span></a>
@@ -303,9 +368,9 @@
     <div class="footer-inner">
       <div class="footer-cols">
         <div><a class="site-brand" href="/zh-cn/" aria-label="熙联迈首页"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="熙联迈" loading="lazy"></a><p>机械臂的标准工具接口</p></div>
-        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">工具</a><a href="/zh-cn/toolplace/briefs/">公开征集</a><a href="/zh-cn/toolplace/arms/">机械臂</a><a href="/zh-cn/toolplace/manual/">使用手册</a><a href="/zh-cn/toolplace/publish/">发布设计</a><a href="/zh-cn/toolplace/request/">提交需求</a><a href="/zh-cn/toolplace/policy/">规则</a></nav>
+        <nav aria-label="ToolPlace"><h2>ToolPlace</h2><a href="/zh-cn/toolplace/">商城</a><a href="/zh-cn/toolplace/arms/">机械臂库</a><a href="/zh-cn/toolplace/publish/">发布工具</a><a href="/zh-cn/toolplace/design/">设计教程</a><a href="/zh-cn/toolplace/suppliers/">工具厂家合作</a><a href="/zh-cn/toolplace/manual/">使用手册</a><a href="/zh-cn/toolplace/policy/">规则</a></nav>
         <nav aria-label="平台"><h2>平台</h2><a href="/zh-cn/products/basalt/">Basalt</a><a href="/zh-cn/toolif/">ToolIF</a><a href="/zh-cn/integration/">集成方案</a></nav>
-        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部调试工具</a><a href="/zh-cn/shop/">商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></nav>
+        <nav aria-label="调试工具"><h2>调试工具</h2><a href="/zh-cn/products/">全部调试工具</a><a href="/zh-cn/shop/">调试工具商店</a><a href="/zh-cn/downloads/">软件与驱动</a><a href="/zh-cn/documentation/">技术资料</a><a href="/zh-cn/solutions/">选型指南</a><a href="/zh-cn/applications/">安装示例</a></nav>
         <nav aria-label="公司"><h2>公司</h2><a href="/zh-cn/about/">公司</a><a href="/zh-cn/contact/">联系</a><a href="mailto:contact@xilume.co">contact@xilume.co</a><a href="tel:+16573459435">+1 (657) 345-9435</a><a data-language-link lang="en" hreflang="en" href="/">English</a></nav>
       </div>
       <div class="footer-end"><span>© 2026 熙联迈 <a href="/zh-cn/toolplace/policy/#data">隐私</a></span> <span>ToolIF 是熙联迈发起的开放协议</span></div>

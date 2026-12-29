@@ -1,100 +1,532 @@
 {
-  "_": "What ToolPlace adds to each tool. Mass, size, limits, controls and card text are not here: they come from toolif/tools.js. turn, w, h and up describe the first picture of the tool page (degrees, millimetres; up is how much more of the arm it shows). changed is the day the data of the tool last changed, revision counts those changes, and data is their fingerprint: the generator stops when the fingerprint is old, and says what to write.",
+  "_": "Every tool of the shop, in the order of the shop. scripts/toolplace/data.py reads this file, checks it and writes the public files. no: the item number, which never changes once it is published. level: 0 no electricity (held by Lumi), 1 sensing, 2 powered. status: soon (it has data), planned (nobody has made it yet), available. by: xilume, {name, url}, or null while nobody makes it. A tool with a key has its description in toolif/tools.js: mass, size, limits, controls and readings are read from there and never typed here; name, level and the English of use, avoid, done and fail must say what that file says, and data.py stops when they do not. changed is the day the data of the tool last changed, revision counts those changes, and data is their fingerprint: data.py stops when the fingerprint is old, and says what to write. A planned tool has no figures: working is its working part, controls and readings are a suggestion to whoever builds it, grip is where Lumi holds a tool of level 0. does is one line: the English ends with a full stop, the Chinese has no 。. alt describes the cover: the tool on a white sheet of A4; a planned tool does not exist yet, so its alt says that the cover shows a model. words are search words only and are never shown: what people type, in both languages, separated by |.",
+  "categories": [
+    { "key": "grip", "en": "Grip and suction", "zh": "夹取与吸附" },
+    { "key": "fasten", "en": "Fasten", "zh": "拧紧" },
+    { "key": "cut", "en": "Cut", "zh": "切割" },
+    { "key": "finish", "en": "Sand and scrape", "zh": "打磨与刮平" },
+    { "key": "dispense", "en": "Glue, seal, spray", "zh": "涂胶与喷涂" },
+    { "key": "heat", "en": "Heat and cure", "zh": "加热与固化" },
+    { "key": "clean", "en": "Clean and iron", "zh": "清洁与熨烫" },
+    { "key": "inspect", "en": "Inspect and light", "zh": "检测与照明" },
+    { "key": "kitchen", "en": "Kitchen", "zh": "厨房" },
+    { "key": "lab", "en": "Lab and writing", "zh": "实验与书写" }
+  ],
   "tools": [
     {
-      "key": "iron", "slug": "clothes-iron", "side": 130, "len": 124, "turn": 58, "w": 320, "h": 262, "up": 190, "front": 1.6,
-      "maker": "Xilume", "steps": 2, "revision": 2, "changed": "2026-12-22", "data": "4e54671f34c4",
-      "does": { "en": "Presses fabric flat with a heated plate.", "zh": "用加热的底板把布料压平" },
-      "alt": { "en": "A white clothes iron with a dark handle. The mount sits on the handle and the steel sole points down.", "zh": "白色熨斗，深色提手，接口装在提手上，钢制底板朝下" },
-      "words": "iron|clothes iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|flatten|heat|熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|衣服|衬衫|布料|织物|服装|洗衣|褶皱|加热"
-    },
-    {
-      "key": "torch", "slug": "work-light", "side": 44, "len": 152, "turn": 20, "w": 230, "h": 284, "up": 100, "front": 1.6,
-      "maker": "Xilume", "steps": 2, "revision": 2, "changed": "2026-12-22", "data": "8454d52fa6aa",
-      "does": { "en": "Lights the spot the arm is working on.", "zh": "照亮机械臂正在处理的位置" },
-      "alt": { "en": "A slim work light. The mount is on top and the round lens points down.", "zh": "细长的工作灯，接口在上，圆形镜头朝下" },
-      "words": "light|work light|lamp|torch|flashlight|lighting|illuminate|bright|spot|area|inspect|inspection|dark|工作灯|灯|照明|照亮|打光|补光|手电|检查|检测|暗处"
-    },
-    {
-      "key": "knife", "slug": "carving-knife", "side": 44, "len": 440, "turn": 76, "w": 300, "h": 580, "up": 30, "front": 5, "tall": true,
-      "maker": "Xilume", "steps": 2, "revision": 2, "changed": "2026-12-22", "data": "9a26679aecc7",
-      "does": { "en": "Slices food with two blades that slide past each other.", "zh": "两片刀刃来回滑动，把食物切开" },
-      "alt": { "en": "An electric carving knife. The mount is on top and two long serrated blades point down.", "zh": "电动刀，接口在上，两片带锯齿的长刀刃朝下" },
-      "words": "knife|carving knife|cut|cutting|slice|slicing|carve|food|meat|bread|melon|fruit|vegetable|kitchen|cook|cooking|foam|电动刀|刀|切|切割|切食物|切菜|切肉|切片|食物|面包|水果|西瓜|蔬菜|厨房|做菜|烹饪|泡沫"
-    },
-    {
-      "key": "glue", "slug": "glue-gun", "side": 44, "len": 200, "turn": -28, "w": 250, "h": 334, "up": 80, "front": 1.6,
-      "maker": "Xilume", "steps": 2, "revision": 2, "changed": "2026-12-22", "data": "c5dc0d12f36b",
-      "does": { "en": "Melts a glue stick and lays a line of glue.", "zh": "熔化胶棒，沿着路线涂出一道胶" },
-      "alt": { "en": "A hot glue gun shaped as a straight cylinder. The mount is on top and the brass tip points down.", "zh": "直筒形热熔胶枪，接口在上，黄铜胶嘴朝下" },
-      "words": "glue|glue gun|gluing|hot glue|adhesive|bond|bonding|stick|seal|sealing|dispense|dispensing|bead|parts|assembly|assemble|box|热熔胶枪|胶枪|胶|涂胶|点胶|打胶|粘|粘接|粘合|密封|封箱|装配|组装|零件"
-    },
-    {
-      "key": "driver", "slug": "screwdriver", "side": 44, "len": 235, "turn": 20, "w": 260, "h": 372, "up": 70, "front": 1.6,
-      "maker": "Xilume", "steps": 2, "revision": 2, "changed": "2026-12-22", "data": "b925958e1154",
+      "no": "TP-1001", "slug": "screwdriver", "key": "driver", "level": 2, "status": "soon", "category": "fasten", "by": "xilume",
+      "name": { "en": "Screwdriver", "zh": "电动螺丝刀" },
       "does": { "en": "Turns a screw until it is tight.", "zh": "把螺丝拧紧" },
-      "alt": { "en": "A slim electric screwdriver. The mount is on top and the steel bit points down.", "zh": "细长的电动螺丝刀，接口在上，钢制批头朝下" },
-      "words": "screwdriver|screw|screws|screwing|drive|driving|fasten|fastening|tighten|bolt|torque|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|螺丝|拧|拧螺丝|打螺丝|锁螺丝|锁付|紧固|拧紧|装配|组装|电子|家具"
-    }
-  ],
-  "briefs": [
+      "alt": { "en": "A slim electric screwdriver with a steel bit, on a white sheet of A4 paper.", "zh": "细长的电动螺丝刀，带钢制批头，放在一张白色 A4 纸上" },
+      "price": null,
+      "use": {
+        "en": ["Put the bit in the screw head.", "Set turn to 100.", "Follow the screw down until its head is flat with the surface."],
+        "zh": ["把批头插进螺丝头", "把转动设为 100%", "跟着螺丝往下走，直到螺丝头与表面齐平"]
+      },
+      "avoid": {
+        "en": ["Do not start turning before the bit is in the screw head.", "Do not press harder than 30 N."],
+        "zh": ["批头插进螺丝头之前不要开始转动", "下压力不要超过 30 N"]
+      },
+      "done": { "en": "The screw head is flat with the surface.", "zh": "螺丝头与表面齐平" },
+      "fail": { "en": "The bit slips out of the head: set turn to 0, lift, and put the bit in again.", "zh": "批头从螺丝头里滑出来：把转动设为 0，抬起工具，再把批头插进去" },
+      "revision": 2, "changed": "2026-12-22", "data": "b925958e1154",
+      "words": "screwdriver|electric screwdriver|power screwdriver|screw|screws|screwing|drive screws|driving|fasten|fastening|tighten|tighten a screw|assembly|assemble|electronics|furniture|电动螺丝刀|螺丝刀|电批|电动起子|起子|螺丝批|改锥|螺丝|拧|拧螺丝|打螺丝|锁螺丝|上螺丝|锁付|螺丝锁付|紧固|拧紧|装配|组装|电子|家具"
+    },
     {
-      "key": "gripper", "side": 60, "len": 150, "level": 2, "slug": "gripper",
+      "no": "TP-1002", "slug": "clothes-iron", "key": "iron", "level": 2, "status": "soon", "category": "clean", "by": "xilume",
+      "name": { "en": "Clothes iron", "zh": "熨斗" },
+      "does": { "en": "Presses fabric flat with a heated soleplate.", "zh": "用加热的底板把布料压平" },
+      "alt": { "en": "A clothes iron with a curved handle and a flat soleplate, on a white sheet of A4 paper.", "zh": "熨斗，带弧形提手和平底板，放在一张白色 A4 纸上" },
+      "price": null,
+      "use": {
+        "en": ["Set heat to on.", "Press the sole flat on the fabric.", "Move in slow straight strokes."],
+        "zh": ["打开加热", "把底板平压在布料上", "沿直线慢慢移动"]
+      },
+      "avoid": {
+        "en": ["Do not touch skin or plastic with the sole.", "Do not leave the sole on one place for more than 3 s."],
+        "zh": ["底板不要碰到皮肤和塑料", "底板在同一处停留不要超过 3 秒"]
+      },
+      "done": { "en": "The fabric is flat and has no wrinkles.", "zh": "布料平整，没有褶皱" },
+      "fail": { "en": "Heat goes off after 60 s: set heat to off, then set heat to on.", "zh": "加热在 60 秒后自动关闭：先把加热设为关，再重新打开" },
+      "revision": 2, "changed": "2026-12-22", "data": "4e54671f34c4",
+      "words": "iron|clothes iron|electric iron|ironing|press|pressing|fabric|cloth|clothes|clothing|shirt|garment|laundry|textile|wrinkle|wrinkles|crease|creases|flatten|熨斗|电熨斗|熨|熨衣服|熨烫|熨平|烫衣服|烫平|烫衣|衣服|衬衫|布料|织物|服装|洗衣|褶皱|皱"
+    },
+    {
+      "no": "TP-1003", "slug": "glue-gun", "key": "glue", "level": 2, "status": "soon", "category": "dispense", "by": "xilume",
+      "name": { "en": "Glue gun", "zh": "热熔胶枪" },
+      "does": { "en": "Melts a glue stick and lays a line of glue.", "zh": "熔化胶棒，沿着路线涂出一道胶" },
+      "alt": { "en": "A straight, cylindrical hot glue gun with a brass tip, on a white sheet of A4 paper.", "zh": "直筒形热熔胶枪，带黄铜胶嘴，放在一张白色 A4 纸上" },
+      "price": null,
+      "use": {
+        "en": ["Set heat to on and wait until ready is yes.", "Hold the tip 2 mm above the surface.", "Set feed to 50 and move along the line."],
+        "zh": ["打开加热，等到就绪读数变为“是”", "让胶嘴停在表面上方 2 mm 处", "把出胶设为 50%，沿着路线移动"]
+      },
+      "avoid": {
+        "en": ["Do not touch the tip.", "Do not leave feed on while the tip stands still."],
+        "zh": ["不要碰胶嘴", "胶嘴停着不动时不要继续出胶"]
+      },
+      "done": { "en": "The line of glue has no gaps.", "zh": "胶线连续，没有断口" },
+      "fail": { "en": "No glue comes out: set feed to 0 and wait until ready is yes.", "zh": "不出胶：把出胶设为 0，等到就绪读数变为“是”" },
+      "revision": 3, "changed": "2026-12-29", "data": "65ab34aa8b5a",
+      "words": "glue|glue gun|hot glue|hot glue gun|hot melt|gluing|glue stick|adhesive|bond|bonding|stick|box|carton|packaging|parts|assembly|热熔胶枪|热熔胶|热胶枪|胶枪|胶|胶棒|涂胶|上胶|粘|粘接|粘合|粘贴|封箱|纸箱|包装|装配|组装"
+    },
+    {
+      "no": "TP-1004", "slug": "carving-knife", "key": "knife", "level": 2, "status": "soon", "category": "cut", "by": "xilume",
+      "name": { "en": "Carving knife", "zh": "电动刀" },
+      "does": { "en": "Slices food with two blades that slide back and forth.", "zh": "两片锯齿刀片来回滑动，切开食物" },
+      "alt": { "en": "An electric carving knife with two long serrated blades, on a white sheet of A4 paper.", "zh": "电动刀，带两片锯齿长刀片，放在一张白色 A4 纸上" },
+      "price": null,
+      "use": {
+        "en": ["Set speed to 60.", "Rest the blade on the food.", "Move down slowly and let the blades do the cutting."],
+        "zh": ["把速度设为 60%", "把刀片轻放在食物上", "慢慢向下移动，由刀片把食物切开"]
+      },
+      "avoid": {
+        "en": ["Do not touch the blades.", "Do not cut bone, metal or frozen food.", "Do not press harder than 20 N."],
+        "zh": ["不要碰刀片", "不要切骨头、金属和冷冻食物", "下压力不要超过 20 N"]
+      },
+      "done": { "en": "The food is cut all the way through.", "zh": "食物完全切开" },
+      "fail": { "en": "The motor stops after 60 s: set speed to 0, then set speed again.", "zh": "电机在 60 秒后停转：先把速度设为 0，再重新设定速度" },
+      "revision": 2, "changed": "2026-12-22", "data": "9a26679aecc7",
+      "words": "knife|carving knife|electric knife|electric carving knife|bread knife|cut|cutting|slice|slicing|carve|carving|food|meat|roast|bread|melon|fruit|vegetable|vegetables|kitchen|foam|电动刀|电动切肉刀|电动面包刀|电动餐刀|刀|切|切割|切食物|切菜|切肉|切片|切面包|切水果|切西瓜|食物|面包|西瓜|蔬菜|厨房|泡沫"
+    },
+    {
+      "no": "TP-1005", "slug": "work-light", "key": "torch", "level": 2, "status": "soon", "category": "inspect", "by": "xilume",
+      "name": { "en": "Work light", "zh": "工作灯" },
+      "does": { "en": "Lights the place it points at.", "zh": "照亮灯头对准的位置" },
+      "alt": { "en": "A slim work light with a round lens, on a white sheet of A4 paper.", "zh": "细长的工作灯，带圆形灯头，放在一张白色 A4 纸上" },
+      "price": null,
+      "use": {
+        "en": ["Point the lens at the place to light.", "Keep it 100 to 400 mm away.", "Set light to 80."],
+        "zh": ["把灯头对准要照亮的位置", "与它保持 100 到 400 mm 的距离", "把亮度设为 80%"]
+      },
+      "avoid": {
+        "en": ["Do not point the lens at eyes or cameras.", "Do not cover the lens while the light is on."],
+        "zh": ["灯头不要对着眼睛和相机", "灯亮着的时候不要遮住灯头"]
+      },
+      "done": { "en": "The place is bright and its details can be seen.", "zh": "这个位置足够亮，能看清细节" },
+      "fail": { "en": "The light goes off after 300 s: set light to 0, wait 60 s, then set light again.", "zh": "灯在 300 秒后自动熄灭：把亮度设为 0，等 60 秒，再重新设定亮度" },
+      "revision": 2, "changed": "2026-12-22", "data": "8454d52fa6aa",
+      "words": "light|work light|worklight|lamp|torch|flashlight|led|lighting|illuminate|illumination|bright|spot|dark|工作灯|灯|照明|照明灯|照亮|打光|补光|手电|手电筒|射灯|光源|暗处"
+    },
+    {
+      "no": "TP-1006", "slug": "gripper", "level": 2, "status": "planned", "category": "grip", "by": null,
       "name": { "en": "Gripper", "zh": "夹爪" },
-      "does": { "en": "Closes on a small part and holds it.", "zh": "夹住一个小零件并拿稳" },
-      "controls": { "en": "Opening, grip force", "zh": "开合位置、夹持力" },
-      "readings": { "en": "Opening now, part held", "zh": "当前开合位置、是否夹住" },
+      "does": { "en": "Closes on a small part and holds it.", "zh": "夹住小零件并拿稳" },
+      "alt": { "en": "A model of a gripper with two parallel fingers, on a white sheet of A4 paper.", "zh": "夹爪的模型，带两根平行的手指，放在一张白色 A4 纸上" },
+      "price": null,
       "working": { "en": "Two finger pads", "zh": "两片指垫" },
-      "words": "gripper|grip|grab|grasp|pick|pick up|picking|hold|small|part|parts|place|clamp|fold|夹爪|夹|夹取|抓|抓取|抓取零件|拿|拾取|搬运|零件|小零件|分拣"
+      "controls": { "en": ["Opening", "Grip force"], "zh": ["开口宽度", "夹持力"] },
+      "readings": { "en": ["Actual opening", "Part held"], "zh": ["当前开口宽度", "是否夹住"] },
+      "changed": "2026-12-22",
+      "words": "gripper|electric gripper|parallel gripper|two-finger gripper|claw|hand|robot hand|finger gripper|grip|grab|grasp|pick|pick up|picking|pick and place|hold|clamp|part|parts|small parts|夹爪|电动夹爪|二指夹爪|两指夹爪|平行夹爪|机械爪|手爪|电爪|爪子|爪|夹具|夹|夹取|夹持|抓|抓取|抓取零件|拿|拾取|搬运|搬|上下料|取放|零件|小零件|分拣"
     },
     {
-      "key": "suction", "side": 52, "len": 112, "level": 2, "slug": "suction-cup",
+      "no": "TP-1007", "slug": "suction-cup", "level": 2, "status": "planned", "category": "grip", "by": null,
       "name": { "en": "Suction cup", "zh": "吸盘" },
-      "does": { "en": "Lifts parts that are flat and smooth.", "zh": "吸起平整光滑的零件" },
-      "controls": { "en": "Vacuum on or off", "zh": "真空开关" },
-      "readings": { "en": "Vacuum level, part held", "zh": "真空度、是否吸住" },
+      "does": { "en": "Lifts flat, smooth parts by vacuum.", "zh": "吸起平整光滑的零件" },
+      "alt": { "en": "A model of a suction cup with soft bellows, on a white sheet of A4 paper.", "zh": "吸盘的模型，带柔软的波纹管，放在一张白色 A4 纸上" },
+      "price": null,
       "working": { "en": "One sealing lip", "zh": "一圈密封唇" },
-      "words": "suction|suction cup|vacuum|lift|lifting|pick|pick up|parts|part|flat|smooth|glass|sheet|box|boxes|carton|吸盘|吸|吸取|吸起|真空|搬运|抓取零件|拾取|玻璃|板材|纸箱|零件|分拣"
+      "controls": { "en": ["Vacuum on or off"], "zh": ["真空开关"] },
+      "readings": { "en": ["Vacuum level", "Part held"], "zh": ["真空度", "是否吸住"] },
+      "changed": "2026-12-22",
+      "words": "suction|suction cup|vacuum cup|vacuum gripper|vacuum lifter|sucker|lift|lifting|pick|pick up|pick and place|flat|smooth|sheet|panel|box|boxes|carton|palletising|palletizing|吸盘|真空吸盘|吸|吸取|吸起|吸附|真空|搬运|搬|搬纸箱|搬箱子|拾取|取放|上下料|玻璃板|板材|纸箱|码垛|分拣"
     },
     {
-      "key": "soldering", "side": 40, "len": 194, "level": 2, "slug": "soldering-iron",
+      "no": "TP-1008", "slug": "soft-gripper", "level": 2, "status": "planned", "category": "grip", "by": null,
+      "name": { "en": "Soft gripper", "zh": "柔性夹爪" },
+      "does": { "en": "Picks up fruit and other delicate things with soft fingers.", "zh": "用软手指拿起水果这类怕压的东西" },
+      "alt": { "en": "A model of a soft gripper with flexible fingers, on a white sheet of A4 paper.", "zh": "柔性夹爪的模型，带几根软手指，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "Soft fingers", "zh": "软手指" },
+      "controls": { "en": ["Open or close", "Finger pressure"], "zh": ["张开或合拢", "手指气压"] },
+      "readings": { "en": ["Actual finger pressure", "Part held"], "zh": ["当前手指气压", "是否抓住"] },
+      "changed": "2026-12-22",
+      "words": "soft gripper|soft robot|soft fingers|flexible gripper|pneumatic gripper|adaptive gripper|grip|grab|grasp|pick|pick up|delicate|fragile|fruit|egg|eggs|strawberry|tomato|bakery|柔性夹爪|软体夹爪|软爪|柔爪|气动柔性夹爪|软体手|柔性抓手|抓|抓取|拿|拾取|易碎|怕压|水果|抓水果|鸡蛋|拿鸡蛋|草莓|番茄|糕点|食品|分拣"
+    },
+    {
+      "no": "TP-1009", "slug": "electromagnet", "level": 2, "status": "planned", "category": "grip", "by": null,
+      "name": { "en": "Electromagnet", "zh": "电磁铁" },
+      "does": { "en": "Holds steel parts while the current is on.", "zh": "通电吸住铁件，断电放开" },
+      "alt": { "en": "A model of a round electromagnet with a flat face, on a white sheet of A4 paper.", "zh": "圆形电磁铁的模型，吸合面是平的，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One flat pole face", "zh": "一个平的吸合面" },
+      "controls": { "en": ["Magnet on or off"], "zh": ["通电或断电"] },
+      "readings": { "en": ["Part held", "Coil temperature"], "zh": ["是否吸住", "线圈温度"] },
+      "changed": "2026-12-22",
+      "words": "electromagnet|magnet|magnetic|magnetic gripper|steel|ferrous|sheet metal|plate|pick|pick up|lift|hold|电磁铁|电磁吸盘|磁铁|磁吸|磁力|吸铁|铁件|铁板|钢板|钢件|铁片|钣金|搬运|拾取|上下料"
+    },
+    {
+      "no": "TP-1010", "slug": "hook", "level": 0, "status": "planned", "category": "grip", "by": null,
+      "name": { "en": "Hook", "zh": "钩子" },
+      "does": { "en": "Lifts a bag or a bucket by its handle.", "zh": "钩住提手，提起袋子或水桶" },
+      "alt": { "en": "A model of a hook with a straight handle, on a white sheet of A4 paper.", "zh": "钩子的模型，带直手柄，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The inside of the hook", "zh": "钩子内侧" },
+      "changed": "2026-12-22",
+      "words": "hook|hang|hanging|lift|carry|pull|bag|bags|handle|handles|loop|rope|bucket|钩子|钩|挂钩|吊钩|拉钩|钩起|挂|提|拎|拉|袋子|提手|绳子|绳环|把手|水桶|拎包"
+    },
+    {
+      "no": "TP-1011", "slug": "nut-runner", "level": 2, "status": "planned", "category": "fasten", "by": null,
+      "name": { "en": "Nut runner", "zh": "电动扳手" },
+      "does": { "en": "Tightens hex nuts and bolts with a socket.", "zh": "用套筒拧紧六角螺母和螺栓" },
+      "alt": { "en": "A model of a nut runner with a hex socket, on a white sheet of A4 paper.", "zh": "电动扳手的模型，带六角套筒，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One socket", "zh": "一个套筒" },
+      "controls": { "en": ["Speed", "Target torque", "Direction"], "zh": ["转速", "目标扭矩", "转向"] },
+      "readings": { "en": ["Actual torque", "Angle turned", "Target reached"], "zh": ["当前扭矩", "已转角度", "是否达到目标扭矩"] },
+      "changed": "2026-12-22",
+      "words": "nut runner|nutrunner|nut|nuts|bolt|bolts|hex|socket|wrench|electric wrench|spanner|ratchet|impact wrench|torque|tighten|tightening|fasten|fastening|wheel nut|电动扳手|扳手|螺母枪|拧紧枪|螺母拧紧枪|拧紧轴|套筒|套筒扳手|螺母|螺栓|六角|拧螺母|拧螺栓|上螺母|打螺栓|扭矩|扭力|定扭|紧固|拧紧|螺帽"
+    },
+    {
+      "no": "TP-1012", "slug": "scissors", "level": 2, "status": "planned", "category": "cut", "by": null,
+      "name": { "en": "Electric scissors", "zh": "电动剪刀" },
+      "does": { "en": "Cuts fabric, card and film.", "zh": "剪开布料、纸板和薄膜" },
+      "alt": { "en": "A model of electric scissors with two short blades, on a white sheet of A4 paper.", "zh": "电动剪刀的模型，带两片短刀刃，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "Two blades", "zh": "两片刀刃" },
+      "controls": { "en": ["Cutting speed"], "zh": ["剪切速度"] },
+      "readings": { "en": ["Actual speed", "Running time"], "zh": ["当前速度", "已运行时间"] },
+      "changed": "2026-12-22",
+      "words": "scissors|electric scissors|shears|cut|cutting|snip|trim|fabric|cloth|card|cardboard|paper|film|foil|leather|tape|电动剪刀|剪刀|剪|剪切|剪开|裁剪|裁布|剪布|裁|布料|纸板|纸|薄膜|皮革|胶带"
+    },
+    {
+      "no": "TP-1013", "slug": "pruner", "level": 2, "status": "planned", "category": "cut", "by": null,
+      "name": { "en": "Electric pruner", "zh": "电动修枝剪" },
+      "does": { "en": "Cuts twigs and fruit stems.", "zh": "剪断细枝和果柄" },
+      "alt": { "en": "A model of an electric pruner with two curved blades, on a white sheet of A4 paper.", "zh": "电动修枝剪的模型，带一对弯刀刃，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "Two curved blades", "zh": "一对弯刀刃" },
+      "controls": { "en": ["Close or open"], "zh": ["闭合或张开"] },
+      "readings": { "en": ["Blade position", "Cut finished"], "zh": ["刀刃位置", "是否剪断"] },
+      "changed": "2026-12-22",
+      "words": "secateurs|electric secateurs|electric pruner|electric pruning shears|pruner|pruners|pruning|pruning shears|prune|trim|trimming|cut|cutting|garden|gardening|plant|plants|tree|trees|orchard|vineyard|vine|branch|branches|twig|twigs|stem|stems|harvest|harvesting|flowers|电动修枝剪|修枝剪|剪枝|剪枝剪|修枝|果树剪|园艺剪|剪|剪断|园艺|果园|树枝|细枝|枝条|果柄|采摘|摘果|修剪|葡萄|花枝"
+    },
+    {
+      "no": "TP-1014", "slug": "wire-stripper", "level": 2, "status": "planned", "category": "cut", "by": null,
+      "name": { "en": "Wire stripper", "zh": "剥线钳" },
+      "does": { "en": "Strips the insulation from the end of a wire.", "zh": "剥掉导线端部的绝缘皮" },
+      "alt": { "en": "A model of a wire stripper with two notched jaws, on a white sheet of A4 paper.", "zh": "剥线钳的模型，带一对有槽口的钳口，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "Two stripping jaws", "zh": "一对剥线刀口" },
+      "controls": { "en": ["Close or open", "Wire size"], "zh": ["闭合或张开", "线径"] },
+      "readings": { "en": ["Jaw position", "Wire held"], "zh": ["刀口位置", "是否夹住导线"] },
+      "changed": "2026-12-22",
+      "words": "wire stripper|stripper|strip|stripping|wire|wires|cable|cables|insulation|harness|wiring|electrical|剥线钳|电动剥线钳|剥线|剥线机|剥皮|剥线皮|导线|电线|线缆|线束|绝缘皮|电工|接线"
+    },
+    {
+      "no": "TP-1015", "slug": "sander", "level": 2, "status": "planned", "category": "finish", "by": null,
+      "name": { "en": "Sander", "zh": "砂光机" },
+      "does": { "en": "Sands wood or paintwork smooth.", "zh": "把木头或漆面磨平" },
+      "alt": { "en": "A model of a sander with a round sanding pad, on a white sheet of A4 paper.", "zh": "砂光机的模型，带圆形砂纸盘，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One sanding pad", "zh": "一个砂纸盘" },
+      "controls": { "en": ["Speed"], "zh": ["转速"] },
+      "readings": { "en": ["Actual speed", "Motor load"], "zh": ["当前转速", "电机负载"] },
+      "changed": "2026-12-22",
+      "words": "sander|orbital sander|sand|sanding|sandpaper|smooth|smoothing|abrade|wood|woodwork|timber|surface|finish|finishing|砂光机|打磨机|砂纸机|磨光机|砂磨机|打磨|磨平|磨光|砂纸|砂光|木工|木头|木材|木板|表面处理"
+    },
+    {
+      "no": "TP-1016", "slug": "polisher", "level": 2, "status": "planned", "category": "finish", "by": null,
+      "name": { "en": "Polisher", "zh": "抛光机" },
+      "does": { "en": "Buffs a surface to a shine.", "zh": "把表面抛亮" },
+      "alt": { "en": "A model of a polisher with a round foam pad, on a white sheet of A4 paper.", "zh": "抛光机的模型，带圆形海绵盘，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One polishing pad", "zh": "一个抛光盘" },
+      "controls": { "en": ["Speed"], "zh": ["转速"] },
+      "readings": { "en": ["Actual speed", "Motor load"], "zh": ["当前转速", "电机负载"] },
+      "changed": "2026-12-22",
+      "words": "polisher|polish|polishing|buff|buffing|buffer|shine|wax|waxing|car|paintwork|metal|抛光机|抛光|打蜡|打蜡机|抛亮|上光|镜面|车漆|汽车|金属"
+    },
+    {
+      "no": "TP-1017", "slug": "rotary-tool", "level": 2, "status": "planned", "category": "finish", "by": null,
+      "name": { "en": "Rotary tool", "zh": "电磨" },
+      "does": { "en": "Removes burrs and trims small edges.", "zh": "去毛刺，修整小边角" },
+      "alt": { "en": "A model of a slim rotary tool with a small grinding bit, on a white sheet of A4 paper.", "zh": "电磨的模型，机身细长，带一个小磨头，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One grinding bit", "zh": "一个磨头" },
+      "controls": { "en": ["Speed"], "zh": ["转速"] },
+      "readings": { "en": ["Actual speed", "Running time"], "zh": ["当前转速", "已运行时间"] },
+      "changed": "2026-12-22",
+      "words": "rotary tool|die grinder|grinder|mini grinder|grind|grinding|deburr|deburring|burr|burrs|trim|trimming|engrave|engraving|edge|edges|电磨|电磨笔|电磨机|小电磨|打磨笔|磨头|去毛刺|毛刺|修边|倒角|打磨|雕刻|刻字|边角"
+    },
+    {
+      "no": "TP-1018", "slug": "putty-knife", "level": 0, "status": "planned", "category": "finish", "by": null,
+      "name": { "en": "Putty knife", "zh": "油灰刀" },
+      "does": { "en": "Smooths filler and scrapes off old paint.", "zh": "刮平腻子，铲掉旧漆" },
+      "alt": { "en": "A model of a putty knife with a wide flat blade, on a white sheet of A4 paper.", "zh": "油灰刀的模型，刀片又宽又平，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The straight front edge of the blade", "zh": "刀片平直的前缘" },
+      "changed": "2026-12-22",
+      "words": "putty knife|filling knife|scraper|stripping knife|putty|filler|spackle|scrape|scraping|old paint|remove paint|paint removal|strip paint|plaster|decorating|油灰刀|刮刀|腻子刀|铲刀|批刀|灰刀|腻子|刮腻子|批腻子|刮平|铲墙皮|铲旧漆|除漆|墙皮|装修"
+    },
+    {
+      "no": "TP-1019", "slug": "dispenser", "level": 2, "status": "planned", "category": "dispense", "by": null,
+      "name": { "en": "Syringe dispenser", "zh": "点胶器" },
+      "does": { "en": "Dispenses a set amount of glue or paste from a syringe.", "zh": "从针筒里挤出定量的胶水或膏体" },
+      "alt": { "en": "A model of a syringe dispenser with a tapered needle, on a white sheet of A4 paper.", "zh": "点胶器的模型，针筒前端带锥形针头，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One needle tip", "zh": "一个点胶针头" },
+      "controls": { "en": ["Amount per shot", "Dispense"], "zh": ["单次出胶量", "出胶"] },
+      "readings": { "en": ["Amount left", "Ready"], "zh": ["剩余胶量", "是否就绪"] },
+      "changed": "2026-12-22",
+      "words": "dispenser|syringe dispenser|syringe|dispense|dispensing|dot|dots|dose|dosing|metering|needle|paste|grease|epoxy|adhesive|glue|点胶器|点胶机|点胶阀|点胶头|点胶|电路板点胶|针筒|针头|注胶|滴胶|定量|锡膏|膏体|润滑脂|黄油|环氧|胶水"
+    },
+    {
+      "no": "TP-1020", "slug": "sealant-gun", "level": 2, "status": "planned", "category": "dispense", "by": null,
+      "name": { "en": "Sealant gun", "zh": "打胶枪" },
+      "does": { "en": "Lays a bead of sealant along a joint.", "zh": "沿着缝隙打出一道密封胶" },
+      "alt": { "en": "A model of a sealant gun holding one cartridge with a long nozzle, on a white sheet of A4 paper.", "zh": "打胶枪的模型，装着一支带长胶嘴的胶筒，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One nozzle", "zh": "一个胶嘴" },
+      "controls": { "en": ["Feed rate"], "zh": ["出胶速度"] },
+      "readings": { "en": ["Actual feed rate", "Cartridge empty"], "zh": ["当前出胶速度", "胶筒是否用完"] },
+      "changed": "2026-12-22",
+      "words": "sealant gun|sealant|caulk|caulking|caulking gun|mastic gun|silicone|seal|sealing|bead|joint|joints|gap|cartridge|打胶枪|电动打胶枪|玻璃胶枪|胶枪|打胶|密封胶|玻璃胶|结构胶|硅胶|密封|填缝|美缝|缝隙|胶筒"
+    },
+    {
+      "no": "TP-1021", "slug": "spray-gun", "level": 2, "status": "planned", "category": "dispense", "by": null,
+      "name": { "en": "Spray gun", "zh": "喷枪" },
+      "does": { "en": "Sprays paint or cleaner as a fine mist.", "zh": "把油漆或清洁剂喷成细雾" },
+      "alt": { "en": "A model of a spray gun with a cup on top, on a white sheet of A4 paper.", "zh": "喷枪的模型，上方带一个料壶，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One spray nozzle", "zh": "一个喷嘴" },
+      "controls": { "en": ["Spray on or off", "Flow"], "zh": ["喷涂开关", "流量"] },
+      "readings": { "en": ["Actual flow", "Liquid left"], "zh": ["当前流量", "剩余液量"] },
+      "changed": "2026-12-22",
+      "words": "spray gun|spray|spraying|sprayer|paint|painting|spray paint|coat|coating|lacquer|varnish|mist|cleaner|disinfect|喷枪|喷漆枪|喷涂|喷漆|喷雾|喷|油漆|涂装|上漆|清洗液|清洁剂|消毒|喷洒|雾化"
+    },
+    {
+      "no": "TP-1022", "slug": "paint-roller", "level": 0, "status": "planned", "category": "dispense", "by": null,
+      "name": { "en": "Paint roller", "zh": "滚筒刷" },
+      "does": { "en": "Rolls paint onto a wall.", "zh": "把涂料滚到墙面上" },
+      "alt": { "en": "A model of a paint roller with its sleeve and handle, on a white sheet of A4 paper.", "zh": "滚筒刷的模型，带滚筒套和手柄，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The roller sleeve", "zh": "滚筒套" },
+      "changed": "2026-12-22",
+      "words": "paint roller|roller|roll|rolling|paintbrush|paint brush|paint|painting|wall|walls|ceiling|emulsion|decorating|滚筒刷|滚筒|滚刷|刷墙|刷漆|油漆刷|滚涂|涂料|乳胶漆|油漆|墙面|墙|天花板|粉刷|装修"
+    },
+    {
+      "no": "TP-1023", "slug": "soldering-iron", "level": 2, "status": "planned", "category": "heat", "by": null,
       "name": { "en": "Soldering iron", "zh": "电烙铁" },
       "does": { "en": "Heats one solder joint at a time on a circuit board.", "zh": "逐个加热电路板上的焊点" },
-      "controls": { "en": "Tip temperature", "zh": "烙铁头温度" },
-      "readings": { "en": "Temperature now, ready", "zh": "当前温度、是否就绪" },
+      "alt": { "en": "A model of a soldering iron with a pointed tip, on a white sheet of A4 paper.", "zh": "电烙铁的模型，带尖头烙铁头，放在一张白色 A4 纸上" },
+      "price": null,
       "working": { "en": "One tip", "zh": "一个烙铁头" },
-      "words": "soldering|soldering iron|solder|joint|circuit|circuit board|board|pcb|electronics|heat|电烙铁|烙铁|焊锡|焊电路板|焊点|电路板|电子|加热"
+      "controls": { "en": ["Tip temperature"], "zh": ["烙铁头温度"] },
+      "readings": { "en": ["Actual temperature", "Ready"], "zh": ["当前温度", "是否就绪"] },
+      "changed": "2026-12-22",
+      "words": "soldering iron|soldering|solder|joint|joints|circuit|circuit board|board|pcb|electronics|电烙铁|烙铁|焊|焊接|焊锡|锡焊|焊电路板|焊点|焊线|电路板|线路板|电子"
     },
     {
-      "key": "pipette", "side": 40, "len": 234, "level": 2, "slug": "pipette",
-      "name": { "en": "Pipette", "zh": "移液器" },
-      "does": { "en": "Takes in a small volume of liquid and releases it.", "zh": "吸取少量液体，再放到指定位置" },
-      "controls": { "en": "Volume, take in or release", "zh": "体积、吸入或排出" },
-      "readings": { "en": "Volume held", "zh": "当前液量" },
-      "working": { "en": "One disposable tip", "zh": "一个一次性吸头" },
-      "words": "pipette|liquid|move liquid|sample|samples|lab|laboratory|dose|dosing|biology|chemistry|volume|移液器|移液|移液枪|液体|取样|样品|实验室|实验|化学|生物|定量"
+      "no": "TP-1024", "slug": "hot-air-gun", "level": 2, "status": "planned", "category": "heat", "by": null,
+      "name": { "en": "Hot air gun", "zh": "热风枪" },
+      "does": { "en": "Blows hot air to shrink tubing or lift soldered parts.", "zh": "用热风收缩热缩管、拆下贴片元件" },
+      "alt": { "en": "A model of a hot air gun with a round metal nozzle, on a white sheet of A4 paper.", "zh": "热风枪的模型，带圆形金属风嘴，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One air nozzle", "zh": "一个出风嘴" },
+      "controls": { "en": ["Air temperature", "Air flow"], "zh": ["风温", "风量"] },
+      "readings": { "en": ["Actual air temperature", "Ready"], "zh": ["当前风温", "是否就绪"] },
+      "changed": "2026-12-22",
+      "words": "hot air gun|hot-air gun|heat gun|hot air|heat|heating|shrink|heat shrink|shrink tubing|tubing|rework|pcb rework|smd|desolder|desoldering|dry|drying|热风枪|热风|吹热风|吹风机|热风机|加热|热缩管|热缩|收缩|拆焊|返修|贴片|烘干|吹干|除胶"
     },
     {
-      "key": "turner", "side": 56, "len": 306, "level": 0, "slug": "kitchen-turner",
-      "name": { "en": "Kitchen turner", "zh": "锅铲" },
-      "does": { "en": "Slides under food in a pan and turns it over.", "zh": "伸到锅里的食物下面，把它翻面" },
-      "controls": { "en": "None", "zh": "无" },
-      "readings": { "en": "None", "zh": "无" },
-      "working": { "en": "One thin front edge", "zh": "一条薄的前沿" },
-      "words": "turner|kitchen turner|spatula|cook|cooking|flip|turn over|pan|kitchen|food|egg|pancake|fry|锅铲|铲|翻面|翻炒|炒菜|做菜|烹饪|锅|厨房|食物|煎蛋"
+      "no": "TP-1025", "slug": "uv-lamp", "level": 2, "status": "planned", "category": "heat", "by": null,
+      "name": { "en": "UV curing lamp", "zh": "UV 固化灯" },
+      "does": { "en": "Cures UV glue with ultraviolet light.", "zh": "用紫外光照射，让 UV 胶固化" },
+      "alt": { "en": "A model of a square UV curing lamp with cooling fins, on a white sheet of A4 paper.", "zh": "UV 固化灯的模型，方形，带散热片，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One light window", "zh": "一个出光窗口" },
+      "controls": { "en": ["Light on or off", "Intensity"], "zh": ["开灯或关灯", "光强"] },
+      "readings": { "en": ["Actual intensity", "On time"], "zh": ["当前光强", "已点亮时间"] },
+      "changed": "2026-12-22",
+      "words": "uv|uv lamp|uv light|uv curing|uv curing lamp|ultraviolet|cure|curing|uv glue|uv resin|resin|uv固化灯|uv灯|紫外固化灯|紫外灯|紫外线灯|固化灯|紫外|紫外线|固化|uv胶|无影胶|紫外胶|光固化|树脂"
     },
     {
-      "key": "brush", "side": 50, "len": 168, "level": 0, "slug": "brush",
+      "no": "TP-1026", "slug": "vacuum-head", "level": 2, "status": "planned", "category": "clean", "by": null,
+      "name": { "en": "Vacuum head", "zh": "吸尘头" },
+      "does": { "en": "Vacuums up chips and dust.", "zh": "吸走碎屑和灰尘" },
+      "alt": { "en": "A model of a vacuum head with a wide suction opening edged with bristles, on a white sheet of A4 paper.", "zh": "吸尘头的模型，带一个宽吸口，吸口周围有刷毛，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One suction opening", "zh": "一个吸口" },
+      "controls": { "en": ["Suction"], "zh": ["吸力"] },
+      "readings": { "en": ["Actual suction", "Bin full"], "zh": ["当前吸力", "集尘盒是否已满"] },
+      "changed": "2026-12-22",
+      "words": "vacuum head|vacuum|vacuum cleaner|vacuum nozzle|vacuuming|dust|chips|swarf|debris|crumbs|clean|cleaning|tidy|吸尘头|吸尘器|吸尘|吸灰|吸铁屑|吸碎屑|吸木屑|除尘|清洁|清理|打扫|灰尘|碎屑|铁屑|木屑|粉尘|垃圾"
+    },
+    {
+      "no": "TP-1027", "slug": "brush", "level": 0, "status": "planned", "category": "clean", "by": null,
       "name": { "en": "Brush", "zh": "刷子" },
       "does": { "en": "Sweeps crumbs, dust or chips off a surface.", "zh": "扫掉台面上的碎屑和灰尘" },
-      "controls": { "en": "None", "zh": "无" },
-      "readings": { "en": "None", "zh": "无" },
-      "working": { "en": "One bristle edge", "zh": "一排刷毛" },
-      "words": "brush|sweep|sweeping|clean|cleaning|dust|crumbs|chips|surface|table|wipe|paint|刷子|刷|扫|清扫|清洁|打扫|灰尘|碎屑|台面|桌面|擦"
+      "alt": { "en": "A model of a hand brush with a long row of bristles, on a white sheet of A4 paper.", "zh": "手刷的模型，带一长排刷毛，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The bristle tips", "zh": "刷毛末端" },
+      "changed": "2026-12-22",
+      "words": "brush|hand brush|sweep|sweeping|dusting|broom|clean|cleaning|dust|crumbs|chips|surface|table|bench|worktop|刷子|刷|毛刷|手刷|扫|清扫|扫灰|扫桌子|擦桌子|擦桌面|清洁|打扫|灰尘|碎屑|台面|桌面|桌子|工作台"
+    },
+    {
+      "no": "TP-1028", "slug": "squeegee", "level": 0, "status": "planned", "category": "clean", "by": null,
+      "name": { "en": "Squeegee", "zh": "玻璃刮" },
+      "does": { "en": "Wipes water off glass and worktops.", "zh": "刮干玻璃和台面上的水" },
+      "alt": { "en": "A model of a squeegee with a wide rubber blade, on a white sheet of A4 paper.", "zh": "玻璃刮的模型，带一条宽橡胶刮条，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The rubber blade", "zh": "橡胶刮条" },
+      "changed": "2026-12-22",
+      "words": "squeegee|window squeegee|window|windows|window cleaning|glass|wipe|wiping|water|worktop|mirror|tiles|clean|cleaning|玻璃刮|刮水器|刮水刀|擦玻璃器|擦窗器|刮水|擦玻璃|擦窗|擦桌子|擦|玻璃|镜子|瓷砖|台面|水|刮干|清洁"
+    },
+    {
+      "no": "TP-1029", "slug": "camera", "level": 1, "status": "planned", "category": "inspect", "by": null,
+      "name": { "en": "Camera", "zh": "相机" },
+      "does": { "en": "Takes close-up pictures of a part.", "zh": "近距离给零件拍照" },
+      "alt": { "en": "A model of a small camera with a ring of lights around its lens, on a white sheet of A4 paper.", "zh": "小相机的模型，镜头周围有一圈灯，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One lens", "zh": "一个镜头" },
+      "controls": { "en": [], "zh": [] },
+      "readings": { "en": ["Picture", "Scene brightness"], "zh": ["图像", "画面亮度"] },
+      "changed": "2026-12-22",
+      "words": "camera|wrist camera|vision|machine vision|inspection|inspect|picture|pictures|photo|photos|image|images|see|check|defect|defects|相机|工业相机|摄像头|手眼相机|视觉|机器视觉|视觉检测|拍照|拍摄|图像|检测|检查|外观检测|缺陷|看"
+    },
+    {
+      "no": "TP-1030", "slug": "thermal-camera", "level": 1, "status": "planned", "category": "inspect", "by": null,
+      "name": { "en": "Thermal camera", "zh": "热像仪" },
+      "does": { "en": "Shows the temperature of a surface and where it runs hot.", "zh": "拍出表面的温度，找到发热的位置" },
+      "alt": { "en": "A model of a compact thermal camera with a round infrared lens, on a white sheet of A4 paper.", "zh": "小型热像仪的模型，带一个圆形红外镜头，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One infrared lens", "zh": "一个红外镜头" },
+      "controls": { "en": [], "zh": [] },
+      "readings": { "en": ["Thermal picture", "Highest temperature in view"], "zh": ["热图像", "画面内最高温度"] },
+      "changed": "2026-12-22",
+      "words": "thermal camera|thermal|thermal imaging|thermography|infrared|infrared camera|ir camera|temperature|hot spot|overheating|inspect|inspection|热像仪|红外热像仪|热成像|热成像仪|红外相机|红外|测温|红外测温|温度|过热|发热|热点|检测|巡检"
+    },
+    {
+      "no": "TP-1031", "slug": "barcode-scanner", "level": 1, "status": "planned", "category": "inspect", "by": null,
+      "name": { "en": "Barcode scanner", "zh": "扫码器" },
+      "does": { "en": "Reads barcodes and QR codes.", "zh": "读取条码和二维码" },
+      "alt": { "en": "A model of a barcode scanner with a wide reading window, on a white sheet of A4 paper.", "zh": "扫码器的模型，带宽大的读码窗口，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One reading window", "zh": "一个读码窗口" },
+      "controls": { "en": [], "zh": [] },
+      "readings": { "en": ["Code content", "Code type"], "zh": ["读到的内容", "码的类型"] },
+      "changed": "2026-12-22",
+      "words": "barcode scanner|barcode|barcodes|bar code|qr|qr code|scanner|scan|scanning|code reader|reader|label|labels|track|warehouse|扫码器|扫码枪|扫描枪|读码器|条码枪|扫码|读码|扫描|条码|条形码|二维码|标签|仓库|追溯|出入库"
+    },
+    {
+      "no": "TP-1032", "slug": "test-probe", "level": 1, "status": "planned", "category": "inspect", "by": null,
+      "name": { "en": "Test probe", "zh": "检测探针" },
+      "does": { "en": "Touches a contact and measures the voltage.", "zh": "碰一下触点，测出电压" },
+      "alt": { "en": "A model of two slim test probes, on a white sheet of A4 paper.", "zh": "两根细长的检测探针的模型，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "The probe tips", "zh": "探针尖端" },
+      "controls": { "en": [], "zh": [] },
+      "readings": { "en": ["Voltage", "Contact made"], "zh": ["电压", "是否接触"] },
+      "changed": "2026-12-22",
+      "words": "test probe|probe|probes|probing|multimeter|voltmeter|meter|measure|measuring|voltage|volts|continuity|electrical test|检测探针|测量探针|探针|表笔|万用表|电表|测电压|测量|电压|通断|电测|测电"
+    },
+    {
+      "no": "TP-1033", "slug": "kitchen-turner", "level": 0, "status": "planned", "category": "kitchen", "by": null,
+      "name": { "en": "Spatula", "zh": "锅铲" },
+      "does": { "en": "Slides under food in a pan and turns it over.", "zh": "伸到锅里的食物下面，把它翻面" },
+      "alt": { "en": "A model of a spatula with a wide slotted blade, on a white sheet of A4 paper.", "zh": "锅铲的模型，铲面宽，带长孔，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The front edge of the blade", "zh": "铲面的前缘" },
+      "changed": "2026-12-29",
+      "words": "spatula|turner|kitchen turner|fish slice|flipper|flip|flipping|turn over|fry|frying|stir fry|cook|cooking|pan|wok|pancake|burger|kitchen|food|锅铲|铲子|铲|炒菜铲|煎铲|翻面|翻炒|炒菜|煎|煎蛋|煎鸡蛋|煎饼|做菜|做饭|烹饪|炒锅|锅|厨房|食物"
+    },
+    {
+      "no": "TP-1034", "slug": "whisk", "level": 0, "status": "planned", "category": "kitchen", "by": null,
+      "name": { "en": "Whisk", "zh": "打蛋器" },
+      "does": { "en": "Beats eggs and cream.", "zh": "搅打鸡蛋和奶油" },
+      "alt": { "en": "A model of a balloon whisk with open loops, on a white sheet of A4 paper.", "zh": "打蛋器的模型，打蛋头由几个圈组成，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The loops of the whisk", "zh": "打蛋头" },
+      "changed": "2026-12-22",
+      "words": "whisk|balloon whisk|whisking|beat|beating|whip|whipping|stir|stirring|mix|mixing|egg|eggs|cream|batter|sauce|baking|kitchen|cooking|打蛋器|手动打蛋器|蛋抽|搅拌|搅打|打蛋|打鸡蛋|打发|打奶油|搅|鸡蛋|蛋液|奶油|面糊|烘焙|厨房|调酱"
+    },
+    {
+      "no": "TP-1035", "slug": "ladle", "level": 0, "status": "planned", "category": "kitchen", "by": null,
+      "name": { "en": "Ladle", "zh": "汤勺" },
+      "does": { "en": "Serves soup from the pot into a bowl.", "zh": "把汤从锅里舀到碗里" },
+      "alt": { "en": "A model of a ladle with a deep round bowl and a long handle, on a white sheet of A4 paper.", "zh": "汤勺的模型，勺头又深又圆，手柄很长，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The bowl of the ladle", "zh": "勺头" },
+      "changed": "2026-12-22",
+      "words": "ladle|soup ladle|soup|serve|serving|pour|pouring|stew|broth|porridge|kitchen|cooking|汤勺|勺子|勺|大勺|长柄勺|舀|舀汤|盛汤|盛|汤|粥|酱汁|分餐|打饭|厨房|做饭"
+    },
+    {
+      "no": "TP-1036", "slug": "scoop", "level": 0, "status": "planned", "category": "kitchen", "by": null,
+      "name": { "en": "Ice cream scoop", "zh": "冰淇淋勺" },
+      "does": { "en": "Scoops one ball of ice cream.", "zh": "挖出一个冰淇淋球" },
+      "alt": { "en": "A model of an ice cream scoop with a round bowl, on a white sheet of A4 paper.", "zh": "冰淇淋勺的模型，勺头是圆的，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The bowl of the scoop", "zh": "勺头" },
+      "changed": "2026-12-22",
+      "words": "ice cream scoop|scoop|scooping|ice cream|gelato|sorbet|dessert|ball|portion|kitchen|冰淇淋勺|冰激凌勺|雪糕勺|挖球器|挖球勺|挖勺|冰淇淋|冰激凌|雪糕|挖球|挖|甜品|甜点|厨房"
+    },
+    {
+      "no": "TP-1037", "slug": "pipette", "level": 2, "status": "planned", "category": "lab", "by": null,
+      "name": { "en": "Pipette", "zh": "移液器" },
+      "does": { "en": "Draws up a small volume of liquid and dispenses it.", "zh": "吸取少量液体，移到另一处排出" },
+      "alt": { "en": "A model of a pipette with a slim disposable tip, on a white sheet of A4 paper.", "zh": "移液器的模型，带细长的一次性吸头，放在一张白色 A4 纸上" },
+      "price": null,
+      "working": { "en": "One disposable tip", "zh": "一个一次性吸头" },
+      "controls": { "en": ["Volume", "Draw up or dispense"], "zh": ["移液量", "吸入或排出"] },
+      "readings": { "en": ["Volume held", "Tip in place"], "zh": ["当前液量", "吸头是否装好"] },
+      "changed": "2026-12-22",
+      "words": "pipette|pipet|micropipette|pipetting|liquid|liquid handling|move liquid|sample|samples|reagent|lab|laboratory|biology|chemistry|aspirate|移液器|移液枪|移液|加样|加样枪|液体|取样|样品|试剂|实验室|实验|化学|生物|吸液|分液"
+    },
+    {
+      "no": "TP-1038", "slug": "pencil", "level": 0, "status": "planned", "category": "lab", "by": null,
+      "name": { "en": "Pencil", "zh": "铅笔" },
+      "does": { "en": "Writes, draws lines and marks parts.", "zh": "写字、画线、做标记" },
+      "alt": { "en": "A model of a sharpened pencil, on a white sheet of A4 paper.", "zh": "削好的铅笔的模型，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The barrel", "zh": "笔杆" },
+      "working": { "en": "The tip", "zh": "笔尖" },
+      "changed": "2026-12-22",
+      "words": "pencil|write|writing|draw|drawing|sketch|line|lines|marking|plot|plotter|handwriting|铅笔|笔|写字|书写|写|画线|画画|画图|绘图|画|标记|做标记|划线|写字机"
+    },
+    {
+      "no": "TP-1039", "slug": "marker", "level": 0, "status": "planned", "category": "lab", "by": null,
+      "name": { "en": "Marker pen", "zh": "记号笔" },
+      "does": { "en": "Writes bold marks on boxes and parts.", "zh": "在纸箱和零件上写醒目的字" },
+      "alt": { "en": "A model of a marker pen with a broad tip, on a white sheet of A4 paper.", "zh": "记号笔的模型，笔头较粗，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The barrel", "zh": "笔杆" },
+      "working": { "en": "The tip", "zh": "笔头" },
+      "changed": "2026-12-22",
+      "words": "marker|marker pen|permanent marker|felt tip|pen|write|writing|mark|marking|label|labelling|sign|signature|box|boxes|carton|记号笔|马克笔|油性笔|白板笔|标记笔|写字|标记|做记号|写|标注|签字|签名|纸箱|编号|写编号"
+    },
+    {
+      "no": "TP-1040", "slug": "stamp", "level": 0, "status": "planned", "category": "lab", "by": null,
+      "name": { "en": "Stamp", "zh": "印章" },
+      "does": { "en": "Presses an inked mark onto paper or packaging.", "zh": "在纸张和包装上盖章" },
+      "alt": { "en": "A model of a round rubber stamp with a handle, on a white sheet of A4 paper.", "zh": "圆形印章的模型，带手柄，放在一张白色 A4 纸上" },
+      "price": null,
+      "holder": "lumi",
+      "grip": { "en": "The handle", "zh": "手柄" },
+      "working": { "en": "The stamp face", "zh": "印面" },
+      "changed": "2026-12-22",
+      "words": "stamp|rubber stamp|stamping|ink stamp|date stamp|imprint|document|documents|印章|图章|橡皮章|日期章|合格章|质检章|盖章|盖印|盖戳|印|戳|文件|单据"
     }
-  ],
-  "jobs": {
-    "en": ["Press fabric", "Cut food", "Drive screws", "Glue parts", "Light a spot", "Pick up parts", "Solder a board", "Move liquid"],
-    "zh": ["熨平布料", "切食物", "拧螺丝", "涂胶", "局部照明", "抓取零件", "焊电路板", "移液"]
-  }
+  ]
 }

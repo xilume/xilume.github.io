@@ -1,229 +1,300 @@
-/* ToolPlace: the arm check. Four values of an arm next to what Basalt needs, the flange, and the table of published arm data.
-   Text on this page has two sizes below the headings: 17 px to read, 14 px for notes, hints, labels and the table. */
+/* The library of robot arms (/toolplace/arms/) and the makers' pages below it. Everything else is the frame: toolplace.css.
+   One list, two views. html[data-armview] says which: "table" the comparison table, "cards" the cards (a phone: rows with the drawing
+   at the left). An inline script in the head sets it before the first paint, so nothing changes its place afterwards.
+   The table: .armw gives the page its length, .armv stays under the shop bar while the page scrolls through it and holds the table,
+   whose head and first column stay in place. Every row is --arm-row high; arms.js draws only the rows near the screen. */
+.armpage { --arm-row: 54px; --arm-head: 46px; }
+.armpage > .pane { margin-top: 12px; }
+.armlead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-height: 36px; margin: 2px 0 0; }
+.armlead p { flex: 0 1 auto; min-width: 0; }
+/* "Add to cart" without an arm leads here: a notice names the tools that wait and shows them. Its place is kept from the first paint on (the script in the head) */
+html.arm-wait .armlead { flex-wrap: nowrap; gap: 14px; min-height: 60px; margin: 2px 0 0; padding: 10px 16px; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+html.tpjs.arm-wait .armlead:not(.is-set) p { visibility: hidden; animation: tp-seen 0s 4s forwards; }
+.armlead__pics { display: flex; flex: none; gap: 6px; }
+.armlead__pics[hidden] { display: none; }
+.armlead__pics :is(img, svg) { display: block; width: 40px; height: 40px; border-radius: 4px; background: var(--bg); }
+.armlead__pics path { fill: #fff; stroke: var(--edge); }
+.armpage > .crumbs { margin: 4px 0 2px; }
+.armpane { overflow: clip; }          /* on a phone one white pane; wider, only the table is (.armbox) */
+/* the full list is on its way, or it did not come */
+.armstate { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; min-height: 44px; padding: 7px 16px; border-bottom: 1px solid var(--line); }
+.armstate[hidden] { display: none; }
+.sortbar__h:focus { outline: none; }          /* it takes the focus from "Skip to the results" and from Enter in the search; it does nothing itself */
+.armprint { display: none; }
+.armno { padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 19px; color: var(--ink2); }
 
-/* ---------- top: short, so that the first field of the check stands on the first screen of a phone ---------- */
-.armtop { padding: clamp(34px, 5.4vh, 56px) 0 clamp(34px, 5vh, 48px); }
-.armtop p { max-width: 45em; text-wrap: pretty; }
+/* the first row of filters keeps one line; all makers are in the dialog */
+.tpjs .armfm .frow__v { max-height: var(--fold); overflow: hidden; }
+.armfm .fval[inert] { visibility: hidden; }
 
-/* ---------- the check: the arm on the left, the answer on the right ---------- */
-.chk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
-.chk__in { display: grid; gap: 22px; }          /* the rows of a form, as on the request page */
-.chk__in > [hidden] { display: none; }
-#check, #flange, #arms, .chk__out { scroll-margin-top: 78px; }
-.chk__in :is(input, fieldset) { scroll-margin-top: 120px; }
-.chk__clear { margin-top: -6px; }
-.chk__clear button { min-height: 44px; }
-.chk__clear button, .armnone button { padding: 0; border: 0; background: none; font: inherit; font-weight: 520; color: inherit; cursor: pointer; }
+/* ---------- the comparison table ---------- */
+.armv { overflow-x: auto; }
+.armv:focus-visible { outline-offset: -2px; }
+.armlist { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 18px; }          /* no tabular-nums: they bring back the slashed zero (xl.css) */
+.armlist th, .armlist td { padding: 6px; border-bottom: 1px solid var(--line); background: #fff; font-weight: 400; text-align: left; vertical-align: middle; }
+.armlist .num { text-align: right; }
+.armlist .nil { color: var(--ink2); }
+.armlist thead th { height: var(--arm-head); padding-top: 0; padding-bottom: 0; background: #fafbfc; color: var(--ink2); font-weight: 580; line-height: 17px; white-space: nowrap; }
+.armlist thead small { display: block; font-size: 12px; font-weight: 400; line-height: 15px; }
+.armlist thead button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.armlist thead button:hover { color: var(--ink); }
+.armlist thead th:not(.num) button::after, .armlist thead .num button::before { content: "↕"; display: inline-block; width: 10px; margin: 0 1px; color: var(--ink3); font-weight: 400; text-align: center; }
+.armlist th[aria-sort] button { color: var(--ink); }
+.armlist th[aria-sort="ascending"]:not(.num) button::after, .armlist th[aria-sort="ascending"].num button::before { content: "↑"; color: var(--ink); }
+.armlist th[aria-sort="descending"]:not(.num) button::after, .armlist th[aria-sort="descending"].num button::before { content: "↓"; color: var(--ink); }
+html:not(.tpjs) .armlist thead button { pointer-events: none; }
+html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead th button::before { content: none; }
+.armlist tbody th:first-child, .armlist thead th:first-child { padding-left: 16px; }
+.armlist :is(th, td):last-child { padding-right: 16px; }
+.armlist .c-name span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.armlist .c-name strong { display: block; }
+.armlist .c-kind small { display: block; font-size: 12px; line-height: 16px; color: var(--ink2); }
+.armlist .c-name span { color: var(--ink2); }
+.armlist .c-name strong { font-size: 15px; line-height: 21px; font-weight: 620; color: var(--ink); }
+.armlist .c-name em { display: none; font-style: normal; color: var(--ink2); }
+.armlist .c-pic { display: none; }
+.armlist .c-pic svg { display: block; }
+.armlist .c-src a { display: inline-block; color: var(--blue); line-height: 24px; }
+.armlist .c-src a:hover { text-decoration: underline; }
+.armlist .c-src span { display: block; white-space: nowrap; }
+.armlist .c-src span a + a { margin-left: 8px; }
+.armlist .c-pick { text-align: right; }
+.armlist .c-pick .btn-line { width: 100%; min-width: 64px; padding: 0 10px; white-space: nowrap; }
+.armlist tr.is-picked .btn-line { background: var(--tint); color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.armlist tr:target > *, .armlist tr.is-target > *, .tpjs[data-armview="table"] .armlist tbody tr.is-target > * { background: var(--tint); }
+/* a figure with a note of the maker: a dotted line under it, the note on hover, focus and tap */
+.an { text-decoration: underline dotted var(--edge); text-underline-offset: 3px; cursor: help; }
+.an:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+.an small { display: block; max-width: 260px; margin-left: auto; font-size: 12px; line-height: 16px; color: var(--ink2); white-space: normal; text-decoration: none; }
+.tpjs .an { display: inline; }
+.tpjs .an small { display: none; }
+.armtip { position: fixed; z-index: 30; max-width: min(320px, calc(100vw - 24px)); padding: 7px 10px; border-radius: 6px; background: #0b1326; color: #fff; font-size: 13px; line-height: 19px; pointer-events: none; box-shadow: 0 6px 20px rgba(11, 19, 38, 0.2); }
+.armtip[hidden] { display: none; }
 
-/* find the arm by name */
-.finder .field { position: relative; }
-.finder .field #arm-find { min-height: 58px; padding-left: 18px; font-size: 17px; }          /* the first field of the page */
-.finder__list { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 6px); padding: 6px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--ink); }
-.finder__list[hidden] { display: none; }
-.finder__list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
-.finder__list li b { font-weight: 560; }
-.finder__list li span { flex: none; font-size: 14px; color: var(--ink-2); }
-.finder__list li:hover, .finder__list li[aria-selected="true"] { background: var(--sheet); }
-.finder__say { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.finder__say .line-link { display: inline; min-height: 0; color: var(--ink); }
-.finder__or { display: flex; align-items: center; gap: 16px; margin: 28px 0 2px; font-size: 14px; color: var(--ink-2); }
-.finder__or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
-.armrow__help { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.armrow__help svg { width: 96px; height: 96px; }
-.armrow__help .line-link { display: inline; min-height: 0; color: var(--ink); white-space: nowrap; }
-/* eight flange patterns stand in even columns: no pattern is left alone on a line */
-.chk__in .chips:has([name="arm_flange"]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-.chk__in .chips:has([name="arm_flange"]) label { display: grid; }
-.chk__in .chips:has([name="arm_flange"]) span { justify-content: center; padding: 0 8px; }
-.finder__say .line-link { white-space: nowrap; }
-.armrow__says { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.armrow__says[hidden] { display: none; }
-.chk__in .field > :is(label, legend) small, .chk__in .field--unit > i { font-size: 14px; }
+/* with the script every row has one height, so that the place of a row follows from its number */
+.tpjs[data-armview="table"] .armv { position: sticky; top: var(--bar-h); height: 100%; max-height: calc(100vh - var(--bar-h)); max-height: calc(100dvh - var(--bar-h)); overflow: auto hidden; overscroll-behavior-x: contain; scroll-padding-inline: 250px 100px; }          /* what gets the focus stops beside the fixed columns, not under them */
+.tpjs[data-armview="table"] .armlist { table-layout: fixed; min-width: 1326px; }
+.tpjs[data-armview="table"] .armlist :is(th, td) { height: var(--arm-row); padding-top: 0; padding-bottom: 0; overflow: hidden; white-space: nowrap; }
+.tpjs[data-armview="table"] .armlist thead th { position: sticky; top: 0; z-index: 2; height: var(--arm-head); }
+.tpjs[data-armview="table"] .armlist .c-name { position: sticky; left: 0; z-index: 1; padding-left: 78px; }
+/* a long name takes a second line, a long flange or bus a third; what is longer is cut, and the whole text stands in the tip and in the cards */
+.tpjs[data-armview="table"] .armlist td > div, .tpjs[data-armview="table"] .armlist .c-name strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; }
+.tpjs[data-armview="table"] .armlist td > div { -webkit-line-clamp: 3; padding-top: 1px; line-height: 17px; }
+.tpjs[data-armview="table"] .armlist .c-name strong { font-size: 14px; line-height: 17px; text-wrap: balance; overflow-wrap: anywhere; }
+.tpjs[data-armview="table"] .armlist .c-name span { line-height: 17px; }
+.tpjs[data-armview="table"] .armlist thead .c-name { z-index: 3; }
+.tpjs[data-armview="table"] .armlist tbody .c-pic { display: block; position: absolute; left: 14px; top: 4px; width: 56px; height: 44px; }
+.tpjs[data-armview="table"] .armlist .c-pick { position: sticky; right: 0; z-index: 1; }
+.tpjs[data-armview="table"] .armlist thead .c-pick { z-index: 3; }
+.tpjs[data-armview="table"] .armv.is-wide .c-name { box-shadow: 1px 0 0 var(--line); }
+.tpjs[data-armview="table"] .armv.is-wide .c-pick { box-shadow: -1px 0 0 var(--line); }
+.tpjs[data-armview="table"] .armlist tbody tr:hover > * { background: #f8f9fb; }
+.tpjs[data-armview="table"] .armlist tbody tr.is-picked > * { background: #f6f9ff; }
+/* the widths of the columns: only for the table, the cards have none */
+[data-armview="table"] .c-name { width: 244px; }
+[data-armview="table"] .c-kind { width: 62px; }
+[data-armview="table"] .c-axes { width: 58px; }
+[data-armview="table"] .c-kg { width: 68px; }
+[data-armview="table"] .c-mm { width: 68px; }
+[data-armview="table"] .c-mass { width: 68px; }
+[data-armview="table"] .c-rep { width: 86px; }
+[data-armview="table"] .c-fl { width: 164px; }
+[data-armview="table"] .c-sup { width: 116px; }
+[data-armview="table"] .c-bus { width: 132px; }
+[data-armview="table"] .c-ok { width: 110px; }
+[data-armview="table"] .c-src { width: 54px; }
+[data-armview="table"] .c-pick { width: 92px; }
+[data-armview="table"] .c-name:lang(en) { width: 222px; }
+[data-armview="table"] .c-kind:lang(en) { width: 84px; }
+[data-armview="table"] .c-axes:lang(en) { width: 60px; }
+[data-armview="table"] .c-kg:lang(en) { width: 76px; }
+[data-armview="table"] .c-mm:lang(en) { width: 68px; }
+[data-armview="table"] .c-mass:lang(en) { width: 64px; }
+[data-armview="table"] .c-rep:lang(en) { width: 108px; }
+[data-armview="table"] .c-fl:lang(en) { width: 144px; }
+[data-armview="table"] .c-sup:lang(en) { width: 102px; }
+[data-armview="table"] .c-bus:lang(en) { width: 104px; }
+[data-armview="table"] .c-ok:lang(en) { width: 134px; }
+[data-armview="table"] .c-src:lang(en) { width: 58px; }
+[data-armview="table"] .c-pick:lang(en) { width: 102px; }
+/* a maker's page: the links to the maker's documents stand in the table itself, and the maker is the head of the page */
+[data-armview="table"] .armlist--full .c-name { width: 224px; }
+[data-armview="table"] .armlist--full .c-src { width: 80px; }
+[data-armview="table"] .armlist--full .c-name:lang(en) { width: 198px; }
+[data-armview="table"] .armlist--full .c-src:lang(en) { width: 100px; }
+.armlist--full tbody .c-name span { display: none; }
 
-/* the answer */
-.chk__out { padding: clamp(24px, 2.8vw, 40px); border-radius: var(--r-card); background: var(--paper); }
-.chk__out > h2 { font-size: clamp(30px, 2.5vw, 36px); text-wrap: balance; word-break: keep-all; }          /* a Chinese name of a maker is not cut in two */
-.chk__out > h2:focus-visible { outline: 0; }
-:is(.chk__lede, .chk__src, .chk__out .kv dd, .armrow__says, .fl__text p) { text-wrap: pretty; }
-.chk__lede { margin-top: 12px; color: var(--ink-2); }
-.chk__src { margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.chk__src[hidden] { display: none; }
-.chk__src a { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
-.chk__src a:hover { text-decoration-color: currentColor; }
-.chk__out .kv { margin-top: 24px; }
-.chk__out .kv dt { font-size: 14px; }
-.chk__out .kv dd b { font-weight: 620; }
-.chk__out .kv dd b + a, .chk__out .kv dd a:not(:only-child) { white-space: nowrap; }          /* the way to the manual at the end of a row stays whole */
-.chk__out .kv a { text-underline-offset: 4px; text-decoration-color: rgba(11, 19, 38, 0.3); }
-.chk__out .kv a:hover { text-decoration-color: currentColor; }
-.chk__out h3 { margin: 34px 0 12px; font-size: 17px; line-height: 1.3; font-weight: 640; font-stretch: 108%; }
-.needlist { display: grid; gap: 6px; }
-.needlist li { display: grid; grid-template-columns: 18px minmax(0, 1fr); text-wrap: pretty; }
-.needlist li::before { content: ""; width: 5px; height: 5px; margin-top: 0.66em; border-radius: 50%; background: var(--ink); }
-.chk__out .actions { margin-top: 30px; }
-.chk__out .btn [data-count] { background: #fff; color: var(--ink); }
-
-/* the five tools: name, share of the payload, and a way into the request */
-.pays li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 2px 24px; align-items: center; min-height: 64px; padding: 9px 0; border-top: 1px solid var(--rule); }
-.pays li:last-child { border-bottom: 1px solid var(--rule); }
-.pays a { grid-column: 1; grid-row: 1 / span 2; justify-self: start; font-weight: 520; text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
-.pays a:hover { text-decoration-color: currentColor; }
-.pays a small { display: inline-block; width: 100%; font-size: 14px; font-weight: 400; color: var(--ink-2); text-wrap: balance; }
-.pays b { grid-column: 2; grid-row: 1 / span 2; font-weight: 400; }
-.pays [hidden] { display: none; }
-.pays .paybar { grid-column: 2; grid-row: 1; align-self: end; }
-.pays p { grid-column: 2; grid-row: 2; align-self: start; display: grid; gap: 1px; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
-.pays p .is-over { font-weight: 580; color: var(--ink); }
-.pays__add { grid-column: 3; grid-row: 1 / span 2; }
-.pays__add span { justify-content: center; min-width: 132px; font-size: 14px; }          /* both states are equally wide, so the bars are equally long */
-:lang(zh) .pays__add span { min-width: 118px; }
-/* the whole bar is the payload, the filled part is the tool alone */
-.paybar { position: relative; height: 10px; margin: 5px 0 4px; border-radius: 5px; background: #dfe3ea; }
-.paybar i { position: absolute; inset: 0 auto 0 0; width: var(--m, 0%); min-width: 4px; border-radius: 5px; background: #c98a1b; transition: width 0.4s var(--ease); }
-.chk__note { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
-.chk__note + .chk__note { margin-top: 6px; }
-.chk__note[hidden] { display: none; }
-.chk__out :is(dd, li).is-new { animation: chk-new 0.25s ease-out; }
-.chk__out.is-filled { animation: chk-filled 0.9s 0.2s ease-out backwards; }
-@keyframes chk-new { from { opacity: 0.2; } }
-@keyframes chk-filled { from { box-shadow: inset 0 0 0 2px #c98a1b; } to { box-shadow: inset 0 0 0 2px rgba(201, 138, 27, 0); } }
-
-/* ---------- the flange: a drawing, and the designation part by part ---------- */
-.fl { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
-.fl__draw { padding: clamp(20px, 3vw, 44px); border-radius: var(--r-card); background: var(--paper); }
-.fl__draw svg { display: block; width: 100%; height: auto; }
-.fl__draw svg, .armrow__help svg { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.armrow__help svg { stroke-width: 2; }
-.fl__ring { stroke: var(--ink-2); stroke-dasharray: 7 4 1.5 4; stroke-width: 1; }
-.armrow__help .fl__ring { stroke-width: 1.4; }
-.fl__dim, .fl__thread { stroke: var(--ink-2); stroke-width: 1; }
-.fl__tip { fill: var(--ink-2); stroke: none; }
-.armrow__help .fl__dim { stroke-width: 1.4; }
-.fl__draw text { fill: var(--ink); stroke: none; font: 560 14px var(--sans); }
-.fl__draw [data-part] * { transition: stroke 0.2s, fill 0.2s, stroke-width 0.2s; }
-.fl__text > p { max-width: 34em; margin-top: 18px; color: var(--ink-2); }
-.fl__text > p:last-child { margin-top: 24px; color: var(--ink); }
-.fl h2 { margin-top: -0.1em; white-space: nowrap; }          /* the top of the letters meets the top of the drawing */
-.fl h2 span { cursor: pointer; text-decoration: underline dotted 2px rgba(11, 19, 38, 0.36); text-underline-offset: 0.16em; transition: color 0.2s; }
-/* each part of the designation is a row that can be pressed */
-.fl__parts { margin-top: 28px; }
-.fl__parts button { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 24px; align-items: baseline; width: 100%; min-height: 56px; padding: 14px 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.fl__parts li:last-child button { border-bottom: 1px solid var(--rule); }
-.fl__parts button:focus-visible { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
-.fl__parts b { font-weight: 640; font-stretch: 106%; transition: color 0.2s; }
-.fl h2 span.is-on, .fl__parts .is-on b { color: var(--signal-ink); }
-.fl__draw g.is-on :is(circle, path) { stroke: var(--signal-ink); stroke-width: 2.4; }
-.fl__draw g.is-on :is(text, .fl__tip) { fill: var(--signal-ink); stroke: none; }
-
-/* a Chinese line ends at a mark or a space, not inside a word */
-:lang(zh) :is(.armtop p, .finder__say, .armrow__says, .chk__lede, .chk__src, .chk__out .kv dd, .needlist li, .chk__note, .fl__text p, #arms .band__head p, .armfoot p) { word-break: keep-all; overflow-wrap: anywhere; }
-
-/* ---------- the table of published data ---------- */
-#arms .band__head p { font-size: 17px; text-wrap: balance; }
-.armbar { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr) auto; gap: 12px 20px; align-items: center; margin-bottom: 26px; }
-.armbar[hidden] { display: none; }
-.armbar__n { font-size: 14px; color: var(--ink-2); text-align: right; }
-.armtable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
-.armtable[hidden], .armtable tr[hidden] { display: none; }
-.armtable th, .armtable td { padding: 17px 20px 17px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
-.armtable thead th { padding: 0 20px 12px 0; border: 0; font-weight: 520; font-stretch: 94%; color: var(--ink-2); vertical-align: bottom; }
-.armtable tbody tr:last-child > * { border-bottom: 1px solid var(--rule); }
-.armtable tbody tr { scroll-margin-top: 90px; }
-.armtable tbody th { width: 17%; font-weight: 400; }
-.armtable tbody th button { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; pointer-events: none; }
-.armtable tbody th b { display: block; font-size: 17px; line-height: 1.3; font-weight: 600; font-stretch: 104%; }
-.armtable tbody th span { color: var(--ink-2); }
-.armtable small { display: block; margin-top: 2px; font-size: inherit; color: var(--ink-2); }
-.armtable :is([data-col="kg"], [data-col="reach"]) { white-space: nowrap; }
-.armtable [data-col="kg"] small { white-space: normal; }
-.armtable [data-col="flange"] { width: 20.5%; }
-.armtable [data-col="supply"] { width: 13%; }
-.armtable [data-col="source"] { width: 15%; }
-.armtable :is([data-col="flange"], [data-col="supply"], [data-col="bus"]) > div { text-wrap: balance; }
-.armtable [data-col="source"] a { white-space: nowrap; }
-.armtable [data-col="use"] { width: 1%; padding-right: 0; padding-top: 10px; padding-bottom: 10px; white-space: nowrap; text-align: right; vertical-align: middle; }
-.armtable a { color: inherit; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
-.armtable a:hover { text-decoration-color: currentColor; }
-.armtable .unsaid { color: var(--ink-2); }
-.armtable [data-use] { font-size: 14px; }
-.armtable [data-use][hidden] { display: none; }
-.armtable [data-use][aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
-.armtable.is-short tbody tr:nth-child(n+9):not(.is-used) { display: none; }
-.armnone { padding: 28px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.armnone[hidden], .armmore[hidden] { display: none; }
-.armnone .line-link { display: inline; min-height: 0; }
-.armmore { margin-top: 26px; }
-.armfoot { display: grid; gap: 6px; max-width: 62em; margin-top: 34px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.armfoot__links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 10px; color: var(--ink); }
-
-@media (min-width: 901px) {
-  /* the shorter column stays in view while the longer one passes; arms.js sets --top for a column that is higher than the window */
-  .chk > * { position: sticky; top: var(--top, 78px); }
+/* ---------- the cards ---------- */
+[data-armview="cards"] .armlist, [data-armview="cards"] .armlist tbody { display: block; }
+[data-armview="cards"] .armlist thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-armview="cards"] .armlist thead button { visibility: hidden; }          /* the cards are sorted in the line above them: no stop of the Tab key on what is not seen */
+[data-armview="cards"] .armlist tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px; }
+[data-armview="cards"] .armlist tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto; align-items: start; column-gap: 4px; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+/* as in the shop: the line with name, number, sort and view stands on the ground of the page, and so do the cards; the table has a white sheet */
+@media (min-width: 700px) {
+  .armpane.pane { border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  .armpane > .sortbar { min-height: 44px; margin-bottom: 4px; padding: 2px 0; border: 0; }
+  .armpane > .sortbar .sortbar__h { font-size: 20px; line-height: 28px; }
+  [data-armview="table"] .armbox { border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line); overflow: clip; }
+  [data-armview="cards"] .armend { padding: 4px 0 8px; }
+  [data-armview="cards"] .armnone { border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
 }
-@media (min-width: 500px) {
-  .chk__out > h2 span { white-space: nowrap; }
+[data-armview="cards"] .armlist tbody :is(th, td) { width: auto; padding: 0; border: 0; background: none; }
+[data-armview="cards"] .armlist .c-name { grid-column: 1 / -1; padding-bottom: 6px; }
+[data-armview="cards"] .armlist .c-pic { display: grid; place-items: end center; justify-content: center; height: 128px; margin-bottom: 10px; }
+[data-armview="cards"] .armlist .c-name strong { font-size: 16px; line-height: 22px; }
+[data-armview="cards"] .armlist .c-name em { display: block; }
+[data-armview="cards"] .armlist :is(.c-kind, .c-axes, .c-mass, .c-rep, .c-sup, .c-bus, .c-src), [data-armview="cards"] .armlist :is(.c-kg, .c-mm).nil { display: none; }
+[data-armview="cards"] .armlist :is(.c-kg, .c-mm) { text-align: left; white-space: nowrap; }
+[data-armview="cards"] .armlist .c-kg { grid-column: 1; }
+[data-armview="cards"] .armlist .c-mm { grid-column: 2; }
+[data-armview="cards"] .armlist .c-kg.nil + .c-mm { grid-column: 1 / -1; }
+[data-armview="cards"] .armlist .c-kg::before { content: "负载 "; color: var(--ink3); }
+[data-armview="cards"] .armlist .c-kg::after { content: " kg"; }
+[data-armview="cards"] .armlist .c-mm::before { content: "臂展 "; color: var(--ink3); }
+[data-armview="cards"] .armlist .c-kg:not(.nil) + .c-mm::before { content: "· 臂展 "; }
+[data-armview="cards"] .armlist .c-mm::after { content: " mm"; }
+[data-armview="cards"] .armlist .c-fl { grid-column: 1 / -1; }
+[data-armview="cards"] .armlist td > div { display: inline; }
+[data-armview="cards"] .armlist .c-fl::before { content: "法兰 "; color: var(--ink3); }
+[data-armview="cards"]:lang(en) .armlist .c-kg::before { content: "Payload "; }
+[data-armview="cards"]:lang(en) .armlist .c-mm::before { content: "Reach "; }
+[data-armview="cards"]:lang(en) .armlist .c-kg:not(.nil) + .c-mm::before { content: "· Reach "; }
+[data-armview="cards"]:lang(en) .armlist .c-fl::before { content: "Flange "; }
+[data-armview="cards"] .armlist .c-ok { grid-column: 1 / 3; grid-row: 4; align-self: center; padding-top: 12px; }
+[data-armview="cards"] .armlist .c-pick { grid-column: 3; grid-row: 4; padding-top: 12px; }
+[data-armview="cards"] .armlist .c-pick .btn-line { width: auto; }
+[data-armview="cards"] .armlist tr.is-picked { background: #f6f9ff; }
+
+/* ---------- under the list ---------- */
+.armend { padding: 4px 16px 18px; }
+.armend .more { margin-top: 14px; }
+.armend__own { margin-top: 14px; font-size: 13px; color: var(--ink2); }
+.armend__own button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+html:not(.tpjs) .armend__own button { display: none; }          /* it opens a dialog, which needs the script */
+.armnone .empty { margin: 0 auto; }
+/* nothing found: there is nothing to sort or to show in two ways, and the head below says it (the live region says it too) */
+.armpane:has(.armnone:not([hidden])) :is(.sorts, .views) { display: none; }
+.armpane:has(.armnone:not([hidden])) .sortbar__n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.armpage > .notes { margin-top: 16px; }
+.armidx { padding: 18px 20px 20px; }
+.armidx h2 { font-size: 20px; line-height: 28px; font-weight: 650; }
+.armidx p { margin-top: 2px; font-size: 13px; color: var(--ink2); }
+.armidx ul { columns: 5 200px; column-gap: 28px; margin-top: 12px; }
+.armidx li { break-inside: avoid; }
+.armidx a { display: flex; align-items: baseline; gap: 6px; padding: 4px 0; font-size: 13px; line-height: 19px; }
+.armidx a:hover { color: var(--blue); }
+.armidx a span { color: var(--ink2); }
+.armidx a b { min-width: 0; font-weight: 400; }
+.armidx a b span { margin-left: 3px; }
+.armidx a small { margin-left: auto; font-size: 12px; color: var(--ink2); }
+
+/* ---------- the dialogs: all makers, an arm entered by hand ---------- */
+.armmk__f input { display: block; width: 100%; height: 40px; margin: 0 0 12px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font: inherit; font-size: var(--in); -webkit-appearance: none; appearance: none; }
+.armmk__f input:focus-visible { outline: none; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.armmk { columns: 3 220px; column-gap: 16px; min-height: 240px; }
+.armmk .fval { display: flex; width: 100%; height: 32px; line-height: 32px; break-inside: avoid; text-align: left; }
+.armmk .fval span { overflow: hidden; color: var(--ink2); text-overflow: ellipsis; }
+.armmk .fval[aria-pressed="true"] span { color: inherit; }
+.armmk .fval small { margin-left: auto; }
+.armmk__none { padding: 12px 0; color: var(--ink2); }
+.armown { display: grid; gap: 14px; }
+.armown > p { font-size: 13px; line-height: 19px; color: var(--ink2); }
+
+@media (max-width: 1039px) {
+  .armidx ul { columns: 3 180px; }
 }
-@media (max-width: 1180px) {
-  /* each arm becomes a block: the name and the button, then names and values */
-  .armtable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .armtable, .armtable tbody, .armtable th, .armtable td { display: block; }
-  .armtable tbody tr { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; padding: 22px 0; border-top: 1px solid var(--rule); }
-  .armtable tbody tr:last-child { border-bottom: 1px solid var(--rule); }
-  .armtable tbody tr > *, .armtable tbody tr:last-child > * { width: auto; padding: 0; border: 0; }
-  .armtable tbody th { grid-column: 1 / -1; min-height: 48px; padding-right: 190px; margin-bottom: 4px; }
-  .armtable td { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 12px; }
-  .armtable td::before { content: attr(data-label); color: var(--ink-2); }
-  .armtable td[data-col="use"] { position: absolute; right: 0; top: 22px; display: block; }
-  .armtable td[data-col="use"]::before { content: none; }
-  .armtable [data-col] { width: auto; white-space: normal; }
-  /* a narrow answer: name, mass and the way into the request on one line; the bar and its numbers below */
-  .chk__out .kv > div { grid-template-columns: 132px minmax(0, 1fr); }
-  .pays li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 14px; padding: 6px 0 10px; }
-  .pays a { grid-row: 1; display: inline-flex; flex-wrap: wrap; align-content: center; align-items: center; min-height: 48px; }
-  .pays b { grid-row: 1; }
-  .pays__add { grid-row: 1; }
-  .pays .paybar, .pays p { grid-column: 1 / -1; grid-row: auto; }
+@media (max-width: 699px) {
+  .armlead { margin-top: 0; padding: 4px 0; }
+  .armlead p { text-wrap: pretty; }
+  html.arm-wait .armlead { align-items: flex-start; min-height: 86px; padding: 10px 12px; }
+  html.arm-wait .armlead:lang(zh) { min-height: 64px; }
+  html.tp-arm .armlead { min-height: 101px; }          /* two lines and the button: arms.js writes them, and the list stands where it stays */
+  .tpjs .armfm .frow__v { max-height: none; }
+  .tpsheet .armfm .frow__more { display: block; }
+  /* sort and view in one line; for the makers there is a filter */
+  .armpane .sortbar :is(.sorts__v, .views) .fval { padding: 0 7px; }
+  .armpane .sortbar .sorts { margin-left: -7px; }
+  .armpane .sorts__v .fval[data-value="maker"][aria-pressed="false"] { display: none; }
+  .armend { padding: 4px 12px 16px; }
+  .armidx { padding: 16px 16px 18px; }
+  .armidx ul { columns: 2 140px; column-gap: 16px; }
+  .armidx a { padding: 12px 0; }
+  .armmk .fval { height: 44px; line-height: 44px; }
+  /* the table on a narrow screen: model at the left, "Choose" at the right, the figures move between them */
+  .tpjs[data-armview="table"] .armlist .c-name { width: 136px; padding-left: 12px; }
+  .tpjs[data-armview="table"] .armlist .c-kg { width: 64px; }
+  .tpjs[data-armview="table"] .armlist .c-mm { width: 62px; }
+  .armlist thead th:not([aria-sort]):not(.c-name) button::before { content: none; }
+  .tpjs[data-armview="table"] .armlist :is(.c-kind, .c-axes) { display: none; }          /* payload and reach first; type and axes stand in the cards and in the filters */
+  .tpjs[data-armview="table"] .armlist tbody .c-pic { display: none; }
+  .tpjs[data-armview="table"] .armlist .c-pick { width: 84px; padding-right: 10px; padding-left: 6px; }
+  .tpjs[data-armview="table"] .armlist .c-pick .btn-line { min-width: 0; padding: 0 6px; }
+  .tpjs[data-armview="table"] .armlist { min-width: 1080px; }
+  .tpjs[data-armview="table"] .armv { scroll-padding-inline: 144px 92px; }
+  /* cards on a phone are rows: the drawing at the left, the figures beside it */
+  [data-armview="cards"] .armlist tbody { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  [data-armview="cards"] .armlist tr { position: relative; min-height: 116px; padding: 12px 12px 12px 124px; border-width: 0 0 1px; border-radius: 0; content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  [data-armview="cards"] .armlist .c-pic { position: absolute; left: 10px; top: 14px; width: 104px; height: 80px; margin: 0; }
+  [data-armview="cards"] .armlist .c-name { padding-bottom: 2px; }
+  [data-armview="cards"] .armlist .c-ok { padding-top: 6px; }
+  [data-armview="cards"] .armlist .c-ok .status { white-space: normal; line-height: 18px; }          /* beside the button on a narrow phone it takes two lines */
+  [data-armview="cards"] .armlist .c-pick { padding-top: 6px; }
+  [data-armview="cards"] .armlist .c-pick .btn-line { width: 80px; height: 44px; padding: 0; }
 }
-@media (max-width: 900px) {
-  .chk, .fl { grid-template-columns: minmax(0, 1fr); }
-  .armbar { grid-template-columns: minmax(0, 1fr); }
-  .armbar__n { text-align: left; }
-  .fl__draw { max-width: 520px; }
-  .fl h2 { margin-top: 0; }
+@media (max-width: 374px) {
+  .armpane .sortbar :is(.sorts__v, .views) .fval { padding: 0 5px; }
+  .armpane .sortbar .sorts { margin-left: -5px; }
 }
-@media (max-width: 700px) {
-  .chk__out { margin: 0 -8px; padding: 26px 20px; }
-  .chk__out .kv > div { grid-template-columns: 122px minmax(0, 1fr); column-gap: 14px; }          /* the designation of the flange stays on one line */
-  .chk__out.is-told .kv > div { grid-template-columns: minmax(0, 1fr); }          /* the answers are sentences: they go below their names, as on the page after sending */
-  .chk__src a, .chk__out .kv dd a { display: inline-block; padding-block: 12px; margin-block: -12px; }
-  .armtable.is-short tbody tr:nth-child(n+7):not(.is-used) { display: none; }          /* a phone shows six arms first */
-  .fl h2 { font-size: clamp(24px, 7.4vw, 30px); }
-  /* links inside a sentence get a taller place to touch; the lines do not move */
-  .finder__say .line-link, .armrow__help .line-link, .armnone .line-link, .armfoot p:not(.armfoot__links) a { padding-block: 13px; }
-  .armfoot__links .line-link, .chk__out .actions .line-link, .fl__text > p .line-link { min-height: 44px; }
-  .armtable [data-col="source"] a { display: inline-block; padding-block: 12px; margin-block: -12px; }
-  .armtable tbody tr { grid-template-columns: minmax(0, 12.4em) minmax(0, 1fr); gap: 7px 16px; padding: 20px 0; }
-  .armtable tbody th { min-height: 0; padding-right: 0; }
-  .armtable td { grid-column: 1 / -1; }
-  .armtable td:is([data-col="kg"], [data-col="reach"]) { grid-column: auto; }
-  .armtable td[data-col="reach"] { grid-template-columns: auto minmax(0, 1fr); }
-  .armtable td[data-col="use"] { position: static; margin-top: 10px; }
-  .armtable [data-use] { width: 100%; height: 44px; }
-  /* with the script each arm is one short row; a tap opens it */
-  .armtable.is-folding tbody tr { grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 0; cursor: pointer; }
-  .armtable.is-folding tbody th { grid-column: 1; margin: 0; }
-  .armtable.is-folding tbody th button { position: relative; min-height: 66px; padding: 11px 0 11px 24px; pointer-events: auto; cursor: pointer; }
-  .armtable.is-folding tbody th button::before { content: ""; position: absolute; left: 3px; top: 27px; width: 8px; height: 8px; border: solid var(--ink); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform 0.2s var(--ease); }
-  .armtable.is-folding tbody tr.is-open th button::before { transform: translateY(-2px) rotate(45deg); }
-  .armtable.is-folding td[data-col="kg"] { grid-column: 2; grid-row: 1; display: block; align-self: center; font-size: 17px; }
-  .armtable.is-folding td[data-col="kg"]::before { content: none; }
-  .armtable.is-folding td[data-col="kg"] small { display: none; }
-  .armtable.is-folding tbody tr:not(.is-open) td:not([data-col="kg"]) { display: none; }
-  .armtable.is-folding tbody tr.is-open td:not([data-col="kg"]) { grid-column: 1 / -1; grid-template-columns: 5.4em minmax(0, 1fr); margin: 0 0 7px 24px; }
-  .armtable.is-folding tbody tr.is-open td[data-col="use"] { margin: 8px 0 20px 24px; }
-  .armmore .btn { width: 100%; height: 48px; }
+@media (max-width: 359px) {
+  .armpane .sortbar .sorts { padding-right: 20px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }          /* there is more to the right */
+  [data-armview="cards"] .armlist tr { padding-left: 100px; }
+  [data-armview="cards"] .armlist .c-pic { left: 8px; width: 84px; height: 65px; }
+  [data-armview="cards"] .armlist .c-pic svg { width: 100%; height: auto; }
+  [data-armview="cards"] .armlist .c-kg, [data-armview="cards"] .armlist .c-kg + .c-mm { grid-column: 1 / -1; }
+  [data-armview="cards"] .armlist tr { grid-template-rows: none; }
+  [data-armview="cards"] .armlist .c-kg:not(.nil) + .c-mm::before { content: "臂展 "; }
+  [data-armview="cards"]:lang(en) .armlist .c-kg:not(.nil) + .c-mm::before { content: "Reach "; }
+  [data-armview="cards"] .armlist .c-ok { grid-column: 1 / -1; grid-row: auto; }
+  [data-armview="cards"] .armlist .c-pick { grid-column: 1 / -1; grid-row: auto; text-align: left; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .chk__out :is(dd, li).is-new, .chk__out.is-filled { animation: none; }
-  .paybar i { transition: none; }
+@media (pointer: coarse) {
+  .armlist thead button { margin-block: -14px; padding-block: 14px; }
+  .armlist .c-pick .btn-line { height: 44px; }
+  .armlist .c-src a { display: inline-block; line-height: 44px; }
+  .armend__own :is(a, button) { display: inline-block; line-height: 44px; }
+  .armidx a { padding: 12px 0; }
+  .armmk .fval { height: 44px; line-height: 44px; }
+}
+@media (forced-colors: active) {
+  .armlist tr.is-picked .btn-line { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+/* On paper the table is whole: every column but the drawing and the button, every row (arms.js writes them before the print), and the notes under their figures */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, .tp, .armpage { background: #fff !important; }
+  .armpage { max-width: none; padding: 0; }
+  .armpage > :is(.armlead, .armfilters, .armidx, .crumbs), .armstate, .armend, .armpane .sortbar__r, .armpane .picked, .armtip { display: none !important; }
+  .armpane.pane, [data-armview] .armpane .armbox { overflow: visible; border: 0; box-shadow: none; }
+  .armprint { display: block; padding: 0 0 6px; font-size: 8pt; line-height: 11pt; }
+  .armprint:empty { display: none; }
+  .armw { height: auto !important; }
+  .armv, .tpjs[data-armview="table"] .armv { position: static; height: auto; max-height: none; overflow: visible; }
+  .armlist, .tpjs[data-armview="table"] .armlist { width: 100%; min-width: 0; table-layout: auto; font-size: 7pt; line-height: 9pt; }
+  .armlist thead { display: table-header-group; }
+  .armlist thead button { display: contents; }          /* Chrome leaves a button out where it repeats the head */
+  .armlist tr { break-inside: avoid; }
+  .armlist :is(th, td), .tpjs[data-armview="table"] .armlist :is(thead, tbody) :is(th, td) { position: static !important; display: table-cell; width: auto; height: auto; padding: 2pt 4pt 2pt 0; overflow: visible; box-shadow: none !important; white-space: normal; }
+  .armlist :is(thead, tbody) :is(.c-pick, .c-src), .tpjs[data-armview="table"] .armlist :is(thead, tbody) :is(.c-pick, .c-src), .armlist .c-pic, .tpjs[data-armview="table"] .armlist tbody .c-pic { display: none; }
+  .armlist thead button::before, .armlist thead button::after { content: none !important; }
+  .tpjs[data-armview="table"] .armlist thead th:lang(zh) { white-space: nowrap; }
+  .armlist thead small, .armlist .c-kind small, .an small, .tpjs .an small { display: block; max-width: 34mm; margin: 0; font-size: 6pt; line-height: 7.5pt; white-space: normal; }
+  .armlist td.num small { margin-left: auto; }
+  .tpjs[data-armview="table"] .armlist .c-name strong, .armlist .c-name strong { display: block; font-size: 8pt; line-height: 10pt; }
+  .tpjs[data-armview="table"] .armlist .c-name span, .armlist .c-name span { overflow: visible; white-space: normal; line-height: 9pt; }
+  .tpjs[data-armview="table"] .armlist td > div { display: block; padding: 0; overflow: visible; line-height: 9pt; }
+  .armlist :is(thead, tbody) .c-name, .tpjs[data-armview="table"] .armlist :is(thead, tbody) .c-name { padding-left: 0; }
+  .armlist .c-fl > div { min-width: 31mm; }          /* ISO 9409-1-50-4-M6 stays on one line */
+  .armlist .an { text-decoration: none; }
+  .armlist .status { font-size: 7pt; line-height: 9pt; }
 }

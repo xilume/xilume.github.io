@@ -1,0 +1,95 @@
+/* Home: the part about ToolPlace. Loaded on the two home pages after xl.css, xl-pages.css and toolplace/toolplace.css.
+   The rest of the home page (first screen, the three things, where to start) is styled in xl-pages.css.
+
+   The product cards, the white pane, the status marks and the buying button are the shop's own parts (toolplace/toolplace.css,
+   made by card() and cards() in scripts/toolplace/core.py). This file only places them on the light sheet of the home page and
+   adds what the shop has on its own page: the question for the arm, and the counts.
+   Colours, corners and lines come with the class tp (toolplace.css). Type and colour follow the frame of the shop: 13 (second lines), 15 (text), 20 (the question), blue for links, hairlines, corners 10 and 6. */
+
+.home-shop .home-headrow { margin-bottom: clamp(24px, 3.6vh, 36px); }
+
+/* ---------- "Which robot arm do you have?": one white pane, the question, the field, a few arms many people own, the whole library ---------- */
+.home-find { display: grid; grid-template-columns: auto minmax(0, 440px) minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; margin-bottom: 16px; padding: 16px 20px; }
+.home-find__form { display: contents; }
+.home-find label { font-size: 20px; line-height: 28px; font-weight: 650; white-space: nowrap; }
+:lang(zh) .home-find label { font-weight: 600; }
+.home-find__f { position: relative; min-width: 0; }
+.home-find input { display: block; width: 100%; height: 40px; margin: 0; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font-size: 15px; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
+.home-find input::placeholder { color: var(--ink3); opacity: 1; }
+.home-find input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.home-find input:focus-visible { outline: none; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.home-find__eg { grid-area: 2 / 1 / auto / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; min-width: 0; }
+.home-find__eg span { font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.home-find__eg a, .home-find__all { color: var(--blue); white-space: nowrap; }
+.home-find__eg a:hover, .home-find__all:hover { text-decoration: underline; }
+.home-find__all { grid-column: 4; font-weight: 580; }
+.home-find__why { grid-column: 1 / -1; font-size: 13px; line-height: 19px; color: var(--ink2); }
+
+/* what the field finds while somebody types. The first line is the one Enter takes */
+.home-find ul { position: absolute; left: 0; top: 44px; z-index: 6; width: max(100%, 380px); max-width: calc(100vw - 2 * var(--gutter) - 40px); max-height: 372px; overflow-y: auto; padding: 4px; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(11, 19, 38, 0.14); }
+.home-find li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 7px 10px; border-radius: 5px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.home-find li strong { font-size: 15px; line-height: 22px; font-weight: 620; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-find li span { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-find li .status { grid-area: 1 / 2; }
+.home-find li[aria-selected="true"] > a, .home-find li > a:hover { background: var(--tint); }
+.home-find li.home-find__more > a { display: block; color: var(--blue); }
+.home-find li.home-find__none > a { display: block; color: var(--ink); }
+.home-find li.home-find__note { padding: 6px 10px 4px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+
+/* ---------- the counts under the cards ---------- */
+.home-counts { display: flex; flex-wrap: wrap; gap: 12px clamp(32px, 5vw, 72px); margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.home-counts li { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.home-counts b { font-size: 30px; line-height: 36px; font-weight: 630; font-stretch: 114%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.home-counts span { font-size: 15px; line-height: 22px; color: var(--ink2); }
+
+/* ---------- the three things: ToolPlace shows a product as the shop shows it, on its sheet of A4 ---------- */
+.home-trio__art--cover { background: #e7ebee; }          /* the ground of every cover */
+.home-trio__art.home-trio__art--cover img { height: 100%; margin: 0; }
+
+/* ---------- where to start: the three ways to bring a tool, one line each ---------- */
+.home-way__list { grid-area: 3 / 1; display: grid; align-content: start; gap: 10px; max-width: 27em; margin-top: 10px; font-size: 16px; }
+.home-way__list li { display: grid; justify-items: start; }
+.home-way__list a { color: var(--fog); font-weight: 560; text-decoration: underline; text-decoration-color: var(--hair-strong); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.home-way__list a:hover { text-decoration-color: currentColor; }
+.home-way__list span { color: var(--mist); text-wrap: balance; }
+:lang(zh) .home-way__list span { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* The place where a file could be dropped is gone (xl-pages.css still draws its outline with a mouse): the drawing stands as the two beside it */
+@media (hover: hover) and (pointer: fine) {
+  .home-way--maker .home-way__art { height: var(--draw); margin-bottom: 0; padding: 0; }
+  .home-way--maker .home-way__art::before { content: none; }
+  .home-way--maker img { height: 105%; }
+}
+@media (max-width: 900px) {
+  .home-find { grid-template-columns: auto minmax(0, 1fr); }
+  .home-find__all { grid-area: 3 / 1 / auto / -1; justify-self: start; }
+}
+@media (max-width: 900px) {
+  .home-way__list { grid-area: 2 / 1; }
+}
+@media (max-width: 699px) {
+  /* a phone: question, why, field, four arms, the library, one below the other; everything one taps is 44 high */
+  .home-find { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 10px; padding: 14px 16px 6px; }
+  .home-find label { white-space: normal; }
+  .home-find__why { grid-row: 2; margin-top: 2px; }
+  .home-find__f { grid-row: 3; margin-top: 12px; }
+  .home-find input { height: 44px; font-size: 16px; }
+  .home-find ul { top: 48px; width: 100%; max-width: none; }
+  .home-find li > a { min-height: 44px; }
+  .home-find__eg { grid-area: 4 / 1; margin-top: 6px; gap: 0 18px; }
+  .home-find__eg a, .home-find__all { padding: 11px 0; }
+  .home-find__eg a:nth-of-type(n + 5) { display: none; }
+  .home-find__all { grid-area: 5 / 1; }
+  .home-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 22px; padding-top: 18px; }
+  .home-counts li { display: grid; gap: 0; }
+  .home-counts b { font-size: 26px; line-height: 32px; }
+  .home-way__list a { display: inline-flex; align-items: center; min-height: 44px; }
+  .home-way__list { gap: 4px; margin-top: 4px; }
+}
+@media (pointer: coarse) {
+  .home-find input { height: 44px; }
+  .home-find ul { top: 48px; }
+  .home-find li > a { min-height: 44px; }
+  .home-find__eg a, .home-find__all { padding: 11px 0; }
+  .home-way__list a { display: inline-flex; align-items: center; min-height: 44px; }
+}

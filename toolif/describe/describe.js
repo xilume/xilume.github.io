@@ -176,6 +176,11 @@
   form.addEventListener('input', render);
   form.addEventListener('change', function () { gate(); render(); });
   form.addEventListener('submit', function () { if (compiled) compiled.value = compile(gather()); });
+  /* the checks and the way back all forms share (toolplace/forms.js). Without that file the browser checks the two fields itself */
+  if (window.XLForm) XLForm(form, [
+    { at: form.elements.tool_what, problem: function () { return val('tool_what') ? '' : zh ? '请填写这是什么工具' : 'Enter what the tool is.'; } },
+    XLForm.email(form.elements.email)
+  ]);
   gate();
   render();
 })();

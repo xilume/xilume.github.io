@@ -4,14 +4,18 @@
              { at: element that gets the focus, problem: function that returns the sentence to show, or '' when all is well,
                under: optional, the element after which the sentence is written when that is not the end of the field }
      before  runs after the last check, before the form leaves
+   The form hears the event xl-ready when it can be filled in and sent again: on every visit, after Back, and when FormSubmit has not answered for 15 seconds.
    Nothing is sent by a script. */
 window.XLForm = (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
   function XLForm(form, rules, before) {
-    var send = form.querySelector('[type="submit"]'), label = send.textContent;
+    var send = form.querySelector('[type="submit"]'), label = send.textContent, slow = 0;
     form.noValidate = true;
+    /* a field made by core.field() has a place for the message, <id>-err, that stays */
+    function own(el) { return document.getElementById(el.id + '-err'); }
     function clear(el) {
+      if (own(el)) { own(el).textContent = ''; el.removeAttribute('aria-invalid'); return; }
       var line = document.getElementById(el.id + '-error');
       if (line) line.remove();
       el.removeAttribute('aria-invalid');
@@ -19,14 +23,19 @@ window.XLForm = (function () {
     }
     function show(el, text, under) {
       clear(el);
-      var line = document.createElement('p'), field = el.closest('.field') || el.parentNode;
-      line.className = 'field__error';
-      line.id = el.id + '-error';
+      var field = el.closest('.field') || el.parentNode, line = own(el);
+      if (!line) {
+        line = document.createElement('p');
+        line.className = 'field__error';
+        line.id = el.id + '-error';
+        if (under) under.after(line); else field.appendChild(line);
+        el.setAttribute('aria-describedby', line.id);
+      }
       line.textContent = text;
-      if (under) under.after(line); else field.appendChild(line);
       el.setAttribute('aria-invalid', 'true');
-      el.setAttribute('aria-describedby', line.id);
-      (under || field).scrollIntoView({ block: 'start' });
+      /* move the page only when the field is not wholly in view below the bar. What the message stands under may be hidden while it is there, so the message itself counts */
+      var target = under ? line : field, place = target.getBoundingClientRect();
+      if (place.top < 80 || place.bottom > window.innerHeight) target.scrollIntoView({ block: 'center' });
       el.focus({ preventScroll: true });
       field.addEventListener('input', function gone() { clear(el); field.removeEventListener('input', gone); });
     }
@@ -46,16 +55,18 @@ window.XLForm = (function () {
       }
       send.disabled = true;
       send.textContent = zh ? '正在发送' : 'Sending';
+      slow = setTimeout(ready, 15000);
     });
-    /* back from the verification page: the form is still filled in and can be sent again */
-    window.addEventListener('pageshow', function () { send.disabled = false; send.textContent = label; });
+    /* back from the verification page, or no page came and the visitor stopped it: the form is still filled in and can be sent again */
+    function ready() { clearTimeout(slow); send.disabled = false; send.textContent = label; form.dispatchEvent(new Event('xl-ready')); }
+    window.addEventListener('pageshow', ready);
   }
   /* the rule every form has */
   XLForm.email = function (el) {
     return { at: el, problem: function () {
       var v = el.value.trim();
-      if (!v) return zh ? '请填写邮箱，我们才能回复' : 'Enter an email address so we can reply.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '这不像一个邮箱地址' : 'This does not look like an email address.';
+      if (!v) return zh ? '请填写邮箱' : 'Enter your email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '邮箱格式不对，例如 you@example.com' : 'This is not an email address. Example: you@example.com';
     } };
   };
   return XLForm;

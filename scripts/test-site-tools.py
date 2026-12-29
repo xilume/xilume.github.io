@@ -135,16 +135,152 @@ class PublicationTests(unittest.TestCase):
         finally:
             path.write_bytes(original)
 
-    def test_wrong_catalogue_count_is_detected(self):
-        for name in ("index.html", "zh-cn/index.html"):
+    @contextlib.contextmanager
+    def changed(self, files):
+        """Write files into the built site, or delete those given as None, and put everything back afterwards."""
+        before = {name: (self.site / name).read_bytes() if (self.site / name).is_file() else None for name in files}
+
+        def put(name, data):
             path = self.site / name
-            original = path.read_bytes()
-            try:
-                path.write_text(re.sub(r'(data-catalog-count="briefs">)\d+', r"\g<1>99", original.decode("utf-8")), encoding="utf-8")
-                errors, _ = checker.check(self.site)
-                self.assertTrue(any(error.startswith(f"{name}: says 99 briefs") for error in errors))
-            finally:
-                path.write_bytes(original)
+            if data is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
+        try:
+            for name, data in files.items():
+                put(name, data)
+            yield
+        finally:
+            for name, data in before.items():
+                put(name, data)
+
+    def with_added(self, name, text):
+        return {name: (self.site / name).read_text(encoding="utf-8") + text}
+
+    def test_numbers_of_tools_and_arms_follow_the_public_data(self):
+        data = {"toolplace/catalog.json": json.dumps({"format": "toolplace-catalog/2", "tools": [
+                    {"status": "soon"}, {"status": "planned"}, {"status": "planned"}, {"status": "available"}]}),
+                "toolplace/arms/arms.json": json.dumps({"format": "toolplace-arms/2", "arms": [
+                    {"maker": "A", "basalt": "yes"} for _ in range(1200)] + [{"maker": "B", "basalt": "ask"}]})}
+        right = {"tools": "4", "soon": "1", "planned": "2", "arms": "1,201", "makers": "2", "supported": "1200"}
+        cases = [(what, shown, wrong) for what, number in right.items() for shown, wrong in ((number, False), ("99", True), (number + ",", True), ("", True))]
+        names = ("index.html", "zh-cn/index.html")
+        # Every case stands in one version of both pages, so the whole site is read once: a message names its page, the number and what it counts.
+        # Only the numbers of this test: the pages themselves state those of the real data.
+        added = "".join(f'<b data-catalog-count="{what}">{shown}</b>' for what, shown, _ in cases) + '<b data-catalog-count="visitors">6</b>'
+        pages = {name: (self.site / name).read_text(encoding="utf-8").replace("data-catalog-count", "data-was-count") + added for name in names}
+        with self.changed({**data, **pages}):
+            errors, _ = checker.check(self.site)
+        for name in names:
+            for what, shown, wrong in cases:
+                with self.subTest(page=name, what=what, shown=shown):
+                    self.assertEqual(any(error.startswith(f"{name}: says {shown} {what}") for error in errors), wrong)
+            self.assertTrue(any(error.startswith(f"{name}: data-catalog-count is one of") for error in errors))
+        with self.changed({"toolplace/catalog.json": '{"format": "toolplace-catalog/1", "tools": []}', "toolplace/arms/arms.json": None}):
+            errors, _ = checker.check(self.site)
+        self.assertTrue(any("toolplace/catalog.json: format is toolplace-catalog/1" in error for error in errors))
+        self.assertTrue(any("toolplace/arms/arms.json: missing" in error for error in errors))
+        with self.changed({**data, "toolplace/catalog.json": '{"format": "toolplace-catalog/2"}'}):
+            errors, _ = checker.check(self.site)
+        self.assertIn("toolplace/catalog.json: no list of tools", errors)
+        page = checker.Page(Path("x"), '<p data-catalog-count="tools">4 <b data-catalog-count="soon">1</b></p><b data-catalog-count>7</b>')
+        self.assertEqual(page.counts, [["tools", "4 "], ["soon", "1"], [None, "7"]])
+
+    def test_old_addresses_lead_to_the_new_ones_in_both_languages(self):
+        rules, errors = checker.read_redirects((ROOT / "_redirects").read_text(encoding="utf-8"))
+        self.assertEqual(errors, [])
+        for prefix in ("", "/zh-cn"):
+            for old, new in (("briefs", ""), ("briefs/", ""), ("briefs/index.html", ""), ("briefs/gripper/", ""),
+                             ("request", "arms/"), ("request/", "arms/"), ("request/index.html", "arms/"),
+                             ("request/sent", "order/sent/"), ("request/sent/", "order/sent/")):
+                self.assertEqual(checker.moved(rules, f"{prefix}/toolplace/{old}"), f"{prefix}/toolplace/{new}")
+            for kept in ("", "arms/", "order/", "order/sent/", "publish/", "publish/sent/", "briefs-2026/", "request.js"):
+                self.assertIsNone(checker.moved(rules, f"{prefix}/toolplace/{kept}"), kept)
+        for _, old, new, _ in rules:
+            if not old.startswith("/zh-cn/"):
+                self.assertIn(("/zh-cn" + old, "/zh-cn" + new), [(o, n) for _, o, n, _ in rules], "both languages move together")
+
+    def test_redirect_lines_cloudflare_would_skip_are_detected(self):
+        good = "# comment\n\n/old /new/#part 301\n/old/* /new/#part 301\n"
+        rules, errors = checker.read_redirects(good)
+        self.assertEqual((len(rules), errors), (2, []))
+        self.assertEqual(checker.moved(rules, "/old/a/b"), "/new/#part")
+        self.assertIsNone(checker.moved(rules, "/older"))
+        self.assertEqual(checker.read_redirects("/old.json /new.json 301")[1], [], "a file has no second form")
+        for line, message in (("/old /new/", "source, target and 301"), ("/old /new/ 302", "source, target and 301"),
+                              ("/old /new/ 301 # why", "source, target and 301"), ("old /new/ 301", "source is a path"),
+                              ("https://xilume.co/old /new/ 301", "source is a path"), ("/old?a=1 /new/ 301", "source is a path"),
+                              ("/*/old/* /new/ 301", "source is a path"), ("/old/:name /new/ 301", "source is a path"),
+                              ("/old/* /new/:splat 301", "one fixed address"), ("/old https://example.com/ 301", "one fixed address"),
+                              ("/old //example.com/ 301", "one fixed address"), ("/a/* /new/ 301\n/old /new/ 301", "stand before"),
+                              ("/old /new/ 301\n/old /other/ 301", "never applies"), (f"/{'o' * 1000} /new/ 301", "longer than"),
+                              ("/old/* /new/ 301\n/old/sent/* /other/ 301", "never applies, line 1"),
+                              ("/old/* /index.html 301", "without index.html"), ("/old/ /new/index 301", "without index.html"),
+                              ("/old /new.html#part 301", "without index.html"),
+                              ("/old/ /new/ 301", "/old must lead to /new/ as well"), ("/old /new/ 301", "/old/ must lead to /new/ as well"),
+                              ("/old/* /new/ 301", "/old must lead to /new/ as well"), ("/old /new/ 301\n/old/ /other/ 301", "it leads to /other/"),
+                              ("\n".join(f"/{n}/* /new/ 301" for n in range(101)), "at most")):
+            with self.subTest(line=line[:60]):
+                _, errors = checker.read_redirects(line)
+                self.assertTrue(any(message in error for error in errors), errors)
+
+    def test_redirects_to_nowhere_and_over_pages_are_detected(self):
+        lines = "/gone-1 /missing-page/ 301\n/gone-2 /about/#missing-anchor 301\n/gone-3 /gone-4 301\n/gone-4 /about/ 301\n/about /contact/ 301\n/round-1/ /round-2/ 301\n/round-2/ /round-1/ 301\n/products/* /shop/ 301\n/self/* /self/ 301\n"
+        with self.changed({"_redirects": lines}):
+            errors, _ = checker.check(self.site)
+        for expected in ("_redirects:1: missing local target /missing-page/", "_redirects:2: missing anchor /about/#missing-anchor",
+                         "_redirects:3: /gone-4 has moved, use /about/", "_redirects:5: about/index.html still exists",
+                         "_redirects:6: /round-2/ has moved, use /round-1/", "_redirects:7: /round-1/ has moved, use /round-2/",
+                         "_redirects:8: products/basalt/index.html still exists", "_redirects:9: /self/ has moved, use /self/"):
+            self.assertTrue(any(error.startswith(expected) for error in errors), expected)
+        with self.changed({"_redirects": None}):
+            errors, _ = checker.check(self.site)
+        self.assertIn("_redirects: required publication file is missing", errors)
+
+    def test_links_to_old_addresses_are_detected(self):
+        with self.changed({"_redirects": "/old /about/ 301\n/old/* /about/ 301\n",
+                           **self.with_added("about/index.html", '\n<a href="/old/">a</a><a href="../old/?a=1#b">b</a><a href=/old>c</a><p data-page="/old/x/"></p>'
+                                                                 '<input name="_next" value="https://xilume.co/old/sent/"><input name="_next" value="https://xilume.co/missing-page/">'
+                                                                 '<form action="/missing-form/"></form><form action="/#missing-field"></form>'
+                                                                 '<input name="_autoresponse" value="See http://xilume.co/old/mail/ again">'),
+                           **self.with_added("site.js", '\n// `${root}/old/?tool=${slug}` and "/older/" and root + "old/plain/"'),
+                           "toolplace/fixture.csv": "page\r\nhttps://xilume.co/old/table\r\n",
+                           "toolplace/fixture.json": '{"page": "https://xilume.co/old/#gripper"}'}):
+            errors, _ = checker.check(self.site)
+        found = [error for error in errors if " has moved, use /about/" in error]
+        for source, value in (("about/index.html", "/old/"), ("about/index.html", "../old/?a=1#b"), ("about/index.html", "/old"),
+                              ("about/index.html", "/old/x/"), ("about/index.html", "https://xilume.co/old/sent/"),
+                              ("about/index.html", "http://xilume.co/old/mail/"), ("site.js", "old/plain/"), ("toolplace/fixture.csv", "https://xilume.co/old/table"),
+                              ("site.js", "/old/?tool=${slug}"), ("toolplace/fixture.json", "https://xilume.co/old/#gripper")):
+            self.assertEqual(sum(error.startswith(source) and f": {value} has moved" in error for error in found), 1, value)
+        self.assertFalse(any("/older/" in error for error in found))
+        for expected in ("missing local target https://xilume.co/missing-page/", "missing local target /missing-form/", "missing anchor /#missing-field"):
+            self.assertTrue(any(expected in error for error in errors), expected)
+
+    def test_sitemap_takes_new_pages_in_and_drops_removed_ones(self):
+        source = self.scratch / "sitemap-fixture"
+        (source / "scripts").mkdir(parents=True)
+        for name in ("build-sitemap.py", "site_files.py"):
+            shutil.copy2(ROOT / "scripts" / name, source / "scripts" / name)
+
+        def page(address, robots="index, follow"):
+            path = source / address.strip("/") / "index.html"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'<html lang="en"><head><meta name="robots" content="{robots}"><link rel="canonical" href="https://xilume.co{address}">'
+                            f'<link rel="alternate" hreflang="en" href="https://xilume.co{address}"></head><body><header class="site-header"></header></body></html>', encoding="utf-8")
+        page("/about/")
+        page("/toolplace/order/")
+        page("/toolplace/order/sent/", "noindex")
+        entry = "<url><loc>https://xilume.co{}</loc><lastmod>2026-01-02</lastmod><changefreq>weekly</changefreq><priority>0.4</priority></url>"
+        (source / "sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entry.format("/about/") + entry.format("/toolplace/briefs/") + "</urlset>", encoding="utf-8")
+        run = subprocess.run([sys.executable, str(source / "scripts/build-sitemap.py"), "2026-12-22"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("2 pages: 1 new, 1 removed", run.stdout)
+        text = (source / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"<loc>https://xilume\.co(.*?)</loc>\s*.*\s*<lastmod>(.*?)</lastmod>", text),
+                         [("/about/", "2026-01-02"), ("/toolplace/order/", "2026-12-22")])
+        self.assertIn("<priority>0.4</priority>", text)
 
     def test_robots_policy_and_unexpected_file_are_detected(self):
         page = self.site / "index.html"
@@ -224,6 +360,20 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(skipped.read_bytes(), skipped_before)
         for name in protected:
             self.assertIn(robots[name], (source / name).read_text(encoding="utf-8"))
+
+    def test_header_footer_and_version_are_the_current_ones(self):
+        """A page from an older branch, or a forgotten run of the script, would keep an old menu and old styles."""
+        source = self.scratch / "sync-current"
+        for page in self.site.rglob("*"):
+            if page.suffix == ".html" or page.relative_to(self.site).as_posix() in ("toolplace/catalog.json", "toolplace/arms/arms.json"):
+                destination = source / page.relative_to(self.site)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(page, destination)
+        (source / "scripts").mkdir()
+        shutil.copy2(ROOT / "scripts/sync-site-chrome.py", source / "scripts/sync-site-chrome.py")
+        done = subprocess.run([sys.executable, "-X", "utf8", str(source / "scripts/sync-site-chrome.py")], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Synchronized 0 pages", done.stdout, "run scripts/sync-site-chrome.py and commit what it writes")
 
 
 if __name__ == "__main__":

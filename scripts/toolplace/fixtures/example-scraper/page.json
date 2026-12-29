@@ -1,33 +1,30 @@
 {
+  "no": "TP-2003",
   "slug": "example-scraper",
+  "status": "available",
+  "category": "finish",
+  "by": {
+    "name": "",
+    "url": ""
+  },
   "name": {
-    "en": "Flat scraper",
-    "zh": "平铲刀"
+    "en": "Paint scraper",
+    "zh": "刮漆刀"
   },
   "does": {
-    "en": "Scrapes dried glue and paint from a flat surface.",
-    "zh": "铲掉平面上干了的胶和漆"
+    "en": "Scrapes old paint off a flat surface.",
+    "zh": "从平面上刮掉旧漆"
   },
-  "alt": {
-    "en": "",
-    "zh": ""
-  },
-  "words": "flat scraper|scraper|glue|paint|铲刀|刮刀|example maker",
-  "maker": {
-    "name": "Example Maker"
-  },
-  "design": "https://example.org/designs/flat-scraper",
-  "licence": {
-    "key": "share",
-    "name": ""
-  },
+  "price": null,
+  "design": "https://example.org/scraper",
   "build": "ask",
-  "listed": "2027-01-18",
-  "changed": "2027-01-18",
-  "revision": 1,
-  "part": {
-    "en": "blade",
-    "zh": "刀片"
+  "licence": {
+    "key": "own",
+    "name": "MIT",
+    "url": ""
   },
-  "turn": 20
+  "listed": "2027-01-15",
+  "changed": "2027-01-15",
+  "revision": 1,
+  "words": "paint scraper|paint|scraper|刮漆刀"
 }

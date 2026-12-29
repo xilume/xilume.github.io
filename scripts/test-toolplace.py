@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
-"""Checks for ToolPlace: the committed pages are what the generator writes, the numbers agree everywhere,
-the forms keep the rules of docs/WEBSITE_CONTACT.md, and the words stay honest.
+"""Checks for ToolPlace, the shop of tools for robot arms.
+
+The committed pages are what the generator writes. Every tool has its page, its pictures and its line in the catalogue, in both
+languages. Every figure comes from the data, and a tool that nobody has built yet shows none. What the site says about an arm and
+Basalt follows from the flange of the arm. The forms keep the rules of docs/WEBSITE_CONTACT.md, no script sends anything, old addresses
+lead to a page, and the words promise nothing that Xilume does not know.
+
+Numbers of arms, makers and tools change all the time. None is written here: every one is counted from the data.
 
 Run with: python scripts/test-toolplace.py
-Standard library only. Nothing is sent, and nothing in the repository is changed.
+Standard library only. Nothing is sent, and nothing in the repository is changed. What is wrong is named with file and line.
 """
+from bisect import bisect_right
+from collections import Counter
 import csv
-from html import unescape
+from html import escape, unescape
 from html.parser import HTMLParser
+import io
 import json
 from pathlib import Path
 import re
@@ -17,548 +26,990 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.parse import parse_qsl
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from toolplace.core import ARMS, BRIEFS, SITE, TOOLS, Lang, size  # noqa: E402
-from toolplace.forms import arm_rows  # noqa: E402
+from site_files import published  # noqa: E402
+from toolplace import armdata, fixtures  # noqa: E402
+from toolplace.core import CATEGORY, SITE, TOOLS, WORDS, Lang, card, cards, mass, size  # noqa: E402
 
+LANGS = ('', 'zh-cn/')
 PLACE = sorted([*(ROOT / 'toolplace').rglob('*.html'), *(ROOT / 'zh-cn' / 'toolplace').rglob('*.html')])
-STORY = [ROOT / p / d / 'index.html' for p in ('', 'zh-cn') for d in ('', 'about', 'products/basalt', 'toolif', 'integration', 'contact')]
-BY_HAND = [ROOT / p / d / 'index.html' for p in ('', 'zh-cn') for d in ('integration', 'contact/sent')]
+STORY = [ROOT / p / d / 'index.html' for p in LANGS for d in ('', 'about', 'products/basalt', 'toolif', 'toolif/describe', 'integration', 'contact', 'contact/sent')]
+# what the browser runs on these pages, besides the model viewer in vendor/
+SCRIPTS = sorted(p for p in [*ROOT.glob('*.js'), *(ROOT / 'toolplace').rglob('*.js'), *(ROOT / 'toolplace').rglob('*.mjs'), *(ROOT / 'toolif').rglob('*.js'),
+                             *(ROOT / 'integration').glob('*.js'), *(ROOT / 'stage').glob('*.mjs')] if p.name not in ('finder.js', 'chip-selector.js'))
+ARMS = armdata.load()['arms']
+KEYED = [t for t in TOOLS if t['key']]          # they have a description, a shape and a data sheet
+PLANNED = [t for t in TOOLS if t['status'] == 'planned']
+SUPPORT = {key: {'': en, 'zh-cn/': zh} for key, (en, zh) in armdata.FITS.items()}
+STATUS = {key: {'': WORDS[key][0], 'zh-cn/': WORDS[key][1]} for key in ('available', 'soon', 'planned')}
+FORMS = ('contact', 'integration', 'toolif/describe', 'toolplace/base', 'toolplace/order', 'toolplace/publish/files', 'toolplace/publish/scan')          # a new form is a decision
 
 
 class Page(HTMLParser):
-    """Visible text, ids, links, titles, buttons and form fields of one page."""
-    SKIP = {'script', 'style', 'template', 'noscript'}
-    VOID = {'meta', 'link', 'img', 'input', 'br', 'hr', 'source', 'path', 'circle', 'rect', 'line', 'use', 'image'}
+    """One page as a list of its texts with their lines, and its ids, links, fields and forms."""
+    SKIP = {'script', 'style', 'template'}
+    VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+    SAID = ('alt', 'aria-label', 'placeholder', 'title', 'data-short', 'data-done', 'data-sheet-title')
 
     def __init__(self, path):
         super().__init__(convert_charrefs=True)
         self.path, self.html = path, path.read_text(encoding='utf-8')
-        self.text, self.ids, self.links, self.fields, self.forms = [], [], [], [], []
-        self.short = []          # headings, buttons and links that look like buttons
-        self._skip, self._open, self.main = 0, [], []
+        self.zh = 'zh-cn' in path.relative_to(ROOT).parts if path.is_relative_to(ROOT) else 'zh-cn' in path.parts
+        self.parts = []          # (line, text, the tags and classes around it)
+        self.ids, self.links, self.forms = [], [], []
+        self.short = []          # headings, buttons and links that look like buttons: (line, text)
+        self.blocks = []         # the JSON inside <script>: (line, type, text)
+        self.robots = ''
+        self._open, self._loud, self._json = [], [], None
         self.feed(self.html)
+
+    def say(self, text):
+        if text.strip():
+            self.parts.append((self.getpos()[0], ' '.join(text.split()), frozenset(x for _, names in self._open for x in names)))
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if 'id' in a:
+        if a.get('id'):
             self.ids.append(a['id'])
         if tag == 'a' and a.get('href'):
-            self.links.append(a['href'])
+            self.links.append((self.getpos()[0], a['href']))
         if tag == 'form':
-            self.forms.append(a)
-        if tag in ('input', 'textarea', 'select') and self.forms:
-            self.fields.append((tag, a))
-        if tag in self.SKIP:
-            self._skip += 1
+            self.forms.append({**a, 'line': self.getpos()[0], 'fields': []})
+        if tag in ('input', 'textarea', 'select') and any(name == 'form' for name, _ in self._open):
+            self.forms[-1]['fields'].append({'tag': tag, **a})
         if tag not in self.VOID:
-            loud = tag in ('h1', 'h2', 'h3', 'title', 'button') or 'btn' in (a.get('class') or '').split()
-            self._open.append((tag, [] if loud else None))
-        for key in ('alt', 'aria-label', 'placeholder', 'title'):
+            self._open.append((tag, (tag, *(a.get('class') or '').split())))
+            if tag in ('h1', 'h2', 'h3', 'title', 'button') or re.search(r'\bbtn(?:-|\b)', a.get('class') or ''):
+                self._loud.append((len(self._open), self.getpos()[0], []))
+        for key in self.SAID:
             if a.get(key):
-                self.text.append(a[key])
+                self.say(a[key])
+        if tag == 'input' and a.get('value') and a.get('name') in ('_subject', '_autoresponse'):          # what lands in the mailbox of the visitor
+            self.say(a['value'])
+        for key, value in a.items():
+            if value and value[:1] in '[{' and value[-1:] in ']}' and key.startswith('data-'):          # texts for a script
+                self.strings(value)
         if tag == 'meta' and a.get('name') == 'description':
-            self.text.append(a.get('content', ''))
+            self.say(a.get('content', ''))
+        if tag == 'meta' and a.get('name') == 'robots':
+            self.robots = a.get('content', '')
+        if tag == 'script' and 'json' in (a.get('type') or ''):
+            self._json = (self.getpos()[0], a['type'], [])
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in self.VOID:
+            self.handle_endtag(tag)
 
     def handle_endtag(self, tag):
+        if tag == 'script' and self._json:
+            line, kind, text = self._json
+            self._json = None
+            self.blocks.append((line, kind, ''.join(text)))
+            if 'speculation' not in kind:
+                self.strings(''.join(text))
+        if not any(name == tag for name, _ in self._open):
+            return
         while self._open:
-            name, words = self._open.pop()
-            if name in self.SKIP:
-                self._skip -= 1
-            if words:
-                self.short.append(' '.join(' '.join(words).split()))
-            if name == tag:
+            if self._loud and self._loud[-1][0] == len(self._open):
+                _, line, words = self._loud.pop()
+                if words:
+                    self.short.append((line, ' '.join(' '.join(words).split())))
+            if self._open.pop()[0] == tag:
                 break
 
     def handle_data(self, data):
-        if self._skip or not data.strip():
-            return
-        self.text.append(data.strip())
-        for _, words in self._open:
-            if words is not None:
+        if self._json:
+            self._json[2].append(data)
+        elif data.strip() and not any(name in self.SKIP for name, _ in self._open):
+            self.say(data)
+            for _, _, words in self._loud:
                 words.append(data.strip())
+
+    def strings(self, text):
+        """Every text in a piece of JSON. Addresses and keys are no text."""
+        try:
+            left = [json.loads(text)]
+        except ValueError:
+            return
+        while left:
+            value = left.pop(0)
+            if isinstance(value, dict):
+                left = [*value.values(), *left]
+            elif isinstance(value, list):
+                left = [*value, *left]
+            elif isinstance(value, str) and ('\n' in value or not re.fullmatch(r'https?://\S+|/\S*|[a-z0-9-]*', value)):
+                self.say(value)
+
+    def text(self, without=()):
+        """(the text, a function from a place in it to its line). without: tags or classes that are left out."""
+        kept = [(line, words) for line, words, around in self.parts if not around.intersection(without)]
+        starts, at = [], 0
+        for _, words in kept:
+            starts.append(at)
+            at += len(words) + 1
+        return '\n'.join(words for _, words in kept), lambda place: kept[bisect_right(starts, place) - 1][0]
+
+
+CACHE = {}
 
 
 def pages(paths):
-    return [Page(p) for p in paths]
+    for path in paths:
+        if path not in CACHE:
+            CACHE[path] = Page(path)
+        yield CACHE[path]
 
 
-def name(path):
-    return '/' + path.relative_to(ROOT).as_posix().removesuffix('index.html')
+def page(path):
+    return next(pages([ROOT / path / 'index.html']))
 
 
-def made_in(folder, change=None):
-    """The ToolPlace pages as the generator writes them, in a copy below folder. change(copy) may alter the data first."""
+def rel(path):
+    return path.relative_to(ROOT).as_posix()
+
+
+def near(text, found, room=60):
+    return text[max(0, found.start() - room):found.end() + room].replace('\n', ' | ')
+
+
+def finds(paths, rules, without=(), allowed=None):
+    """Every place where a page says what one of the rules forbids, as 'file:line: …text…'. allowed(text, found) may let one pass."""
+    said = []
+    for p in pages(paths):
+        text, line = p.text(without)
+        for rule in rules:
+            for found in re.finditer(rule, text, re.I):
+                if not (allowed and allowed(text, found)):
+                    said.append(f'{rel(p.path)}:{line(found.start())}: "{found.group(0)}" in "{near(text, found)}"')
+    return said
+
+
+def code(path):
+    """A script without its comments. Every line keeps its number."""
+    blank = lambda m: '\n' * m.group(0).count('\n')
+    return re.sub(r'(^|[\s;{},(])//[^\n]*', r'\1', re.sub(r'/\*.*?\*/', blank, path.read_text(encoding='utf-8'), flags=re.S))
+
+
+def in_code(paths, rules, allowed=None):
+    said = []
+    for path in paths:
+        text = code(path)
+        for rule in rules:
+            for found in re.finditer(rule, text, re.I):
+                if not (allowed and allowed(text, found)):
+                    said.append(f'{rel(path)}:{text.count(chr(10), 0, found.start()) + 1}: "{found.group(0)}" in "{near(text, found)}"')
+    return said
+
+
+def run(*args):
+    done = subprocess.run([sys.executable, '-X', 'utf8', *map(str, args)], capture_output=True, text=True, encoding='utf-8')
+    if done.returncode:
+        raise AssertionError(done.stdout + done.stderr)
+    return done.stdout
+
+
+DATA = ('.json', '.ply', '.csv')          # what the generator writes beside the pages
+
+
+def made_in(folder, change=None, fresh=False):
+    """The ToolPlace pages as the generator writes them, in a copy below folder. change(copy) may alter the data first.
+    fresh: the copy starts without any page or data file, so that it ends with exactly those the generator writes."""
     copy = Path(folder) / 'site'
+    old = shutil.ignore_patterns('__pycache__', *(('*.html',) if fresh else ()))
+    none = shutil.ignore_patterns('*.html', *(f'*{kind}' for kind in DATA)) if fresh else old
     for part in ('scripts', 'toolif', 'images/toolplace', 'toolplace', 'zh-cn/toolplace'):
-        shutil.copytree(ROOT / part, copy / part, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(ROOT / part, copy / part, ignore=None if 'images' in part else none if part.endswith('toolplace') else old)
     if change:
         change(copy)
-    for script in ('build-toolplace.py', 'sync-site-chrome.py'):
-        run = subprocess.run([sys.executable, str(copy / 'scripts' / script)], capture_output=True, text=True, encoding='utf-8')
-        if run.returncode:
-            raise AssertionError(run.stdout + run.stderr)
+    run(copy / 'scripts/build-toolplace.py')
+    run(copy / 'scripts/sync-site-chrome.py')
     return copy
 
 
-def in_node(code, data):
-    """Runs code after toolplace/arm.js in Node.js with data as `given`, and returns what it leaves in `out`. None without Node.js."""
-    node = shutil.which('node')
-    if not node:
-        return None
-    start = ('globalThis.window = globalThis; globalThis.document = { documentElement: { lang: "en" } }; require(process.argv[1]);'
-             'const given = JSON.parse(require("fs").readFileSync(0, "utf8")); let out = {};')
-    run = subprocess.run([node, '-e', start + code + 'process.stdout.write(JSON.stringify(out));', str(ROOT / 'toolplace/arm.js')], input=json.dumps(data), capture_output=True, text=True, encoding='utf-8')
-    if run.returncode:
-        raise AssertionError(run.stderr)
-    return json.loads(run.stdout)
+def plain(path):
+    data = path.read_bytes()
+    return data if path.suffix == '.ply' else data.replace(b'\r\n', b'\n')
 
 
-class Generated(unittest.TestCase):
+def number(value):
+    return f'{value:g}'
+
+
+def jpeg_size(data):
+    """Width and height of a JPEG."""
+    at = 2
+    while at < len(data):
+        kind, length = data[at + 1], int.from_bytes(data[at + 2:at + 4], 'big')
+        if 0xC0 <= kind <= 0xCF and kind not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(data[at + 7:at + 9], 'big'), int.from_bytes(data[at + 5:at + 7], 'big')
+        at += 2 + length
+
+
+class Case(unittest.TestCase):
+    maxDiff = None
+
+    def none(self, faults, why=''):
+        """Fails with every fault on a line of its own, not only with the first."""
+        faults = list(dict.fromkeys(faults))
+        if faults:
+            rest = f'\n  … and {len(faults) - 60} more' if len(faults) > 60 else ''
+            self.fail(f'{why or "found"} ({len(faults)})\n  ' + '\n  '.join(faults[:60]) + rest)
+
+
+class Generated(Case):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = tempfile.TemporaryDirectory()
+        cls.copy = made_in(cls.folder.name, fresh=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.folder.cleanup()
+
     def test_committed_pages_are_what_the_generator_writes(self):
-        with tempfile.TemporaryDirectory() as folder:
-            copy = made_in(folder)
-            for made in sorted([*(copy / 'toolplace').rglob('*'), *(copy / 'zh-cn' / 'toolplace').rglob('*')]):
-                if made.suffix not in ('.html', '.json', '.ply', '.csv'):
+        faults = []
+        for start in LANGS:
+            for made in sorted((self.copy / start / 'toolplace').rglob('*')):
+                here = ROOT / made.relative_to(self.copy)
+                if made.suffix not in ('.html', *DATA):
                     continue
-                here = ROOT / made.relative_to(copy)
-                with self.subTest(file=name(here)):
-                    self.assertTrue(here.is_file(), 'run scripts/build-toolplace.py and scripts/sync-site-chrome.py')
-                    self.assertEqual(made.read_bytes().replace(b'\r\n', b'\n') if made.suffix != '.ply' else made.read_bytes(),
-                                     here.read_bytes().replace(b'\r\n', b'\n') if made.suffix != '.ply' else here.read_bytes(),
-                                     'run scripts/build-toolplace.py and scripts/sync-site-chrome.py')
+                if not here.is_file():
+                    faults.append(f'{rel(here)}: missing')
+                elif plain(made) != plain(here):
+                    a, b = plain(here).decode('utf-8', 'replace').split('\n'), plain(made).decode('utf-8', 'replace').split('\n')
+                    line = next((i for i, (x, y) in enumerate(zip(a, b), 1) if x != y), min(len(a), len(b)))
+                    faults.append(f'{rel(here)}:{line}: differs')
+        self.none(faults, 'run scripts/build-toolplace.py and scripts/sync-site-chrome.py, and commit what they write')
+
+    def test_no_page_is_left_from_before(self):
+        """A page that the generator no longer writes: an old address, a maker who is gone, a tool that was renamed."""
+        made = {p.relative_to(self.copy).as_posix() for p in self.copy.rglob('*.html') if 'toolplace' in p.parts and 'scripts' not in p.parts}
+        self.none([f'{rel(p)}: nothing writes this page any more, delete it' for p in PLACE if rel(p) not in made])
+
+    def test_no_data_file_is_left_from_before(self):
+        """The same for the files beside the pages: the description of a tool that lost its figures, the data of an arm that is gone."""
+        files = lambda top: {p.relative_to(top).as_posix() for start in LANGS for p in (top / start / 'toolplace').rglob('*') if p.suffix in DATA}
+        self.none([f'{name}: nothing writes this file any more, delete it' for name in sorted(files(ROOT) - files(self.copy))])
+
+    def test_the_public_arm_files_are_the_arm_list(self):
+        """arms.json, arms.csv and list.json, byte for byte as scripts/toolplace/armdata.py writes them today."""
+        with tempfile.TemporaryDirectory() as folder:
+            real, armdata.ROOT = armdata.ROOT, Path(folder)
+            try:
+                armdata.write_public(ARMS, armdata.load()['checked'])
+            finally:
+                armdata.ROOT = real
+            self.none([f'toolplace/arms/{made.name}: not the arms of scripts/toolplace/arms.json' for made in sorted((Path(folder) / 'toolplace/arms').iterdir())
+                       if plain(made) != plain(ROOT / 'toolplace/arms' / made.name)])
 
 
-class Numbers(unittest.TestCase):
-    def test_listing_and_shape_agree(self):
+class Tools(Case):
+    def test_every_tool_is_complete_in_both_languages(self):
+        """Its page, its pictures, its picture for sharing and its line in the catalogue."""
+        lines = {line['id']: line for line in json.loads((ROOT / 'toolplace/catalog.json').read_text(encoding='utf-8'))['tools']}
+        listed = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
+        faults = []
+        self.assertEqual(list(lines), [t['slug'] for t in TOOLS])
         for tool in TOOLS:
+            slug, line = tool['slug'], lines[tool['slug']]
+            for field in ('no', 'name', 'does', 'category', 'level', 'status', 'mass_kg', 'size_mm', 'price'):
+                if line[field] != tool[field]:
+                    faults.append(f'toolplace/catalog.json: {slug}: {field} is {line[field]}')
+            for ending, wide, high in (('.webp', 1000, 1000), ('-s.webp', 500, 500), ('-turn.webp', None, None), ('.glb', None, None)):
+                file = ROOT / f'images/toolplace/tools/{slug}{ending}'
+                data = file.read_bytes()[:40] if file.is_file() else b''
+                if data[:4] != (b'glTF' if ending == '.glb' else b'RIFF'):
+                    faults.append(f'{rel(file)}: missing, or no such file')
+                elif wide and data[12:16] == b'VP8X' and (1 + int.from_bytes(data[24:27], 'little'), 1 + int.from_bytes(data[27:30], 'little')) != (wide, high):
+                    faults.append(f'{rel(file)}: must be {wide} × {high}')
+            for start, ending, key in (('', '', 'en'), ('zh-cn/', '-zh', 'zh')):
+                if not line['name'][key] or not line['does'][key]:
+                    faults.append(f'toolplace/catalog.json: {slug}: no text in {key}')
+                file = ROOT / f'images/toolplace/share/{slug}{ending}.jpg'
+                if not file.is_file() or jpeg_size(file.read_bytes()) != (1200, 630):
+                    faults.append(f'{rel(file)}: missing, or not 1200 × 630')
+                there = ROOT / f'{start}toolplace/{slug}/index.html'
+                if not there.is_file():
+                    faults.append(f'{rel(there)}: missing')
+                    continue
+                p = next(pages([there]))
+                text, _ = p.text()
+                for words in (tool['no'], tool['name'][key], tool['does'][key], CATEGORY[tool['category']][key], STATUS[tool['status']][start]):
+                    if words and words not in text:
+                        faults.append(f'{rel(there)}: does not say "{words}"')
+                for address in (f'/images/toolplace/tools/{slug}.webp', f'/images/toolplace/tools/{slug}.glb', f'{SITE}/images/toolplace/share/{slug}{ending}.jpg'):
+                    if address not in p.html:
+                        faults.append(f'{rel(there)}: does not use {address}')
+                if f'<loc>{SITE}/{start}toolplace/{slug}/</loc>' not in listed:
+                    faults.append(f'sitemap.xml: /{start}toolplace/{slug}/ is missing, run scripts/build-sitemap.py')
+        self.none(faults)
+
+    def test_the_shop_holds_every_tool_once_with_its_own_figures(self):
+        faults = []
+        for start, key in zip(LANGS, ('en', 'zh')):
+            html = page(f'{start}toolplace').html
+            shop = dict(re.findall(r'<li class="pc" id="([a-z0-9-]+)" data-tool="\1"[^>]*>(.*?)</li>', html, re.S))
+            if list(shop) != [t['slug'] for t in TOOLS]:
+                faults.append(f'{start}toolplace/index.html: the cards are not the tools of the catalogue in their order')
+            for tool in TOOLS:
+                sheet = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', shop.get(tool['slug'], ''))).split())
+                want = [tool['no'], tool['name'][key], tool['does'][key], STATUS[tool['status']][start]] + ([nobr(mass(tool)), nobr(size(tool))] if tool['mass_kg'] else [])
+                faults += [f'{start}toolplace/index.html: the card of {tool["slug"]} does not say "{x}"' for x in want if x and x not in sheet]
+                if not tool['price'] and ('询价' if key == 'zh' else 'Price on request') not in sheet:
+                    faults.append(f'{start}toolplace/index.html: the card of {tool["slug"]} has no price and does not say so')
+        self.none(faults)
+
+    def test_the_home_page_shows_the_cards_of_the_shop(self):
+        """The five product cards of the home page are written by scripts/build-toolplace.py home. They are the cards of scripts/toolplace/core.py, letter for letter."""
+        same = lambda html: re.sub(r'\?v=[\w-]+|\s+(?=<)|(?<=>)\s+', '', html)
+        for start in LANGS:
+            with self.subTest(page=f'{start}index.html'):
+                html = page(start or '.').html
+                shown = re.search(r'<div class="cardsrow">.*?</ul></div>', html, re.S)
+                self.assertIsNotNone(shown, 'the row of product cards is gone')
+                slugs = re.findall(r'<li class="pc" data-tool="([a-z0-9-]+)"', shown.group(0))
+                self.assertEqual(slugs, [x['slug'] for x in TOOLS[:5]], 'run scripts/build-toolplace.py home')
+                t = Lang(bool(start))
+                want = cards([card(t, next(x for x in TOOLS if x['slug'] == slug), anchor=False) for slug in slugs], 'cards--row')
+                self.assertEqual(same(shown.group(0)), same(want), 'run scripts/build-toolplace.py home')
+
+    def test_a_planned_tool_shows_no_figures(self):
+        """Nobody has built it, so nobody can know what it weighs, measures or draws. The only figures on its page belong to Basalt and to the sheet of paper."""
+        unit = r'\d[\d.,–-]*(?:\s*×\s*\d[\d.,]*)*\s*(?:kg|g|mm|cm|m|N|Nm|N·m|W|A|mA|V|rpm|bar|kPa|ml|°C|s|%|USD|CNY|US\$|元)(?![\w·])|(?:US\$|\$|¥|€|£)\s*\d'
+        known = {'210 × 297 mm', '24 V', '3 A', '0%'}          # A4, what Basalt gives, and the commission
+        faults = []
+        for tool in PLANNED:
+            self.assertEqual([tool[k] for k in ('mass_kg', 'size_mm', 'reach_mm', 'price', 'limits', 'spec', 'listing')], [None] * 7, tool['slug'])
+            for start in LANGS:
+                p = page(f'{start}toolplace/{tool["slug"]}')
+                text, line = p.text(without=('pc', 'script', 'footer', 'code'))          # the cards of similar tools have figures of their own
+                faults += [f'{rel(p.path)}:{line(m.start())}: "{m.group(0)}" in "{near(text, m, 40)}"' for m in re.finditer(unit, text) if ' '.join(m.group(0).split()) not in known]
+                if '/tool.json' in p.html or 'shape.ply' in p.html or '.pdf"' in re.search(r'<main.*?</main>', p.html, re.S).group(0):
+                    faults.append(f'{rel(p.path)}: offers a data file of a tool that does not exist')
+        self.none(faults, 'a tool that nobody has built has a figure')
+
+    def test_a_planned_tool_has_no_figures_on_its_label(self):
+        """The same holds for the pictures: a label says what the tool is. 24 V is what Basalt gives."""
+        faults = []
+        for tool in PLANNED:
+            model = ROOT / 'scripts' / 'scan' / 'models' / f'{tool["slug"]}.mjs'
+            if model.is_file():
+                for _, text in re.findall(r"""(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1""", model.read_text(encoding='utf-8')):
+                    if re.search(r'\d[\d.,]*\s?(?:V|W|A|mA|mm|cm|kg|g|N|Nm|K|°C?|nm|µm|bar|kPa|MP|Hz|rpm|ml|l|%)$|^\d+[.,]\d+$', text.strip()) and text.strip() != '24 V':
+                        faults.append(f'{rel(model)}: "{text}"')
+        self.none(faults, 'the picture of a tool that nobody has built carries a figure')
+
+    def test_a_tool_with_data_shows_the_figures_of_its_data(self):
+        faults = []
+        for tool in TOOLS:
+            if not tool['mass_kg']:
+                continue
+            for start in LANGS:
+                p = page(f'{start}toolplace/{tool["slug"]}')
+                text, _ = p.text(without=('pc', 'footer'))
+                want = [f'{number(tool["mass_kg"])} kg', ' × '.join(map(str, tool['size_mm'])) + ' mm']
+                if tool['limits'] and tool['limits'].get('press_n'):
+                    low, high = tool['limits']['press_n']
+                    want.append(f'{number(low)}–{number(high)} N' if low else f'{number(high)} N')          # "up to 10 N"
+                faults += [f'{rel(p.path)}: does not say "{x}"' for x in want if x not in nobr(text)]
+        self.none(faults)
+
+    def test_listing_and_shape_agree(self):
+        for tool in KEYED:
             folder = ROOT / 'toolplace' / tool['slug']
             data = json.loads((folder / 'tool.json').read_text(encoding='utf-8'))
             with self.subTest(tool=tool['slug']):
-                self.assertEqual(data['format'], 'toolplace-listing/1')
-                self.assertGreaterEqual(data['revision'], 1)
+                self.assertEqual((data['format'], data['id'], data['revision']), ('toolplace-listing/1', tool['slug'], tool['revision']))
                 self.assertRegex(data['changed'], r'^20\d\d-\d\d-\d\d$')
                 self.assertLessEqual(sum(len(v.encode()) for v in data['description']['card'].values()), 512)
-                raw = (folder / 'shape.ply').read_bytes()
-                head, body = raw.split(b'end_header\n', 1)
+                head, body = (folder / 'shape.ply').read_bytes().split(b'end_header\n', 1)
                 count = int(re.search(rb'element vertex (\d+)', head).group(1))
                 self.assertEqual(len(body), count * 25)
-                points = [struct.unpack_from('<6fB', body, i * 25) for i in range(count)]
+                points = list(struct.iter_unpack('<6fB', body))
                 low, high = data['description']['bounds_m']
                 for axis in range(3):
                     self.assertGreaterEqual(min(p[axis] for p in points), low[axis] - 0.004)
                     self.assertLessEqual(max(p[axis] for p in points), high[axis] + 0.004)
                 self.assertGreater(sum(p[6] for p in points), 10, 'no point is marked as the working part')
 
-    def test_every_page_shows_the_numbers_of_the_data(self):
-        for prefix in ('', 'zh-cn/'):
-            for tool in TOOLS:
-                page = Page(ROOT / f'{prefix}toolplace/{tool["slug"]}/index.html')
-                text = ' '.join(page.text)
-                with self.subTest(page=name(page.path)):
-                    self.assertIn(f'{tool["spec"]["mass"]:g} kg', text)
-                    self.assertIn(' × '.join(str(v) for v in size(tool)) + ' mm', text)
+    def test_no_shop_figure_is_made_up(self):
+        """No sales, no reviews, no stock, no price that the catalogue does not have."""
+        rules = [r'\b\d[\d,]* (?:sold|reviews?|ratings?|downloads|in stock|customers|orders placed)\b', r'\bbest.?sell', r'\bin stock\b', r'\bout of stock\b', '销量|已售|好评|收藏|人付款|人已买|下载量|库存|热销|爆款']
+        self.none(finds(PLACE + STORY, rules, without=('tbody', 'footer')), 'a figure of a shop that nobody has counted')
+        if not any(t['price'] for t in TOOLS):
+            self.none(finds(PLACE, [r'(?:US\$|\$|¥|€|£)\s*\d'], without=('footer', 'code', 'pre')), 'a price, although no tool has one')
+        self.none([f'{rel(p.path)}:{line}: {word}' for p in pages(PLACE) for line, _, text in p.blocks for word in ('aggregateRating', '"review"') if word in text], 'a rating that nobody gave')
 
-    def test_home_counts_match_the_catalogue(self):
-        for path, words in ((ROOT / 'index.html', ((rf'\b{len(TOOLS)} tools from Xilume\b', r'\b\d+ tools from Xilume\b'), (rf'\b{len(BRIEFS)} open briefs\b', r'\b\d+ open briefs\b'))),
-                            (ROOT / 'zh-cn/index.html', ((rf'熙联迈的 ?{len(TOOLS)} 把工具', r'熙联迈的 ?\d+ 把工具'), (rf'{len(BRIEFS)} 项公开征集', r'\d+ 项公开征集')))):
-            text = ' '.join(Page(path).text)
-            for right, any_number in words:
-                for found in re.findall(any_number, text):
-                    with self.subTest(page=name(path), found=found):
-                        self.assertRegex(found, right)
+    def test_lumi_has_no_picture_and_no_figures(self):
+        """Its outside and its data are not public. The site draws a frame with its name and nothing else."""
+        self.none([f'{rel(p)}: a picture of Lumi' for p in (ROOT / 'images').rglob('*lumi*')])
+        self.none(finds(PLACE + STORY, [r'\bLumi\b[^.。\n|]{0,40}?\b\d[\d.]*\s*(?:mm|kg|g|N|V|A|W)\b']), 'a figure of Lumi')
 
-    def test_every_arm_has_a_source(self):
-        """The arm list: every row has a source, a choice in the check is one the check offers, and nothing is guessed."""
-        choices = {'flange_key': {'31.5', '40', '50', '50-7', '63', '80', 'other'}, 'supply_key': {'24', 'other', 'none'}, 'bus_key': {'can', 'rs485', 'other', 'none'}}
-        text = lambda v: v is None or (isinstance(v, str) and v) or (isinstance(v, dict) and set(v) == {'en', 'zh'} and all(v.values()))
-        listed = json.loads((ROOT / 'scripts/toolplace/arms.json').read_text(encoding='utf-8'))
-        if ARMS:
-            self.assertRegex(listed['checked'], r'^20\d\d-(0[1-9]|1[0-2])$')
-        for arm in ARMS:
-            with self.subTest(arm=arm.get('id')):
-                self.assertRegex(arm['id'], r'^[a-z0-9-]+$')
-                self.assertRegex(arm['source'], r'^https://')
-                self.assertGreater(arm['payload_kg'], 0)
-                self.assertGreater(arm['reach_mm'], 0)
-                for key in ('flange', 'supply', 'bus'):
-                    self.assertTrue(text(arm[key]), key)
-                    self.assertIn(arm[f'{key}_key'], choices[f'{key}_key'] | {None})
-                    if arm[key] is None:          # what the maker does not state is never chosen for the visitor
-                        self.assertIsNone(arm[f'{key}_key'])
-                self.assertTrue(arm['supply_a'] is None or 0 < arm['supply_a'] <= 10)
-                for key, about in (('note', 'payload_kg'), ('supply_note', 'supply')):          # optional: a few words, set in small type and in brackets
-                    if key in arm:
-                        self.assertTrue(arm[key] and text(arm[key]) and arm[about], key)
-                        for words in arm[key].values() if isinstance(arm[key], dict) else [arm[key]]:
-                            self.assertLessEqual(len(words), 70, words)
-                            self.assertNotRegex(words, r'[.。()（）]$|^[(（]', 'the page sets the brackets and the full stop')
-        self.assertEqual(len({a['id'] for a in ARMS}), len(ARMS))
-        self.assertEqual(ARMS, sorted(ARMS, key=lambda a: (a['maker'].lower(), a['payload_kg'])), 'sorted by maker, then payload')
 
-    def test_arm_table_and_files_are_the_arm_list(self):
-        """The table on both pages, arms.csv and arms.json hold the same arms and numbers as scripts/toolplace/arms.json."""
+def nobr(text):
+    return ' '.join(unescape(text).replace('\u202f', ' ').replace('\u2011', '-').split())
+
+
+class Arms(Case):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = {start: {} for start in LANGS}          # arm -> [(page, line, row)]
+        for start in LANGS:
+            for path in sorted((ROOT / start / 'toolplace/arms').rglob('index.html')):
+                html = path.read_text(encoding='utf-8')
+                for m in re.finditer(r'<tr id="([a-z0-9-]+)"(.*?)</tr>', html, re.S):
+                    cls.rows[start].setdefault(m.group(1), []).append((path, html.count('\n', 0, m.start()) + 1, m.group(0)))
+
+    def test_every_row_of_the_list_is_in_order(self):
+        """Fields, sources and the word about Basalt: scripts/toolplace/armdata.py says what a row may hold."""
+        self.none([f'scripts/toolplace/arms.json: {row.get("id")}: {fault}' for row in ARMS for fault in armdata.problems(row)])
+        self.none([f'scripts/toolplace/arms.json: {name} stands {n} times' for name, n in Counter(r['id'] for r in ARMS).items() if n > 1])
+        self.assertEqual([r['id'] for r in ARMS], [r['id'] for r in armdata.order(ARMS)], 'sorted by maker, payload and reach')
+        makers = {}
+        for row in ARMS:
+            makers.setdefault(armdata.slug(row['maker']), set()).add((row['maker'], row['maker_zh']))
+        self.none([f'scripts/toolplace/arms.json: one page, two names: {sorted(map(str, names))}' for names in makers.values() if len(names) > 1])
+        self.assertRegex(armdata.load()['checked'], r'^20\d\d-(0[1-9]|1[0-2])$')
+        self.assertEqual([name for name in armdata.COMMON if name not in {r['id'] for r in ARMS}], [], 'armdata.COMMON names an arm that is not in the library')
+
+    def test_support_follows_from_the_flange_alone(self):
+        """Four M6 on a circle of 50 mm take Basalt. Payload, supply and bus change nothing in this, and a flange nobody publishes is never a yes.
+        A 50 mm circle whose screws are not published is a question, unless its hole sizes rule out M6. So is a circle nobody names, and an arm
+        whose maker offers 4 × M6 on 50 mm as an option."""
+        for want, pcd, holes, thread, text in (('yes', 50, 4, 'M6', '4 × M6 on a 50 mm circle'), ('yes', 50, 7, 'M6', '7 × M6 on a 50 mm circle'), ('yes', 50, 8, 'M6', '8 × M6'), ('yes', None, None, None, 'ISO 9409-1-50-4-M6'),
+                                               ('no', 50, 6, 'M6', '6 × M6'), ('no', 50, 4, 'M5', '4 × M5'), ('no', 40, 4, 'M6', 'ISO 9409-1-40-4-M6'), ('no', 63, 4, 'M6', '4 × M6'), ('no', None, None, None, 'Shaft, 20 mm'), ('ask', None, None, None, None),
+                                               ('ask', 50, None, None, 'DIN ISO 9409-1-A50 (50 mm circle)'), ('ask', 50, 7, None, '7 holes, 5.0 mm core, plus a 6 mm pin hole on a 50 mm circle; thread not named'), ('ask', 50, None, 'M6', 'M6 on a 50 mm circle'),
+                                               ('no', 50, 4, None, '4 holes of 4.2 mm and 4 of 3.3 mm on a 50 mm circle'), ('no', 50, 4, None, '4 holes of 8.5 mm on a 50 mm circle'), ('no', 50, None, 'M5', 'M5 on a 50 mm circle'), ('no', 63, 4, None, '4 holes on a 63 mm circle'),
+                                               ('ask', None, 4, 'M6', '4 × M6, 6 mm deep (circle not known)'), ('ask', 40, 4, 'M5', "4 × M5 on a 40 mm circle; maker's optional tool adapter gives 4 × M6 on 50 mm")):
+            with self.subTest(flange=text):
+                self.assertEqual(armdata.basalt({'flange': text, 'pcd_mm': pcd, 'holes': holes, 'thread': thread, 'payload_kg': 1, 'supply_v': [], 'bus': []}), want)
+        # and once more for every arm, with a rule written here
+        faults = []
+        for row in ARMS:
+            said = armdata.words(row['flange'])
+            if row['basalt'] == 'yes' and not (row['pcd_mm'] in (50, None) and row['thread'] in ('M6', None) and re.search(r'\b50\b', said) and 'M6' in said):
+                faults.append(f'{row["id"]}: yes, but the flange is "{said}"')
+            open_ = row['pcd_mm'] == 50 and not (row['holes'] and row['thread']) or 'circle not known' in said or 'optional' in said and re.search(r'M6 on (?:a )?50 mm', said)
+            if row['basalt'] == 'ask' and (said or row['pcd_mm']) and not open_ or row['basalt'] == 'no' and not (said or row['pcd_mm']) or row['basalt'] == 'no' and open_ and not re.search(r'\b[34]\.\d mm', said):
+                faults.append(f'{row["id"]}: {row["basalt"]}, and the flange is "{said}"')
+        self.none(faults)
+
+    def test_every_arm_stands_on_the_page_of_its_maker(self):
+        """Once, in both languages, with the figures of the list, the word its flange allows, and the address of its source."""
+        faults = []
+        for start in LANGS:
+            for row in ARMS:
+                there = ROOT / start / 'toolplace/arms' / armdata.slug(row['maker']) / 'index.html'
+                found = [x for x in self.rows[start].get(row['id'], []) if x[0] == there]
+                if len(found) != 1:
+                    faults.append(f'{rel(there)}: {row["id"]} stands there {len(found)} times')
+                    continue
+                if f'href="{escape(row["source"], quote=True)}"' not in found[0][2]:
+                    faults.append(f'{rel(there)}:{found[0][1]}: {row["id"]} has no link to its source')
+            known = {r['id'] for r in ARMS}
+            faults += [f'{rel(x[0][0])}:{x[0][1]}: {name} is not in the list' for name, x in self.rows[start].items() if name not in known]
+        self.none(faults)
+
+    def test_every_row_says_what_the_list_says(self):
+        faults, rows = [], {r['id']: r for r in ARMS}
+        cell = lambda html, name: unescape(re.search(rf'<t[dh][^>]*class="{name}[ "].*?</t[dh]>', html, re.S).group(0))
+        for start in LANGS:
+            for name, places in self.rows[start].items():
+                row = rows.get(name)
+                for path, line, html in places if row else ():
+                    where = f'{rel(path)}:{line}: {name}'
+                    word = re.search(r'class="status status--\w+">([^<]*)<', cell(html, 'c-ok'))
+                    if not word or word.group(1) != SUPPORT[row['basalt']][start]:
+                        faults.append(f'{where}: says "{word and word.group(1)}", the flange says "{SUPPORT[row["basalt"]][start]}"')
+                    for column, field in (('c-kg', 'payload_kg'), ('c-mm', 'reach_mm'), ('c-mass', 'mass_kg'), ('c-rep', 'repeat_mm'), ('c-axes', 'axes')):
+                        shown = re.sub(r'<[^>]+>', '', re.sub(r'<small>.*?</small>', '', cell(html, column), flags=re.S)).strip()
+                        if row[field] is None and re.search(r'\d', shown) or row[field] is not None and shown.replace(',', '') != number(row[field]):
+                            faults.append(f'{where}: {field} is {row[field]} in the list and "{shown}" on the page')
+                    shown = re.sub(r'<[^>]+>', ' ', cell(html, 'c-fl'))
+                    if row['pcd_mm'] and row['thread'] and not (re.search(rf'(?<![\d.]){re.escape(number(row["pcd_mm"]))}(?![\d.]*\d)', shown) and row['thread'] in shown):
+                        faults.append(f'{where}: the flange "{" ".join(shown.split())}" is not {number(row["pcd_mm"])} mm, {row["thread"]}')
+                    if (row['sold'] == 'ended') != (('旧款' if start else 'Earlier model') in html):
+                        faults.append(f'{where}: sold is "{row["sold"]}"')
+        self.none(faults)
+
+    def test_the_files_for_everybody_hold_every_arm(self):
         folder = ROOT / 'toolplace/arms'
-        for prefix in ('', 'zh-cn/'):
-            html = (ROOT / f'{prefix}toolplace/arms/index.html').read_text(encoding='utf-8')
-            with self.subTest(page=f'/{prefix}toolplace/arms/'):
-                self.assertEqual(re.findall(r'<tr role="row" id="([a-z0-9-]+)" data-name', html), [a['id'] for a in ARMS])
-                self.assertEqual([float(v) for v in re.findall(r'<tr role="row" id="[a-z0-9-]+" data-name="[^"]*" data-kg="([\d.]+)"', html)], [a['payload_kg'] for a in ARMS])
-                self.assertEqual('id="arms"' in html, bool(ARMS), 'no table band while the list is empty')
-                for arm in ARMS:
-                    self.assertIn(f'href="{arm["source"].replace("&", "&amp;")}" rel="noopener"', html)
-        if not ARMS:
-            self.assertFalse((folder / 'arms.csv').exists() or (folder / 'arms.json').exists())
-            return
+        ids = [r['id'] for r in ARMS]
+        public = json.loads((folder / 'arms.json').read_text(encoding='utf-8'))
+        self.assertEqual(public['format'], 'toolplace-arms/2')
+        self.none([f'toolplace/arms/arms.json: {a["id"]} differs' for a, b in zip(public['arms'], ARMS) if a != b])
+        self.assertEqual([a['id'] for a in public['arms']], ids)
         raw = (folder / 'arms.csv').read_bytes()
         self.assertTrue(raw.startswith(b'\xef\xbb\xbf'), 'a spreadsheet program needs the UTF-8 mark')
-        lines = raw[3:].decode('utf-8').replace('\r\n', '\n').strip().split('\n')
-        self.assertEqual(len(lines), len(ARMS) + 1)
-        self.assertEqual([line.split(',')[0] for line in lines[1:]], [a['id'] for a in ARMS])
-        public = json.loads((folder / 'arms.json').read_text(encoding='utf-8'))
-        self.assertEqual(public['format'], 'toolplace-arms/1')
-        self.assertEqual(public['arms'], ARMS)
+        table = list(csv.DictReader(io.StringIO(raw[3:].decode('utf-8'), newline='')))
+        self.assertEqual([a['id'] for a in table], ids)
+        self.assertEqual(list(table[0]), list(public['arms'][0]), 'arms.csv has the columns of arms.json in their order')
+        self.none([f'toolplace/arms/arms.csv: {a["id"]}: also is "{a["also"]}"' for a, b in zip(table, ARMS) if a['also'] != '; '.join(b['also'])])
+        self.none([f'toolplace/arms/arms.csv: {a["id"]}: basalt is {a["basalt"]}' for a, b in zip(table, ARMS) if a['basalt'] != b['basalt']])
+        short = json.loads((folder / 'list.json').read_text(encoding='utf-8'))
+        self.assertEqual(short['columns'], armdata.COLUMNS)
+        self.assertEqual(sorted(a[0] for a in short['arms']), sorted(ids))
+        letter = {r['id']: r['basalt'][0] for r in ARMS}
+        self.none([f'toolplace/arms/list.json: {a[0]}: basalt is {a[8]}' for a in short['arms'] if a[8] != letter.get(a[0])])
+        for key in ('en', 'zh'):          # what the table shows besides, in the order of list.json
+            more = json.loads((folder / f'table.{key}.json').read_text(encoding='utf-8'))
+            self.assertEqual(more['format'], 'toolplace-arms-table/1')
+            self.assertEqual((len(more['rows']), more['check'][0]), (len(ids), len(ids)), f'table.{key}.json')
 
-    def test_a_note_to_the_current_shows_everywhere(self):
-        """supply_note says what the maker adds to the current. A made-up note in a copy: the table, both files, the arm check and the request show it."""
-        note, seen = {'en': 'two pins; 1 A with one', 'zh': '用两根针脚；只用一根时 1 A'}, {}
+    def test_the_manual_explains_every_field_of_the_public_files(self):
+        """Programs read arms.json and catalog.json. A field that the manual does not name is one that nobody can use."""
+        read = lambda file, part: {key for row in json.loads((ROOT / file).read_text(encoding='utf-8'))[part] for key in row}
+        faults = []
+        for start in LANGS:
+            said = set(re.findall(r'<code>([\w.]+)</code>', (ROOT / start / 'toolplace/manual/index.html').read_text(encoding='utf-8')))
+            for file, part in (('toolplace/arms/arms.json', 'arms'), ('toolplace/catalog.json', 'tools')):
+                faults += [f'{start}toolplace/manual/index.html: {file}: {key} is not explained' for key in sorted(read(file, part) - said)]
+        self.none(faults)
 
-        def change(copy):
-            path = copy / 'scripts/toolplace/arms.json'
-            listed = json.loads(path.read_text(encoding='utf-8'))
-            seen['arm'] = next(a for a in listed['arms'] if a['supply_key'] == '24' and a['supply_a'] and 'supply_note' not in a)
-            seen['arm']['supply_note'] = note
-            path.write_text(json.dumps(listed, ensure_ascii=False), encoding='utf-8')
-
-        with tempfile.TemporaryDirectory() as folder:
-            copy = made_in(folder, change)
-            arm = seen['arm']
-            for lang, prefix in (('en', ''), ('zh', 'zh-cn/')):
-                html = (copy / f'{prefix}toolplace/arms/index.html').read_text(encoding='utf-8')
-                cell = re.search(rf'<tr role="row" id="{arm["id"]}".*?data-col="supply"[^>]*><div>(.*?)</div>', html, re.S).group(1).replace('&nbsp;', ' ')
-                self.assertTrue(cell.endswith(f' A<small>{note[lang]}</small>'), cell)
-            with open(copy / 'toolplace/arms/arms.csv', encoding='utf-8-sig', newline='') as table:
-                self.assertEqual({row['id']: row['supply_note'] for row in csv.DictReader(table)}[arm['id']], note['en'])
-            public = json.loads((copy / 'toolplace/arms/arms.json').read_text(encoding='utf-8'))
-            self.assertEqual({a['id']: a.get('supply_note') for a in public['arms']}[arm['id']], note)
-            self.assertIn('supply_note', public['about'])
-        said = in_node('const arm = { name: given.model, id: given.id, supply: "24", amps: given.supply_a };'
-                       'for (const lang of ["en", "zh"]) { const pub = XLArmRows.published(given, lang), of = (a) => XLArmRows.states(a, lang === "zh", pub).find((s) => s.row === "supply").text;'
-                       ' out[lang] = { published: pub.supply, answer: of(arm), other: of({ ...arm, amps: 0.4 }) }; } out.report = XLArmRows.report(arm, XLArmRows.published(given, "en"));', seen['arm'])
-        if said is None:
-            self.skipTest('Node.js is not on the path')
-        amps = f'{seen["arm"]["supply_a"]:g} A'
-        self.assertTrue(said['en']['published'].endswith(f', {amps} ({note["en"]})'), said['en']['published'])
-        self.assertTrue(said['zh']['published'].endswith(f'，{amps}（{note["zh"]}）'), said['zh']['published'])
-        self.assertTrue(said['en']['answer'].startswith(f'24 V, {amps} at the wrist ({note["en"]}). '), said['en']['answer'])
-        self.assertTrue(said['zh']['answer'].startswith(f'法兰处 24 V，{amps}（{note["zh"]}）。'), said['zh']['answer'])
-        self.assertIn(note['en'], said['report'])
-        for lang in ('en', 'zh'):
-            self.assertNotIn(note[lang], said[lang]['other'], 'the note belongs to the current of the maker, not to one the visitor entered')
-
-    def test_arm_pages_claim_nothing_about_a_named_arm(self):
-        """The check, the request form and its sent page never say that something fits, works with or is compatible."""
-        never = [r'\bfit\b', r'\bfits\b', r'\bworks? with\b', r'\bcompatib', '适配', '兼容', '能装']
-        for prefix in ('', 'zh-cn/'):
-            for path in ('arms', 'request', 'request/sent'):
-                page = Page(ROOT / f'{prefix}toolplace/{path}/index.html')
-                main = '\n'.join(page.text)
-                main = main.replace('适配器', '')          # the adapters of the debug tools, in the footer
-                for script in ('arm.js', 'arms.js', 'request.js'):
-                    main += '\n' + (ROOT / 'toolplace' / script).read_text(encoding='utf-8')
-                for rule in never:
-                    with self.subTest(page=name(page.path), rule=rule):
-                        hit = re.search(rule, main, re.I)
-                        self.assertIsNone(hit, main[max(0, hit.start() - 60):hit.end() + 60] if hit else '')
-
-    def test_a_row_without_a_choice_says_what_the_maker_publishes(self):
-        """Under the name of an arm, a row that the table leaves open never shows what Basalt needs: that would read as data of the arm.
-        ABB publishes two free signal pairs for the GoFa, KUKA no supply for the LBR iisy 6. Runs toolplace/arm.js in Node.js."""
-        text = lambda v, lang: '' if v is None else v if isinstance(v, str) else v[lang]
-        said = in_node('for (const a of given) { const arm = {}, en = XLArmRows.published(a, "en"), zh = XLArmRows.published(a, "zh");'
-                       ' for (const row of ["flange", "supply", "bus"]) if (a[row + "_key"]) arm[row] = a[row + "_key"];'
-                       ' out[a.id] = { en: XLArmRows.states(arm, false, en), zh: XLArmRows.states(arm, true, zh), needs: XLArmRows.needs(arm, false), report: XLArmRows.report(arm, en) }; }', ARMS)
-        if said is None:
-            self.skipTest('Node.js is not on the path')
-        needs = ('CAN or RS', '24 V DC', 'CAN 或', '24 V 直流', 'Ø70')
-        for a in ARMS:
-            for lang in ('en', 'zh'):
-                rows = {s['row']: s for s in said[a['id']][lang]}
-                for key in ('flange', 'supply', 'bus'):
-                    with self.subTest(arm=a['id'], lang=lang, row=key):
-                        self.assertEqual(rows[key]['state'] == 'open', a[f'{key}_key'] is None)
-                        if a[f'{key}_key'] is None:
-                            self.assertIn(text(a[key], lang) or ('Not stated by the maker' if lang == 'en' else '厂家未给出'), rows[key]['text'])
-                            self.assertFalse(any(x in rows[key]['text'] for x in needs), rows[key]['text'])
-        gofa, kuka = said['abb-gofa-crb-15000-5-0-95'], said['kuka-lbr-iisy-6-r1300']
-        self.assertEqual({s['row']: s['text'] for s in gofa['en']}['bus'], 'As published: Two free signal pairs. Choose it under “Bus at the wrist”.')
-        self.assertEqual({s['row']: s['text'] for s in kuka['en']}['supply'], 'Not stated by the maker. Choose it under “24 V at the wrist”.')
-        self.assertEqual({s['row']: s['text'] for s in kuka['zh']}['supply'], '厂家未给出，请在“法兰处有 24 V 吗”一项里选择')
-        self.assertIn('Bus: not chosen. As published: Two free signal pairs.', gofa['report'])
-        self.assertNotIn('Bus cable', ' '.join(gofa['needs']), 'no part is named for a row that has no choice yet')
-
-    def test_arms_are_found_by_either_name(self):
-        """People in China look for an arm by the Chinese name of its maker; short names such as FR3 are known as well."""
-        zh = (ROOT / 'zh-cn/toolplace/arms/index.html').read_text(encoding='utf-8')
-        en = (ROOT / 'toolplace/arms/index.html').read_text(encoding='utf-8')
-        for arm in ARMS:
-            for word in filter(None, (arm.get('maker_zh'), arm.get('also'))):
-                with self.subTest(arm=arm['id'], word=word):
-                    for html in (en, zh):
-                        self.assertRegex(html, rf'id="{arm["id"]}"[^>]* data-words="[^"]*{re.escape(word.lower())}')
-            if arm.get('maker_zh'):
-                self.assertIn(f'<span>{arm["maker"]} {arm["maker_zh"]}</span>', zh)
-        if ARMS:
-            self.assertEqual({a['maker']: a.get('maker_zh') for a in ARMS}.get('Universal Robots'), '优傲')
+    def test_the_base_page_finds_every_arm(self):
+        """/toolplace/base/ reads the arm from one of the small files in base/arms/."""
+        there = {}
+        for file in (ROOT / 'toolplace/base/arms').glob('*.json'):
+            there.update(json.loads(file.read_text(encoding='utf-8')))
+        self.assertEqual(sorted(there), sorted(r['id'] for r in ARMS))
 
 
-class Forms(unittest.TestCase):
+class Forms(Case):
     def test_forms_keep_the_contact_rules(self):
-        found = 0
-        for page in pages([p for p in PLACE if p.parent.name in ('publish', 'request')] + [ROOT / 'integration/index.html', ROOT / 'zh-cn/integration/index.html']):
-            posts = [f for f in page.forms if (f.get('method') or '').lower() == 'post']
-            zh = 'zh-cn' in page.path.parts
-            with self.subTest(page=name(page.path)):
+        every = [p for p in ROOT.rglob('index.html') if published(p.relative_to(ROOT)) and 'method="post"' in p.read_text(encoding='utf-8').lower()]
+        self.assertEqual(sorted(rel(p.parent) for p in every), sorted(start + where for start in LANGS for where in FORMS), 'a form came or went: a decision for docs/WEBSITE_CONTACT.md')
+        for p in pages(every):
+            posts = [f for f in p.forms if (f.get('method') or '').lower() == 'post']
+            with self.subTest(page=rel(p.path)):
                 self.assertEqual(len(posts), 1)
-                self.assertEqual(posts[0]['action'], 'https://formsubmit.co/contact@xilume.co')
-                fields = {a.get('name'): a for _, a in page.fields if a.get('name')}
+                form = posts[0]
+                fields = {a['name']: a for a in form['fields'] if a.get('name')}
+                self.assertEqual(form['action'], 'https://formsubmit.co/contact@xilume.co')
                 self.assertEqual(fields['_captcha']['value'], 'true')
-                self.assertEqual(fields['language']['value'], 'zh-CN' if zh else 'en')
-                self.assertIn('automated confirmation' if not zh else '系统自动确认', fields['_autoresponse']['value'])
+                self.assertEqual(fields['_template']['value'], 'table')
+                self.assertEqual(fields['language']['value'], 'zh-CN' if p.zh else 'en')
+                english = not p.zh or p.path.parent.name == 'contact'          # the owner gave one text for both contact pages
+                self.assertRegex(fields['_autoresponse']['value'], r'(?i)automated confirmation|has been received' if english else '系统自动确认')
+                self.assertTrue(fields['_subject']['value'])
                 self.assertIn('_honey', fields)
                 self.assertIn('required', fields['email'])
                 self.assertEqual(fields['email']['type'], 'email')
-                if '_next' in fields:
-                    goal = fields['_next']['value']
-                    self.assertTrue(goal.startswith(SITE + ('/zh-cn/' if zh else '/')))
-                    self.assertTrue((ROOT / goal.removeprefix(SITE + '/') / 'index.html').is_file(), goal)
-                found += 1
-        self.assertEqual(found, 6)
+                self.assertEqual(fields['_url']['value'], f'{SITE}/{rel(p.path.parent)}/')
+                goal = fields['_next']['value']
+                self.assertTrue(goal.startswith(f'{SITE}/zh-cn/' if p.zh else f'{SITE}/') and goal.endswith('/sent/'), goal)
+                sent = ROOT / goal.removeprefix(SITE + '/') / 'index.html'
+                self.assertTrue(sent.is_file(), goal)
+                self.assertIn('noindex', next(pages([sent])).robots)
+                self.assertNotIn('enctype', form, 'no file is uploaded')
+                self.assertEqual([a for a in form['fields'] if a.get('type') == 'file' and a.get('name')], [], 'a file with a name would be sent')
 
-    def test_integration_page_carries_the_shared_parts_as_they_are(self):
-        """The integration page is written by hand. Its arm rows are those of the arm check, and its drawing is that of the Basalt page."""
-        plain = lambda html: html.replace('\r\n', '\n').replace('&nbsp;', ' ')
-        drawing = lambda html: re.search(r'<ol class="connline">.*?</ol>', html, re.S).group(0)
-        for prefix in ('', 'zh-cn/'):
-            html = (ROOT / f'{prefix}integration/index.html').read_text(encoding='utf-8')
-            basalt = (ROOT / f'{prefix}products/basalt/index.html').read_text(encoding='utf-8')
-            with self.subTest(page=f'/{prefix}integration/'):
-                self.assertIn(arm_rows(Lang(bool(prefix)), True), html, 'paste what arm_rows(t, True) in scripts/toolplace/forms.py prints')
-                self.assertEqual(plain(drawing(html)), plain(drawing(basalt)), f'copy the list "connline" from {prefix}products/basalt/index.html')
-
-    def test_no_script_sends_anything(self):
-        for script in sorted([*(ROOT / 'toolplace').glob('*.js'), *(ROOT / 'toolplace').glob('*.mjs'), ROOT / 'integration/integration.js']):
-            code = script.read_text(encoding='utf-8')
-            with self.subTest(script=script.name):
-                self.assertNotRegex(code, r'XMLHttpRequest|sendBeacon|WebSocket|\.submit\(\)|formsubmit')
-                for target in re.findall(r'fetch\(([^)]*)', code):
-                    self.assertNotIn('http', target)
-
-    def test_sent_pages_stay_out_of_search(self):
-        listed = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
-        for path in PLACE + BY_HAND:
-            html = path.read_text(encoding='utf-8')
-            address = SITE + name(path)
-            with self.subTest(page=name(path)):
-                if path.parent.name == 'sent':
-                    self.assertIn('noindex', html)
-                    self.assertNotIn(f'<loc>{address}</loc>', listed)
-                elif 'noindex' not in html:
-                    self.assertIn(f'<loc>{address}</loc>', listed)
-
-
-class Words(unittest.TestCase):
-    # said nowhere on the pages that present Basalt, ToolIF and ToolPlace
-    NEVER = [r'\bdrafts?\b', r'\bbeta\b', r'\bdemos?\b', r'\bpreliminary\b', r'\bplaceholder\b', r'\bin development\b', r'\bmay change\b',
-             r'\bfits?\s+(?:your|any|every|most|all)\b', r'\bcompatible with\b', r'\bworks with (?:any|every|all|your)\b', r'\bseamless', r'\bempower', r'\brevolution', r'\bone-stop\b', r'\bunlock', r'!(?:\s|$)',
-             '草案', '演示', '开发中', '可能调整', '兼容', '适配(?!器)', '赋能', '一站式', '无缝', '颠覆', '助力', '！']
-    FREE = [r'\bfree\b', '免费']
-
-    def test_honest_words(self):
-        for page in pages(PLACE + STORY):
-            text = '\n'.join(page.text)
-            for rule in self.NEVER:
-                with self.subTest(page=name(page.path), rule=rule):
-                    hit = re.search(rule, text, re.I)
-                    self.assertIsNone(hit, text[max(0, hit.start() - 60):hit.end() + 60] if hit else '')
-
-    def test_titles_and_buttons_do_not_say_free(self):
-        for page in pages(PLACE + STORY):
-            for line in page.short:
-                for rule in self.FREE:
-                    with self.subTest(page=name(page.path), line=line):
-                        self.assertNotRegex(line.lower(), rule)
-
-    def test_chinese_copy_has_no_final_stop_in_titles(self):
-        for page in pages([p for p in PLACE + STORY if 'zh-cn' in p.parts]):
-            for line in page.short:
-                with self.subTest(page=name(page.path), line=line):
-                    self.assertFalse(line.endswith('。'))
-
-
-class Decisions(unittest.TestCase):
-    """Decisions of 2026-12-22 that are easy to undo by accident. docs/WEBSITE_CONTEXT.md gives the reasons."""
-
-    def absent(self, paths, rules):
-        for page in pages(paths):
-            text = ' '.join(' '.join(page.text).split())
-            for rule, why in rules:
-                with self.subTest(page=name(page.path), rule=rule):
-                    hit = re.search(rule, text, re.I)
-                    self.assertIsNone(hit, why + ': ' + text[max(0, hit.start() - 50):hit.end() + 50] if hit else '')
-
-    def test_nothing_is_counted_as_zero(self):
-        self.absent(PLACE + STORY, [(r'\b0\s+(?:other\s+)?designs?\b', 'an empty shelf is not advertised'), (r'(?<![\d.])0\s*个(?:其他)?(?:设计|作品)', 'an empty shelf is not advertised')])
-
-    def test_renders_are_not_called_photos(self):
-        self.absent([p for p in STORY if p.parent.name in ('basalt', 'zh-cn') or p.parent == ROOT], [(r'\bphotos?\b', 'the pictures of Basalt are renders'), ('照片', 'the pictures of Basalt are renders')])
-
-    def test_a_force_is_not_shown_as_a_mass(self):
-        self.absent(PLACE + STORY, [(r'\blike \d+(?:\.\d+)? kg\b', 'pressing down unloads the wrist'), (r'相当于\s*\d+(?:\.\d+)?\s*kg', 'pressing down unloads the wrist')])
-
-    def test_the_arm_check_promises_no_part(self):
-        """The arm check and the request form have two state words, Same and We check. They never offer the side port of Basalt or a part nobody has confirmed."""
-        rules = [(r'side port', 'nobody has confirmed supply through the side port'), ('侧面接口', 'nobody has confirmed supply through the side port'), (r'needs a part', 'two state words only'), ('需要一个零件', 'two state words only'),
-                 (r'see the drawing', 'the drawing is no answer'), (r'left for Basalt', 'the mass of Basalt is not published'), ('留给 Basalt', 'the mass of Basalt is not published')]
-        self.absent([ROOT / zh / 'toolplace' / path / 'index.html' for zh in ('', 'zh-cn') for path in ('arms', 'request', 'request/sent')], rules)
-        for script in ('arm.js', 'arms.js', 'request.js'):
-            code = (ROOT / 'toolplace' / script).read_text(encoding='utf-8')
-            for rule, why in rules:
-                with self.subTest(script=script, rule=rule):
-                    self.assertNotRegex(code, re.compile(rule, re.I), why)
-
-    def test_the_request_form_assumes_nothing(self):
-        """Nothing is chosen for the visitor, Basalt can be picked like a tool, and a tool that is not made yet says so."""
-        for zh, soon, send, sent in (('', 'Coming next', 'Send request', 'Request sent'), ('zh-cn/', '即将推出', '发送需求', '需求已发送')):
-            page = Page(ROOT / f'{zh}toolplace/request/index.html')
-            with self.subTest(page=name(page.path)):
-                self.assertEqual([a.get('name') for _, a in page.fields if 'checked' in a or 'selected' in a], [])
-                self.assertEqual([a['name'] for _, a in page.fields if 'data-pick' in a][:2], ['basalt', 'tool_' + min(TOOLS, key=lambda x: x['len'])['slug'].replace('-', '_')])
-                self.assertIn('basalt_qty', [a.get('name') for _, a in page.fields])
-                self.assertEqual(page.html.count(f'<small>{soon}</small>'), len(TOOLS))
-                self.assertIn(send, page.short)
-                self.assertIn(sent, Page(ROOT / f'{zh}toolplace/request/sent/index.html').short)
-
-    def test_the_name_of_a_model_file_stays_with_the_visitor(self):
-        """The Publish page says so. Only the stage may show the name; nothing that goes into the form may know it."""
-        form = (ROOT / 'toolplace' / 'publish.js').read_text(encoding='utf-8')
-        self.assertNotIn('shape.name', form)
-
-    def test_a_file_dropped_elsewhere_comes_along(self):
-        self.assertIn('XLCarry.take()', (ROOT / 'toolplace' / 'drop.mjs').read_text(encoding='utf-8'))
-        for zh in ('', 'zh-cn/'):
-            for path in ('index.html', 'toolplace/index.html', 'toolplace/publish/index.html'):
-                with self.subTest(page=zh + path):
-                    html = (ROOT / (zh + path)).read_text(encoding='utf-8')
-                    self.assertIn('/toolplace/carry.js', html)
-                    if 'publish' not in path:
-                        self.assertIn(f'data-carry="/{zh}toolplace/publish/"', html)
+    def test_order_and_notice_ask_for_the_email_address_only(self):
+        for start in LANGS:
+            for where in ('order', 'base'):
+                p = page(f'{start}toolplace/{where}')
+                form = next(f for f in p.forms if (f.get('method') or '').lower() == 'post')
+                with self.subTest(page=rel(p.path)):
+                    self.assertEqual([a.get('name') for a in form['fields'] if a.get('type') != 'hidden' and a.get('name') != '_honey'], ['email'])
 
     def test_every_form_has_a_way_out(self):
         """The verification step needs a service that some networks do not reach: each form lets the visitor copy the answers for an email."""
-        found = 0
-        for page in pages(PLACE + STORY):
-            for form in re.findall(r'<form\b[^>]*formsubmit\.co.*?</form>', page.html, re.S):
-                found += 1
-                with self.subTest(page=name(page.path)):
-                    self.assertIn('data-copy-form', form)
-                    self.assertIn('href="mailto:contact@xilume.co"', form)
-                    self.assertIn('https://formsubmit.co/privacy.pdf', form)
-        self.assertEqual(found, 8)
+        for p in pages(ROOT / start / where / 'index.html' for start in LANGS for where in FORMS):
+            form = re.search(r'<form\b[^>]*formsubmit\.co.*?</form>', p.html, re.S).group(0)
+            with self.subTest(page=rel(p.path)):
+                self.assertIn('data-copy-form', form)
+                self.assertIn('href="mailto:contact@xilume.co"', form)
+                self.assertIn('https://formsubmit.co/privacy.pdf', form)
+
+    def test_no_script_sends_anything(self):
+        self.none(in_code(SCRIPTS + [ROOT / 'contact/contact.js'], [r'XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.submit\(\)|requestSubmit|formsubmit\.co', r'fetch\(\s*[`"\'](?:https?:)?//', r'method:\s*[`"\'](?:post|put)']), 'a form is a plain POST, no script sends anything')
+
+    def test_the_name_of_a_model_file_stays_with_the_visitor(self):
+        """The pages say that the file stays on the device. Its name does not go into the form either."""
+        self.none(in_code([ROOT / 'toolplace' / x for x in ('files.js', 'scan-page.js', 'drop.mjs')], [r'\.value\s*=[^;\n]*\bfile\.name', r'\b(?:o|data|made|out)\.\w+\s*=[^;\n]*\bfile\.name', r'\bshape\.name\b']), 'the name of a file goes into the form')
+
+    def test_sent_pages_stay_out_of_search(self):
+        listed = (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
+        faults = []
+        for p in pages(PLACE + STORY):
+            address = f'{SITE}/{rel(p.path).removesuffix("index.html")}'
+            if p.path.parent.name == 'sent' and 'noindex' not in p.robots:
+                faults.append(f'{rel(p.path)}: a page after a form carries noindex')
+            if ('noindex' in p.robots) == (f'<loc>{address}</loc>' in listed):
+                faults.append(f'sitemap.xml: {address} ' + ('is listed, and its page says noindex' if 'noindex' in p.robots else 'is missing, run scripts/build-sitemap.py'))
+        self.none(faults)
+
+    def test_the_integration_page_draws_the_connection_as_the_basalt_page_does(self):
+        drawing = lambda html: re.search(r'<ol class="connline">.*?</ol>', html, re.S).group(0).replace('\r\n', '\n').replace('&nbsp;', ' ')
+        for start in LANGS:
+            with self.subTest(page=f'{start}integration/index.html'):
+                self.assertEqual(drawing(page(f'{start}integration').html), drawing(page(f'{start}products/basalt').html), f'copy the list "connline" from {start}products/basalt/index.html')
 
 
-class Twins(unittest.TestCase):
+class Words(Case):
+    # said nowhere on the pages that present Basalt, ToolIF and ToolPlace
+    NEVER = [r'\bdrafts?\b', r'\bbeta\b', r'\bdemos?\b', r'\bpreliminary\b', r'\bplaceholder\b', r'\bmay change\b', r'\bopen.?source\b',
+             r'\bfits?\s+(?:your|any|every|most|all)\b', r'\bcompatible with\b', r'\bworks with (?:any|every|all|your)\b', r'\bseamless', r'\bempower', r'\brevolution', r'\bone-stop\b', r'\bunlock', r'!(?:\s|$)',
+             '草案', '演示', '可能调整', '兼容', '适配(?!器)', '开源', '赋能', '一站式', '无缝', '颠覆', '助力', '！']
+    # a tool that was never on an arm shows its figures. Whether it goes with one, nobody has seen
+    CLAIMS = [r'(?<!bytes and 512 )\bfits?\b', r'\bcompatib\w*', r'\bworks? with\b', '能装(?!备)', '适配', '兼容']
+    # what the shop called these things before. docs/WEBSITE_CONTEXT.md gives the reasons; test-pages.py has the old names of the actions
+    RETIRED = ['「', '」', '腕部', '法兰处', '末端通信', '停售', '停产', '工作位置', '减少一把', '增加一把', r'\bworking end\b', r'\bElectrics\b', r'\bcoming next\b', r'\bin the wild\b']
+    FREE = r'\bfree\b|免费'
+    OTHER_BASES = r'Bases for other flanges|其他规格的底座'
+
+    def test_honest_words(self):
+        self.none(finds(PLACE + STORY, self.NEVER, without=('code', 'pre', 'tbody') ), 'a word this site does not use')
+        self.none(finds(PLACE + STORY, self.NEVER[:7], without=('code', 'pre')), 'a word this site does not use')
+
+    def test_nothing_is_promised_about_a_tool_and_an_arm(self):
+        """In the table of arms the makers speak for themselves, in their notes. Everywhere else it is Xilume."""
+        self.none(finds(PLACE, self.CLAIMS, without=('code', 'pre', 'tbody', 'footer', 'site-header')), 'nobody has seen this tool on this arm')
+        self.none(in_code([p for p in SCRIPTS if 'toolplace' in p.parts], [r'[\'"`][^\'"`\n]*(?:' + rule + r')[^\'"`\n]*[\'"`]' for rule in (r'\bcompatib', r'\bworks with\b', r'\bfits (?:the|your|this|on)\b', '能装', '适配(?!器)', '兼容')]), 'nobody has seen this tool on this arm')
+
+    def test_words_the_shop_no_longer_uses(self):
+        self.none(finds(PLACE, self.RETIRED, without=('code', 'pre', 'tbody')), 'an old word')
+
+    def test_only_further_bases_are_in_development(self):
+        """开发中 / In development is said about the bases for other flanges, and about them only."""
+        about = lambda text, found: re.search(self.OTHER_BASES, text[max(0, found.start() - 110):found.end() + 30], re.I)
+        self.none(finds(PLACE + STORY, [r'\bin development\b', r'\bunder development\b', '开发中', '研发中'], allowed=about), 'only the bases for other flanges are in development')
+        self.none(in_code(SCRIPTS, [r'\bin development\b', '开发中', '研发中'], allowed=about), 'only the bases for other flanges are in development')
+
+    def test_the_commission_is_said_in_full(self):
+        said = lambda text, found: re.search(r'\b0\s*%', text[max(0, found.start() - 12):found.end() + 12])
+        self.none(finds(PLACE + STORY, [r'\bcommission\b(?!ing)', '佣金'], allowed=said), 'write 0% commission / 佣金 0%')
+
+    def test_titles_and_buttons(self):
+        """They do not say free, and a Chinese one does not end with a full stop."""
+        self.none([f'{rel(p.path)}:{line}: "{text}"' for p in pages(PLACE + STORY) for line, text in p.short if re.search(self.FREE, text, re.I)], 'a title or a button says free')
+        self.none([f'{rel(p.path)}:{line}: "{text}"' for p in pages(PLACE + STORY) if p.zh for line, text in p.short if text.endswith('。')], 'a title or a button ends with 。')
+
+    def test_decisions_that_are_easy_to_undo(self):
+        """docs/WEBSITE_CONTEXT.md gives the reasons."""
+        self.none(finds(PLACE + STORY, [r'\b0 (?:other )?(?:designs?|tools?)\b', r'(?<![\d.])0 ?[个把](?:其他)?(?:设计|作品|工具)']), 'an empty shelf is not advertised')
+        self.none(finds([p for p in STORY if p.parent.name in ('basalt', 'zh-cn') or p.parent == ROOT] + [ROOT / s / 'toolplace/base/index.html' for s in LANGS], [r'\bphotos?\b', '照片']), 'the pictures of Basalt are renders')
+        self.none(finds(PLACE + STORY, [r'\blike \d+(?:\.\d+)? kg\b', r'相当于\s*\d+(?:\.\d+)?\s*kg']), 'pressing down unloads the wrist, so a force is not shown as a mass')
+
+    def test_a_number_of_arms_makers_or_tools_is_counted(self):
+        """On a page written by hand such a number stands in an element with data-catalog-count: scripts/sync-site-chrome.py keeps it true."""
+        rule = r'(?<![\d.,])(\d{2,}|\d[\d,]*,\d{3})\s*(?:robot arms?|arms|makers|manufacturers|tools|款机械臂|款机器人|家厂商|家厂家|把工具|种工具)'
+        faults = []
+        for p in pages(STORY):
+            bare = re.sub(r'<(\w+)([^>]*\bdata-catalog-count\b[^>]*)>[^<]*</\1>', '', re.sub(r'<script\b.*?</script>', lambda m: '\n' * m.group(0).count('\n'), p.html, flags=re.S))
+            text = unescape(re.sub(r'<[^>\n]*>', ' ', bare)).replace('\u00a0', ' ')
+            faults += [f'{rel(p.path)}:{text.count(chr(10), 0, m.start()) + 1}: "{" ".join(m.group(0).split())}"' for m in re.finditer(rule, text)]
+        self.none(faults + in_code(SCRIPTS, [rule]), 'a number written by hand')
+
+
+class Shop(Case):
+    """The shop, the pages of the tools and the order: what was mended there once and could come back."""
+    TOOLS = [ROOT / start / 'toolplace' / tool['slug'] / 'index.html' for start in LANGS for tool in TOOLS]
+    ORDER = [ROOT / start / 'toolplace' / x / 'index.html' for start in LANGS for x in ('', 'order', 'order/sent')]
+
+    def test_an_order_promises_a_reply_and_not_a_price_for_everything(self):
+        """Some items cannot be quoted yet. Within one working day comes a reply; it gives price and lead time of what can be quoted."""
+        whole = lambda text, found: re.search(r'of (?:what|each item) we can quote today|能报价的写明$', text[max(0, found.start() - 8):found.end() + 45] if found.group(0).isascii() else text[max(0, found.start() - 6):found.start()])
+        self.none(finds(self.TOOLS + self.ORDER, [r'\bprice and (?:the )?lead time\b', '价格和交期'], allowed=whole, without=('script',)), 'say that some items cannot be quoted yet')
+        for p in pages(self.TOOLS):
+            text = p.text(without=('footer',))[0]
+            self.assertIn('一个工作日内收到回复' if p.zh else 'a reply within one working day', text, rel(p.path))
+            self.assertNotRegex(re.search(r'<aside class="pane toolbuy".*?</aside>', p.html, re.S).group(0), '能不能报价|Our reply says what we can quote', rel(p.path))          # one promise in the box, not two
+
+    def test_the_automatic_reply_names_what_is_still_open(self):
+        """The page asks for an email address only: country, invoice and the program on the side of the robot are named in the letter."""
+        for start in LANGS:
+            p = page(f'{start}toolplace/order')
+            letter = next(f['value'] for form in p.forms for f in form['fields'] if f.get('name') == '_autoresponse')
+            for words in ('收货的国家或地区和开票抬头', '由一个程序读取工具的描述', '还不能订的也会说明') if p.zh else ('your country and the name for the invoice', 'a program reads the description', 'cannot be ordered yet'):
+                self.assertIn(words, letter, rel(p.path))
+            self.assertEqual(p.html.count('开票' if p.zh else 'the invoice'), 1, 'only the letter asks for it, not the page')
+
+    def test_a_current_that_is_not_known_is_said(self):
+        for tool in TOOLS:
+            for start in LANGS:
+                p, silent = page(f'{start}toolplace/{tool["slug"]}'), tool['level'] == 0 or tool['amps']
+                said = re.search('电流还没有标出|电流由制作者提供' if p.zh else 'current of this tool is not stated here yet|gives its current', p.text()[0])
+                self.assertEqual(bool(said), not silent, rel(p.path))
+
+    def test_one_set_of_names_for_the_lines_of_the_card_and_the_readings(self):
+        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人']), 'an old name')
+        for start in LANGS:
+            text = page(f'{start}toolplace/screwdriver').text()[0]
+            for words in ('怎么用', '不能做什么', '怎样算完成', '出错时怎么办', '工具卡') if start else ('How to use it', 'What to avoid', 'Done when', 'If it fails', 'Tool card', 'Actual turning speed'):
+                self.assertIn(words, text)
+        self.assertIn('灯头', page('zh-cn/toolplace/work-light').text()[0])
+        self.assertNotIn('镜头', page('zh-cn/toolplace/work-light').text(without=('pc',))[0])          # the cards of similar tools: a camera has one
+
+    def test_a_drawing_names_the_side_it_shows(self):
+        """The iron is drawn from its long side: 236 mm is its depth."""
+        self.assertIn('236 mm deep', page('toolplace/clothes-iron').html)
+        self.assertIn('深 236 mm', page('zh-cn/toolplace/clothes-iron').html)
+
+    def test_without_the_script_a_tool_can_still_be_ordered(self):
+        for p in pages(self.TOOLS):
+            box = re.search(r'<aside class="pane toolbuy".*?</aside>', p.html, re.S).group(0)
+            self.assertRegex(box, r'(?s)<noscript>.*?href="mailto:contact@xilume\.co".*?</noscript>', rel(p.path))
+
+    def test_the_keyboard_gets_past_the_filters(self):
+        for start in LANGS:
+            html = page(f'{start}toolplace').html
+            self.assertLess(html.index('href="#results"'), html.index('id="filters"'))
+            self.assertRegex(html, r'id="results" tabindex="-1"[^>]*>\s*<h2 class="visually-hidden">')          # the cards begin at h3
+            self.assertIn('<h1 class="sortbar__h" tabindex="-1">', html)
+
+    def test_both_finders_know_the_reach_and_learn_in_idle_time(self):
+        for name in ('toolplace/shop.js', 'home.js'):
+            code = (ROOT / name).read_text(encoding='utf-8')
+            self.assertIn("a.mm && a.mm + ' mm'", code, name)
+            self.assertRegex(code, r'\.learn\(', name)
+
+    def test_an_arm_typed_in_by_hand_has_no_maker_who_stays_silent(self):
+        self.assertRegex((ROOT / 'toolplace/tool.js').read_text(encoding='utf-8'), r'a\.own \? words\.not_entered : words\.no_payload')
+        for start in LANGS:
+            words = json.loads(re.search(r'id="tool-words">(.*?)</script>', page(f'{start}toolplace/screwdriver').html, re.S).group(1))
+            self.assertEqual((words['no_payload'], words['not_entered']), ('未查到', '未填写') if start else ('No data', 'Not entered'))
+
+
+class Twins(Case):
     def test_both_languages_have_the_same_parts_and_links(self):
-        for english in [p for p in PLACE + BY_HAND if 'zh-cn' not in p.parts]:
-            chinese = ROOT / 'zh-cn' / english.relative_to(ROOT)
-            with self.subTest(page=name(english)):
-                self.assertTrue(chinese.is_file())
-                a, b = Page(english), Page(chinese)
-                self.assertEqual(sorted(a.ids), sorted(b.ids))
-                self.assertEqual(len(a.ids), len(set(a.ids)), 'an id is used twice')
-                strip = lambda links: sorted({unescape(x).replace('/zh-cn/', '/') for x in links if x.startswith(('/', '#')) and not x.startswith('/toolif/describe/')})
-                self.assertEqual(strip(a.links), strip(b.links))
+        faults = []
+        english = [p for p in PLACE + STORY if 'zh-cn' not in p.relative_to(ROOT).parts]
+        self.assertEqual(sorted(rel(p) for p in PLACE if p not in english), sorted('zh-cn/' + rel(p) for p in english if p in PLACE), 'a page exists in one language only')
+        same = lambda links: Counter(re.sub(r'^/zh-cn(?=/)', '', re.sub(r'\?q=.*', '?q=', x)) for _, x in links if x.startswith(('/', '#')) and '.pdf' not in x)
+        for a in pages(english):
+            b = next(pages([ROOT / 'zh-cn' / a.path.relative_to(ROOT)]))
+            for name, one, other in (('id', Counter(a.ids), Counter(b.ids)), ('link', same(a.links), same(b.links))):
+                faults += [f'{rel(a.path)}: {name} {x} stands only here' for x in (one - other)] + [f'{rel(b.path)}: {name} {x} stands only here' for x in (other - one)]
+            faults += [f'{rel(a.path)}: the id {x} is used twice' for x, n in Counter(a.ids).items() if n > 1]
+        self.none(faults)
 
 
-class Makers(unittest.TestCase):
-    """Designs by other makers, built in a copy of the site: the three examples, one by a stranger who writes HTML, and one that was taken down."""
-    LISTED = ('example-hook', 'example-scraper', 'example-stripper', 'odd-one')
+class Addresses(Case):
+    # every address ToolPlace ever had in public. Robots, search engines and the pages of others still ask for them
+    ONCE = ('', 'arms/', 'briefs/', 'request/', 'request/sent/', 'publish/', 'publish/sent/', 'design/', 'manual/', 'policy/', 'screwdriver/', 'clothes-iron/', 'glue-gun/', 'carving-knife/', 'work-light/')
+
+    def rules(self):
+        return [line.split()[:2] for line in (ROOT / '_redirects').read_text(encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')]
+
+    def test_every_old_address_leads_to_a_page(self):
+        rules, faults = dict(self.rules()), []
+        there = lambda address: (ROOT / re.split(r'[?#]', address)[0].strip('/') / 'index.html').is_file()
+        for old, new in rules.items():
+            if not there(new):
+                faults.append(f'_redirects: {old} leads to {new}, and there is no page')
+            if '*' not in old and there(old):
+                faults.append(f'{old.strip("/")}/index.html: this address has moved to {new}, delete the page')
+            if ('/zh-cn/' in old) != ('/zh-cn/' in new):
+                faults.append(f'_redirects: {old} changes the language')
+            twin = old.removeprefix('/zh-cn') if old.startswith('/zh-cn/') else '/zh-cn' + old
+            if rules.get(twin, '').removeprefix('/zh-cn') != new.removeprefix('/zh-cn'):
+                faults.append(f'_redirects: {twin} does not move along with {old}')
+        for start in LANGS:
+            faults += [f'/{start}toolplace/{x}: was public, and has neither a page nor a line in _redirects' for x in self.ONCE if not there(f'{start}toolplace/{x}') and f'/{start}toolplace/{x}' not in rules]
+        self.none(faults)
+
+    def test_a_link_with_a_choice_names_one_that_exists(self):
+        """?level=0 and ?base=yes once opened the whole list, because the filters are called power and y. A wrong name fails in silence."""
+        def groups(where):
+            parts = re.split(r'data-pick="(\w+)"', (ROOT / 'toolplace' / where / 'index.html').read_text(encoding='utf-8'))
+            return {parts[i]: set(re.findall(r'<button[^>]*data-value="([^"]+)"', parts[i + 1])) for i in range(1, len(parts), 2)}
+        arms, tools = {r['id'] for r in ARMS}, {t['slug'] for t in TOOLS}
+        shop, library = {**groups('.'), 'q': None}, {**groups('arms'), 'q': None, 'tool': tools, 'maker': {armdata.slug(r['maker']) for r in ARMS}, 'base': {'yes', 'no', 'ask', 'y', 'n', 'a'}}
+        known = {'': shop, 'arms/': library, 'base/': {'arm': arms, 'tool': tools}, 'publish/scan/': {'tool': tools}, 'publish/files/': {'tool': tools}, 'order/': {}}
+        faults = set()
+        for page in ROOT.rglob('*.html'):
+            if not published(page.relative_to(ROOT)):
+                continue
+            for where, query in re.findall(r'href="/(?:zh-cn/)?toolplace/((?:[a-z-]+/)*)\?([^"#]+)', page.read_text(encoding='utf-8')):
+                for key, value in parse_qsl(unescape(query), keep_blank_values=True):
+                    values = known.get(where, {}).get(key, set())
+                    if values is not None and not set(value.split(',')) <= values:
+                        faults.add(f'{rel(page)}: /toolplace/{where}?{key}={value}: the page there has no such choice')
+        self.none(sorted(faults))
+
+    def test_no_file_is_left_that_nothing_uses(self):
+        """Scripts, styles and pictures of pages that are gone would stay public for ever."""
+        texts = [p for p in ROOT.rglob('*') if p.suffix in ('.html', '.css', '.js', '.mjs', '.cjs', '.py', '.json') and (p.is_relative_to(ROOT / 'scripts') or published(p.relative_to(ROOT))) and p.name != Path(__file__).name and '__pycache__' not in p.parts]
+        used, kind = set(), re.compile(r'\.(?:css|m?js|webp|jpg|png|svg|glb|pdf|mp4)')
+        for p in texts:
+            used |= set(re.findall(r'[\w.-]+', p.read_text(encoding='utf-8', errors='replace'))) - {p.name}
+        named = lambda p: p.name in used or p.suffix in ('.webp', '.jpg') and p.stem in used          # some pages name a picture without its ending
+        made = {f'{t["slug"]}{x}' for t in TOOLS for x in ('.webp', '-s.webp', '-turn.webp', '.glb', '.jpg', '-zh.jpg')}
+        self.none([f'{rel(p)}: nothing uses it' for folder in ('toolplace', 'images/toolplace') for p in sorted((ROOT / folder).rglob('*'))
+                   if p.is_file() and kind.fullmatch(p.suffix) and not named(p) and p.name not in made and published(p.relative_to(ROOT))])
+
+
+class Growing(Case):
+    """The shop as it will be: tools of three other makers, one of them by a stranger who writes HTML, one that was taken down, and more arms.
+    Built in a copy. Nobody has to touch a page for that."""
+    NEW = {'id': 'zz-maker-zz-9', 'maker': 'ZZ Maker', 'maker_zh': '新厂商', 'series': None, 'model': 'ZZ 9', 'also': [], 'kind': 'cobot', 'axes': 6, 'payload_kg': 9, 'payload_note': None, 'reach_mm': 901, 'reach_note': None, 'mass_kg': None, 'mass_note': None,
+           'repeat_mm': None, 'flange': '4 × M6 on a 50 mm circle', 'pcd_mm': 50, 'holes': 4, 'thread': 'M6', 'supply_v': None, 'supply_a': None, 'supply_note': None, 'bus': None, 'bus_note': None, 'sold': 'current', 'source': 'https://example.com/zz9',
+           'source_flange': None, 'source_wrist': None, 'flange_from': None}
+    ODD, GONE = 'example-odd-one', 'example-gone'
 
     @classmethod
     def setUpClass(cls):
         def add(copy):
-            folder = copy / 'scripts' / 'toolplace' / 'designs'
-            shutil.copytree(copy / 'scripts' / 'toolplace' / 'fixtures', folder)
-            odd = folder / 'odd-one'
-            shutil.copytree(folder / 'example-stripper', odd)
-            card = json.loads((odd / 'page.json').read_text(encoding='utf-8'))
-            card.update(slug='odd-one', name={'en': 'Odd <b>one</b> & "two"', 'zh': '怪<i>东西</i>'}, maker={'name': '<script>alert(1)</script>', 'url': 'https://example.com/a&b'})
-            (odd / 'page.json').write_text(json.dumps(card, ensure_ascii=False), encoding='utf-8')
-            data = json.loads((odd / 'tool.json').read_text(encoding='utf-8'))
-            data['description']['card']['does'] = 'Closes </script><script>alert("x")</script> & more.'
-            data['hazards'] = {'en': '<img src=x onerror=alert(1)>'}
-            (odd / 'tool.json').write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
-            (folder / 'removed.json').write_text(json.dumps([{'slug': 'gone-tool', 'name': {'en': 'Gone tool', 'zh': '旧工具'}, 'date': '2027-02-01'}]), encoding='utf-8')
+            fixtures.install(copy)
+            designs = copy / 'scripts/toolplace/designs'
+            odd = designs / cls.ODD
+            shutil.copytree(designs / fixtures.SLUGS[0], odd)
+            fixtures.pictures(copy / 'images/toolplace/tools', cls.ODD)
+            words = json.loads((odd / 'page.json').read_text(encoding='utf-8'))
+            words.update(slug=cls.ODD, no='TP-2090', name={'en': 'Odd <b>one</b> & "two"', 'zh': '怪<i>东西</i>'}, by={'name': '<script>alert(1)</script>', 'url': 'https://example.com/a&b'}, hazards={'en': '<img src=x onerror=alert(1)>', 'zh': '<img src=x onerror=alert(1)>'})
+            words['does']['en'] = 'Closes </script><script>alert("x")</script> & more.'
+            (odd / 'page.json').write_text(json.dumps(words, ensure_ascii=False), encoding='utf-8')
+            (designs / 'removed.json').write_text(json.dumps([{'slug': cls.GONE, 'no': 'TP-2091', 'name': {'en': 'Gone tool', 'zh': '旧工具'}, 'date': '2027-02-01'}]), encoding='utf-8')
+            (copy / 'new.json').write_text(json.dumps([cls.NEW]), encoding='utf-8')
+            run(copy / 'scripts/import-arms.py', copy / 'new.json')
         cls.folder = tempfile.TemporaryDirectory()
+        cls.listed = (*fixtures.SLUGS, cls.ODD)
         cls.site = made_in(cls.folder.name, add)
 
     @classmethod
     def tearDownClass(cls):
         cls.folder.cleanup()
 
-    def pages(self, slug):
-        return [(self.site / start / 'toolplace' / slug / 'index.html').read_text(encoding='utf-8') for start in ('.', 'zh-cn')]
+    def read(self, where):
+        return [(self.site / start / 'toolplace' / where / 'index.html').read_text(encoding='utf-8') for start in LANGS]
 
-    def test_every_design_has_a_page_and_its_files(self):
-        for slug in self.LISTED:
-            for html in self.pages(slug):
-                with self.subTest(slug=slug):
+    def test_a_tool_of_another_maker_is_like_one_of_ours(self):
+        lines = {t['id']: t for t in json.loads((self.site / 'toolplace/catalog.json').read_text(encoding='utf-8'))['tools']}
+        self.assertEqual(list(lines)[:len(TOOLS)], [t['slug'] for t in TOOLS])
+        self.assertEqual(sorted(list(lines)[len(TOOLS):]), sorted(self.listed))
+        for slug in self.listed:
+            for start, html, shop in zip(LANGS, self.read(slug), self.read('.')):
+                with self.subTest(slug=slug, language=start or 'en'):
                     self.assertEqual(html.count('<h1'), 1)
                     self.assertIn('index, follow', html)
-                    self.assertIn('rel="nofollow ugc noopener"', html)
                     self.assertIn(f'/toolplace/{slug}/tool.json', html)
-                    self.assertNotRegex(html, r'(?i)\bcompatible\b|\bworks with\b|兼容|适配|能装')
-            self.assertEqual(json.loads((self.site / 'toolplace' / slug / 'tool.json').read_text(encoding='utf-8'))['id'], slug)
-        listed = [item['id'] for item in json.loads((self.site / 'toolplace' / 'catalog.json').read_text(encoding='utf-8'))['tools']]
-        self.assertEqual(listed[:len(TOOLS)], [tool['slug'] for tool in TOOLS])
-        self.assertEqual(sorted(listed[len(TOOLS):]), sorted(self.LISTED))
+                    self.assertIn(lines[slug]['no'], html)
+                    self.assertEqual(shop.count(f'data-tool="{slug}"'), 1)
+                    self.assertNotRegex(re.search(r'<main.*?</main>', html, re.S).group(0), r'(?i)\bcompatible\b|\bworks with\b|兼容|适配|能装')
+            self.assertEqual(json.loads((self.site / f'toolplace/{slug}/tool.json').read_text(encoding='utf-8'))['id'], slug)
+
+    def test_a_link_of_a_maker_carries_no_recommendation(self):
+        for html in self.read(fixtures.SLUGS[0]):
+            links = re.findall(r'<a [^>]*href="https://example\.com/[^>]*>', html)
+            self.assertTrue(links)
+            self.assertEqual([a for a in links if not re.search(r'rel="[^"]*\bnofollow\b', a)], [])
 
     def test_what_a_maker_writes_stays_text(self):
-        for html in self.pages('odd-one') + self.pages('request') + self.pages('.'):          # its own page, the request form and the wall
-            for bad in ('<script>alert', '<b>one', '<i>东西', '<img src=x'):
-                self.assertNotIn(bad, html)
-            self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', html)
+        for where in (self.ODD, '.'):
+            for html in self.read(where):
+                for bad in ('<script>alert', '<b>one', '<i>东西', '<img src=x'):
+                    self.assertNotIn(bad, html)
+                self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', html)
 
-    def test_the_wall_and_the_request_form_show_every_design(self):
-        for wall, form in zip(self.pages('.'), self.pages('request')):
-            for slug in self.LISTED:
-                with self.subTest(slug=slug):
-                    self.assertEqual(wall.count(f'data-tool="{slug}"'), 1)
-                    self.assertEqual(form.count(f'data-pick="{slug}"'), 1)
-                self.assertNotIn(f'data-tool="{slug}" data-next', wall)
-            self.assertNotIn('gone-tool', wall + form)
-            self.assertRegex(wall, r'4 more come from other makers|另有 4 把来自其他设计者')
-
-    def test_a_design_that_was_taken_down_leaves_one_line(self):
-        for html in self.pages('gone-tool'):
+    def test_a_tool_that_was_taken_down_says_so_and_is_nowhere_else(self):
+        for html in self.read(self.GONE):
             self.assertIn('noindex', html)
-            self.assertNotIn('Gone tool', html)
-            self.assertNotIn('旧工具', html)
-        self.assertNotIn('gone-tool', (self.site / 'toolplace' / 'catalog.json').read_text(encoding='utf-8'))
+            self.assertEqual(html.count('<h1'), 1)
+        for html in self.read('.'):
+            self.assertNotIn(self.GONE, html)
+        self.assertNotIn(self.GONE, (self.site / 'toolplace/catalog.json').read_text(encoding='utf-8'))
+
+    def test_a_new_arm_is_everywhere_after_import_and_build(self):
+        """docs/TOOLPLACE.md promises it: scripts/import-arms.py, then scripts/build-toolplace.py, and page, tables and files agree."""
+        name, folder = self.NEW['id'], self.site / 'toolplace/arms'
+        self.none([f'toolplace/arms/{file}: the new arm is missing: nothing calls armdata.write_public()' for file in ('list.json', 'arms.json', 'arms.csv') if name not in (folder / file).read_text(encoding='utf-8')])
+        for html, word in zip(self.read('arms/zz-maker'), SUPPORT['yes'].values()):
+            self.assertIn(f'id="{name}"', html)
+            self.assertIn(word, html)
+
+    def test_no_page_holds_on_to_an_old_number(self):
+        """One more maker, one more arm, four more tools: whatever page still shows a number of today has it written by hand."""
+        old = {'arms': len(ARMS), 'makers': len({r['maker'] for r in ARMS}), 'tools': len(TOOLS)}
+        rule = '|'.join(rf'(?<![\d.,-])(?:{n}|{n:,})\s*(?:{words})' for n, words in ((old['arms'], 'robot arms?|arms|款'), (old['makers'], 'makers|家'), (old['tools'], 'tools|把')))
+        faults = []
+        for start in LANGS:
+            for path in sorted((self.site / start / 'toolplace').rglob('*.html')):
+                text = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', re.search(r'<main.*?</main>', path.read_text(encoding='utf-8'), re.S).group(0))).split())
+                faults += [f'{path.relative_to(self.site).as_posix()}: "{near(text, m, 30)}"' for m in re.finditer(rule, text)]
+        self.none(faults, 'a number that did not grow with the data')
 
     def test_without_the_designs_nothing_of_them_is_left(self):
         with tempfile.TemporaryDirectory() as folder:
             copy = Path(folder) / 'site'
-            shutil.copytree(self.site, copy)
-            shutil.rmtree(copy / 'scripts' / 'toolplace' / 'designs')
-            run = subprocess.run([sys.executable, str(copy / 'scripts' / 'build-toolplace.py')], capture_output=True, text=True, encoding='utf-8')
-            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-            for start in ('.', 'zh-cn'):
+            shutil.copytree(self.site, copy, ignore=shutil.ignore_patterns('share', '*.glb'))
+            shutil.rmtree(copy / 'scripts/toolplace/designs')
+            run(copy / 'scripts/build-toolplace.py')
+            for start in LANGS:
                 left = {p.name for p in (copy / start / 'toolplace').iterdir() if p.is_dir()}
-                self.assertFalse(left & set(self.LISTED), left)
-                self.assertTrue({tool['slug'] for tool in TOOLS} <= left)
+                self.assertFalse(left & set(self.listed), left)
+                self.assertLessEqual({t['slug'] for t in TOOLS if not t['design']}, left)
+
+
+
+class Guide(Case):
+    """The design guide /toolplace/design/. Many readers open no fold: what they see has to be safe by itself, and every sum has to be right."""
+    OPEN = {'': {4: ('voltage on the label', 'limit of 2 A', 'Raise the limit by 0.5 A for each try', 'read the working current', 'Set the limit back to 2 A', 'stall the motor', 'never by hand', '1.2 times', 'above 72 W', 'own battery'),
+                 6: ('at your motor voltage', 'a current limit and a soft start', 'voltage on the label', 'current limit from step 4', 'pull-down resistor', 'without a command the motor stays off')},
+            'zh-cn/': {4: ('铭牌上的电压', '限流 2 A', '每试一次把限流调高 0.5 A', '再读出工作电流', '先把限流调回 2 A', '电机堵转', '不要用手去堵', '1.2 倍', '超过 72 W', '自己的电池'),
+                       6: ('你的电机电压', '带限流和软启动', '铭牌上的电压', '按第 4 步设好限流', '下拉电阻', '没有命令时电机不转')}}
+    CARD = {'': ('What it is', 'What it does', 'How to use it', 'What to avoid', 'Done when', 'If it fails'), 'zh-cn/': ('是什么', '做什么', '怎么用', '不能做什么', '怎样算完成', '出错时怎么办')}
+
+    @staticmethod
+    def html(start):
+        return (ROOT / start / 'toolplace/design/index.html').read_text(encoding='utf-8')
+
+    @staticmethod
+    def words(html):
+        return ' '.join(unescape(re.sub(r'<[^>]+>', '', re.sub(r'</(?:li|p|td|th|div|dd|dt|h\d|span)>', ' ', html))).split())
+
+    def test_what_protects_people_and_boards_stands_open_and_in_its_order(self):
+        for start, steps in self.OPEN.items():
+            shown = re.sub(r'<details class="gd-fold".*?</details>', '', self.html(start), flags=re.S)
+            for i, said in steps.items():
+                text, at = self.words(re.search(rf'id="step-{i}".*?id="(?:step-{i + 1})"', shown, re.S).group(0)), 0
+                for part in said:
+                    with self.subTest(page=start, step=i, part=part):
+                        self.assertIn(part, text[at:], 'not in an open line, or in the wrong order')
+                        at = text.index(part, at) + len(part)
+            self.assertRegex(self.words(re.search(r'id="step-2".*?id="step-3"', shown, re.S).group(0)), 'cut nothing' if not start else '什么都不剪')
+
+    def test_every_sum_is_right(self):
+        """12 V × 2 A = 24 W, also in a chain: each part after = or ≈ is the value of the part before it."""
+        unit = r'(?:\s?(?:N·m|m/s²|mm|kg|Ω|V|A|W|N|m)(?![\w²]))?'
+        chain, faults = re.compile(rf'\d[\d.]*{unit}(?: [×÷=≈−] \d[\d.]*{unit})+'), []
+        for start in LANGS:
+            sums = [m.group(0) for m in chain.finditer(self.words(self.html(start))) if re.search(r'[=≈]', m.group(0)) and re.search(r'[×÷−]', m.group(0))]
+            self.assertGreater(len(sums), 15)
+            for text in sums:
+                bare = re.sub(rf'(\d){unit}', r'\1', text)
+                sides = [eval(side.replace('×', '*').replace('÷', '/').replace('−', '-')) for side in re.split(r'[=≈]', bare)]          # digits and signs only, by the pattern above
+                last = re.split(r'[=≈]', bare)
+                for k in range(1, len(sides)):
+                    places = len(last[k].strip().partition('.')[2]) if re.fullmatch(r'\s*[\d.]+\s*', last[k]) else 2
+                    if abs(sides[k] - sides[k - 1]) > max(0.51 * 10 ** -places, 0.012 * abs(sides[k - 1])):
+                        faults.append(f'{start}toolplace/design/: "{text}"')
+        self.none(faults, 'a sum that is wrong')
+
+    def test_a_figure_that_is_not_published_has_no_number(self):
+        for start, (names, count) in {'': (('Height of the tool module', 'torque and press force on Basalt', 'mass of a tool', 'input capacitance', 'Current of the 5 V supply'), 'Five figures'),
+                                      'zh-cn/': (('工具模块的高度', '扭矩和下压力', '工具允许的质量', '输入电容', '5 V 能给的电流'), '五个')}.items():
+            html = self.html(start)
+            head, table = re.search(r'<h3 id="open">(.*?)</h3>.*?<tbody>(.*?)</tbody>', html, re.S).groups()
+            rows = [self.words(row) for row in table.split('</tr>') if row.strip()]
+            self.assertEqual(len(rows), len(names))
+            self.assertIn(count, head)
+            for name, row in zip(names, rows):
+                self.assertIn(name, row)
+                self.assertNotRegex(row.replace('24 V', '').replace('5 V', ''), r'\d')
+            self.assertNotRegex(self.words(html), r'\d\s*(?:mA|µF|μF)\b')
+
+    def test_the_guide_keeps_its_names(self):
+        for start, names in self.CARD.items():
+            html, seen = self.html(start), []
+            for row in re.search(r'gd-six.*?<tbody>(.*?)</tbody>', html, re.S).group(1).split('</tr>')[:6]:
+                seen.append(re.search(r'<b>(.*?)</b>', row).group(1))
+            self.assertEqual(tuple(seen), names)
+        self.none(finds([ROOT / start / 'toolplace/design/index.html' for start in LANGS],
+                        ['你的部分', '用电工具', '长度就是力臂', 'length is a lever', r'\bcalipers\b', r'\bkitchen scale\b', r'\b(?:center|analog|color)\b', 'see the interface drawing', 'shows it under Basalt', '挂在 Basalt 下的样子']), 'an old word in the design guide')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,129 @@
+/* The data sheet of a ToolPlace tool, A4. Printed to PDF by scripts/render/datasheet.cjs.
+   Lengths are millimetres on paper, type is in points. Nothing here belongs to one tool.
+   Two weights only, 400 and 600: every further weight of a variable font is one more font inside the PDF.
+   The fonts are declared by datasheet.cjs, which freezes each of them at these weights (FACES there). */
+
+@page { size: 210mm 297mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  --ink: #0b1326; --ink-2: #4b566c; --rule: #cfd5df; --rule-2: #8d97a8; --blue: #0a56d8; --night: #010611;
+  font: 400 8.3pt/1.46 "Hubot Sans", "Noto Sans SC", sans-serif; color: var(--ink); background: #fff;
+  font-synthesis: none; font-kerning: normal; text-rendering: geometricPrecision; hyphens: none; text-wrap: pretty;
+}
+html:lang(zh-CN) body { font-size: 8.4pt; line-height: 1.5; line-break: strict; }
+a { color: inherit; text-decoration: none; }
+b, strong, h1, h2, h3, th { font-weight: 600; }
+i { font-style: normal; }
+code, .mono { font-family: "Martian Mono", "Noto Sans SC", monospace; font-weight: 400; font-size: 0.86em; letter-spacing: 0; }
+ol, ul { list-style: none; }
+table { border-collapse: collapse; width: 100%; }
+img, svg { display: block; }
+
+/* ---------- the sheet of paper ---------- */
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+.page:last-of-type { break-after: auto; }
+.page__body { position: absolute; left: 15mm; right: 15mm; top: 19.5mm; bottom: 16.5mm; overflow: hidden; }
+.page--first .page__body { top: 27.5mm; }
+
+.band { position: absolute; left: 0; top: 0; width: 210mm; height: 21mm; background: var(--night); color: #fff; }
+.band img { position: absolute; left: 8.4mm; top: 0; height: 21mm; width: auto; }
+.band p { position: absolute; right: 15mm; top: 0; height: 21mm; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 0.7mm; }
+.band b { font-size: 10.5pt; letter-spacing: 0.01em; }
+.band span { font-size: 6.6pt; color: #aab6cc; }
+
+.head { position: absolute; left: 15mm; right: 15mm; top: 9mm; height: 5.6mm; border-bottom: 0.25mm solid var(--ink); display: flex; justify-content: space-between; align-items: flex-start; font-size: 7pt; line-height: 1.4; color: var(--ink-2); }
+.head b { color: var(--ink); }
+.foot { position: absolute; left: 15mm; right: 15mm; bottom: 7.6mm; padding-top: 1.5mm; border-top: 0.15mm solid var(--rule); display: grid; grid-template-columns: 1fr auto 1fr; gap: 4mm; font-size: 6.6pt; line-height: 1.4; color: var(--ink-2); }
+.foot span:last-child { text-align: right; }
+
+/* ---------- blocks: one after another, never split over two pages ---------- */
+.blk + .blk { margin-top: 4.4mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; align-items: start; }
+.cols--wide-left { grid-template-columns: 1.1fr 0.9fr; }
+h2 { display: flex; align-items: baseline; gap: 2.2mm; border-top: 0.3mm solid var(--ink); padding-top: 1.4mm; margin-bottom: 1.2mm; font-size: 9.4pt; line-height: 1.3; }
+h2 i { font: 400 6.4pt "Martian Mono", monospace; color: var(--ink-2); min-width: 3.2mm; }
+h2 small { margin-left: auto; font-size: 7pt; font-weight: 400; color: var(--ink-2); }
+h3 { font-size: 7pt; line-height: 1.3; color: var(--ink-2); margin: 1.9mm 0 0.5mm; }
+.note { margin-top: 1.4mm; font-size: 7.2pt; line-height: 1.45; color: var(--ink-2); }
+html:lang(zh-CN) .note { font-size: 7.4pt; line-height: 1.5; }
+
+/* ---------- name and identity ---------- */
+.title__kind { font-size: 7.4pt; color: var(--ink-2); margin-bottom: 0.5mm; }
+h1 { font-size: 25pt; line-height: 1.08; letter-spacing: -0.012em; }
+html:lang(zh-CN) h1 { font-size: 23pt; letter-spacing: 0.02em; line-height: 1.2; }
+.title__does { margin-top: 1.2mm; font-size: 10.4pt; line-height: 1.35; color: var(--ink-2); }
+.ident { display: flex; margin-top: 3.4mm; border-top: 0.3mm solid var(--ink); border-bottom: 0.12mm solid var(--rule); font-size: 7.6pt; line-height: 1.35; }
+.ident div { flex: 1 1 auto; padding: 1.3mm 4mm 1.4mm 0; }
+.ident div + div { padding-left: 3mm; border-left: 0.12mm solid var(--rule); }
+.ident div:last-child { padding-right: 0; }
+.ident dt { font-size: 6.6pt; color: var(--ink-2); white-space: nowrap; }
+.ident dd { white-space: nowrap; }
+.ident .ident__wide { flex-shrink: 1; min-width: 0; }          /* the name of a provider may be long: only it runs over two lines */
+.ident__wide dd { white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- picture and key figures ---------- */
+.lead { display: grid; grid-template-columns: 58mm 1fr; column-gap: 8mm; align-items: start; }
+.lead--plain { grid-template-columns: 1fr; }
+.cover { border: 0.15mm solid var(--rule); }
+.cover img { width: 100%; height: auto; aspect-ratio: 1; }
+.facts { display: flex; gap: 8mm; margin: 0.4mm 0 2mm; }
+.facts li { display: flex; flex-direction: column; }
+.facts b { font-size: 13.5pt; line-height: 1.2; white-space: nowrap; }
+.facts span { font-size: 7pt; line-height: 1.4; color: var(--ink-2); }
+.kv th, .kv td { padding: 0.85mm 0; border-top: 0.12mm solid var(--rule); vertical-align: baseline; text-align: left; font-weight: 400; }
+.kv tr:last-child > * { border-bottom: 0.12mm solid var(--rule); }
+.kv th { width: 27mm; padding-right: 3mm; color: var(--ink-2); white-space: nowrap; }
+
+/* ---------- tables of figures ---------- */
+.grid th { padding: 0.3mm 3mm 0.9mm 0; border-bottom: 0.22mm solid var(--rule-2); font-size: 6.9pt; line-height: 1.3; font-weight: 400; color: var(--ink-2); text-align: left; white-space: nowrap; vertical-align: bottom; }
+.grid td { padding: 0.85mm 3mm 0.85mm 0; border-bottom: 0.12mm solid var(--rule); vertical-align: baseline; }
+.grid tr > :last-child { padding-right: 0; }
+.grid .n { text-align: right; white-space: nowrap; width: 16mm; padding-right: 3mm; }
+.grid .u { width: 15mm; white-space: nowrap; }
+.grid td.name { white-space: nowrap; }
+.grid .w1 { width: 34mm; }
+.grid .w2 { width: 30mm; }
+/* figures stand on the decimal point: whole part to the right, fraction to the left */
+.num { display: inline-flex; justify-content: flex-end; }
+.num b { font-weight: 400; text-align: right; }
+.num u { text-decoration: none; text-align: left; }
+.none { color: var(--rule-2); }
+
+/* ---------- the drawing ---------- */
+.dwg { border: 0.15mm solid var(--rule); padding: 1mm 0 0; }
+.dwg > svg { margin: 0 auto; }
+.dwg .o, .dwg .i, .dwg .c, .dwg .d { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.dwg .o { stroke-width: 0.36; }
+.dwg .i { stroke-width: 0.15; }
+.dwg .c { stroke-width: 0.13; stroke-dasharray: 6 0.9 0.5 0.9; stroke-linecap: butt; }
+.dwg .d { stroke-width: 0.13; stroke-linecap: butt; }
+.dwg .a { fill: var(--ink); stroke: none; }
+.dwg .w { fill: none; stroke: var(--blue); stroke-width: 0.6; stroke-linecap: butt; stroke-dasharray: 3.2 0.7 0.5 0.7; }
+.dwg .wp { fill: var(--blue); stroke: #fff; stroke-width: 0.25; }
+.dwg .gp { fill: #fff; stroke: var(--blue); stroke-width: 0.5; }
+.dwg .g { fill: #fff; stroke: var(--ink); stroke-width: 0.2; }
+.dwg .gf { fill: var(--ink); stroke: none; }
+.dwg text { font: 400 2.5px "Hubot Sans", "Noto Sans SC", sans-serif; fill: var(--ink); text-anchor: middle; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; column-gap: 7mm; row-gap: 0.4mm; padding: 1.1mm 3mm 1.2mm; margin-top: 0.6mm; border-top: 0.12mm solid var(--rule); font-size: 7.2pt; line-height: 1.4; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 1.5mm; }
+.legend svg { flex: none; }
+
+/* ---------- words ---------- */
+.steps { counter-reset: step; }
+.steps li { position: relative; padding: 0.45mm 0 0.45mm 5mm; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0.62mm; font: 400 6.6pt/1.45 "Martian Mono", monospace; color: var(--ink-2); }
+html:lang(zh-CN) .steps li::before { top: 0.95mm; }
+.dash li { position: relative; padding: 0.35mm 0 0.35mm 5mm; }
+.dash li::before { content: ""; position: absolute; left: 0.2mm; top: 0.9em; width: 2.2mm; border-top: 0.2mm solid var(--ink-2); }
+.haz th { width: 24mm; }
+.haz td { font-weight: 600; text-wrap: balance; }
+.haz span { display: inline-block; }
+.card { border: 0.15mm solid var(--rule); background: #f6f7f9; padding: 1.3mm 3mm 1.5mm; font: 400 6.7pt/1.55 "Martian Mono", monospace; }
+.card div { display: grid; grid-template-columns: 12mm 1fr; padding: 0.35mm 0; }
+.card dt { color: var(--ink-2); }
+.files .mono { font-size: 6.7pt; }
+.files a { color: var(--blue); }
+.files th { width: 27mm; }
+.cols .files th { width: 21mm; }
+.files th, .files td { padding: 0.6mm 0; }

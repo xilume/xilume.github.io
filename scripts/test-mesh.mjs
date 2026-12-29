@@ -799,7 +799,7 @@ await test('worker: a request that cannot be met does not spoil the next one', (
     assert.deepEqual((await ask({ type: 'place', quarter: 2, ...bad }, 'mesh')).error, { code: 'bad-request', detail: Object.keys(bad)[0] });
     const P = (await ask({ type: 'place', mount: undefined }, 'mesh')).placement; assert.deepEqual([P.mount, P.unit, P.quarter, P.chosen], [mount, unit, 0, { unit: false, mount: false, working: false }]);
   }
-  assert.equal((await ask({ type: 'work', working: { kind: 'point' } }, 'points')).error.detail, 'working');
+  assert.equal((await ask({ type: 'place', working: { kind: 'point' } }, 'mesh')).error.detail, 'working');
   assert.equal((await ask({ type: 'place', quarter: 1 }, 'points')).working.kind, 'plane');
   assert.equal((await ask({ type: 'load', file: 'a.stl', name: 'a.stl' }, 'mesh')).error.detail, 'file');
   assert.equal((await ask({ type: 'place', quarter: 1 }, 'mesh')).error.code, 'no-file', 'after a load that failed no file is held');
@@ -807,7 +807,7 @@ await test('worker: a request that cannot be met does not spoil the next one', (
 await test('worker: a picked place stays on the part when it is turned, mounted elsewhere or given another unit', () => session(async ({ ask }) => {
   const first = await ask({ type: 'load', file: stlBinary(moved(SHAPES.larm(), FRAME)), name: 'a.stl', points: 500 }, 'mesh'), k = 1200, corner = (m, i) => Array.from(m.positions.subarray(i * 3, i * 3 + 3));
   const same = (W, m, what) => ['at', 'from', 'to'].filter((n) => W[n]).forEach((n) => W[n].forEach((x, c) => near(x, corner(m, k)[c], 1e-5, what)));
-  same((await ask({ type: 'work', working: { kind: 'point', at: corner(first, k) } }, 'points')).working, first, 'as it was picked');
+  same((await ask({ type: 'place', working: { kind: 'point', at: corner(first, k) } }, 'mesh')).working, first, 'as it was picked');
   for (const change of [{ quarter: 1 }, { quarter: 3 }, { mount: { axis: '+x' } }, { mount: null, quarter: 0 }, { unit: 'in' }]) { const m = await ask({ type: 'place', ...change }, 'mesh'); same(m.working, m, JSON.stringify(change)); assert.equal(m.placement.chosen.working, true); }
   /* an edge that is picked together with a new placement is given in the frame of that placement */
   const turned = await ask({ type: 'place', unit: 'mm', quarter: 2 }, 'mesh'), a = corner(turned, 0), b = corner(turned, k), middle = (m) => corner(m, 0).map((x, c) => (x + corner(m, k)[c]) / 2);
@@ -819,7 +819,7 @@ await test('worker: two files and a placement sent at once are answered one afte
   await until((m) => m.id === 'c' && m.type === 'points');
   const said = got.filter((m) => m.id && m.type !== 'progress'); assert.equal(said.map((m) => m.id + ':' + m.type).join(' '), 'a:file a:mesh a:points b:file b:mesh b:points c:mesh c:points'); assert.equal(said[6].triangles, 12);
 }));
-await test('worker: load, place, work, ply, errors, in the order the contract says', () => session(async ({ w, got, until }) => {
+await test('worker: load, place, errors, in the order the contract says', () => session(async ({ w, got, until }) => {
   w.postMessage({ type: 'place', id: 1, unit: 'mm' });
   assert.equal((await until((m) => m.type === 'error' && m.id === 1)).error.code, 'no-file');
   w.postMessage({ type: 'load', id: 2, file: new Blob([stlBinary(CUBE)]), name: 'cube.stl', limits: { bytes: 100, triangles: 1000 } });
@@ -845,11 +845,9 @@ await test('worker: load, place, work, ply, errors, in the order the contract sa
   w.postMessage({ type: 'place', id: 8, unit: null, mount: null, quarter: 0 });
   const again = await until((m) => m.type === 'mesh' && m.id === 8); await until((m) => m.type === 'points' && m.id === 8);
   assert.deepEqual(Array.from(again.positions), Array.from(first.positions), 'back to the proposal: the same mesh');
-  w.postMessage({ type: 'work', id: 9, working: { face: first.placement.face } });
+  w.postMessage({ type: 'place', id: 9, working: { face: first.placement.face } });
   const marked = await until((m) => m.type === 'points' && m.id === 9); assert.equal(marked.working.face, first.placement.face); assert.ok(marked.marked > 50, 'the mount face has its points');
-  w.postMessage({ type: 'work', id: 10, working: null }); assert.equal((await until((m) => m.type === 'points' && m.id === 10)).marked, pts.marked);
-  w.postMessage({ type: 'ply', id: 11, comment: 'Gripper in metres' });
-  const file2 = readPly(new Uint8Array((await until((m) => m.type === 'ply' && m.id === 11)).bytes)); assert.equal(file2.n, pts.n); assert.equal(file2.comment, 'Gripper in metres'); assert.deepEqual(Array.from(file2.positions), Array.from(pts.positions));
+  w.postMessage({ type: 'place', id: 10, working: null }); assert.equal((await until((m) => m.type === 'points' && m.id === 10)).marked, pts.marked);
   w.postMessage({ type: 'place', id: 12, mount: { face: 77 } }); assert.deepEqual((await until((m) => m.type === 'error' && m.id === 12)).error, { code: 'bad-request', detail: 'mount' });
   w.postMessage({ type: 'dance', id: 13 }); assert.deepEqual((await until((m) => m.type === 'error' && m.id === 13)).error, { code: 'bad-request', detail: 'type' });
 }));
