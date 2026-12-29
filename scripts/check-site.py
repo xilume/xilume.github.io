@@ -242,6 +242,48 @@ def fetched(root, files):
     return errors
 
 
+def named_by_scripts(root, files):
+    """The pictures that scripts name, each with the file that names it, and what is wrong with the lists they come from.
+    A page shows only the picture it starts with. So before a picture is called unused, it has to be looked up here too.
+
+    toolif/index.html       data-pic="*-night": the script puts the chosen tool, data-tool of a tab, where the * is
+    network.js              TOOLS and ARMS of the figure about integrations, each by day and by night
+    toolplace/toolplace.js  the small cover of every tool in the cart, except the tools in data-nocover
+    every script            addresses under /images/ that are written out
+    """
+    def text(name):
+        return (root / name).read_text(encoding="utf-8") if name in files else ""
+
+    named = {}                                                                          # file: who names it
+    for page in ("toolif/index.html", "zh-cn/toolif/index.html"):
+        tools = re.findall(r'role="tab"[^>]*\bdata-tool="([\w-]+)"', text(page))
+        for picture in re.findall(r'\bdata-pic="([^"]+)"', text(page)):
+            named.update((f"images/toolplace/{picture.replace('*', tool)}.webp", page) for tool in tools)
+    errors, figure = [], text("network.js")
+    for kind, lead, pattern in (("mini", r"\bTOOLS = \[([^\]]*)\]", r"'([\w-]+)'"), ("arm", r"\bARMS = \[(.*?)\];", r"\['([\w-]+)'")):
+        found = re.search(lead, figure)
+        if figure and not found:
+            errors.append(f"network.js: the list of its pictures {kind}-*.webp is not there")
+        for name in re.findall(pattern, found.group(1)) if found else ():
+            named.update((f"images/toolplace/{kind}-{name}-{mode}.webp", "network.js") for mode in ("day", "night"))
+    try:
+        tools = json.loads(text("toolplace/catalog.json") or "{}").get("tools") or []
+    except json.JSONDecodeError:
+        tools = []
+    bare = set(" ".join(re.findall(r'\bdata-nocover="([^"]*)"', text("toolplace/index.html"))).split())
+    named.update((f"images/toolplace/tools/{tool['id']}-s.webp", "toolplace/toolplace.js") for tool in tools if tool.get("id") and tool["id"] not in bare)
+    for script in files:
+        if script.endswith((".js", ".mjs")) and not script.startswith("vendor/"):
+            named.update((address, script) for address in re.findall(r"""['"`]/(images/[\w./-]+\.\w+)(?:\?[\w=.-]*)?['"`]""", text(script)))
+    return named, errors
+
+
+def drawn(root, files):
+    """A picture that only a script names is missed by the visitor who presses the button, and by nobody else."""
+    named, errors = named_by_scripts(root, files)
+    return errors + [f"{who}: {name} is missing" for name, who in sorted(named.items()) if name not in files]
+
+
 def json_nodes(value):
     """Include nested JSON-LD nodes, @graph entries and top-level arrays."""
     if isinstance(value, dict):
@@ -376,7 +418,7 @@ def check(root):
                 errors.extend(f"{name}: {error}" for error in product_snippet_errors(data))
     # Numbers of tools and arms are typed by hand on pages outside ToolPlace.
     counts, problems = catalogue_counts(root, files)
-    errors.extend(problems + fetched(root, files))
+    errors.extend(problems + fetched(root, files) + drawn(root, files))
     for name, page in pages.items():
         for what, shown in page.counts:
             shown = shown.strip()
