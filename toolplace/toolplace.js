@@ -31,6 +31,7 @@
   const $$ = (sel, root) => Array.from((root || doc).querySelectorAll(sel));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nb = (s) => String(s).replace(/(\d) (kg|mm|g|V|A|W|N|s|%)(?!\w)/g, '$1\u00a0$2');          /* a figure and its unit stay on one line */
+  const firm = (s) => nb(s).replace(/(\d) × (?=M?\d)/g, '$1\u00a0×\u00a0').replace(/\bISO (?=\d)/g, 'ISO\u00a0');          /* and so do a pattern of holes and the name of a standard */
   const BASALT = '/images/basalt/basalt-side-day-160.webp';
   /* the empty sheet of A4 where a cover is missing: the same drawing as core.SHEET */
   const SHEET = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M5.5 67.9 33.7 46.8 93.1 63.2 71.7 92.7Z"/></svg>';
@@ -108,7 +109,7 @@
     if (open === html.classList.contains('tp-lock')) return;
     const gap = window.innerWidth - html.clientWidth;          /* the page must not jump when its scrollbar goes */
     html.classList.toggle('tp-lock', open);
-    body.style.paddingRight = open && gap > 0 ? gap + 'px' : '';
+    html.style.setProperty('--gone', open && gap > 0 ? gap + 'px' : '0px');
   };
   const show = (dialog) => {
     if (!dialog.open) { try { dialog.showModal(); } catch { dialog.setAttribute('open', ''); } }
@@ -168,8 +169,9 @@
     if (!el) return false;
     const kind = el.dataset.cart;
     if (el.closest('dialog[open]')) return true;
-    if (kind === 'order' || (kind === 'panel' && wide.matches)) {          /* it stands in the page: go there */
-      el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    if (kind === 'order' || (kind === 'panel' && wide.matches)) {          /* it stands in the page: go there, unless all of it is in view */
+      const at = el.getBoundingClientRect(), bar = $('.tpbar');
+      if (at.top < (bar ? bar.offsetHeight : 0) - 1 || at.bottom > window.innerHeight + 1) el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
       el.focus({ preventScroll: true });
       el.classList.add('is-hit');
       setTimeout(() => el.classList.remove('is-hit'), 900);
@@ -315,7 +317,7 @@
   const row = (cls, attrs, pic, name, small, acts, c3, c4, after) => `<li class="ti ${cls}"${attrs}><div class="ti__row">${pic}${name}${small}`
     + `<span class="ti__c3">${c3}</span><span class="ti__c4">${c4}</span><div class="ti__acts">${acts}</div></div>${after || ''}</li>`;
   const sayRow = (cls, head, text) => `<li class="ti ${cls}"><div class="ti__row"><span class="ti__thumb${/ti--base/.test(cls) ? ' ti__thumb--base' : ''}"></span>`
-    + `${head ? `<strong class="ti__name">${head}</strong>` : ''}<p class="ti__small ti__say">${esc(text)}</p></div></li>`;
+    + `${head ? `<strong class="ti__name">${head}</strong>` : ''}<p class="ti__small ti__say">${esc(firm(text))}</p></div></li>`;
   const toolRow = (item, loose, lit) => {
     const name = nameOf(item), no = numberOf(item.slug) || item.no || '';
     return row(`ti--tool${lit ? ' is-new' : ''}`, ` data-item="${item.slug}"`, `<span class="ti__thumb">${thumb(item.slug)}</span>`,
@@ -335,8 +337,10 @@
     return `<div class="tree__arm${pic ? '' : ' tree__arm--plain'}${rail === 'line' ? '' : ' is-open'}">${pic ? `<span class="tree__draw">${pic}</span>` : ''}`
       + `<div class="tree__armtext"><span class="tree__k">${t('step1')}</span><strong class="tree__model">${esc(arm.model)}</strong>${maker ? `<span class="tree__d">${esc(maker)}</span>` : ''}</div>`
       + `<a class="tree__lk" href="${home}arms/" data-k="arm">${t('change')}</a>`
-      + (figs.length ? `<p class="tree__d tree__figs">${figs.map((x) => `<span>${esc(nb(x))}</span>`).join('')}</p>` : '') + '</div>';
+      + (figs.length ? `<p class="tree__d tree__figs">${figs.map((x) => `<span>${esc(firm(x))}</span>`).join('')}</p>` : '') + '</div>';
   };
+  /* The panel and the sheet stand in the page as they are before an arm is chosen (no_order() in core.py). That is shown again whenever the order has no arm */
+  const vacant = $('[data-cart]:not([data-cart="order"])'), blank = (part) => (vacant && $(part, vacant) ? $(part, vacant).innerHTML : ''), VACANT = [blank('.cart__body'), blank('.cart__foot')];
   /* what the cart shows for an order. kind: panel, sheet or order. flags: the lines that appear once, and the tool that just arrived */
   const cartHtml = (o, kind, flags) => {
     const arm = o.arm, list = kind === 'order', n = count(o), kinds = o.items.length, want = names(o.want), notes = [];
@@ -348,9 +352,9 @@
     if (flags.nostore || (!keeps && !list)) notes.push(t('storage_off'));          /* the order page says it in the line at its top */
 
     if (!arm) {
-      const waits = want && !(list && kinds), text = waits ? t('need_arm', { name: want }) : t(!list ? 'no_arm' : kinds ? 'o_no_arm' : 'o_empty');
-      return out(`<div class="cart__msg">${list && !kinds && !waits ? `<h3>${t('o_empty_h')}</h3>` : ''}<p>${esc(text)}</p>${list ? '' : `<p class="cart__way">${t('way')}</p>`}</div>`
-        + (kinds ? `<div class="tree"><ol class="tree__list tree__list--loose">${kept()}</ol></div>` : ''), go(t('pick_arm'), 'arms/'));
+      const waits = want && !(list && kinds), need = waits ? esc(t('need_arm', { name: want })) : '', loose = kinds ? `<div class="tree"><ol class="tree__list tree__list--loose">${kept()}</ol></div>` : '';
+      if (!list) return out((need && `<p class="cart__need">${need}</p>`) + VACANT[0] + loose, VACANT[1]);
+      return out(`<div class="cart__msg">${!kinds && !waits ? `<h2>${t('o_empty_h')}</h2>` : ''}<p>${need || esc(t(kinds ? 'o_no_arm' : 'o_empty'))}</p></div>` + loose, go(t('pick_arm'), 'arms/'));
     }
     const ok = arm.basalt !== 'no', based = ok && !!o.base;
     let tree = armBlock(arm, based ? 'line' : 'dash'), rows = '';
@@ -360,7 +364,7 @@
       rows += sayRow('ti--base ti--stop', t('step2') + status('no'), list ? t('o_unsupported', { arm: armName(arm) }) : t('unsupported', { flange: flange(arm) || t('unpublished') })) + kept();
       if (kinds && !list) notes.unshift(t('kept'));
       return out(`<div class="tree">${tree}<ol class="tree__list is-open">${rows}</ol></div>`,
-        list ? go(t('change_arm'), 'arms/') + go(t('notify'), 'base/#notify', 'btn-line') : go(t('notify'), 'base/#notify') + go(t('change'), 'arms/', 'btn-line'));
+        list ? go(t('change_arm'), 'arms/') + go(t('notify'), 'base/#notify', 'btn-line') : go(t('notify'), 'base/#notify') + go(t('change_arm'), 'arms/', 'btn-line'));
     }
     if (!based) {
       rows += sayRow('ti--base ti--ghost', t('step2'), want && !(list && kinds) ? t('need_base', { name: want }) : list ? t('o_no_base', { arm: armName(arm) }) : t('no_base')) + kept();
@@ -470,7 +474,7 @@
     const label = tail === undefined ? esc(lead) : `${esc(lead)}<i class="cartbar__m">${esc(o.arm.model)}</i>${tail && `<i class="cartbar__w">${esc(tail).replace(/^ · /, '<i class="cartbar__s"> · </i>')}</i>`}`;
     /* on the page of a tool the bar puts this tool into the cart; once it is in, and on every other page, it leads to the order */
     const mine = ok && o.base && ownBuy && !o.items.some((item) => item.slug === ownBuy.dataset.buy);
-    const next = mine ? ownBuy.outerHTML : !ok ? `<a class="btn-line btn--l" href="${home}arms/">${t('change')}</a>` : !o.base ? `<a class="btn-ink btn--l" href="${home}base/">${t('pick_base')}</a>` : `<a class="btn-buy btn--l" href="${home}order/">${t('to_order')}</a>`;
+    const next = mine ? ownBuy.outerHTML : !ok ? `<a class="btn-line btn--l" href="${home}arms/">${t('change_arm')}</a>` : !o.base ? `<a class="btn-ink btn--l" href="${home}base/">${t('pick_base')}</a>` : `<a class="btn-buy btn--l" href="${home}order/">${t('to_order')}</a>`;
     if (label !== barWas[0]) $('strong', bar).innerHTML = barWas[0] = label;
     if (next !== barWas[1]) {
       const box = $('[data-next]', bar), had = box.contains(doc.activeElement), swap = !!$('[data-buy]', box);
@@ -507,7 +511,7 @@
 
   let last = order();
   const sync = () => {
-    const o = order(), link = $('[data-cart-link]');
+    const o = order();
     html.classList.toggle('tp-arm', !!o.arm);
     html.classList.toggle('tp-no', !!o.arm && o.arm.basalt === 'no');
     learn(o);
@@ -517,7 +521,6 @@
     syncCart(o);
     syncBar(o);
     syncOff();
-    if (link && !count(o)) link.setAttribute('aria-label', t('cart_empty'));          /* with tools in it, site.js says how many */
     html.classList.remove('tp-wait');
     last = o;
   };
@@ -552,6 +555,7 @@
     const list = [].concat(values == null ? [] : values).map(String);
     $$('button[data-value]', group).forEach((b) => b.setAttribute('aria-pressed', (b.dataset.value ? list.includes(b.dataset.value) : !list.length) ? 'true' : 'false'));
     filterCount(group);
+    lead(group);
   };
   const press = (button) => {
     const group = button.closest('[data-pick]'), value = button.dataset.value, on = button.getAttribute('aria-pressed') === 'true';
@@ -569,14 +573,17 @@
   };
   /* the number behind the values of a group: how many one gets by choosing that value now. map: { value: n }.
      A value that gives nothing keeps its place and cannot be chosen; one that is pressed can always be released */
-  const counts = (group, map) => $$('button[data-value]', group).forEach((b) => {
-    const n = map ? map[b.dataset.value] : null;
-    if (n == null) return;
-    let small = $('small', b);
-    if (!small) { small = doc.createElement('small'); b.append(' ', small); }
-    small.textContent = `(${typeof n === 'number' ? n.toLocaleString('en-US') : n})`;
-    b.disabled = !Number(n) && b.getAttribute('aria-pressed') !== 'true';
-  });
+  const counts = (group, map) => {
+    $$('button[data-value]', group).forEach((b) => {
+      const n = map ? map[b.dataset.value] : null;
+      if (n == null) return;
+      let small = $('small', b);
+      if (!small) { small = doc.createElement('small'); b.append(' ', small); }
+      small.textContent = `(${typeof n === 'number' ? n.toLocaleString('en-US') : n})`;
+      b.disabled = !Number(n) && b.getAttribute('aria-pressed') !== 'true';
+    });
+    lead(group);          /* the numbers make the values longer or shorter */
+  };
   const chips = (el, items) => {
     if (!el) return;
     const list = items || [], at = $$('button', el).indexOf(doc.activeElement);
@@ -589,6 +596,16 @@
     if (!left.length && head) head.tabIndex = -1;
     const next = left.length ? left[Math.min(at, left.length - 1)] : head;
     if (next) next.focus({ preventScroll: true });
+  };
+  /* a folded row shows one line of its values. When the chosen one stands below that line, it comes first, so that the row says what is chosen */
+  const lead = (inside) => {
+    const line = inside.closest('.frow--more'), values = line && $('.frow__v', line), on = values && $('.fval[aria-pressed="true"]', values);
+    if (!values) return;
+    line.classList.remove('is-led');
+    if (!on || !on.dataset.value || line.classList.contains('is-open')) return;
+    if (on.getBoundingClientRect().top - values.getBoundingClientRect().top + values.scrollTop < values.clientHeight - 4) return;
+    line.classList.add('is-led');
+    values.scrollTop = 0;
   };
   const folds = () => $$('.frow--more').forEach((line) => {
     const values = $('.frow__v', line), button = $('[data-fold]', line);
@@ -620,12 +637,18 @@
       if (item) change(item, item.qty + by);
       return;
     }
-    if (!o.base) return box.closest('.cart') ? undefined : stepFree(box, by);          /* nothing is chosen yet: the page counts, and reads the number when the base is chosen */
+    const tell = (value) => say(t('qty_plain', { name: bind === 'lumi' ? 'Lumi' : 'Basalt', n: value }));
+    if (!o.base) {          /* nothing is chosen yet: the page counts, and reads the number when the base is chosen */
+      if (box.closest('.cart')) return;
+      stepFree(box, by);
+      tell($('[data-qty]', box).textContent);
+      return;
+    }
     const value = (bind === 'lumi' ? o.base.lumi : o.base.qty) + by;
     if (value > 99 || value < (bind === 'lumi' ? 0 : 1)) return;
     once = {};
     try { if (bind === 'lumi') window.XLOrder.setBase(o.base.qty, value); else window.XLOrder.setBase(value); } catch { return; }
-    say(t('qty_plain', { name: bind === 'lumi' ? 'Lumi' : 'Basalt', n: value }));
+    tell(value);
   };
 
   /* ---------- one listener for every click ---------- */
@@ -666,6 +689,7 @@
     }
     if ((hit = el.closest('[data-fold]'))) {
       const on = hit.closest('.frow').classList.toggle('is-open');
+      lead(hit);
       if (!hit.dataset.more) hit.dataset.more = hit.textContent;
       hit.setAttribute('aria-expanded', on ? 'true' : 'false');
       hit.textContent = on ? hit.dataset.less : hit.dataset.more;
@@ -761,6 +785,7 @@
     if (held && (held.el.matches('[data-cart]') ? held.el.dataset.cart === 'panel' && wide.matches : !phone.matches)) close(host);
     short();
     folds();
+    $$('.frow--more').forEach(lead);
     cartWas = '';
     sync();
   };
@@ -768,7 +793,7 @@
   let frame = 0, sized = false;
   const soon = (event) => {
     if (event && event.type === 'resize') sized = true;
-    if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; fit(sized); sized = false; folds(); mark(); });
+    if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; fit(sized); if (sized) $$('.frow--more').forEach(lead); sized = false; folds(); mark(); });
   };
   window.addEventListener('resize', soon);
   window.addEventListener('scroll', soon, { passive: true });

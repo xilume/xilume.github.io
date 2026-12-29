@@ -11,6 +11,9 @@
 .bsmall { font-size: 13px; line-height: 19px; color: var(--ink2); }
 .bsmall .tlink { overflow-wrap: anywhere; }
 .btext .bits > *::before { font: inherit; }
+.btext .bits > * { white-space: normal; }          /* "Industrial robot · 6 axes" is wider than the smallest phones */
+.basepage :is([data-arm-name], [data-fit], [data-pair-arm], [data-pair-flange]) { overflow-wrap: anywhere; }          /* a model name has no place to break */
+.bfit .status { align-items: baseline; white-space: normal; }          /* "Basalt supports the ..." with a long name takes two lines beside the buying column */
 .bwaits { margin: -4px 0 12px; }
 
 /* ---------- the stack: one line runs from the flange of the arm through every row ---------- */
@@ -201,6 +204,7 @@
   /* the button stands above the summary of the comparison, so that it is near the first screen */
   .brow--base > .btext { display: contents; }
   .brow--base > .btext > * { grid-column: 2; margin: 0 0 6px 12px; }
+  .brow--base > .btext > .bits { margin-left: 1px; }          /* the line of data begins 11 px further left than its box: core .bits */
   .brow--base > .btext > h2 { padding-top: 14px; border-top: 1px solid var(--line); }
   .brow--base > .btext > .bask { margin-top: 6px; }
   .brow--base > .bfig { grid-row: 1 / span 9; }
@@ -214,10 +218,9 @@
   .bqty > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bqty small { display: none; }
   .bpane { padding: 16px 16px 18px; }
-  .bsum dl { flex: 1 0 100%; grid-template-columns: repeat(2, minmax(0, auto)); gap: 4px 16px; }
+  .bsum dl, .bsum dl:lang(en) { flex: 1 0 100%; grid-template-columns: repeat(2, minmax(0, auto)); gap: 4px 16px; }
   .bsum > a { padding: 11px 0; margin: -4px 0 -10px; }
   .bsum .status { font-size: 13px; }
-  .bfit .status { white-space: normal; align-items: baseline; }
   .bnotify__go > * { flex-basis: 100%; }
   /* every row of the comparison becomes a small block: its name, the two figures side by side, the result */
   .bcmp, .bcmp tbody { display: block; }
@@ -233,13 +236,15 @@
   .bflanges strong { font-size: 13px; line-height: 19px; letter-spacing: -0.01em; }
 }
 @media (max-width: 385px) {
+  .bbuy:lang(en) { grid-template-columns: minmax(0, 1fr); }          /* "Price on request" and the number have no room side by side */
+  .bqty:lang(en) { justify-self: start; }
   .bcmp tbody tr { grid-template-columns: minmax(0, 1fr); }          /* the name of a flange is wider than half of the table */
 }
 @media (max-width: 359px) {
   .brow--arm h2 small { padding: 0; visibility: hidden; }
   .bbuy { grid-template-columns: minmax(0, 1fr); }
   .bqty { justify-self: start; }
-  .bsum dl { grid-template-columns: minmax(0, 1fr); }
+  .bsum dl, .bsum dl:lang(en) { grid-template-columns: minmax(0, 1fr); }
   .bflanges, .bask__v { grid-template-columns: minmax(0, 1fr); }
 }
 @media (forced-colors: active) {

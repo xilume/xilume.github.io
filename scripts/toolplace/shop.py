@@ -80,6 +80,9 @@ TEXT = {
     'empty_both': ('{n} tools found for “{q}”, but none of them matches these filters', '“{q}”有 {n} 把工具，但都不符合当前的筛选条件'),
     'empty_both_1': ('1 tool found for “{q}”, but it does not match these filters', '“{q}”有 1 把工具，但不符合当前的筛选条件'),
     'empty_1': ('Try other words, or one of the common searches.', '换一个说法再搜，或者试试常用搜索'),
+    'ask_arms': ('Search the robot arms for “{q}”', '在机械臂库里搜索“{q}”'),
+    'is_base': ('Basalt is the base that tools go on.', 'Basalt 是安装工具的底座'),
+    'see_base': ('Full specification of Basalt', 'Basalt 的完整规格'),
     'empty_2': ('Perhaps nobody has built this tool yet. You can build it and list it on ToolPlace.', '这把工具可能还没有人做。你可以把它做出来，在 ToolPlace 上架'),
     # 3.4 under the products
     'note_planned': ('Tools marked “Planned” have not been built by anybody yet. They are listed to show which tools are meant to come. You are welcome to build one.',
@@ -91,7 +94,7 @@ TEXT = {
 }
 # what toolplace/shop.js says: these, and the words of the frame it cannot get from XLToolPlace.t()
 SCRIPT = ('why', 'ask_none', 'ask_n', 'ask_n_1', 'ask_all', 'ask_list', 'ask_wait', 'common', 'n_all', 'n_all_1', 'n_found', 'n_found_1', 'n_q', 'n_q_1', 'n_near', 'done', 'done_1',
-          'empty_q', 'empty_f', 'empty_both', 'empty_both_1')
+          'empty_q', 'empty_f', 'empty_both', 'empty_both_1', 'ask_arms', 'is_base', 'see_base')
 FRAME = ('yes', 'ask', 'no', 'arms', 'all_shown', 'mass', 'size', 'ask_price', 'by_name', 'none', 'clear_all', 'clear_search')
 
 # the values a filter of figures can cut at: the two that lie nearest to one third and two thirds of what the tools have
@@ -276,7 +279,7 @@ def shop(t):
                  + ''.join(f'<th scope="col" class="{cls}">{f"<span class=\"visually-hidden\">{text}</span>" if quiet else text}</th>' for text, cls, quiet in heads)
                  + '</tr></thead><tbody data-rows></tbody></table>', 'shop__list', attrs='data-list hidden')
     words = ''.join(f'<button type="button" class="shop__word" data-word>{escape(t(*word))}</button>' for word in OFTEN)
-    nothing = pane(f'<div class="shop__nil"><h2 data-empty-h>{say("empty_f")}</h2><div data-empty-q hidden><p>{say("empty_1")}</p><div class="shop__words" role="group" aria-label="{t.say("often")}">{words}</div></div>'
+    nothing = pane(f'<div class="shop__nil"><h2 data-empty-h>{say("empty_f")}</h2><div data-empty-q hidden><p>{say("empty_1")}</p><div class="shop__words" role="group" aria-label="{t.say("often")}">{words}</div><p class="shop__else" data-empty-else></p></div>'
                    f'<div class="acts">{button(t.say("clear_all"), kind="line", attrs="data-shop-clear")}</div></div>'
                    f'<div class="shop__nil" data-empty-build><p>{say("empty_2")}</p><div class="acts">{button(t.say("list"), t.url("publish/"))}</div></div>', 'shop__empty', attrs='data-empty hidden')
     left = more(t, len(rest), len(TOOLS)) if rest else more(t, 0, len(TOOLS)).replace('<p class="more">', '<p class="more" hidden>', 1)

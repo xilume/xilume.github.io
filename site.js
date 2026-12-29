@@ -213,7 +213,8 @@
       badge.hidden = !pieces;
       if (!link) return;
       const cart = /cart|购物车/i.test(name);          /* "Cart, 2 tools", but "Menu, 2 tools in the cart" */
-      const said = pieces ? (chinese ? `${name}，${cart ? "" : "购物车里有 "}${pieces} 把工具` : `${name}, ${pieces} ${pieces === 1 ? "tool" : "tools"}${cart ? "" : " in the cart"}`) : "";
+      const said = pieces ? (chinese ? `${name}，${cart ? "" : "购物车里有 "}${pieces} 把工具` : `${name}, ${pieces} ${pieces === 1 ? "tool" : "tools"}${cart ? "" : " in the cart"}`)
+        : cart && link.hasAttribute("data-cart-link") ? (chinese ? `${name}，没有工具` : `${name}, no tools`) : "";          /* the cart of the shop says that it is empty */
       if (menu) link.dataset.said = said;          /* the open menu says "Close" */
       if (said && link.getAttribute("aria-expanded") !== "true") link.setAttribute("aria-label", said);
       else if (!written) link.setAttribute("aria-label", name);          /* a link that is only a picture is never without a name */

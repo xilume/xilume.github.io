@@ -545,7 +545,7 @@
   .bs-outline text { font-size: 4.5px; }
 }
 @media (max-width: 900px) {
-  .bs-top { padding-bottom: 0; }
+  .bs-top { padding-bottom: 6px; }          /* the frame of the last link, when it has the focus, is whole */
   .bs-mount { padding-top: 0; }
   .bs-top .wrap, .bs-mount__head { grid-template-columns: minmax(0, 1fr); }
   .bs-face { order: -1; justify-self: center; width: min(108%, 640px, 86svh); min-width: 0; transform: none; }

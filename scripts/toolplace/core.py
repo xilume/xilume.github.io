@@ -155,6 +155,10 @@ WORDS = {
     # 5 the cart
     'cart_label': ('Cart and progress of the order', '购物车和订单进度'),
     'cart_empty': ('Cart, no tools', '购物车，没有工具'),
+    'slot_arm': ('Step 1: find your model', '第 1 步：找到你的型号'),
+    'slot_base': ('Step 2: we recommend one for its flange', '第 2 步：按法兰推荐'),
+    'slot_tools': ('Step 3: choose them in the shop', '第 3 步：在商城里挑选'),
+    'slot_order': ('Step 4: order with your email address. Nothing is paid now.', '第 4 步：填一个邮箱下单，现在不付款'),
     'close': ('Close', '关闭'),
     'total': ('Total', '合计'),
     # 8.4, 14 and the parts of the frame that COPY.md had no line for (section 2.5 there)
@@ -219,8 +223,6 @@ SAY = {
     'bar_tools_1': ('{model} · 1 tool', '{model} · 1 件'),
     'open_cart': ('Open the cart', '打开购物车'),
     # 5.2 the cart: its states
-    'no_arm': ('No arm is chosen yet. Once arm and base are chosen, tools can go into the cart.', '还没有选机械臂。选好机械臂和底座，就可以把工具加入购物车'),
-    'way': ('1 Robot arm → 2 Base → 3 Tools → 4 Order', '1 机械臂 → 2 底座 → 3 工具 → 4 下单'),
     'no_base': ('Choose the base next. After that, tools can go into the cart.', '下一步选底座。选好之后就可以把工具加入购物车'),
     'unsupported': (f'Basalt does not support this arm yet. Flange of the arm: {{flange}}. Basalt uses {ISO}. Bases for other flanges are in development.', f'Basalt 暂不支持这款机械臂：法兰是 {{flange}}，Basalt 用 {ISO}。其他规格的底座在开发中'),
     'kept': ('The tools in your cart are kept. The order has to wait until there is a base.', '购物车里的工具会保留。订单要等有底座之后才能提交'),
@@ -251,7 +253,7 @@ SAY = {
 # the words of WORDS that toolplace.js needs as well
 SHARED = ('add', 'cart', 'to_order', 'change', 'change_arm', 'remove', 'notify', 'pick_arm', 'pick_base', 'back_shop', 'step1', 'step2', 'step3', 'step4',
           'soon', 'planned', 'available', 'ask_price', 'no', 'unpublished', 'storage_off', 'storage_line', 'other_tab', 'step_done', 'step_now', 'step_shut',
-          'cart_empty', 'close', 'total', 'clear_all', 'chosen', 'filters')
+          'close', 'total', 'clear_all', 'chosen', 'filters')
 
 
 # ---------------------------------------------------------------- one language at a time
@@ -485,6 +487,22 @@ def cards(items, cls=''):
 
 
 # ---------------------------------------------------------------- the cart
+# The arm that is still missing: the outline of the drawing that arm-draw.js puts here once an arm is chosen (144 x 132, its flange above the line of the chain)
+NO_ARM = ('<svg viewBox="0 0 144 132" width="144" height="132" aria-hidden="true" focusable="false"><path d="M95.8 116.6h43.6M24 68.2V132"/>'
+          '<path d="M101.8 112.6h31.6v3.4h-31.6zM107.8 87.5h19.5v25.1h-19.5z"/><path d="M124.44 84.43 93.06 13.96A7.52 7.52 0 0 0 79.33 20.08l31.37 70.47a7.52 7.52 0 0 0 13.74-6.12z"/>'
+          '<path d="M83.6 10.61 21.41 35.74a6.91 6.91 0 0 0 5.18 12.82l62.2-25.13a6.91 6.91 0 0 0-5.19-12.82z"/><path d="M17.99 42.15v21.22a6.01 6.01 0 0 0 12.02 0V42.15a6.01 6.01 0 0 0-12.02 0z"/>'
+          '<circle cx="117.57" cy="87.49" r="9.77"/><circle cx="86.19" cy="17.02" r="9.02"/><circle cx="24" cy="42.15" r="7.97"/></svg>')
+
+
+def no_order(t):
+    """The cart before an arm is chosen: the places of arm, base and tools, one below the other, as they will hang. toolplace.js shows this markup again whenever the order has no arm."""
+    place = lambda cls, thumb, key, line: (f'<li class="ti ti--{cls} ti--ghost"><div class="ti__row"><span class="ti__thumb{thumb}"></span>'
+                                           f'<strong class="ti__name">{t.say(key)}</strong><p class="ti__small ti__say">{t.say(line)}</p></div></li>')
+    return (f'<div class="tree tree--empty"><div class="tree__arm is-open"><span class="tree__draw">{NO_ARM}</span>'
+            f'<div class="tree__armtext"><strong class="tree__model">{t.say("step1")}</strong><span class="tree__d">{t.say("slot_arm")}</span></div></div>'
+            f'<ol class="tree__list is-open">{place("base", " ti__thumb--base", "step2", "slot_base")}{place("none", "", "step3", "slot_tools")}</ol></div>')
+
+
 def cart(t, kind='panel', bar=False, label=''):
     """The cart: the arm, Basalt on it, and the tools on Basalt. toolplace.js fills it from the order; here it holds the state without an arm.
     kind: 'panel' stands in the page and stays in view (below 1040 px it is a sheet), 'sheet' opens over the page from the cart in the bar,
@@ -496,8 +514,8 @@ def cart(t, kind='panel', bar=False, label=''):
     go = button(t.say('pick_arm'), t.url('arms/'), size='l', full=not wide)
     return f'''<{tag} class="cart cart--{kind}" id="cart" data-cart="{kind}"{' data-cartbar' if bar else ''} aria-label="{escape(label or t.say('cart_label'), quote=True)}" tabindex="-1">
           <div class="cart__head"><h2>{t.say('cart')}</h2><span class="cart__n" data-cart-n></span><button type="button" class="cart__close" data-close aria-label="{t.say('close')}">×</button></div>
-          <div class="cart__body"><div class="cart__msg">{f'<h3>{t.say("o_empty_h")}</h3>' if wide else ''}<p>{t.say('o_empty' if wide else 'no_arm')}</p>{'' if wide else f'<p class="cart__way">{t.say("way")}</p>'}</div></div>
-          <div class="cart__foot">{f'<div class="acts">{go}</div>' if wide else go}</div>
+          <div class="cart__body">{f'<div class="cart__msg"><h2>{t.say("o_empty_h")}</h2><p>{t.say("o_empty")}</p></div>' if wide else no_order(t)}</div>
+          <div class="cart__foot">{f'<div class="acts">{go}</div>' if wide else f'{go}<p class="cart__fine">{t.say("slot_order")}</p>'}</div>
         </{tag}>'''
 
 
@@ -577,7 +595,7 @@ def script(src):
 
 
 def page(t, path, title, description, body, *, step=0, search='go', current='', styles=(), scripts=(), share='shop', image_alt='', trail=(),
-         kind='WebPage', extra=None, robots='index, follow', head='', ending=None):
+         kind='WebPage', extra=None, robots='index, follow', first='', head='', ending=None):
     """Writes one page in the language of t. Header and footer of the site are filled in by scripts/sync-site-chrome.py.
     The shop bar and the step line stand before <main>, so "Skip to content" leads past them and <main> holds what only this page has.
 
@@ -614,7 +632,7 @@ def page(t, path, title, description, body, *, step=0, search='go', current='', 
 <html lang="{t('en', 'zh-CN')}">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">{first}
   <meta name="description" content="{escape(description, quote=True)}">
   <title>{escape(full)}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -769,12 +787,13 @@ def sortbar(t, title, sorts=(), views=(), sorted_by='', view='', h='h1', filters
         </div>'''
 
 
-def more(t, left, total, arms=False):
+def more(t, left, total, arms=False, beside=''):
     """The end of a long list: one button that shows the next part, and the line that says when everything is shown.
     A page script shows the rest, writes the new number into [data-left] and swaps the two.
-    arms: the list is one of robot arms (款) and not of tools (件); both numbers are counted by the page, never written by hand."""
+    arms: the list is one of robot arms (款) and not of tools (件); both numbers are counted by the page, never written by hand.
+    beside: a second, quiet control beside the button."""
     kind = '_arms' if arms else ''
-    return (f'<p class="more"><button type="button" class="btn-line" data-more-list><span>{t.say("show_more" + kind, n=f"<span data-left>{left:,}</span>")}</span></button></p>'
+    return (f'<p class="more"><button type="button" class="btn-line" data-more-list><span>{t.say("show_more" + kind, n=f"<span data-left>{left:,}</span>")}</span></button>{beside}</p>'
             f'<p class="more more--end" data-all-shown hidden>{t.say("all_shown" + kind, n=f"{total:,}")}</p>')
 
 
@@ -848,8 +867,9 @@ def field(t, label, name, kind='text', value='', hint='', optional=False, requir
 
 def number(t, label, name, unit='', value='', hint='', optional=False, required=False, attrs='', key=''):
     """A field for one figure. It takes a decimal point or comma and shows the number pad on a phone. It has no autocomplete="off": with it the
-    browser does not put the figure back when the visitor returns to a half filled form."""
-    return field(t, label, name, 'text', value, hint, optional, required, '', unit, ('inputmode="decimal" maxlength="9" ' + attrs).strip(), key)
+    browser does not put the figure back when the visitor returns to a half filled form. The name ends in the unit, for example size_x_mm: XLBring.figure in
+    toolplace/files.js reads it there and takes other units too (12 cm), so there is room for them."""
+    return field(t, label, name, 'text', value, hint, optional, required, '', unit, ('inputmode="decimal" maxlength="16" ' + attrs).strip(), key)
 
 
 def select(t, label, name, options, value='', hint='', optional=False, required=False, attrs='', key=''):

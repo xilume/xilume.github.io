@@ -65,13 +65,31 @@
     if (email.value.trim()) lines.push(email.labels[0].textContent.trim() + W.colon + email.value.trim());
     copy.dataset.copy = [W.head, '', ...lines, '', W.ask].join('\n');
   };
+  /* Below 1040 px the field stands under the list. A bar at the lower edge leads to it, and goes as soon as the field is in view */
+  const bar = doc.createElement('div');
+  let ahead = false;
+  bar.className = 'cartbar obar';
+  bar.hidden = true;
+  bar.innerHTML = `<p class="obar__sum"><strong>${W.bar_sum}</strong><span><i></i><i></i></span></p><a class="btn-buy btn--l" href="#${email.id}">${W.to_mail}</a>`;
+  doc.querySelector('main').appendChild(bar);
+  const dock = () => { bar.hidden = !ahead || form.hidden; doc.body.classList.toggle('has-obar', !bar.hidden); };
+  bar.querySelector('a').addEventListener('click', (event) => { event.preventDefault(); email.focus({ preventScroll: true }); email.scrollIntoView({ block: 'center' }); });
+  if ('IntersectionObserver' in window) {
+    /* the area reaches far above the window: a jump over the field, to the end of the page or back, is a change as well */
+    new IntersectionObserver((seen) => { ahead = seen[seen.length - 1].intersectionRatio < 0.9; dock(); }, { rootMargin: '100000px 0px -72px 0px', threshold: 0.9 }).observe(email);
+  }
   const show = () => {
     const o = order.get(), ready = !!o.arm && o.arm.basalt !== 'no' && !!o.base;
     form.hidden = !ready;
     form.closest('.tpcols').classList.toggle('is-alone', !ready);
+    dock();
     if (!ready) return;
     $('[data-sum-base]').textContent = [`Basalt × ${o.base.qty}`, o.base.lumi && `Lumi × ${o.base.lumi}`].filter(Boolean).join(W.comma);
-    $('[data-sum-tools]').textContent = order.count() ? W.pieces.replace('{n}', order.count()) : W.none;
+    const n = order.count(), base = $('[data-sum-base]').textContent;
+    $('[data-sum-tools]').textContent = n ? W.pieces.replace('{n}', n) : W.none;
+    const [first, second] = bar.querySelectorAll('i');          /* on a narrow phone only the number of the tools has room (order.css) */
+    first.textContent = n ? base + W.comma : base;
+    second.textContent = n ? fill(n === 1 ? W.bar_1 : W.bar, { n }) : '';
     write();
   };
   email.addEventListener('input', write);

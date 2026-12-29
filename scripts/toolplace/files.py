@@ -22,6 +22,7 @@ HAZARDS = [(en.lower().replace(' ', '_'), en, zh) for en, zh in designs.HAZARDS.
 LEVELS = [('1 sensing', ('1 Sensing', '1 带传感器')), ('2 actuating', ('2 Powered', '2 带驱动'))]
 SAY = {
     'figure': ('Enter a number, for example -100 or 1.5.', '请填写数字，例如 -100 或 1.5'),
+    'measure': ('Enter one number in {unit}, for example {example}.', '请填写一个数字，单位是 {unit}，例如 {example}'),
     'planned': ('You are building a planned tool: {name}. If you have no design yet, send the form now, and we reply within one working day.', '你要做的是规划中的工具：{name}。还没有设计的话，也可以先发送表单，我们在一个工作日内回复'),
     'seat1': ('Sensing, on Basalt', '带传感器，装在 Basalt 上'), 'seat2': ('Powered, on Basalt', '带驱动，装在 Basalt 上'),
     'over': ('The card is {n} bytes and 512 fit in the tool. Send it as it is and we shorten it with you.', '工具卡有 {n} 字节，工具里能存 512 字节。可以先发送，我们一起缩短'),
@@ -182,7 +183,7 @@ def files(t):
         <p>{t('Sending allows Xilume to show your design on ToolPlace with its description and its model.', '发送即表示同意熙联迈在 ToolPlace 上展示你的设计及其描述和模型。')} <a class="tlink" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
         {end_of_form(t, t.say('send_design'),
                      f'Your details are used to list the tool and to pass orders for it on to you. {privacy(t)}',
-                     f'你的信息用于上架这把工具，以及把相关的订单转给你。{privacy(t)}')}
+                     f'你的信息用于上架这把工具，以及把相关的订单转给你{privacy(t)}')}
         <div class="scan__next"><h2>{t('What happens next', '接下来')}</h2><ol class="usesteps">{''.join(f'<li><div><strong>{a}</strong><p>{b}</p></div></li>' for a, b in after)}</ol></div>''', 'scan__pane scan__end')
     form = f'''<form class="scan__form files__form" method="post" action="https://formsubmit.co/{MAIL}" data-tool-form
           data-texts="{escape(json.dumps({k: t(*v) for k, v in SAY.items()}, ensure_ascii=False), quote=True)}"

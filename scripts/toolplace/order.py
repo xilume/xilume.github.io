@@ -20,12 +20,13 @@ def order(t):
     way_out = t(f'Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy the order</button> and email it to <a href="mailto:{MAIL}">{MAIL}</a>.',
                 f'提交后会打开 FormSubmit 页面完成验证。打不开时，可以<button type="button" data-copy-form>复制订单</button>，发到 <a class="nw" href="mailto:{MAIL}">{MAIL}</a>')
     use = t(f'Your address is used only to reply to this order. {privacy(t)}',
-                f'邮箱只用于回复这份订单。{privacy(t)}')
+                f'邮箱只用于回复这份订单{privacy(t)}')
     words = {'tools': {tool['slug']: [tool['no'], tool['level'], tool['status'], tool['name']['en'], tool['name']['zh']] for tool in TOOLS},          # what the shop says today
              'by_hand': t('Entered by hand: ', '自己填写：'), 'item': t('{name} × {n} ({more})', '{name} × {n}（{more}）'), 'comma': t(', ', '，'),
              'none': t('No tools', '没有工具'), 'head': t('ToolPlace order', 'ToolPlace 订单'), 'ask': t('Please reply with price and lead time.', '请回复价格和交期'), 'colon': t(': ', '：'),
              'pieces': t('{n}', '{n} 件'), 'soon': t.say('soon'), 'planned': t.say('planned'), 'available': t.say('available'),
-             'gone': t(*SAY['gone']), 'gone_all': t(*SAY['gone_all'])}
+             'gone': t(*SAY['gone']), 'gone_all': t(*SAY['gone_all']),
+             'bar': t('{n} tools', '{n} 件工具'), 'bar_1': t('1 tool', '1 件工具'), 'bar_sum': t('Price on request', '合计 询价'), 'to_mail': t('Enter your email', '填写邮箱')}
     words = json.dumps(words, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     form = f'''<form class="pane oform" method="post" action="https://formsubmit.co/{MAIL}" data-order-form hidden>
             {hidden(t, 'order/', 'ToolPlace order', letter, sent='order/sent/')}

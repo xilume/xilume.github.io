@@ -319,7 +319,7 @@ window.XLFind = (function () {
       var top = asked.all;
       asked.tries.forEach(function (q) {
         top = Math.max(top, model(r, q));
-        if (top < 90 && r.kind.names.some(function (n) { return n === q[0] || (n.indexOf(q[0]) === 0 && q[0].length > (HAN.test(n) ? 1 : 3)); })) top = 90;          /* all SCARA robots, not only those with "scara" in the name */
+        if (top < 90 && r.kind.names.some(function (n) { return n === q[0] || (n.indexOf(q[0]) === 0 && q[0].length > (HAN.test(n) ? 1 : 3) && !(figure(q[0].slice(-1)) && figure(n[q[0].length]))); })) top = figure(q[0].slice(-1)) && top > 70 ? 91 : 90;          /* all SCARA robots, not only those with "scara" in the name. "KR 10" is not the series KR 1000, and of the series KR 30 / KR 60 the KR 30 comes first */
       });
       /* the words in another order, or together with a word for the kind of arm */
       return top || (asked.rest.every(function (q) { return model(r, q) || isKind(r.kind, q[0]); }) ? asked.some : 0);

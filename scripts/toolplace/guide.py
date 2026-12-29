@@ -109,7 +109,7 @@ def guide(t):
     strip = ''.join(f'<li><a href="#step-{i}"><img src="/images/toolplace/guide/step-{i}-t.webp" width="{SMALL[0]}" height="{SMALL[1]}" alt="" decoding="async">'
                     f'<span><b>{i}</b>{w(f"top.s{i}")}</span></a></li>' for i in range(1, 9))
     glance = (f'<div class="gd-glance"><div class="gd-q gd-q--1"><h2>{w("top.q1")}</h2>{draw.stack(t, w)}<p class="gd-small">{w("top.change")}</p>'
-              f'<p class="gd-go"><a class="tlink" href="#interface">{w("top.q1 more")}</a></p></div>'
+              f'<p class="gd-go bits bits--in"><span><a class="tlink" href="#interface">{w("top.q1 more")}</a></span><span><a class="tlink" href="#drawing">{w("send.b3")}</a></span></p></div>'
               f'<div class="gd-q gd-q--2"><h2>{w("top.q2")}</h2>{spec([limit(i) for i in range(1, 6)], cls="gd-lim")}'
               f'<p class="gd-small">{w("top.open", ("top.open link", "#open"))}{t(" ", "。")}{w("top.q2 more", ("top.q2 link1", "#size"), ("top.q2 link2", "#supply"))}</p></div>'
               f'<div class="gd-q gd-q--3"><h2>{w("top.q3")}</h2><ol class="gd-strip" aria-label="{w("top.steps", raw=True)}">{strip}</ol></div></div>')

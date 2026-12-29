@@ -150,7 +150,7 @@ html:not(.tpjs) .scan__work { display: none; }
 .scan__end .send { margin-top: 18px; }
 .scan__end .form__status, .scan__end .note { margin-top: 10px; }
 .scan__end .note { max-width: none; }
-.scan__end .note a { color: var(--blue); }
+.scan__end :is(.note, .form__status) :is(a, button) { color: var(--blue); font-weight: inherit; }          /* as on the order page */
 .scan__next { margin-top: 20px; }
 .scan__next h2 { margin-bottom: 8px; font-size: 16px; line-height: 24px; font-weight: 640; }
 

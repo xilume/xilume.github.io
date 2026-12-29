@@ -44,9 +44,13 @@
   var field = doc.getElementById('tp-q'), result = $('[data-result]'), heading = doc.getElementById('arms-h'), stateEl = $('[data-armstate]'), none = $('[data-armnone]'), end = $('.armend'), filtersEl = doc.getElementById('filters');
   var library = !C.maker, FACETS = ['maker', 'kind', 'kg', 'mm', 'flange', 'base', 'sold'], sets = FACETS.map(function () { return new Set(); });
   var A = [], byId = {}, makers = [], X = null, full = false, failed = false, silent = false, index = null, shown = [], pics = {}, counts = null, measured = false;
-  var view = root.dataset.armview === 'cards' ? 'cards' : 'table', sort = 'rel', dir = 1, picked = '', near = '', PAGE = C.first || 48, pageN = PAGE;
-  /* the table shows its first 200 rows, so that the notes, the makers and the foot of the page stay within reach; one click shows all */
-  var tableN = library && !(history.state && history.state.armAll) ? 200 : Infinity;
+  var view = root.dataset.armview === 'cards' ? 'cards' : 'table', sort = 'rel', dir = 1, picked = '', near = '', PAGE = C.first || 48;
+  /* the table goes on by 200 rows, so that the notes, the makers and the foot of the page stay within reach; the link beside the button shows all.
+     How far it went is kept with the page in the history, so that the way back leads to the same row. For the cards it is their number and the
+     length of the list (hold): a browser that builds the page anew finds its place only in a page that is as long as before */
+  var was = history.state || {}, STEP = 200, tableN = library ? Math.max(STEP, Number(was.armRows) || 0) : Infinity;
+  var pageN = Math.max(PAGE, Number(was.armCards) || 0), hold = was.armWide === window.innerWidth ? Number(was.armLong) || 0 : 0;
+  function rowsKept() { try { history.replaceState(Object.assign({}, history.state, { armRows: tableN }), ''); } catch (x) { /* a page opened from a file */ } }
   /* full: the whole list is here. failed: it did not come, the page has only its own rows. silent: the search did not come.
      pending: what is asked for cannot be answered yet, so nothing is said about it */
   var pending = false, said = result ? result.textContent : '', common = $$('[data-pick="flange"] button[data-value]').map(function (b) { return b.dataset.value; });
@@ -157,11 +161,10 @@
     var supply = a.volt === null ? [T.unpublished, ' nil'] : !a.volt ? [T.nothing, ''] : [String(a.volt).split('/').join(' / ') + '\u00a0V' + (a.amp ? C.comma + a.amp + '\u00a0A' : ''), ''];
     var bus = a.bus === null ? [T.unpublished, ' nil'] : !a.bus ? [T.nothing, ''] : [a.bus === 'DIO' ? T.dio_only : a.bus.split(' ').map(function (b) { return (C.bus[b] || b).replace(/ /g, '\u00a0'); }).join(' · '), ''];
     return '<tr id="' + a.id + '"><th scope="row" class="c-name"><i class="c-pic"></i><span>' + esc(ZH && a.zh ? a.zh + ' ' + a.mk : a.mk) + '</span><strong>' + esc(a.model) + '</strong>'
-      + '<em>' + kind + (a.axes ? ' · ' + a.axes + (ZH ? ' 轴' : ' axes') : '') + (a.old ? ' · ' + T.ended : '') + '</em></th><td class="c-kind">' + kind + (a.old ? '<small>' + T.ended + '</small>' : '') + '</td>'
+      + '<em>' + kind + (a.axes ? ' · ' + a.axes + (ZH ? ' 轴' : ' axes') : '') + (a.old ? ' · ' + T.ended : '') + '</em></th><td class="c-ok"><span class="status status--' + state[0] + '">' + state[1] + '</span></td><td class="c-kind">' + kind + (a.old ? '<small>' + T.ended + '</small>' : '') + '</td>'
       + cell('axes', a.axes) + cell('kg', a.kg, note(1)) + cell('mm', a.mm, note(2)) + cell('mass', a.mass, note(3)) + cell('rep', a.rep)
       + (flange ? '<td class="c-fl"><div>' + noted(esc(flange), x[6] ? T.tool_maker : '') + '</div></td>' : '<td class="c-fl nil">' + T.unpublished + '</td>')
       + '<td class="c-sup' + supply[1] + '"><div>' + noted(supply[0], note(4)) + '</div></td><td class="c-bus' + bus[1] + '"><div>' + noted(bus[0], note(5)) + '</div></td>'
-      + '<td class="c-ok"><span class="status status--' + state[0] + '">' + state[1] + '</span></td>'
       + '<td class="c-src"><a href="' + C.arms + a.slug + '/#' + a.id + '">' + T.source + '</a></td>'
       + '<td class="c-pick"><a class="btn-line btn--s" href="' + C.base + '?arm=' + a.id + '" data-choose>' + T.pick + '<span class="visually-hidden"> ' + esc((ZH && a.zh || a.mk) + ' ' + a.model) + '</span></a></td></tr>';
   }
@@ -221,10 +224,11 @@
     V.scrollTop = off - a * rowH;
   }
   function tail(upTo) {
-    var n = shown.length, more = $('.more:not(.more--end)', end), all = $('[data-all-shown]', end);
+    var n = shown.length, more = $('.more:not(.more--end)', end), all = $('[data-all-shown]', end), every = more && $('[data-all-list]', more);
     if (!more) return;
     more.hidden = upTo >= n;
-    $('button', more).textContent = view === 'table' ? fill(T.all, { n: num(n) }) : fill(T.more, { n: num(n - upTo) });
+    $('[data-more-list]', more).textContent = fill(T.more, { n: num(n - upTo) });
+    if (every) every.hidden = view !== 'table' || n - upTo <= STEP;
     all.hidden = upTo < n || n <= PAGE;
     all.textContent = all.textContent.replace(/\d[\d,]*/, num(n));
   }
@@ -249,13 +253,14 @@
     cancelAnimationFrame(later);
     /* the table gets its whole length in one step. The browser must not take that for a shift and carry the page along with what stands under the list */
     root.style.overflowAnchor = view === 'table' ? 'none' : '';
-    W.hidden = !n;
+    W.hidden = !n && !(pending && (view === 'table' || hold));          /* while the list is on its way, its place is kept */
     if (end) end.hidden = !n && !pending;
     if (none) none.hidden = !!n || pending;
     table.setAttribute('aria-rowcount', n + 1);
     if (view === 'table') {
-      if (!measured && n) { rows(0, Math.min(n, 2)); measure(); measured = true; top = undefined; }
-      W.style.height = n ? headH + span() * rowH + barsH + 'px' : '';
+      if (!measured && n) { rows(0, Math.min(n, 2)); measure(); measured = true; top = undefined; } else if (!measured) measure();
+      W.style.minHeight = '';
+      W.style.height = n || pending ? headH + span() * rowH + barsH + 'px' : '';
       if (home && toHead(n ? top : undefined)) top = undefined;
       place(true, top, soon);
       if (end) tail(Math.min(n, tableN));
@@ -263,12 +268,17 @@
       return;
     }
     stop();
-    /* cards: the first ones at once, the rest of the page a moment later, so that a typed letter shows without waiting */
+    /* cards: the first ones at once, the rest of the page a moment later, so that a typed letter shows without waiting.
+       When it is the same list once more, the page keeps its length until they are all back: whoever is far down in it would be thrown to its foot */
     W.style.height = '';
+    W.style.minHeight = home ? '' : Math.max(hold, W.offsetHeight) + 'px';
     rows(0, Math.min(upTo, narrow.matches ? 6 : 15));
     tail(upTo);
     if (home) toHead(n ? top : undefined);
-    if (to < upTo) filling = setTimeout(function step() { append(Math.min(upTo, to + 24)); if (to < upTo) filling = setTimeout(step, 40); }, 80);
+    filling = setTimeout(function step() {
+      append(Math.min(upTo, to + 24));
+      if (to < upTo) filling = setTimeout(step, 40); else if (!hold || !library || full || failed) { hold = 0; W.style.minHeight = ''; }
+    }, 80);
   }
   /* an address with #id of an arm: the row may not be in the page yet */
   function seekTarget() {
@@ -278,7 +288,7 @@
     if (!target) return;
     shown.some(function (a, i) { return a.id === id && ((k = i), true); });
     if (k < 0) return;
-    if (view === 'table') { if (k >= tableN) tableN = Infinity, draw(); window.scrollTo(0, window.scrollY + W.getBoundingClientRect().top - barH + Math.max(0, k - 1) * rowH); return place(true); }
+    if (view === 'table') { if (k >= tableN) tableN = Math.ceil((k + 1) / STEP) * STEP, draw(); window.scrollTo(0, window.scrollY + W.getBoundingClientRect().top - barH + Math.max(0, k - 1) * rowH); return place(true); }
     clearTimeout(filling);
     pageN = Math.max(pageN, k + 1);
     rows(0, Math.min(shown.length, Math.max(pageN, k + 1)));
@@ -317,7 +327,8 @@
     if (sort === 'name' || sort === 'maker') out.sort(function (x, y) { return dir * collate(x.sk, y.sk); });
     else if (ORDER[sort]) out.sort(sorter(sort, dir));
     shown = out;
-    pageN = PAGE;
+    if (home) pageN = PAGE;          /* another list starts with its first cards and rows again; the same list keeps them, also when the rest of it arrives */
+    if (home && library && tableN > STEP) { tableN = STEP; rowsKept(); }
     var some = !!q || sets.some(function (s) { return s.size; }), n = out.length, part = library && failed, few = num(A.length);
     pending = library && (some && !full && !failed || !!q && !index);
     if (stateEl) {
@@ -377,7 +388,11 @@
     next = null;
     window.dispatchEvent(new Event('popstate'));          /* site.js writes the language links again: the other language shows the same search */
   }
-  window.addEventListener('pagehide', written);
+  function left() {
+    written();
+    if (library && view === 'cards') try { history.replaceState(Object.assign({}, history.state, { armCards: pageN, armLong: W.offsetHeight, armWide: window.innerWidth }), ''); } catch (e) { /* a page opened from a file */ }
+  }
+  window.addEventListener('pagehide', left);
   doc.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-language-link]')) written(); }, true);
   function sorted() {
     $$('th', thead).forEach(function (th) {
@@ -406,7 +421,7 @@
     var box = $('[data-makers]');
     if (!box || !makers.length || (box.firstChild && box.closest('dialog').open)) return;
     box.innerHTML = makers.map(function (m) {
-      return '<button type="button" class="fval" data-value="' + m[2] + '" aria-pressed="false" data-find="' + esc(simple(m.join(' '))) + '">' + esc(m[0]) + (ZH && m[1] ? ' <span>' + esc(m[1]) + '</span>' : '') + ' <small></small></button>';
+      return '<button type="button" class="fval" data-value="' + m[2] + '" aria-pressed="false" data-find="' + esc(simple(m.join(' '))) + '">' + esc(ZH && m[1] ? m[0].replace(/ \(.*/, '') : m[0]) + (ZH && m[1] ? ' <span>' + esc(m[1].replace(/（.*/, '')) + '</span>' : '') + ' <small></small></button>';
     }).join('');
     press();
   }
@@ -451,10 +466,10 @@
     picked = arm && arm.id ? arm.id : '';
     if (box) {
       if (!box.dataset.text) box.dataset.text = line.textContent;
-      var based = !!(arm && o.base), names = !arm && o.want && o.want.length ? window.XLOrder.waiting(ZH ? 'zh' : 'en') : '';
-      line.textContent = arm && arm.model ? firm(fill(based ? T.chosen_base : T.chosen, { arm: TP.armName ? TP.armName(arm) : arm.model })) : names && TP.t ? TP.t('need_arm', { name: names }) : box.dataset.text;
-      go.textContent = based ? T.back_shop : T.pick_base;
-      go.href = based ? C.shop : C.base;
+      var based = !!(arm && o.base), no = !!arm && arm.basalt === 'no', names = !arm && o.want && o.want.length ? window.XLOrder.waiting(ZH ? 'zh' : 'en') : '';
+      line.textContent = arm && arm.model ? firm(fill(no ? T.chosen_no : based ? T.chosen_base : T.chosen, { arm: TP.armName ? TP.armName(arm) : arm.model })) : names && TP.t ? TP.t('need_arm', { name: names }) : box.dataset.text;
+      go.textContent = no && TP.t ? TP.t('notify') : based ? T.back_shop : T.pick_base;
+      go.href = no ? C.base + '#notify' : based ? C.shop : C.base;
       go.hidden = !(arm && arm.model);
       pics.hidden = !(names && TP.thumb);
       pics.innerHTML = pics.hidden ? '' : o.want.slice(-3).map(function (x) { return TP.thumb(x.slug); }).join('');
@@ -472,7 +487,7 @@
   }
   tbody.addEventListener('click', function (e) {
     var link = e.target.closest && e.target.closest('a[data-choose]');
-    if (e.target.closest && e.target.closest('a')) written();
+    if (e.target.closest && e.target.closest('a')) left();
     if (link) choose(byId[link.closest('tr').id]);
   });
   /* a row that gets the focus is brought into view by the page, not by .armv */
@@ -483,6 +498,10 @@
     var y = k * rowH - off, room = Math.min(vh, window.innerHeight - Math.max(top, barH)) - headH;
     if (y < 0) window.scrollBy(0, y); else if (y + rowH > room) window.scrollBy(0, y + rowH - room);
     if (y < 0 || y + rowH > room) place();          /* at once: the next Tab needs the rows that follow */
+    var cell = e.target.closest('td:not(.c-pick)');          /* sideways the browser does nothing for a figure that is partly in view, and it may be the part under a fixed column */
+    if (!cell) { V.scrollLeft = 0; return; }          /* "Choose" always stands at the right edge. Beside it one has to see whether Basalt supports the arm */
+    var v = V.getBoundingClientRect(), r = e.target.getBoundingClientRect(), left = v.left + tr.cells[0].offsetWidth + 6, right = v.right - tr.cells[tr.cells.length - 1].offsetWidth - 6;
+    if (r.left < left) V.scrollLeft -= left - r.left; else if (r.right > right) V.scrollLeft += Math.min(r.right - right, r.left - left);
   });
 
   /* ---------- an arm entered by hand ---------- */
@@ -576,11 +595,11 @@
     if (b) return void $('[data-picked]').dispatchEvent(new CustomEvent('xl-chip', { bubbles: true, detail: { all: true } }));
     if (el.closest('[data-open="makers"]') && counts) { if (!$('[data-makers]').firstChild) makerList(); tally($('[data-makers]'), counts[0]); $('#mk-q').value = ''; seek(); return; }
     if (el.closest('[data-armretry]')) return retry();
-    if ((b = el.closest('[data-more-list]'))) {
+    if ((b = el.closest('[data-more-list], [data-all-list]'))) {
       var had = Math.min(shown.length, view === 'table' ? tableN : pageN);
       if (view === 'table') {
-        tableN = Infinity;
-        try { history.replaceState(Object.assign({}, history.state, { armAll: true }), ''); } catch (x) { /* a page opened from a file */ }
+        tableN = b.hasAttribute('data-all-list') ? Infinity : tableN + STEP;
+        rowsKept();
         draw();
       } else {
         clearTimeout(filling);
@@ -619,8 +638,11 @@
   }
   window.addEventListener('scroll', function () { hide(); place(); }, { passive: true });
   V.addEventListener('scroll', function () { hide(); place(); }, { passive: true });
+  /* Another window or other fonts: the table is measured and drawn anew. The cards stay as they are. On a phone this happens each time the bar of the
+     browser goes or comes, in the middle of a scroll */
+  function refit() { trim(); barHeight(); if (view === 'table') { measured = false; draw(); } }
   var waiting = 0;
-  window.addEventListener('resize', function () { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(function () { trim(); measured = false; draw(); }); });
+  window.addEventListener('resize', function () { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(refit); });
   window.addEventListener('xl-order', function () { if (lead()) draw(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted && lead()) draw(); });
 
@@ -644,7 +666,7 @@
   apply();
   seekTarget();
   window.addEventListener('hashchange', function () { seekTarget(); openOwn(); });
-  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { trim(); measured = false; draw(); });
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(refit);
   if (library) fetchList();
   if (window.location.hash === '#own') setTimeout(openOwn);          /* toolplace.js listens by then */
   if (coming) {

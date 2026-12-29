@@ -251,7 +251,7 @@ def scan(t):
         <div class="scan__keep" data-keep hidden><div><strong data-keep-head>{t('Save the model before you send', '发送之前，先保存模型')}</strong><p data-keep-text>{t('Sending leads away from this page, and the model is not kept here. You attach the file to your reply.', '发送后会离开这个页面，模型不会留在这里。回信时要附上这个文件')}</p></div>{button(t('Save the model (GLB)', '保存模型（GLB）'), kind='line', size='l', attrs='data-save id="save-model"')}</div>
         {end_of_form(t, t.say('send_tool'),
                      f'Your details are used to list the tool and to pass orders for it on to you. {privacy(t)}',
-                     f'你的信息用于上架这把工具，以及把相关的订单转给你。{privacy(t)}')}
+                     f'你的信息用于上架这把工具，以及把相关的订单转给你{privacy(t)}')}
         <div class="scan__next"><h2>{t('What happens next', '接下来')}</h2><ol class="usesteps">{''.join(f'<li><p>{x}</p></li>' for x in after)}</ol></div>''', 'scan__pane scan__end')
     say = {k: t(*v) for k, v in SAY.items()}
     form = f'''<form class="scan__form" method="post" action="https://formsubmit.co/{MAIL}" data-scan-form

@@ -26,7 +26,7 @@ SAID = {
     # the arm
     'type': ('{type} · {axes} axes', '{type} · {axes} 轴'),
     'payload': ('Payload {kg} kg', '负载 {kg} kg'),
-    'reach': ('Reach {mm} mm', '臂展 {mm} mm'),
+    'reach': ('Reach {mm} mm', '臂展 {mm} mm'), 'reach_only': ('Reach', '臂展'),
     'flange': ('Flange {flange}', '法兰 {flange}'),
     'by_hand': ('Entered by hand', '自己填写'),
     'ended': ('Earlier model', '旧款'),
@@ -132,6 +132,12 @@ def drawer(name):
     for letter in name:
         n = (n * 31 + ord(letter)) % 4294967296
     return n % DRAWERS
+
+
+# The figures of the arm start to load before the styles and the scripts have arrived: base.js then asks for the same address and gets what is
+# already on its way. The rule for the number is drawer() once more; scripts/test-base.cjs compares the two
+SOON = f'''
+  <script>(function(){{var q=/[?&]arm=([^&#]*)/.exec(location.search),id=q&&q[1],n=0,i,l;if(q&&!/^[a-z0-9-]{{1,100}}$/.test(id))return;if(!id)try{{id=JSON.parse(localStorage.getItem("xl-order")).arm.id}}catch(e){{}}if(!id)return;for(i=0;i<id.length;i++)n=(n*31+id.charCodeAt(i))%4294967296;l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="/toolplace/base/arms/"+n%{DRAWERS}+".json";document.head.appendChild(l)}})()</script>'''
 
 
 def write_drawers(rows):
@@ -242,7 +248,7 @@ def base(t):
             <h2><small data-best>{t('The base on the arm', '机械臂上的底座')}</small><span>Basalt</span></h2>
             <p class="bfit" data-fit hidden></p>
             <p>{t.say('basalt_is')}</p>
-            <p class="bsmall bits"><span>Ø70 × 31.5&nbsp;mm</span> <span>{t('24&nbsp;V to the tool, up to 3&nbsp;A', '给工具 24&nbsp;V，最大 3&nbsp;A')}</span> <span>{t('10 spring contacts', '10&nbsp;个弹簧触点')}</span> <span><a class="tlink" href="{t.p}/products/basalt/">{t('Full specification of Basalt', 'Basalt 的完整规格')}</a></span></p>
+            <p class="bsmall bits bits--in"><span>Ø70 × 31.5&nbsp;mm</span> <span>{t('24&nbsp;V to the tool, up to 3&nbsp;A', '给工具 24&nbsp;V，最大 3&nbsp;A')}</span> <span>{t('10 spring contacts', '10&nbsp;个弹簧触点')}</span> <span><a class="tlink" href="{t.p}/products/basalt/">{t('Full specification of Basalt', 'Basalt 的完整规格')}</a></span></p>
             <p class="bsmall bonly">{t('Basalt is the only base today. <a class="tlink" href="#more-h">Bases for other flanges</a> are in development.', '现在只有 Basalt 一款底座，<a class="tlink" href="#more-h">其他规格的底座</a>在开发中')}</p>
             {question}
             <div class="bsum" data-summary hidden><dl>{cells}</dl><a class="tlink" href="#cmp-h">{t('Row by row', '逐项对照')}</a></div>
@@ -319,7 +325,7 @@ def base(t):
     page(t, 'base/', t('Choose the base: Basalt compared with your arm', '选底座：Basalt 与你的机械臂逐项对照'),
          t('Basalt is the tool base that bolts to the flange of a robot arm. This page compares it with your arm row by row: flange, supply, bus and payload.',
            'Basalt 是装在机械臂法兰上的工具底座。选好机械臂后，这里逐项对照法兰、供电、总线和负载，写明还需要什么'),
-         body, step=2, styles=('base',), scripts=('/toolplace/forms.js', '/toolplace/base.js'), trail=[(t('Choose the base', '选底座'), SITE + t.url('base/'))])
+         body, step=2, first=SOON, styles=('base',), scripts=('/toolplace/forms.js', '/toolplace/base.js'), trail=[(t('Choose the base', '选底座'), SITE + t.url('base/'))])
     base_sent(t)
 
 

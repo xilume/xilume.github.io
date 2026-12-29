@@ -24,12 +24,16 @@ html.tpjs.arm-wait .armlead:not(.is-set) p { visibility: hidden; animation: tp-s
 .armno { padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 19px; color: var(--ink2); }
 
 /* the first row of filters keeps one line; all makers are in the dialog */
-.tpjs .armfm .frow__v { max-height: var(--fold); overflow: hidden; }
+.tpjs .armfm .frow__v { max-height: var(--fold); overflow: hidden; margin-left: -3px; padding-left: 3px; }
 .armfm .fval[inert] { visibility: hidden; }
 
 /* ---------- the comparison table ---------- */
 .armv { overflow-x: auto; }
 .armv:focus-visible { outline-offset: -2px; }
+@supports selector(:has(a)) {          /* the fixed columns lie over an outline inside: the frame of the whole table shows the focus */
+  .armv:focus-visible { outline: 0; }
+  .armbox:has(> * > .armv:focus-visible), .armbox:has(> .armv:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+}
 .armlist { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 18px; }          /* no tabular-nums: they bring back the slashed zero (xl.css) */
 .armlist th, .armlist td { padding: 6px; border-bottom: 1px solid var(--line); background: #fff; font-weight: 400; text-align: left; vertical-align: middle; }
 .armlist .num { text-align: right; }
@@ -79,7 +83,9 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 .tpjs[data-armview="table"] .armlist .c-name { position: sticky; left: 0; z-index: 1; padding-left: 78px; }
 /* a long name takes a second line, a long flange or bus a third; what is longer is cut, and the whole text stands in the tip and in the cards */
 .tpjs[data-armview="table"] .armlist td > div, .tpjs[data-armview="table"] .armlist .c-name strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; }
-.tpjs[data-armview="table"] .armlist td > div { -webkit-line-clamp: 3; padding-top: 1px; line-height: 17px; }
+.tpjs[data-armview="table"] .armlist td > div { -webkit-line-clamp: 3; margin-inline: -5px; padding: 1px 5px 0; line-height: 17px; }
+.tpjs[data-armview="table"] .armlist td > div .an { margin-inline: -4px; padding-inline: 4px; }
+.tpjs[data-armview="table"] .armlist td > div .an:focus-visible { outline-offset: -3px; }          /* the box of three lines cuts what stands outside */
 .tpjs[data-armview="table"] .armlist .c-name strong { font-size: 14px; line-height: 17px; text-wrap: balance; overflow-wrap: anywhere; }
 .tpjs[data-armview="table"] .armlist .c-name span { line-height: 17px; }
 .tpjs[data-armview="table"] .armlist thead .c-name { z-index: 3; }
@@ -122,6 +128,11 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 [data-armview="table"] .armlist--full .c-src { width: 80px; }
 [data-armview="table"] .armlist--full .c-name:lang(en) { width: 198px; }
 [data-armview="table"] .armlist--full .c-src:lang(en) { width: 100px; }
+/* 1329 px in all: a window of 1440 px with the scrollbar of Windows */
+[data-armview="table"] .armlist--full .c-axes:lang(en) { width: 57px; }
+[data-armview="table"] .armlist--full .c-mm:lang(en) { width: 66px; }
+[data-armview="table"] .armlist--full .c-mass:lang(en) { width: 60px; }
+[data-armview="table"] .armlist--full .c-pick:lang(en) { width: 96px; }
 .armlist--full tbody .c-name span { display: none; }
 
 /* ---------- the cards ---------- */
@@ -144,6 +155,7 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 [data-armview="cards"] .armlist .c-pic { display: grid; place-items: end center; justify-content: center; height: 128px; margin-bottom: 10px; }
 [data-armview="cards"] .armlist .c-name strong { font-size: 16px; line-height: 22px; }
 [data-armview="cards"] .armlist .c-name em { display: block; }
+[data-armview="cards"] .armlist .c-name span { overflow: visible; white-space: normal; }          /* "Han's Robot (Huayan Robotics)" is wider than a card on the smallest phones */
 [data-armview="cards"] .armlist :is(.c-kind, .c-axes, .c-mass, .c-rep, .c-sup, .c-bus, .c-src), [data-armview="cards"] .armlist :is(.c-kg, .c-mm).nil { display: none; }
 [data-armview="cards"] .armlist :is(.c-kg, .c-mm) { text-align: left; white-space: nowrap; }
 [data-armview="cards"] .armlist .c-kg { grid-column: 1; }
@@ -170,7 +182,8 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 .armend { padding: 4px 16px 18px; }
 .armend .more { margin-top: 14px; }
 .armend__own { margin-top: 14px; font-size: 13px; color: var(--ink2); }
-.armend__own button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.armend button.tlink { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.armend .more .tlink { margin-left: 20px; }
 html:not(.tpjs) .armend__own button { display: none; }          /* it opens a dialog, which needs the script */
 .armnone .empty { margin: 0 auto; }
 /* nothing found: there is nothing to sort or to show in two ways, and the head below says it (the live region says it too) */
@@ -210,7 +223,8 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   html.arm-wait .armlead { align-items: flex-start; min-height: 86px; padding: 10px 12px; }
   html.arm-wait .armlead:lang(zh) { min-height: 64px; }
   html.tp-arm .armlead { min-height: 101px; }          /* two lines and the button: arms.js writes them, and the list stands where it stays */
-  .tpjs .armfm .frow__v { max-height: none; }
+  .tpjs .armfm .frow__v { max-height: none; margin-left: -10px; padding-left: 0; overflow: visible; }
+  .armpane:has(.armv:focus-visible) { overflow: visible; }          /* the frame of the focus stands around the table, outside this pane */
   .tpsheet .armfm .frow__more { display: block; }
   /* sort and view in one line; for the makers there is a filter */
   .armpane .sortbar :is(.sorts__v, .views) .fval { padding: 0 7px; }
@@ -222,13 +236,13 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   .armidx a { padding: 12px 0; }
   .armmk .fval { height: 44px; line-height: 44px; }
   /* the table on a narrow screen: model at the left, "Choose" at the right, the figures move between them */
-  .tpjs[data-armview="table"] .armlist .c-name { width: 136px; padding-left: 12px; }
+  .tpjs[data-armview="table"] .armlist .c-name { width: 132px; padding-left: 12px; }
   .tpjs[data-armview="table"] .armlist .c-kg { width: 64px; }
   .tpjs[data-armview="table"] .armlist .c-mm { width: 62px; }
   .armlist thead th:not([aria-sort]):not(.c-name) button::before { content: none; }
   .tpjs[data-armview="table"] .armlist :is(.c-kind, .c-axes) { display: none; }          /* payload and reach first; type and axes stand in the cards and in the filters */
   .tpjs[data-armview="table"] .armlist tbody .c-pic { display: none; }
-  .tpjs[data-armview="table"] .armlist .c-pick { width: 84px; padding-right: 10px; padding-left: 6px; }
+  .tpjs[data-armview="table"] .armlist .c-pick { width: 78px; padding-right: 8px; padding-left: 6px; }
   .tpjs[data-armview="table"] .armlist .c-pick .btn-line { min-width: 0; padding: 0 6px; }
   .tpjs[data-armview="table"] .armlist { min-width: 1080px; }
   .tpjs[data-armview="table"] .armv { scroll-padding-inline: 144px 92px; }
@@ -255,8 +269,8 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   [data-armview="cards"] .armlist tr { grid-template-rows: none; }
   [data-armview="cards"] .armlist .c-kg:not(.nil) + .c-mm::before { content: "臂展 "; }
   [data-armview="cards"]:lang(en) .armlist .c-kg:not(.nil) + .c-mm::before { content: "Reach "; }
-  [data-armview="cards"] .armlist .c-ok { grid-column: 1 / -1; grid-row: auto; }
-  [data-armview="cards"] .armlist .c-pick { grid-column: 1 / -1; grid-row: auto; text-align: left; }
+  [data-armview="cards"] .armlist .c-ok { grid-column: 1 / -1; grid-row: auto; order: 1; }
+  [data-armview="cards"] .armlist .c-pick { grid-column: 1 / -1; grid-row: auto; order: 1; text-align: left; }
 }
 @media (pointer: coarse) {
   .armlist thead button { margin-block: -14px; padding-block: 14px; }
@@ -290,7 +304,7 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   .tpjs[data-armview="table"] .armlist thead th:lang(zh) { white-space: nowrap; }
   .armlist thead small, .armlist .c-kind small, .an small, .tpjs .an small { display: block; max-width: 34mm; margin: 0; font-size: 6pt; line-height: 7.5pt; white-space: normal; }
   .armlist td.num small { margin-left: auto; }
-  .tpjs[data-armview="table"] .armlist .c-name strong, .armlist .c-name strong { display: block; font-size: 8pt; line-height: 10pt; }
+  .tpjs[data-armview="table"] .armlist .c-name strong, .armlist .c-name strong { display: block; font-size: 8pt; line-height: 10pt; overflow-wrap: normal; }
   .tpjs[data-armview="table"] .armlist .c-name span, .armlist .c-name span { overflow: visible; white-space: normal; line-height: 9pt; }
   .tpjs[data-armview="table"] .armlist td > div { display: block; padding: 0; overflow: visible; line-height: 9pt; }
   .armlist :is(thead, tbody) .c-name, .tpjs[data-armview="table"] .armlist :is(thead, tbody) .c-name { padding-left: 0; }

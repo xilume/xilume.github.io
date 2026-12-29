@@ -36,8 +36,11 @@ body.tpbody, .tp {
 /* an iPhone enlarges the page when a field with smaller type is tapped */
 @media (pointer: coarse) { body.tpbody, .tp { --in: 16px; } }
 html:has(> .tpbody) { scroll-padding-top: 116px; }
-html:has(.tpbar input:focus) { scroll-padding-top: 0; }          /* the field stands in the bar itself: with the padding every letter typed moves the page up */
+html:has(.tpbar :focus) { scroll-padding-top: 0; }          /* what has the focus stands in the bar itself: with the padding every letter typed, and every step with Tab, moves the page up */
 html.tp-lock { overflow: hidden; }
+/* the place of the scrollbar, while there is none: the page keeps its width, and its ground and its bars go on to the edge */
+html.tp-lock body { padding-right: var(--gone, 0px); }
+html.tp-lock :is(.tp, .tpbar, .tpsteps, .tpoff) { margin-right: calc(-1 * var(--gone, 0px)); padding-right: var(--gone, 0px); }
 /* .tp holds the shop bar, the step line and <main>. The bar and the steps stand before <main>: "Skip to content" leads past them */
 .tp { display: block; color: var(--ink); font-size: 15px; line-height: 1.5; }
 :where(.tpbody) > .tp { min-height: 60vh; background: var(--bg); }
@@ -264,7 +267,7 @@ html.tpjs.tp-wait :is(.cart, .tpsteps ol) { visibility: hidden; animation: tp-se
 .cart__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px; }
 .cart__msg { padding: 14px 0 16px; }
 .cart__msg p + p { margin-top: 8px; }
-.cart__way { font-size: 13px; color: var(--ink2); }
+.cart__need { margin-top: 12px; padding: 8px 12px; border-radius: var(--rc); background: var(--bg); line-height: 20px; text-wrap: pretty; }          /* a tool waits for the arm */
 .cart__notes { padding: 2px 0 12px; }
 .cart__notes p { font-size: 13px; line-height: 19px; color: var(--ink2); }
 .cart__notes p + p { margin-top: 6px; }
@@ -297,6 +300,9 @@ html.tpjs.tp-wait :is(.cart, .tpsteps ol) { visibility: hidden; animation: tp-se
 .tree__figs { grid-area: 3 / 1 / auto / -1; padding: 2px 0 0 40px; }
 .tree__figs > span { display: block; }
 /* without its drawing (arm-draw.js did not arrive) the arm is named in plain lines */
+/* no arm yet: its outline, dashed like the places of base and tools below it */
+.tree--empty .tree__draw svg { fill: #fff; stroke: var(--dash); stroke-width: 1.25; stroke-dasharray: 3 3; }
+.tree--empty .tree__d { margin-top: 1px; }
 .tree__arm--plain { grid-template-columns: minmax(0, 1fr); }
 .tree__arm--plain::before { content: none; }
 .tree__arm--plain .tree__armtext { grid-area: 1 / 1; padding-top: 2px; }
@@ -346,8 +352,8 @@ a.ti__name:hover { color: var(--blue); text-decoration: underline; }
 .bits { display: flex; flex-wrap: wrap; margin-left: -11px; clip-path: inset(0 0 0 11px); }
 .bits > * { position: relative; padding-left: 11px; white-space: nowrap; }
 .bits > *::before { content: "\00b7"; position: absolute; left: 0; width: 11px; font: 400 13px/19px var(--sans); text-align: center; }
-/* the same within a sentence: both parts go to the next line together. The edge that is cut away leaves the room a finger needs above and below */
-.bits--in { display: inline-flex; max-width: calc(100% + 11px); vertical-align: top; clip-path: inset(-30px -8px -30px 11px); }
+/* the same below a sentence, with links in it: the edge that is cut away leaves the room a finger needs above and below */
+.bits--in { clip-path: inset(-30px -8px -30px 7px); }          /* 7: the dot (5.5 is its middle) is still cut away, and the frame of a link with the focus is whole */
 .ti__acts { grid-area: 3 / 2; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; min-width: 0; margin-top: 5px; }
 .ti__acts:empty { display: none; }
 .ti__acts .qty { height: 32px; }
@@ -439,8 +445,9 @@ dialog.tpsheet .toast { top: 16px; bottom: auto; }          /* stronger than eve
 .fval[aria-pressed="true"] small { color: inherit; }
 /* a value that would give nothing now: it keeps its place and cannot be chosen */
 .fval:disabled, .fval:disabled small { background: none; color: #a3acbb; cursor: default; }
-.frow--more .frow__v { max-height: var(--fold); overflow: hidden; }
+.frow--more .frow__v { max-height: var(--fold); overflow: hidden; margin-left: -3px; padding-left: 3px; scroll-padding-block: 3px; }          /* 3: a value that gets the focus shows its whole frame */
 .frow--more.is-open .frow__v { max-height: none; }
+.frow--more.is-led .fval[aria-pressed="true"] { order: -1; }          /* toolplace.js: the chosen value would stand below the one line */
 .frow__more { height: 28px; margin: 4px 0 0 8px; padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--blue); font-size: 13px; white-space: nowrap; cursor: pointer; }
 .frow__more:hover { text-decoration: underline; }
 .frow__help { grid-column: 2 / -1; padding: 0 8px 6px; font-size: 12px; line-height: 17px; color: var(--ink2); }
@@ -641,7 +648,7 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .frow__k { grid-column: 1 / -1; line-height: 22px; }
   .frow__v { grid-column: 1 / -1; gap: 4px; margin-left: -10px; padding: 0 0 2px; }          /* the words of the values stand under the name of the row */
   .fval { height: 44px; padding: 0 10px; line-height: 44px; }
-  .tpsheet .frow--more .frow__v { max-height: none; }
+  .tpsheet .frow--more .frow__v { max-height: none; margin-left: -10px; padding-left: 0; overflow: visible; }
   .tpsheet .frow__more { display: none; }
   .frow__more { grid-column: 1 / -1; justify-self: start; height: 44px; margin: 0 0 0 -10px; padding: 0 10px; }
   .frow__help { grid-column: 1 / -1; padding: 0 0 4px; }
@@ -651,6 +658,7 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .sortbar__l { min-height: 44px; align-content: center; }
   .filters__open { grid-area: 1 / 2; align-self: start; justify-self: end; }          /* beside the first line of the head, however many lines the chosen filters take */
   .sorts { grid-area: 2 / 1; min-width: 0; margin-left: -8px; overflow-x: auto; scrollbar-width: none; }
+  .sorts .fval:focus-visible { outline-offset: -2px; }          /* a box that scrolls cuts what stands outside */
   .sorts > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sorts__v .fval, .views .fval { height: 44px; padding: 0 8px; line-height: 44px; }
   .views { grid-area: 2 / 2; margin-right: -8px; padding-left: 0; border-left: 0; }
@@ -669,8 +677,10 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
      is not cut for the word. The bar is 78 px high then, and messages and the footer keep clear of it */
   .cartbar--no strong, .cartbar--no .cartbar__m, .cartbar--no .cartbar__w { display: block; }
   .cartbar--no .cartbar__s { display: none; }
+  .cartbar--no .btn-line { padding-inline: 12px; }
   .tpbody:has(.cartbar--no:not([hidden])) .site-footer { padding-bottom: 110px; }
   .tp:has(.cartbar--no:not([hidden])) > main > .toast { bottom: 90px; }
+  @media (max-width: 339px) { .cartbar--no { gap: 8px; } .cartbar--no .btn-line { padding-inline: 10px; font-size: 14px; } .cartbar--no .cartbar__w { font-size: 14px; } }          /* "Not supported yet" stands whole beside "Change the arm" */
   /* a dialog is a sheet from the lower edge, and so is the cart */
   .tpsheet, .tpsheet--cart { inset: auto 0 0 0; width: 100%; height: auto; max-height: 86dvh; margin: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 40px rgba(11, 19, 38, 0.2); }
   .tpsheet__foot > * { flex: 1 1 auto; }
@@ -764,9 +774,14 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
 }
 /* on paper: what the page says, without the parts one can only press. Marks and lines are grounds and are printed as they are seen */
 @media print {
+  body.tpbody { background: #fff; }          /* the dark ground below the page is for the screen */
   .tpbody > .site-header, .tpbody > .site-footer, .tpbody > .skip-link, .tpbar, .tpsteps, .tpoff, .cartbar, .toast, .buy, .tp [type="submit"], .ti__rm, .tree__lk, .qty button { display: none !important; }
   .status, .tree { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .qty { border: 0; }
-  .ti { break-inside: avoid; }
+  .pc, .ti__row, .oform { break-inside: avoid; }
+  .ti:not(.ti--kids) { break-inside: avoid; }
+  .ti--kids > .ti__row { break-after: avoid; }
+  .tp :is(h2, h3) { break-after: avoid; }
+  .tp ::placeholder { opacity: 0 !important; }          /* an example is no answer */
   .tpcols { display: block; }          /* a grid goes to the next sheet as a whole */
 }
