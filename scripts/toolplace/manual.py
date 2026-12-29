@@ -286,7 +286,7 @@ def catalogue_keys(t, tool):
     return keys(t, 'catalog.json', t.of(tool['name']), [
         ('format, site, changed', t('At the top of the file: format, address of the shop, day of the last change', '文件开头：格式、商城地址、最近更新的日期'), 'toolplace-catalog/2'),
         ('categories', t('The uses of the shop. Each has a key and a name in both languages', '商城里的用途，每一项有 key 和中英文名称'), dump(CATEGORY[tool['category']])),
-        ('tools', t('All tools. The keys below stand in every one of them', '全部工具，下面这些字段每把工具都有'), f'<span>{t("one entry", "其中一项")}</span>'),
+        ('tools', t('All tools. Every entry has the keys below', '全部工具，下面这些字段每把工具都有'), f'<span>{t("one entry", "其中一项")}</span>'),
         ('no', t('Item number. It never changes', '编号，不会改变'), e['no']),
         ('id', t('The name in the address of the tool', '工具在网址里的名字'), e['id']),
         ('name, does', t('Name and one line, in English and Chinese', '名称和一句话说明，中英文都有'), dump(e['name'])),
@@ -343,9 +343,9 @@ def arm_keys(t, r):
         ('supply_v, supply_a', t('Voltages at the wrist and the largest current', '末端的电压和最大电流'), f'{dump(r["supply_v"])}, {dump(r["supply_a"])}'),
         ('bus', t(f'Bus at the wrist. {code("DIO")} is digital I/O, {code("wires")} are free wires through the arm that you may use yourself', f'末端总线。{code("DIO")} 是数字量 I/O，{code("wires")} 是用户线，也就是机械臂内留给用户接线的导线'), dump(r['bus'])),
         ('payload_note, reach_note, mass_note, supply_note, bus_note', t('A condition the maker states for the figure', '厂商对这个数字的附注'), dump(r['reach_note'])),
-        ('sold', t(f'{code("current")}, or {code("ended")} for an earlier model', f'{code("current")} 现款，{code("ended")} 旧款'), r['sold']),
+        ('sold', t(f'{code("current")}, or {code("ended")} for an earlier model', f'{code("current")} 现行型号，{code("ended")} 旧型号'), r['sold']),
         ('basalt', t(f'{code("yes")} Basalt supports it, {code("no")} not supported yet, {code("ask")} to be confirmed', f'{code("yes")} Basalt 支持，{code("no")} 暂不支持，{code("ask")} 待确认'), r['basalt']),
-        ('source, source_flange, source_wrist', t('Documents the figures were copied from', '数据抄自哪些资料'), r['source']),
+        ('source, source_flange, source_wrist', t('Documents the figures were copied from', '数据摘自哪些资料'), r['source']),
         ('flange_from', t(f'{code("maker")} the maker of the arm, {code("tool-maker")} the mounting documents of a tool manufacturer', f'法兰数据来自谁：{code("maker")} 机械臂厂商，{code("tool-maker")} 一家工具厂家的安装资料'), dump(r['flange_from']).strip('"'))])
 
 
@@ -393,12 +393,12 @@ def manual(t):
          + para(f'The library holds {library} robot arms today, and Basalt supports {held} of them.', f'机械臂库里现在有 {library} 款机械臂，Basalt 支持其中 {held} 款')
          + f'<h3>{t("When supply or bus differ", "供电或总线不一样时")}</h3>'
          + table([t('Item', '项目'), 'Basalt', t('If the wrist of the arm offers something else', '机械臂末端不一样时')], [
-             [t('Supply', '供电'), t('24 V DC, up to 3 A to the tool', '24 V 直流，给工具最大 3 A'), t('No 24 V, or less current than the tool draws: a 24 V cable from outside the arm goes to the side port of Basalt.', '没有 24 V，或者电流小于工具需要的：从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口')],
+             [t('Supply', '供电'), t('24 V DC, up to 3 A to the tool', '24 V 直流，给工具最大 3 A'), t('No 24 V, or less current than the tool draws: a 24 V cable from outside the arm goes to the side port of Basalt. Never connect this cable and the 24 V of the wrist at the same time.', '没有 24 V，或者电流小于工具需要的：从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口。这根电缆和末端的 24 V 绝不要同时接上')],
              [t('Bus', '总线'), t(f'CAN or {RS}', f'CAN 或 {RS}'), t(f'Neither of the two: a CAN or {RS} line from outside the arm goes to the side port of Basalt.', f'两种都没有：从机械臂外部另接一路 CAN 或 {RS} 到 Basalt 的侧面接口')],
              [t('Payload', '负载'), t('Adds to the load', '自身的质量计入负载'), t(f'Basalt, tool and workpiece count together. {t.say("diagram")}', f'Basalt、工具和工件的质量要加在一起。{t.say("diagram")}')]], cls='mn-words', label=t('Supply, bus and payload', '供电、总线和负载'))
          + acts_(button(t.say('pick_arm'), t.url('arms/')), button(t('Discuss a solution', '咨询方案'), f'{t.p}/integration/', 'line'))),
         ('mount', t('Mount it on the arm', '装到机械臂上'), '',
-         warn('Switch the arm off before you connect the cable.', '接线前先关掉机械臂电源')
+         warn('Switch off the arm and any separate 24 V supply before you connect a cable.', '接线前先关掉机械臂和外接的 24 V 电源')
          + acts([bolt(t), plug(t)], [
              (t('Bolt', '拧上螺钉'), t(f'Fix Basalt to the flange with four M6 screws on a 50 mm circle. The pattern is {ISO}.', f'用四颗 M6 螺钉把 Basalt 固定在法兰上，孔位在 50 mm 圆周上。标准是 {ISO}')),
              (t('Connect', '接线'), t(f'Connect 24 V and one bus, CAN&nbsp;or&nbsp;{RS}, through the flange or a side port.', f'接上 24 V 和一路总线（CAN 或 {RS}），经法兰或侧面接口走线'))], cls=' mn-acts--2')),
@@ -409,15 +409,15 @@ def manual(t):
              (t('Twist 40°', '旋转 40°'), t('The ramps pull the tool in and lock it.', '斜面把工具拉紧并<span class="nw">锁住</span>')),
              (t('Lift', '抬起'), t('The tool is now on the arm.', '工具已经装在<span class="nw">机械臂上</span>'))])
          + para('Ground connects first, power follows once the tool is seated.', '接地先接通，工具到位后再供电')
-         + warn('Before you take a tool off, read its “Main hazards” line. Some tools stay hot or sharp.', '取下工具前先看它的“主要危险”一行，有些工具仍然烫或锋利')),
+         + warn('Stop the tool before every change. Contacts that open under load burn. Before you take a tool off, read its “Main hazards” line. Some tools stay hot or sharp after they stop.', '每次换工具之前先让工具停下，带着电流分开的触点会烧蚀。取下工具前先看它的“主要危险”一行，有些工具停下后仍然烫或锋利')),
         ('lumi', t('Tools without electricity', '不用电的工具'), t.say('lumi_is'),
          f'<ol class="mn-chain"><li><b>{t.say("step1")}</b><span>{t("You have it", "你已经有的")}</span></li><li><b>Basalt</b><span>{t("Bolted to the flange", "用螺钉装在法兰上")}</span></li>'
-         f'<li><b>Lumi</b><span>{t("Plugs into Basalt", "插在 Basalt 上")}</span>{status(t, "soon")}</li><li><b>{t("Tool", "工具")}</b><span>{t("Clamped in Lumi", "夹在 Lumi 里")}</span></li></ol>'
+         f'<li><b>Lumi</b><span>{t("Plugs into Basalt", "插在 Basalt 上")}</span>{status(t, "soon")}</li><li><b>{t("Tool", "工具")}</b><span>{t("Clamped in Lumi", "夹在 Lumi 上")}</span></li></ol>'
          + numbered([
-             (t('Clamp', '夹住'), t('Clamp the tool in Lumi at its grip.', '把工具的夹持位置夹在 Lumi 里')),
+             (t('Clamp', '夹住'), t('Clamp the tool in Lumi at its grip.', '把工具的夹持位置夹在 Lumi 上')),
              (t('Attach', '装上'), t('Plug Lumi into Basalt.', '把 Lumi 插到 Basalt 上')),
              (t('Use', '使用'), t('A tool without electricity has no controls and no readings. The robot reads its shape, its grip and its working part from the description file.', '不用电的工具没有控制项和读数。机器人从描述文件里读到它的外形、夹持位置和工作部位'))], 'mn-cols mn-cols--3')
-         + para('When the first tool of this kind goes into the cart, one Lumi goes in with it. Further tools share it. Raise the number if each tool is to have its own.', '第一把不用电的工具放进购物车时，会同时加入 1 个 Lumi，后面的工具共用它。想让每把工具各有一个，就把数量调大')),
+         + para('When the first tool of this kind goes into the cart, one Lumi goes in with it. Further tools share it. Raise the number if each tool is to have its own.', '第一把不用电的工具加入购物车时，会同时加入 1 个 Lumi，后面的工具共用它。想让每把工具各有一个，就把数量调大')),
         ('read', t('After an electric tool is on', '用电的工具装上之后'),
          t(f'The host is the program on the robot’s side that uses ToolIF. {link(t.p + "/contact/", "Ask us about it.")}', f'主机是机器人一侧读取 ToolIF 的程序，{link(t.p + "/contact/", "可以向我们咨询")}'),
          numbered([(t('Attach', '连接'), t('Power and bus connect.', '电源和总线接通')), (t('Describe', '描述'), t('The tool sends its description.', '工具发出自己的描述')),
@@ -435,7 +435,7 @@ def manual(t):
     # ------------------------------------------------ make
     levels = [f'{t.say(f"l{n}")}<small>{t.say("level", n=n)}</small>' for n in (0, 1, 2)]
     on_basalt = t('On Basalt, with a tool module inside', '装在 Basalt 上，里面有工具模块')
-    guide = f'{to("design/", t.say("guide"))}{t(", then ", "，然后")}{to("publish/files/", t("send the design", "发送设计"))}'
+    guide = f'{to("design/", t.say("guide"))}{t(", then ", "，然后")}{to("publish/files/", t("send your design", "发送设计"))}'
     make = [
         ('level', t('The three levels', '工具的三个等级'), t('The level says whether a tool uses electricity, and what the robot can do with it. An electric tool has a tool module inside. This is a round part from Xilume that connects the tool to Basalt and stores its description.', '等级说明一把工具用不用电，以及机器人能对它做什么。用电的工具里有一个工具模块：这是熙联迈的圆形零件，把工具接到 Basalt 上，并存有这把工具的描述'),
          table([t('Level', '等级'), *levels], [
@@ -480,7 +480,7 @@ def manual(t):
          t(f'{code("null")} means that a tool has none, or that it is not known. A planned tool has no mass, no size and no provider.', f'{code("null")} 表示没有，或者还不知道。规划中的工具没有质量、尺寸和提供方'),
          catalogue_keys(t, driver)),
         ('tool', t('One tool: tool.json', '单个工具：tool.json'),
-         t(f'A tool with measured data has this file. Its address stands in the catalogue under {code("listing")}. Every number starts at the centre of the mount face, and Z points away from the arm. Lengths are in metres, mass in kilograms.', f'有数据的工具才有这个文件，地址在目录的 {code("listing")} 里。所有数字从安装面中心算起，Z 轴背离机械臂。长度以米为单位，质量以千克为单位'),
+         t(f'A tool with measured data has this file. The catalogue gives its address under {code("listing")}. Every number starts at the centre of the mount face, and Z points away from the arm. Lengths are in metres, mass in kilograms.', f'有数据的工具才有这个文件，地址在目录的 {code("listing")} 里。所有数字从安装面中心算起，Z 轴背离机械臂。长度以米为单位，质量以千克为单位'),
          framed(sizes(t, driver)) + tool_keys(t, driver)
          + para(f'A tool by another provider uses {code("toolplace-listing/2")}. It keeps these keys and adds {code("no")}, {code("does")}, {code("category")}, {code("licence")}, {code("design")} and {code("model")}. Its numbers start at another point, which {code("frame")} names: for a tool without electricity it is the middle of the sheet of A4, and {code("description.grip")} says where Lumi holds the tool.',
                 f'别人提供的工具用 {code("toolplace-listing/2")}：保留这些字段，另有 {code("no")}、{code("does")}、{code("category")}、{code("licence")}、{code("design")} 和 {code("model")}。它的数字从另一个点算起，写在 {code("frame")} 里：不用电的工具从 A4 纸的中间算起，并用 {code("description.grip")} 写明夹持位置')),

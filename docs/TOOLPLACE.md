@@ -59,7 +59,7 @@ python scripts/check-site.py _site
 
 **给工具定价格。** 在 `catalog.json` 把那把工具的 `price` 从 `null` 改成 `{ "usd": 0, "cny": 0 }` 里的真实数字，两种货币都由熙联迈给出，不换算、不估计。没有价格的写“询价”。至少两把工具有价格以后，商城才出现按价格筛选和排序。
 
-**工具往前走一步。** `status` 只有三种：`planned` 规划中、`soon` 即将推出、`available` 可以订购。规划中的工具没有质量、尺寸和价格，页面写明它还没有做出来。改成 `soon` 或 `available` 之前，数据必须是量出来的，图片必须是这把工具自己的：不用电的在 `catalog.json` 里写 `mass_kg`、`size_mm`、`reach_mm`，用电的写进 `toolif/tools.js`，步骤见 `docs/TOOLPLACE_LISTING.md` 的“我们自己的工具”。编号公开以后不再改，也不给别的工具用。
+**工具往前走一步。** `status` 只有三种：`planned` 规划中、`soon` 即将推出、`available` 可以订购。规划中的工具没有质量、尺寸和价格，页面写明它还没有提供方。改成 `soon` 或 `available` 之前，数据必须是量出来的，图片必须是这把工具自己的：不用电的在 `catalog.json` 里写 `mass_kg`、`size_mm`、`reach_mm`，用电的写进 `toolif/tools.js`，步骤见 `docs/TOOLPLACE_LISTING.md` 的“我们自己的工具”。编号公开以后不再改，也不给别的工具用。
 
 **加机械臂，或改一个数值。** 只抄厂商自己公开的资料，写上资料地址。厂商没有写的留 `null`，不从相似型号推断，不凭印象写。把新的行写进仓库外的一个 JSON 文件，例如：
 
@@ -82,7 +82,7 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 - `bus` 里的 `wires` 是只有几根用户线、没有自己的供电和总线；`[]` 是明确没有；`null` 是没有查到公开数据，页面上写“未查到 / No data”。不写“厂商没有公布”：我们只知道自己没有查到
 - 并联机器人的 `reach_mm` 写工作范围的直径
 - 几个 `…_note` 说明旁边那个数字的条件，中英文各一句，不带句号
-- 厂商已经有后续型号或不再销售的写 `"sold": "ended"`，页面显示“旧款”
+- 厂商已经有后续型号或不再销售的写 `"sold": "ended"`，页面显示“旧型号”
 
 导入以后运行 `python scripts/build-toolplace.py` 和 `python scripts/sync-site-chrome.py`。厂商页、公开的 `arms.csv`、`arms.json`、`list.json`、底座页用的小文件，以及全站写着的数量，都在这一次一起更新。`arms.json` 多了一个字段时，要在 `manual.py` 的“数据文件”一节补一行说明，`scripts/test-toolplace.py` 会检查。
 

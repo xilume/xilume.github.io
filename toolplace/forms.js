@@ -21,7 +21,8 @@ window.XLForm = (function () {
       el.removeAttribute('aria-invalid');
       el.removeAttribute('aria-describedby');
     }
-    function show(el, text, under) {
+    /* also: the other field that the message speaks of. Whoever puts that one right is done as well */
+    function show(el, text, under, also) {
       clear(el);
       var field = el.closest('.field') || el.parentNode, line = own(el);
       if (!line) {
@@ -37,13 +38,15 @@ window.XLForm = (function () {
       var target = under ? line : field, place = target.getBoundingClientRect();
       if (place.top < 80 || place.bottom > window.innerHeight) target.scrollIntoView({ block: 'center' });
       el.focus({ preventScroll: true });
-      field.addEventListener('input', function gone() { clear(el); field.removeEventListener('input', gone); });
+      var heard = also ? [field, also] : [field];
+      function gone() { clear(el); heard.forEach(function (x) { x.removeEventListener('input', gone); }); }
+      heard.forEach(function (x) { x.addEventListener('input', gone); });
     }
     form.addEventListener('submit', function (e) {
       rules.forEach(function (r) { clear(r.at); });
       for (var i = 0; i < rules.length; i++) {
         var text = rules[i].problem();
-        if (text) { e.preventDefault(); show(rules[i].at, text, rules[i].under); return; }
+        if (text) { e.preventDefault(); show(rules[i].at, text, rules[i].under, rules[i].also); return; }
       }
       if (before) before();
       /* after the verification step the visitor comes back to the address this form stands on, also when that is a preview */
@@ -64,9 +67,12 @@ window.XLForm = (function () {
   /* the rule every form has */
   XLForm.email = function (el) {
     return { at: el, problem: function () {
+      /* a space in front of it or behind it comes with pasting, also one that nobody sees (U+00A0, U+3000). It goes before the browser is asked */
       var v = el.value.trim();
+      if (el.value !== v) el.value = v;
       if (!v) return zh ? '请填写邮箱' : 'Enter your email address.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '邮箱格式不对，例如 you@example.com' : 'This is not an email address. Example: you@example.com';
+      /* the browser shows no bubble of its own here (noValidate), but it still knows what is wrong: "you@example.com," or "<you@example.com>", as it comes out of a mail program */
+      return !(el.validity && el.validity.typeMismatch) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : zh ? '邮箱格式不对，例如 you@example.com' : 'This is not an email address. Example: you@example.com';
     } };
   };
   return XLForm;

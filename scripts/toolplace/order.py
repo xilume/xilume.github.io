@@ -15,8 +15,8 @@ def no_script(t):
 
 def order(t):
     # the automatic reply names what the quote still needs: the page asks for the email address only
-    letter = reply(t, 'We have received your order from ToolPlace. Nothing is charged now.\nYou get a reply within one working day. It gives the price and the lead time of each item we can quote today and says which items cannot be ordered yet.\nOn the robot’s side, a program reads the description of the tool and sends the commands. Our reply explains it for your arm.\nIf you have them at hand, reply with your country and the name for the invoice: the quote needs both.\nTo change the order or to add details about your arm, reply to this email.',
-                   '我们已收到你在 ToolPlace 提交的订单，现在不需要付款。\n一个工作日内，我们会逐项回复：能报价的写明价格和交期，还不能订的也会说明。\n在机器人这一侧，由一个程序读取工具的描述并发出指令。我们在回复里按你的机械臂说明怎么做。\n方便的话，回复这封邮件告诉我们收货的国家或地区和开票抬头，报价要用到。\n要修改订单或补充机械臂的资料，直接回复本邮件即可。')
+    letter = reply(t, 'We have received your order from ToolPlace. Nothing is charged now.\nYou get a reply within one working day. It gives the price and the lead time of each item we can quote today and says which items cannot ship yet.\nOn the robot’s side, a program reads the description of the tool and sends the commands. Our reply explains it for your arm.\nIf you have them at hand, reply with your country and the name for the invoice: the quote needs both.\nTo change the order or to add details about your arm, reply to this email.',
+                   '我们已收到你在 ToolPlace 提交的订单，现在不需要付款。\n一个工作日内，我们会逐项回复：能报价的写明价格和交期，还不能发货的也会说明。\n在机器人这一侧，由一个程序读取工具的描述并发出指令。我们在回复里按你的机械臂说明怎么做。\n方便的话，回复这封邮件告诉我们收货的国家或地区和开票抬头，报价要用到。\n要修改订单或补充机械臂的资料，直接回复本邮件即可。')
     way_out = t(f'Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy the order</button> and email it to <a href="mailto:{MAIL}">{MAIL}</a>.',
                 f'提交后会打开 FormSubmit 页面完成验证。打不开时，可以<button type="button" data-copy-form>复制订单</button>，发到 <a class="nw" href="mailto:{MAIL}">{MAIL}</a>')
     use = t(f'Your address is used only to reply to this order. {privacy(t)}',
@@ -24,9 +24,9 @@ def order(t):
     words = {'tools': {tool['slug']: [tool['no'], tool['level'], tool['status'], tool['name']['en'], tool['name']['zh']] for tool in TOOLS},          # what the shop says today
              'by_hand': t('Entered by hand: ', '自己填写：'), 'item': t('{name} × {n} ({more})', '{name} × {n}（{more}）'), 'comma': t(', ', '，'),
              'none': t('No tools', '没有工具'), 'head': t('ToolPlace order', 'ToolPlace 订单'), 'ask': t('Please reply with price and lead time.', '请回复价格和交期'), 'colon': t(': ', '：'),
-             'pieces': t('{n}', '{n} 件'), 'soon': t.say('soon'), 'planned': t.say('planned'), 'available': t.say('available'),
+             'pieces': t('{n}', '{n} 把'), 'soon': t.say('soon'), 'planned': t.say('planned'), 'available': t.say('available'),
              'gone': t(*SAY['gone']), 'gone_all': t(*SAY['gone_all']),
-             'bar': t('{n} tools', '{n} 件工具'), 'bar_1': t('1 tool', '1 件工具'), 'bar_sum': t('Price on request', '合计 询价'), 'to_mail': t('Enter your email', '填写邮箱')}
+             'bar': t('{n} tools', '{n} 把工具'), 'bar_1': t('1 tool', '1 把工具'), 'bar_sum': t('Price on request', '合计 询价'), 'to_mail': t('Enter your email', '填写邮箱')}
     words = json.dumps(words, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     form = f'''<form class="pane oform" method="post" action="https://formsubmit.co/{MAIL}" data-order-form hidden>
             {hidden(t, 'order/', 'ToolPlace order', letter, sent='order/sent/')}
@@ -38,7 +38,7 @@ def order(t):
             {field(t, t('Email', '邮箱'), 'email', 'email', required=True, placeholder='you@example.com', attrs='autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254"')}
             <div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             {button(t.say('place'), kind='buy', size='xl', attrs='type="submit"', full=True)}
-            <p class="oform__pay">{t('Nothing is paid now. You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot be ordered yet. You pay only after you accept the quote.', '现在不付款。一个工作日内收到回复：能报价的写明价格和交期，还不能订的也会说明。接受报价之后才付款')}</p>
+            <p class="oform__pay">{t('Nothing is paid now. You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot ship yet. You pay only after you accept the quote.', '现在不付款。一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明。接受报价之后才付款')}</p>
             <p class="form__status">{way_out}</p>
             <p class="note">{use}</p>
           </form>'''

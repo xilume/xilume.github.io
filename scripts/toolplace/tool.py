@@ -155,7 +155,7 @@ def supply_help(t, tool):
     """As long as nobody has stated the current of a tool, its row says so and where the answer comes from."""
     if tool['level'] == 0 or tool['amps']:
         return ''
-    return (t('Whoever builds the tool gives its current.', '电流由制作者提供') if planned(tool)
+    return (t('The current of this tool is added once it has a provider.', '这把工具的电流，有提供方之后给出') if planned(tool)
             else t('The current of this tool is not stated here yet. We give it in our reply.', '这把工具的电流还没有标出，我们在回复里告诉你'))
 
 
@@ -183,7 +183,7 @@ def face(t, tool):
 
 def by_line(t, tool):
     """Who provides the tool, with the provider's own link when there is one."""
-    by, text = tool['by'], provider(t, tool)
+    by, text = tool['by'], provider(t, tool) if tool['by'] else t.say('no_maker')
     return f'<a href="{e(by["url"])}" rel="noopener nofollow">{text}</a>' if isinstance(by, dict) and by.get('url') else text
 
 
@@ -207,7 +207,7 @@ def facts(t, tool):
             (t('Use', '用途'), use_link(t, tool)),
             (t('Level', '等级'), level(t, tool, full=True)),
             (t.say('step2'), base_line(t, tool, linked=True), base_help(t, tool)),
-            (t('Mass and size', '质量和尺寸'), t('Given by whoever builds it', '由制作者提供') if planned(tool) else ''),          # so that nobody takes them for forgotten
+            (t('Mass and size', '质量和尺寸'), t('Added once it has a provider', '有提供方之后给出') if planned(tool) else ''),          # so that nobody takes them for forgotten
             (t.say('mass'), mass(tool)),
             (t.say('size'), size(tool), size_help(t, tool, full=True)),
             (t.say('supply'), supply(t, tool), supply_help(t, tool))]
@@ -461,7 +461,7 @@ def gallery(t, tool):
         tabs.append(('turn', thumb(small + round_, t('Turn it', '转动查看'))))
     if drawn:          # no drawing, no button: a tool without a size has nothing to show there
         tabs.append(('size', thumb('<svg viewBox="0 0 360 320" class="tooldim"><use href="#tooldim"/></svg>', t('Dimensions', '尺寸图'))))
-    source = (t('The picture shows a model of this tool, not a product that exists.', '图里是这把工具的模型，不是已经做出来的产品') if planned(tool)
+    source = (t('The picture shows a model, not a particular product.', '图里是模型，不是具体产品') if planned(tool)
               else t('The model was made from one phone video around the tool. The shape is rough.', '模型由手机拍的一圈视频生成，外形是粗略的') if tool['model_from'] == 'scan'
               else t('The model comes from the design file.', '模型来自设计文件'))
     return f'''<div class="toolgal" data-gal{f' data-turn="{turn}"' if turn else ''}{f' data-glb="{glb}"' if glb else ''} data-name="{e(name)}"{f' data-size-help="{e(size_help(t, tool))}"' if drawn else ''} data-drag="{t('Drag to turn', '拖动可以转动')}" data-keys="{t('Turn with the left and right arrow keys', '用左右方向键转动')}">
@@ -503,18 +503,20 @@ def documents(t, tool):
 
 
 def invitation(t, tool):
-    """In place of the documents of a planned tool: how to build it. That nobody has built it yet stands in the row of the provider and in the
-    buying box, and not a third time here. The way to build it depends on whether it uses electricity."""
+    """In place of the documents of a planned tool: how to provide it. That it has no provider yet stands in the row of the provider and in the
+    buying box, and not a third time here. The way depends on whether it uses electricity: a brush is there and has to be filmed, a glue gun has to be converted."""
     slug = tool['slug']
+    head = t('You can build this tool', '你可以来做这把工具')
     if tool['level'] == 0:
-        line = t('Put it on a sheet of A4, film once around it with a phone, and it can be listed.', '放在 A4 纸上，用手机拍一圈，就能上架。')
+        head = t('You can list this tool', '你可以上架这把工具')
+        line = t('Put it on a sheet of A4 and film once around it with a phone. The page makes a 3D model from the video, and you send us that model.', '放在 A4 纸上，用手机拍一圈，网页生成模型，再发给我们。')
         acts = button(t('Film your tool', '去拍一圈'), f'{t.url("publish/scan/")}?tool={slug}')
     else:
         line = t('Follow the design guide to convert or design it, then send us the files.', '按设计教程改装或设计，把文件发给我们。')
         acts = (button(t('Read the design guide', '看设计教程'), t.url('design/'))
-                + f'<a class="tlink" href="{t.url("publish/files/")}?tool={slug}">{t("Already built: send the design", "已经做好了，发送设计")}</a>')
+                + f'<a class="tlink" href="{t.url("publish/files/")}?tool={slug}">{t("Already built: send your design", "已经做好了，发送设计")}</a>')
     return f'''<div class="toolmake">
-              <h2 class="toolinfo__h">{t('You can build this tool', '你可以来做这把工具')}</h2>
+              <h2 class="toolinfo__h">{head}</h2>
               <p>{line}{t(' ToolPlace takes 0% commission and has no listing fee.', 'ToolPlace 佣金 0%，没有上架费')}</p>
               <div class="acts">{acts}</div>
             </div>'''
@@ -534,8 +536,8 @@ def buybox(t, tool):
     slug, held = tool['slug'], tool['holder'] == 'lumi'
     rows = [(t.say('step2'), base_line(t, tool), t('One Lumi is added with the tool.', '加入购物车时会带上 1 个 Lumi') if held else t('One for each arm', '每台机械臂一个'))]
     said = t.say('soon_line') if tool['status'] == 'soon' else ''          # what the reply holds stands above, under the price: it is said once
-    help_ = (t('Nobody has built it yet. Put it in your order, and we will know that somebody needs it. You get a reply within one working day.', '还没有人做出来。下单时带上它，我们就知道有人需要它。提交订单后，一个工作日内收到回复') if planned(tool)
-             else '' if tool['price'] else t('You get a reply within one working day after you place the order. It gives the price and the lead time of what we can quote today and says what cannot be ordered yet.', '提交订单后，一个工作日内收到回复：能报价的写明价格和交期，还不能订的也会说明'))
+    help_ = (t('It has no provider yet. Put it in your order, and we will know that you need it. You get a reply within one working day.', '还没有提供方。下单时带上它，我们就知道你需要它。提交订单后，一个工作日内收到回复') if planned(tool)
+             else '' if tool['price'] else t('You get a reply within one working day after you place the order. It gives the price and the lead time of what we can quote today and says what cannot ship yet.', '提交订单后，一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明'))
     asked = f'<p class="toolbuy__help">{help_}</p>' if help_ else ''
     return f'''<aside class="pane toolbuy" aria-label="{t('Order this tool', '订购这把工具')}" data-toolbuy="{slug}"{f' data-mass="{kg(tool["mass_kg"])}"' if tool['mass_kg'] is not None else ''}>
           <p class="toolbuy__price"><span>{price(t, tool)}</span>{status(t, tool['status'])}</p>
@@ -551,7 +553,7 @@ def buybox(t, tool):
             <p class="toolbuy__in"><span data-in-cart="{slug}" hidden></span><button type="button" class="tlink" data-cart-open data-tool-in hidden>{t.say('open_cart')}</button></p>
           </div>
           <div class="toolbuy__arm" data-tool-arm>
-            <p>{t('Choose your arm and the base first. This tool then goes into the cart.', '先选机械臂和底座，选好后这把工具会放进购物车')}</p>
+            <p>{t('Choose your arm and the base first. This tool then goes into the cart.', '先选机械臂和底座，选好后这把工具会加入购物车')}</p>
             <p><a class="tlink" href="{t.url('arms/')}?tool={slug}">{t.say('pick_arm')}</a></p>
           </div>
         </aside>'''
@@ -559,12 +561,12 @@ def buybox(t, tool):
 
 # ---------------------------------------------------------------- the sections below
 def using(t, tool):
-    first = (t('Clamp the tool in Lumi, then plug Lumi into Basalt.', '把工具夹在 Lumi 里，再把 Lumi 插到 Basalt 上') if tool['holder'] == 'lumi'
+    first = (t('Clamp the tool in Lumi, then plug Lumi into Basalt.', '把工具夹在 Lumi 上，再把 Lumi 插到 Basalt 上') if tool['holder'] == 'lumi'
              else t('Line Basalt up with the tool, press, twist 40° and lift. The robot then reads the description of the tool.',
                     '把 Basalt 对准工具按下，旋转 40°，抬起。机器人随即读取这把工具的描述'))
     steps = numbered([first] + [nb(e(x)) for x in (t.of(tool['use']) if tool['use'] else ())])
     if not tool['use'] and planned(tool):
-        return steps + note(t('The steps appear here once the tool has been built.', '这把工具做出来之后，这里会写上使用步骤'))
+        return steps + note(t('The steps appear here once the tool has a provider.', '有提供方之后，这里会写上使用步骤'))
     avoid = (f'<div class="tooluse__not"><h3>{t("What to avoid", "不能做什么")}</h3><ul>' + ''.join(f'<li>{nb(e(x))}</li>' for x in t.of(tool['avoid'])) + '</ul></div>') if tool['avoid'] else ''
     after = [(name, nb(e(t.of(tool[key])))) for key, name in (('done', t('Done when', '怎样算完成')), ('fail', t('If it fails', '出错时怎么办'))) if tool[key]]
     side = avoid + (spec(after, cls='tooluse__after') if after else '')
@@ -637,12 +639,12 @@ def describe(t, tool):
     figures = t(', ', '，').join(x for x in (level(t, tool), mass(tool), size(tool)) if x).replace('\u00a0', ' ')
     state = t.say(tool['status'])
     if planned(tool):
-        texts = [t(f'{does} Planned: nobody has built it yet. Order it to tell us you need it, or build it and list it.',
-                   f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有人做出来。可以把它写进订单，让我们知道你需要它，也可以由你来做并上架'),
-                 t(f'{does} Planned: nobody has built it yet. You can order it, or build it and list it.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有人做出来。可以把它写进订单，也可以由你来做并上架'),
-                 t(f'{does} Planned: nobody has built it yet.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有人做出来')]
+        texts = [t(f'{does} Planned: it has no provider yet. Order it to tell us you need it, or list yours.',
+                   f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有提供方。可以把它写进订单，让我们知道你需要它，也可以由你来上架'),
+                 t(f'{does} Planned: it has no provider yet. You can order it, or list yours.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有提供方。可以把它写进订单，也可以由你来上架'),
+                 t(f'{does} Planned: it has no provider yet.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有提供方')]
     else:
-        texts = [t(f'{does} {figures}. {state}. Specifications, documents and how to use it.', f'{does}。{figures}，{state}。含参数、使用方法和机器人能读到的内容'),
+        texts = [t(f'{does} {figures}. {state}. Specifications, documents and how to use it.', f'{does}。{figures}，{state}。含参数、使用方法和机器人读到的内容'),
                  t(f'{does} {figures}. {state}. Specifications and documents.', f'{does}。{figures}，{state}。含参数和使用方法'),
                  t(f'{does} {figures}. {state}.', f'{does}。{figures}，{state}')]
     return title, fit(texts, t(155, 80), wide)
@@ -673,13 +675,14 @@ def tool_page(t, tool):
     slug, name = tool['slug'], e(t.of(tool['name']))
     trail = [(category(t, tool), f'{t.url()}?{USE}={tool["category"]}')] if category(t, tool) else []
     rows = params(t, tool)
-    lead = note(t('The table holds what is settled. Whoever builds the tool gives its mass, its size and its limits.',
-                  '下面是已经确定的几项。质量、尺寸和限值由制作者提供'), 'toolread__lead') if planned(tool) else ''
+    lead = note(t('The table holds what is settled. Mass, size and limits are added once the tool has a provider.',
+                  '下面是已经确定的几项。质量、尺寸和限值，有提供方之后给出'), 'toolread__lead') if planned(tool) else ''
     line, row = similar(t, tool)
-    names = [('params', t('Specifications', '参数')), ('use', t('How to use it', '怎么用')), ('robot', t('What the robot reads', '机器人能读到的内容')), ('same', t('Similar tools', '同类工具'))]
+    names = [('params', t('Specifications', '参数')), ('use', t('How to use it', '怎么用')), ('robot', t('What the robot reads', '机器人读到的内容')), ('same', t('Similar tools', '同类工具'))]
     words = {'your': t('Your robot arm', '你的机械臂'), 'payload': t('{model} payload', '{model} 负载'), 'this': t('This tool', '这把工具'),
              'no_mass': t('Mass not given yet', '质量还没有给出'), 'no_payload': t('No data', '未查到'), 'not_entered': t('Not entered', '未填写'),
              'load': t.say('load'), 'not_now': t('Basalt does not support the {arm} yet, so the tool cannot go into the cart now.', 'Basalt 暂不支持 {arm}，现在不能加入购物车'),
+             'not_more': t('Basalt does not support the {arm} yet. The tools in your cart are kept. Order them after you change the arm, or once there is a base.', 'Basalt 暂不支持 {arm}。购物车里的工具会保留，换一款机械臂或等到有底座时再下单'),
              'no_base': t.say('no_base'), 'pick_base': t.say('pick_base'), 'change': t.say('change'), 'change_arm': t.say('change_arm'),
              'arms': t.url('arms/'), 'base': t.url('base/'), 'notify': t.say('notify'),
              'turn': t('Turn the {name}', '转动{name}'), 'view': t('View {n} of 24', '第 {n} 个角度，共 24 个')}

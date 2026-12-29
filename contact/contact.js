@@ -56,8 +56,9 @@
 
   // The sentences under the fields replace the browser's own bubbles. Without this script the bubbles stay.
   form.noValidate = true;
+  // The browser still answers what it thinks of an address: "you@example.com," and "<you@example.com>" are wrong.
   const checks = [
-    [email, () => !email.value ? say.noEmail : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value) ? '' : say.badEmail],
+    [email, () => !email.value ? say.noEmail : !(email.validity && email.validity.typeMismatch) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value) ? '' : say.badEmail],
     [message, () => message.value ? '' : say.noQuestion]
   ];
 

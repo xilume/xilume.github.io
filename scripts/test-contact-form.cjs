@@ -58,6 +58,8 @@ class Field extends Element {
     this.validationMessage = '';
   }
   setCustomValidity(message) { this.validationMessage = message; }
+  // What Chrome says about the few addresses used below
+  get validity() { return { typeMismatch: this.type === 'email' && this.value !== '' && !/^[\w.+-]+@[a-z\d-]+(\.[a-z\d-]+)*$/i.test(this.value) }; }
   // Only the constraints exercised here are modeled. Real browser validation is
   // checked separately; this is not intended as an HTML constraint implementation.
   checkValidity() {
@@ -205,7 +207,7 @@ for (const language of ['en', 'zh-CN']) {
 
   test(`${language}: invalid input blocks submission and recovers after editing`, async () => {
     const p = page(language);
-    for (const invalid of [{ email: '' }, { message: '' }, { email: '   ' }, { message: '   ' }, { email: 'not-an-email' }]) {
+    for (const invalid of [{ email: '' }, { message: '' }, { email: '   ' }, { message: '   ' }, { email: 'not-an-email' }, { email: 'visitor@example.com,' }, { email: 'visitor@example..com' }, { email: '<visitor@example.com>' }]) {
       p.fill(invalid);
       await p.fields.email.emit('input');
       await p.fields.message.emit('input');
@@ -221,6 +223,12 @@ for (const language of ['en', 'zh-CN']) {
     await submission.settled;
     assert.equal(submission.event.prevented, false);
     p.expectPreserved({ email: 'visitor@example.com', name: 'Sample Visitor', message: 'A price question' });
+    // a space that nobody sees, as it comes with pasting
+    p.fill({ email: '\u00a0visitor@example.com\u3000' });
+    const pasted = p.submit();
+    await pasted.settled;
+    assert.equal(pasted.event.prevented, false);
+    p.expectPreserved({ email: 'visitor@example.com' });
   });
 
   test(`${language}: honeypot blocks native submission without claiming success`, async () => {

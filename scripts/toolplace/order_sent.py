@@ -27,8 +27,8 @@ def sent_page(t, path, form, title, lead, direct, direct_head, steps, kept, rows
 
 def order_sent(t):
     sent_page(t, 'order/sent/', 'order', t('Order sent', '订单已提交'),
-              lead=t(f'If you completed the verification step, your order is on its way to {MAIL} and you get a confirmation email. Within one working day you get our reply. It gives the price and the lead time of what we can quote today and says what cannot be ordered yet.',
-                     f'完成验证后，订单会发到 {MAIL}，你会收到一封确认邮件。一个工作日内再收到我们的回复：能报价的写明价格和交期，还不能订的也会说明'),
+              lead=t(f'If you completed the verification step, your order is on its way to {MAIL} and you get a confirmation email. Within one working day you get our reply. It gives the price and the lead time of what we can quote today and says what cannot ship yet.',
+                     f'完成验证后，订单会发到 {MAIL}，你会收到一封确认邮件。一个工作日内再收到我们的回复：能报价的写明价格和交期，还不能发货的也会说明'),
               direct=t('This is the page shown after an order is sent. Your cart has not changed.', '这是提交订单之后看到的页面。你的购物车没有变'),
               direct_head=t('After you place an order', '提交订单之后'),
               steps=[t('Sent', '已提交'), t('A reply within one working day', '一个工作日内收到回复'), t('You pay only after you accept the quote', '接受报价之后才付款')],

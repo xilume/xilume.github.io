@@ -1,7 +1,7 @@
 """/toolplace/design/: how to turn an electric hand tool into a tool for a robot arm.
 
 Every text stands in guide-text.json by its key, English and 中文 side by side (those that other pages use too: SHARED); the drawings are in guide_draw.py. Marks that never go away:
-（建议）/ (advice) a value we recommend, 算例 / Worked figure a reading that only shows how a sum goes.
+（建议）/ (advice) a value we recommend, 算例 / Example value a reading that only shows how the sum works.
 
 The page is read in two depths. What everybody must do or know stands open: the first screen (interface, limits, the eight steps), then
 each section in a few lines with its picture. What only some readers need (a worked sum, the reason for a rule, a long table) is in a
@@ -38,7 +38,7 @@ def tidy(text):
     text = re.sub(r'(?<![\w>])\d[\d.]*–\d[\d.]*(?:\u00a0' + UNIT + r')?(?!\w)', r'<span class="nw">\g<0></span>', text)
     text = text.replace('ISO 9409', 'ISO\u00a09409')
     text = re.sub(r'([×÷]) (?=\d)', '\\1\u00a0', text)          # a longer sum breaks before a sign, not behind it
-    return re.sub(r'（(?:都是)?建议）|(?<!\w)\((?:all )?advice\)|算例：|Worked figure:', r'<span class="gd-mark">\g<0></span>', text)
+    return re.sub(r'（(?:都是)?建议）|(?<!\w)\((?:all )?advice\)|算例：|Example value:', r'<span class="gd-mark">\g<0></span>', text)
 
 
 def words(t):
@@ -147,7 +147,7 @@ def guide(t):
 
     # ---- the example: every step with its picture, a few lines, what to write down, and one fold where it has more
     sums = [[a, ''.join(f'<span class="gd-sum">{part}</span>' for part in re.split(r'[；;] ?', re.sub('</?span[^>]*>', '', b)))] for a, b in rows('s4.table')]
-    extra = {4: ('', table(heads('s4.table'), sums, t('Worked figures', '算例'), cls='gd-tsum')), 5: (draw.force(t, w), '')}
+    extra = {4: ('', table(heads('s4.table'), sums, t('Example values', '算例'), cls='gd-tsum')), 5: (draw.force(t, w), '')}
     links = {'s4.do.4': ('s4.do.4 link', '#ways'), 's5.5': ('s5.5 link', '#drawing'), 's6.6': ('s6.6 link', '#drawing'), 's8.1': ('s8.1 link', '#checks')}
     steps = (p('ex.intro') + p('need.1.dd', ('need.1.dd link', '#drawing'))
              + fold(w('fold.need'), spec([(w('need.2.dt'), w('need.2.dd')), (w('need.3.dt'), w('need.3.dd'))], cls='gd-why'), 'need'))

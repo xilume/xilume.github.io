@@ -539,6 +539,19 @@ test('the shop: messages, focus, touch, print, and what is asked before a list i
   assert.equal((js + core).match(/<output data-qty(?! aria-live="off")/g), null, 'a number does not speak beside the message');
   assert.doesNotMatch(js + core, /o\.want\s*(?:\?|\|\|(?!\[\]))|if \(o\.want\)/, 'an empty list is true: ask for its length');
   has(js, "|| buy.closest('.cartbar')) return;", 'the bar of a tool page writes its own buying control, or the focus is lost');
+  has(js, "n >= 99 || !!(o.arm && o.arm.basalt === 'no')", 'nothing is added while the arm has no base');
+  assert.match(js, /new IntersectionObserver\([\s\S]{0,200}?\.observe\(ownBuy\.parentNode\)/, 'the bar of a tool page is away while the button of the page is in view');
+  assert.ok(read('toolplace/arms.js').includes(`h.replace(/data-choose(="")?>[^<]*</, 'data-choose aria-current="true">' + T.picked + '<')`), 'the chosen arm says so on the page of its maker as well, where the rows are read from the page');
+  has(js, "bar.addEventListener('focusout'", 'the bar that stayed for the keyboard goes when the keyboard leaves it');
+  assert.equal(js.split(':focus-visible').length, 2, ':focus-visible stands in one place');
+  has(js, "try { return at.matches(':focus-visible'); } catch (e)", 'a browser that does not know :focus-visible still draws the cart');
+  for (const rule of css.match(/^[^{}\n]*\.qty button:hover[^{}]*\{/gm)) assert.ok(rule.includes(':not(:disabled)') || rule.startsWith('.qty '), `a grey plus does not light up under the pointer: ${rule}`);
+  const library = read('toolplace/arms.js');
+  assert.match(library, /function print\(\) \{\s*paper = true;/, 'printing: the prepared table stays in the page');
+  assert.match(library, /'afterprint', function \(\) \{ paper = false;/);
+  assert.match(library, /function turned\(\) \{\s*if \(view === 'table' \|\| paper\) return;(?:(?!draw\(|rows\()[\s\S])*?\n  \}/, 'a phone that is turned: the drawings alone are exchanged');
+  has(library, "if (narrow.addEventListener) narrow.addEventListener('change', turned);", 'Safari before 14 has no such event and still shows the library');
+  has(css, '.toast.is-heard { clip-path: inset(50%);', 'what the cart beside the tools shows is read out and not drawn over the tools');
   has(own, "'[data-language-link]'", 'the email address is kept over a change of language');
   assert.doesNotMatch(own, /addEventListener\('pageshow', unmark\)/, 'on the way back from the verification page the order stays sent');
   assert.doesNotMatch(core, /inputmode="decimal" autocomplete="off"/, 'the browser puts a figure back when the visitor returns');
@@ -588,6 +601,23 @@ test('the words of the shop have every place that is filled, in both languages',
     for (const key of ['arm_changed', 'arm_changed_no']) assert.doesNotMatch(words[key], /kept|保留/, `${key}: nothing is called kept that is not there`);
     assert.ok(words.storage_line.includes('{mail}'));
     assert.doesNotMatch(JSON.stringify(words), /[Nn]ot published|未公布/, lang);
+  }
+});
+
+// The address is all an order leaves behind to answer to. The forms draw their own messages, so the browser does not stop a wrong one: it only says so.
+test('the forms refuse an address that the browser calls wrong', () => {
+  for (const [lang, empty, wrong] of [['en', /Enter your email/, /not an email address/], ['zh-CN', /请填写邮箱/, /邮箱格式不对/]]) {
+    const window = {};
+    vm.runInNewContext(read('toolplace/forms.js'), { window, document: { documentElement: { lang } } }, { filename: 'toolplace/forms.js' });
+    // the browser is asked about what stands in the field at that moment: Chrome refuses an address with a space that nobody sees behind it
+    const says = value => {
+      const field = { value, get validity() { return { typeMismatch: !/^[\w.+-]+@[a-z\d-]+(\.[a-z\d-]+)*$/i.test(field.value) }; } }, text = window.XLForm.email(field).problem();
+      return [text, field.value];
+    };
+    for (const value of ['you@example.com', ' you@example.com ', 'you@example.com\u3000', '\u00a0you@example.com\u00a0']) assert.deepEqual(says(value), ['', 'you@example.com'], JSON.stringify(value));
+    for (const value of ['', ' ', '\u3000']) assert.match(says(value)[0], empty);
+    for (const value of ['you@example.com,', 'you@example.com.', 'you@example..com', '<you@example.com>', 'you;me@example.com', 'you', 'you@example']) assert.match(says(value)[0], wrong, value);
+    assert.equal(window.XLForm.email({ value: 'you@example.com' }).problem(), '', 'a browser without validity');
   }
 });
 
@@ -663,9 +693,23 @@ test('robot arms: makers, kinds and series', () => {
   const index = XLFind.arms([row('d5', 'D5-650', 'Codian Robotics', '', delta, ['ABB D5']), row('mycobot', 'myCobot 280', 'Elephant Robotics', '大象机器人', 'Desktop arm|桌面机械臂'), row('scara4', 'sCara4-600', 'autonox', '', scara), row('rs007n', 'RS007N', 'Kawasaki', '川崎', industrial),
     row('rs020n', 'RS020N', 'Kawasaki', '川崎', industrial), row('irb120', 'IRB 120-3/0.6', 'ABB', '', industrial), row('irb910', 'IRB 910SC-3/0.45', 'ABB', '', scara), row('gofa', 'CRB 15000-5/0.95', 'ABB', '', cobot + '|GoFa'), row('drs', 'DRS40L3', 'Delta', '台达', scara),
     row('fr5', 'FR5', 'FAIRINO', '法奥', cobot), row('crx', 'CRX-10iA', 'FANUC', '发那科', cobot + '|6 axes|六轴|10 kg'), row('m20', 'M-20iA', 'FANUC', '发那科', industrial), row('gcr5', 'GCR5-910', 'DUCO', '新松多可', cobot), row('sa7', 'SA7A', 'SIASUN', '新松', scara)]);
-  for (const [text, all] of [['abb', ['irb120', 'irb910', 'gofa', 'd5']], ['cobot', ['gofa', 'fr5', 'crx', 'gcr5', 'mycobot']], ['scara', ['scara4', 'irb910', 'drs', 'sa7']], ['delta', ['drs', 'd5']], ['fanuc cobot', ['crx']], ['发那科协作机器人', ['crx']], ['abb scara', ['irb910']], ['协作臂', ['gofa', 'fr5', 'crx', 'gcr5']],
+  for (const [text, all] of [['abb', ['irb120', 'irb910', 'gofa', 'd5']], ['cobot', ['gofa', 'fr5', 'crx', 'gcr5', 'mycobot']], ['scara', ['scara4', 'irb910', 'drs', 'sa7']], ['delta', ['drs', 'd5']], ['delta robot', ['d5', 'drs']], ['Delta robots', ['d5', 'drs']], ['delta机器人', ['d5', 'drs']], ['parallel robot', ['d5']], ['spider robot', ['d5']], ['蜘蛛手', ['d5']], ['fanuc cobot', ['crx']], ['发那科协作机器人', ['crx']], ['abb scara', ['irb910']], ['协作臂', ['gofa', 'fr5', 'crx', 'gcr5']],
     ['gofa', ['gofa']], ['新松', ['sa7', 'gcr5']], ['新松多可gcr5', ['gcr5']], ['川崎', ['rs007n', 'rs020n']], ['rs20n', ['rs020n']], ['rs7n', ['rs007n']], ['kawasaki rs07', ['rs007n']], ['rs02', ['rs020n']], ['crx10 price', ['crx']], ['fr5说明书', ['fr5']], ['法兰 fr5', ['fr5']],
     ['法奥意威', ['fr5']], ['二手 fr5', ['fr5']], ['法奥直升机', ['fr5']], ['直升机', []], ['六轴', ['crx']], ['10kg', ['crx']], ['cobot 10kg', ['crx']], ['6 axes', ['crx']]]) assert.deepEqual(keys(index.find(text)), all, text);
+});
+
+// "Delta" is a company and a kind of robot. Whoever writes "robot" behind it, or "parallel", means the kind.
+test('robot arms: a delta robot is not an arm of the company Delta', () => {
+  const kind = armRows.filter(a => a.kind === 'delta').map(a => a.key).sort(), company = armRows.filter(a => a.makers[0] === 'Delta').map(a => a.key);
+  assert.ok(kind.length > 100 && company.length > 10);
+  for (const text of ['delta robot', 'delta机器人']) {
+    const found = keys(armIndex.find(text));
+    assert.deepEqual(found.slice(0, kind.length).sort(), kind, `${text}: the kind comes first`);
+    assert.deepEqual(company.filter(key => !found.includes(key)), [], `${text}: the arms of the company follow`);
+  }
+  for (const text of ['parallel robot', 'parallel', '并联机器人']) assert.deepEqual([...keys(armIndex.find(text))].sort(), kind, `${text}: the kind alone`);
+  assert.ok(company.includes(keys(armIndex.find('delta'))[0]), 'the name alone: the company first');
+  assert.deepEqual([...keys(armIndex.find('台达'))].sort(), [...company].sort());
 });
 
 // An arm described and not named. Every arm of that kind with these figures is found, whatever the names of a few say ("Lexium Cobot 5 kg").

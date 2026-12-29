@@ -308,10 +308,10 @@ function blocks(t, tool, pic, art) {
   const mount = `<div>${h2(t('Mounting', '安装'))}
     <p>${held ? t('Lumi clamps the tool and goes on Basalt, the base on the flange of the arm.', 'Lumi 夹住工具，再装到 Basalt 上，Basalt 是固定在机械臂法兰上的底座')
     : t('The tool goes on Basalt, the base on the flange of the arm. A tool change needs no screws and no cable.', '工具装在 Basalt 上，Basalt 是固定在机械臂法兰上的底座。换工具不用拧螺丝，也不用插线')}</p>
-    <ol class="steps">${held ? `<li><b>${t('Clamp.', '夹住')}</b> ${t('Clamp the tool in Lumi at the grip.', '在夹持位置把工具夹在 Lumi 里')}</li>` : ''}<li><b>${t('Press.', '按下')}</b> ${t(`Line Basalt up with ${held ? 'Lumi' : 'the tool'} and press them together.`, `把 Basalt 对准${held ? ' Lumi ' : '工具'}压紧`)}</li><li><b>${t('Twist 40°.', '旋转 40°')}</b> ${t(`The ramps pull ${held ? 'Lumi' : 'the tool'} in and lock it.`, `斜面把${held ? ' Lumi ' : '工具'}拉紧并锁住`)}</li><li><b>${t('Lift.', '抬起')}</b> ${t('The tool is now on the arm.', '工具已经装在机械臂上')}</li></ol>
+    <ol class="steps">${held ? `<li><b>${t('Clamp.', '夹住')}</b> ${t('Clamp the tool in Lumi at the grip.', '在夹持位置把工具夹在 Lumi 上')}</li>` : ''}<li><b>${t('Press.', '按下')}</b> ${t(`Line Basalt up with ${held ? 'Lumi' : 'the tool'} and press them together.`, `把 Basalt 对准${held ? ' Lumi ' : '工具'}压紧`)}</li><li><b>${t('Twist 40°.', '旋转 40°')}</b> ${t(`The ramps pull ${held ? 'Lumi' : 'the tool'} in and lock it.`, `斜面把${held ? ' Lumi ' : '工具'}拉紧并锁住`)}</li><li><b>${t('Lift.', '抬起')}</b> ${t('The tool is now on the arm.', '工具已经装在机械臂上')}</li></ol>
     <p class="note">${nb((s.mass === undefined ? t('Load on the arm: the mass of this tool is not given. ', '机械臂负载：这把工具的质量还没有给出，') : t(`Load on the arm: ${s.mass} kg for the tool alone. `, `机械臂负载：工具本身 ${s.mass} kg，`))
     + t(`${held ? 'Lumi, Basalt' : 'Basalt'} and the workpiece add to it. Makers of robot arms publish payload for a load close to the flange; for a long tool, check the load diagram in the manual of the arm.`,
-    `${held ? 'Lumi、Basalt' : 'Basalt'} 和工件的重量要另外加上。机械臂厂商公布的负载，按重物靠近法兰计算，工具较长时请对照机械臂手册里的负载图`))}</p></div>`;
+    `${held ? 'Lumi、Basalt' : 'Basalt'} 和工件的质量要另外加上。机械臂厂商公布的负载，按重物靠近法兰计算，工具较长时请对照机械臂手册里的负载图`))}</p></div>`;
   const lines = (v) => (Array.isArray(t.of(v)) ? t.of(v) : t.of(v) ? [t.of(v)] : []);
   const use = lines(e.use), avoid = lines(e.avoid), done = lines(e.done), wrong = lines(e.fail);
   const using = use.length || avoid.length || done.length || wrong.length ? `<div>${h2(t('How to use it', '怎么用'))}${use.length ? `

@@ -145,7 +145,8 @@
         var name = TP.armName ? TP.armName(a) : a.model, model = esc(a.model || name);
         html = '<h2>' + esc(words.your) + '</h2><div class="toolarm">' + sketch(a) + '<b>' + esc(name) + '</b>'
           + '<a class="tlink" href="' + esc(words.arms) + '" aria-label="' + esc(words.change_arm) + '">' + esc(words.change) + '</a></div>';
-        if (a.basalt === 'no') html += '<p>' + esc(fill(/^[\u4e00-\u9fff]/.test(name) ? String(words.not_now || '').replace(' {arm}', '{arm}') : words.not_now, { arm: name })) + '</p><p><a class="tlink" href="' + esc(words.base) + '#notify">' + esc(words.notify) + '</a></p>';
+        var no = String((has ? words.not_more : words.not_now) || '');          /* a tool that is in the cart already stays there */
+        if (a.basalt === 'no') html += '<p>' + esc(fill(/^[\u4e00-\u9fff]/.test(name) ? no.replace(' {arm}', '{arm}') : no, { arm: name })) + '</p><p><a class="tlink" href="' + esc(words.base) + '#notify">' + esc(words.notify) + '</a></p>';
         else {
           html += '<dl class="toolload"><div><dt>' + fill(esc(words.payload), { model: model }) + '</dt>'
             + (a.kg > 0 ? '<dd>' + kg(a.kg) + '</dd>' : '<dd class="is-none">' + esc(a.own ? words.not_entered : words.no_payload) + '</dd>') + '</div>'

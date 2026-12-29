@@ -18,7 +18,7 @@
     zh: {
       arms: '机械臂', tools: '工具', less: { arms: '减少一款机械臂', tools: '减少一把工具' }, more: { arms: '增加一款机械臂', tools: '增加一把工具' },
       now: '现在', one: '用同一个接口', bar: 'Basalt + ToolIF',
-      nowText: '每条线都要单独做<span>一套支架、接线和驱动</span>', oneText: '<span>每款机械臂只集成一次，</span><span>每把工具只描述一次</span>',
+      nowText: '每条线都要单独做<span>一套支架、接线和驱动程序</span>', oneText: '<span>每款机械臂只集成一次，</span><span>每把工具只描述一次</span>',
       n: function (k, name) { return k + (name === 'arms' ? ' 款机械臂' : ' 把工具'); }, arm: 'arms', tool: 'tools', unit: function () { return '次集成'; },
       say: function (a, t) { return a + ' 款机械臂、' + t + ' 把工具：现在要 ' + a * t + ' 次集成，用同一个接口要 ' + (a + t) + ' 次'; }
     }

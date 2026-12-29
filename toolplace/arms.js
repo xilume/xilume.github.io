@@ -176,7 +176,7 @@
   function rowAt(k) {
     var a = shown[k], h = a.h || (a.h = rowHtml(a)), on = a.id === picked;
     h = '<tr data-i="' + k + '" aria-rowindex="' + (k + 2) + '"' + (on ? ' class="is-picked"' : a.id === target ? ' class="is-target"' : '') + h.slice(3).replace('<i class="c-pic"></i>', '<i class="c-pic">' + pic(a) + '</i>');
-    return on ? h.replace('data-choose>' + T.pick + '<', 'data-choose aria-current="true">' + T.picked + '<') : h;
+    return on ? h.replace(/data-choose(="")?>[^<]*</, 'data-choose aria-current="true">' + T.picked + '<') : h;          /* ="" in the rows that are read from the page */
   }
 
   /* ---------- what is on the screen ---------- */
@@ -544,8 +544,9 @@
   }
 
   /* ---------- paper: the whole table, also when the page shows cards. The library holds its first 200 rows, a maker's page all of them ---------- */
-  var PAPER = 200;
+  var PAPER = 200, paper = false;
   function print() {
+    paper = true;
     var n = library ? Math.min(shown.length, PAPER) : shown.length, line = $('[data-armprint]'), was = view;
     if (line) line.textContent = n < shown.length ? fill(T.print_part, { n: num(n), total: num(shown.length) }) : '';
     clearTimeout(filling);
@@ -556,7 +557,7 @@
     view = was;
   }
   window.addEventListener('beforeprint', print);
-  window.addEventListener('afterprint', function () { root.dataset.armview = view; measured = false; draw(); });
+  window.addEventListener('afterprint', function () { paper = false; root.dataset.armview = view; measured = false; draw(); });
 
   /* ---------- what the visitor does ---------- */
   doc.addEventListener('xl-pick', function (e) {
@@ -643,6 +644,13 @@
   function refit() { trim(); barHeight(); if (view === 'table') { measured = false; draw(); } }
   var waiting = 0;
   window.addEventListener('resize', function () { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(refit); });
+  /* A phone that is turned: the drawings of the cards have another size there (pic). Only they are exchanged. The rows, the place in the list and the
+     focus stay. Not while the page is printed: a sheet is wider than a phone, and the table for it has the small drawings. Safari before 14 has no such event */
+  function turned() {
+    if (view === 'table' || paper) return;
+    $$('tr[data-i]', tbody).forEach(function (tr) { var box = $('.c-pic', tr), a = shown[+tr.dataset.i]; if (box && a) box.innerHTML = pic(a); });
+  }
+  if (narrow.addEventListener) narrow.addEventListener('change', turned);
   window.addEventListener('xl-order', function () { if (lead()) draw(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted && lead()) draw(); });
 

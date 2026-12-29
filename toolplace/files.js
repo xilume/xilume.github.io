@@ -302,11 +302,20 @@ window.XLBring = (function () {
     var unit = $('i', x.parentNode).textContent, rule = window.XLBring.figure(x, function (v) { return v >= 0 ? '' : TEXT.measure.replace('{unit}', unit).replace('{example}', EXAMPLE[unit]); });
     return { at: x, problem: function () { var text = rule(); if (text) fold.open = true; return text; } };
   });
+  /* two figures that belong together: a press force from 30 to 2, a control from 100 to 0. One of them is wrong. The rules above speak when it is no figure (NaN) */
+  var spans = $$('[name="press_max_n"], [name^="control_"][name$="_max"]').map(function (x) {
+    var low = el[x.name.replace('_max', '_min')], unit = /_n$/.test(x.name) ? 'n' : '';
+    return { at: x, also: low, problem: function () {
+      var bad = !x.disabled && window.XLBring.measure(low.value, unit) > window.XLBring.measure(x.value, unit);
+      if (bad) fold.open = true;
+      return bad ? TEXT.span : '';
+    } };
+  });
   window.XLForm(form, [
     { at: el.tool_what, problem: function () { return val('tool_what') ? '' : TEXT.name; } },
     { at: link, problem: function () { return link.disabled ? '' : address() || (link.required && !val('design_link') ? TEXT.link : ''); } },
     window.XLForm.email(el.email)
-  ].concat(measured, limits.map(function (x) { return { at: x, problem: function () { var bad = !x.disabled && x.value.trim() && limit(x.name) === ''; if (bad) fold.open = true; return bad ? TEXT.figure : ''; } }; }), names.map(function (x) { return { at: x, problem: function () { var text = twice(x); if (text) fold.open = true; return text; } }; })), function () {
+  ].concat(measured, spans, limits.map(function (x) { return { at: x, problem: function () { var bad = !x.disabled && x.value.trim() && limit(x.name) === ''; if (bad) fold.open = true; return bad ? TEXT.figure : ''; } }; }), names.map(function (x) { return { at: x, problem: function () { var text = twice(x); if (text) fold.open = true; return text; } }; })), function () {
     update(); leaving = true;
     try { sessionStorage.setItem('xl-sent-tool', 'files'); } catch (e) { /* without storage the next page shows both ways on */ }
     /* what was left empty stays out of the email, and so does the unit switch of the 3D file */
