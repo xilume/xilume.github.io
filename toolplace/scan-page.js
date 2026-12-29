@@ -46,6 +46,7 @@
     work.setAttribute('data-state', state);
     $('[data-drop]').hidden = state !== 'empty'; $('[data-busy]').hidden = state !== 'busy'; $('[data-no]').hidden = state !== 'no'; $('[data-done]').hidden = state !== 'done';
   }
+  function state() { return work.getAttribute('data-state'); }
   function forget() {
     if (view) { view.close(); view = null; }
     result = null; noView = false; example = false; saved = ''; spots.grip = spots.work = null; tell('');
@@ -97,9 +98,9 @@
   }
   function refused(r) {
     var report = r.report || {};
-    example = false; update();
-    if (r.code === 'stopped') { show('empty'); complain(TEXT.stopped); $('[data-choose]').focus(); return; }
-    show('no');
+    example = false; unsay(title);
+    show(r.code === 'stopped' ? 'empty' : 'no'); update();
+    if (r.code === 'stopped') { complain(TEXT.stopped); $('[data-choose]').focus(); return; }
     $('[data-no-why]').textContent = fill(WHY[r.code] || WHY.failed, { deg: report.around ? Math.round(report.around.degrees) : '' });
     $('[data-tape]').hidden = TAPED.indexOf(r.code) < 0;
     $('[data-again-line]').hidden = TAPED.indexOf(r.code) >= 0 || ['too-large', 'failed', 'not-loaded', 'too-slow', 'no-video'].indexOf(r.code) >= 0;
@@ -215,7 +216,7 @@
     });
     /* how the figure was understood stands under it: people write 1,250 and 1.250 for the same mass */
     var said = g ? fill(TEXT.read, { g: g, kg: Math.round(g * 1000) / 1e6 }) : weigh; if (scale.textContent !== said) scale.textContent = said;
-    $('[data-keep]').hidden = $('[data-height]').hidden = !own();
+    $('[data-keep]').hidden = $('[data-height]').hidden = el.real_height_mm.disabled = !own();          /* a height typed for a model that is gone is not sent */
     $('[data-keep-head]').textContent = kept() ? TEXT.kept : keepHead;
     $('[data-keep-text]').textContent = kept() ? fill(TEXT.saved, { file: saved }) : saved ? TEXT.again : keepText;
     el.tool_json.value = JSON.stringify(listing());
@@ -241,7 +242,7 @@
       if (spots.work) about.working_part = { at_m: at(spots.work) };
       o.description = about;
       o.model = { from: 'scan', triangles: r.report.triangles, frames: r.report.frames.used, warnings: r.warnings.map(function (w) { return w.code; }) };
-    } else { o.description = about; if (val('video_link')) o.model = { from: 'video' }; }
+    } else { o.description = about; if (val('video_link')) o.model = { from: 'video' }; else if (state() === 'no') o.model = { from: 'file' }; }
     return o;
   }
 
@@ -279,7 +280,8 @@
   form.addEventListener('input', function (e) { if (e.isTrusted && e.target.name) typed = true; });
   var weight = window.XLBring.figure(el.mass_g, function (g) { return g >= 1 ? '' : g > 0 ? TEXT.light : TEXT.mass; });
   window.XLForm(form, [
-    { at: title, under: title, problem: function () { return own() || val('video_link') ? '' : result ? TEXT.example : TEXT.model; } },
+    /* a video that gave no model: the page then says to send the form and to attach a 3D file to the reply, so the form goes */
+    { at: title, under: title, problem: function () { return own() || val('video_link') || state() === 'no' ? '' : example ? TEXT.example : state() === 'busy' ? TEXT.busy : TEXT.model; } },
     { at: $('[data-result]'), under: clicked, problem: function () { return !own() || noView || (spots.grip && spots.work) ? '' : TEXT.clicks; } },
     { at: el.real_height_mm, problem: window.XLBring.figure(el.real_height_mm, function () { return !own() || height() ? '' : fill(TEXT.tall, { h: sizes(result).h }); }) },
     { at: el.tool_what, problem: function () { return val('tool_what') ? '' : TEXT.name; } },

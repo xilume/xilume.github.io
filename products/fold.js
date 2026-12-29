@@ -40,7 +40,7 @@
 
   fold();
   reach(location.hash);          /* the browser went there before the parts above were folded */
-  phone.addEventListener("change", fold);
+  if (phone.addEventListener) phone.addEventListener("change", fold); else phone.addListener(fold);          /* Safari 13 */
   window.addEventListener("hashchange", () => reach(location.hash));
   document.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');

@@ -513,6 +513,19 @@ class Refusals(Rooted):
             del data['description'][key]
         self.refused(['The two places on the model', '/toolplace/publish/scan/'], self.save(data, 'tool.json'), '--video', self.save(b'x', 'clip.mp4'), '--slug', 'practice-hook')
 
+    def test_a_3d_file_that_was_promised_is_asked_for_by_its_name(self):
+        """The video gave no model and the page told the maker to attach a 3D file of their own: there is no .glb from the page, and no video."""
+        data = json.loads((FIX / 'hook-mail.txt').read_text(encoding='utf-8').split('tool_json\t')[1])
+        for key in ('bounds_m', 'grip', 'working_part'):
+            del data['description'][key]
+        mail = self.save({**data, 'model': {'from': 'file'}}, 'tool.json')
+        reasons, zh, en = self.refused(['No 3D file: add the STL', 'where it works. Give --grip'], mail, '--name-en', 'practice hook')
+        self.assertEqual((len(reasons), len(zh), len(en)), (2, 1, 1), reasons)
+        for line in (zh[0], en[0]):
+            self.assertIn('STL', line)
+            self.assertNotIn('.glb', line)
+        self.assertNotIn('Open the video', ' '.join(str(x) for x in reasons))
+
     def test_without_node_it_says_what_to_install(self):
         self.refused('Install Node.js 24', FIX / 'stripper-mail.txt', FIX / 'stripper.stl', NODE='', PATH=str(self.mail))
 

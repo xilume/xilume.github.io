@@ -306,7 +306,7 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   .armlist td.num small { margin-left: auto; }
   .tpjs[data-armview="table"] .armlist .c-name strong, .armlist .c-name strong { display: block; font-size: 8pt; line-height: 10pt; overflow-wrap: normal; }
   .tpjs[data-armview="table"] .armlist .c-name span, .armlist .c-name span { overflow: visible; white-space: normal; line-height: 9pt; }
-  .tpjs[data-armview="table"] .armlist td > div { display: block; padding: 0; overflow: visible; line-height: 9pt; }
+  .tpjs[data-armview="table"] .armlist td > div { display: block; margin-inline: 0; padding: 0; overflow: visible; line-height: 9pt; }          /* with the margin of the screen, 0.02 and 50 mm would read 0.0250 mm */
   .armlist :is(thead, tbody) .c-name, .tpjs[data-armview="table"] .armlist :is(thead, tbody) .c-name { padding-left: 0; }
   .armlist .c-fl > div { min-width: 31mm; }          /* ISO 9409-1-50-4-M6 stays on one line */
   .armlist .an { text-decoration: none; }

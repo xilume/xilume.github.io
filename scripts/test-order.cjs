@@ -542,15 +542,25 @@ test('the shop: messages, focus, touch, print, and what is asked before a list i
   has(js, "n >= 99 || !!(o.arm && o.arm.basalt === 'no')", 'nothing is added while the arm has no base');
   assert.match(js, /new IntersectionObserver\([\s\S]{0,200}?\.observe\(ownBuy\.parentNode\)/, 'the bar of a tool page is away while the button of the page is in view');
   assert.ok(read('toolplace/arms.js').includes(`h.replace(/data-choose(="")?>[^<]*</, 'data-choose aria-current="true">' + T.picked + '<')`), 'the chosen arm says so on the page of its maker as well, where the rows are read from the page');
-  has(js, "bar.addEventListener('focusout'", 'the bar that stayed for the keyboard goes when the keyboard leaves it');
+  has(js, "bar.addEventListener('focusout', () => window.requestAnimationFrame(() => { if (body.classList.contains('has-cartbar')) dock(); }));", 'the bar that stayed for the keyboard goes when the keyboard leaves it');
   assert.equal(js.split(':focus-visible').length, 2, ':focus-visible stands in one place');
   has(js, "try { return at.matches(':focus-visible'); } catch (e)", 'a browser that does not know :focus-visible still draws the cart');
   for (const rule of css.match(/^[^{}\n]*\.qty button:hover[^{}]*\{/gm)) assert.ok(rule.includes(':not(:disabled)') || rule.startsWith('.qty '), `a grey plus does not light up under the pointer: ${rule}`);
   const library = read('toolplace/arms.js');
   assert.match(library, /function print\(\) \{\s*paper = true;/, 'printing: the prepared table stays in the page');
-  assert.match(library, /'afterprint', function \(\) \{ paper = false;/);
+  has(library, "window.addEventListener('afterprint', printed);", 'after printing');
+  assert.match(library, /function printed\(\) \{[\s\S]*?paper = false;[\s\S]*?draw\(\);[\s\S]*?window\.scrollTo\(0, was\.y\);[\s\S]*?focus\(\{ preventScroll: true \}\);\n  \}/, 'after printing the list stands where it stood, and so does the focus');
+  assert.match(library, /function print\(\) \{[\s\S]*?if \(!stood\) stood = \{ y: window\.scrollY,[\s\S]*?W\.style\.height = W\.style\.minHeight = '';[\s\S]*?\n  \}/, 'before printing the place is kept, and the room held for the list is given up');
+  assert.match(library, /function printed\(\) \{[\s\S]*?append\([^\n]*free\(\); \}\n    window\.scrollTo\(0, was\.y\);\n    place\(true\);\n    if \(view === 'cards'\) \{ settle\(was\); requestAnimationFrame\(function \(\) \{ requestAnimationFrame\(function \(\) \{ settle\(was\); [\s\S]*?\n  \}/, 'after printing all cards and the rows of the window are there before the focus goes back, and the same card stands at the same height');
+  assert.match(read('toolplace/arms.css'), /@media print \{[\s\S]*?\.armlist td > div \{ display: block; margin-inline: 0; padding: 0;/, 'on paper 0.02 and 50 mm do not run into 0.0250 mm');
   assert.match(library, /function turned\(\) \{\s*if \(view === 'table' \|\| paper\) return;(?:(?!draw\(|rows\()[\s\S])*?\n  \}/, 'a phone that is turned: the drawings alone are exchanged');
   has(library, "if (narrow.addEventListener) narrow.addEventListener('change', turned);", 'Safari before 14 has no such event and still shows the library');
+  /* one missing guard and everything behind it in that file does not run: the choice of the base stood still in Safari 13 */
+  for (const file of ['toolplace/toolplace.js', 'toolplace/base.js', 'toolplace/arms.js', 'network.js', 'products/fold.js', 'site.js']) {
+    const text = read(file), named = [...text.matchAll(/(\w+) = (?:window\.)?matchMedia\(/g)].map((m) => m[1]).concat('query');
+    for (const m of text.matchAll(/(\w+)\.addEventListener\(["']change["']/g)) if (named.includes(m[1])) assert.ok(text.slice(0, m.index).endsWith(`if (${m[1]}.addEventListener) `) || /typeof \w+\.addEventListener === ["']function["']\)? \{\s*$/.test(text.slice(0, m.index)), `${file}: ${m[1]} is asked for its event before it is used`);
+  }
+  has(js, "window.requestAnimationFrame(() => { if (body.classList.contains('has-cartbar')) dock(); });\n    if (toast &&", 'when the cart is closed the bar is asked again');
   has(css, '.toast.is-heard { clip-path: inset(50%);', 'what the cart beside the tools shows is read out and not drawn over the tools');
   has(own, "'[data-language-link]'", 'the email address is kept over a change of language');
   assert.doesNotMatch(own, /addEventListener\('pageshow', unmark\)/, 'on the way back from the verification page the order stays sent');
@@ -558,6 +568,20 @@ test('the shop: messages, focus, touch, print, and what is asked before a list i
   assert.doesNotMatch(core, /[^ ]<small>\{t\.say\("optional"\)\}/, 'a label and the word behind it are read as two words');
   assert.match(core, /class="visually-hidden">\{t\(f" “/, 'a buying button names its tool');
   assert.doesNotMatch(js, /patternWords|9409/, 'the words of a hole pattern stand in site.js alone');
+});
+
+// The one-line functions of toolplace.js that decide what is hidden, run with stand-ins for the page.
+test('the bar at the lower edge and the message beside the cart: when they are there and when not', () => {
+  const js = read('toolplace/toolplace.js');
+  const run = (name, world) => { const line = new RegExp(`\\n  const ${name} = (\\(\\) => .*?);(?: {2,}/\\*.*)?\\n`).exec(js); assert.ok(line, name); return vm.runInNewContext(`(${line[1]})()`, world); };
+  const dock = (keyboard, cart, seen) => { const world = { bar: { hidden: !seen }, keyIn: () => keyboard, $: () => (cart ? {} : null), ownSeen: seen }; run('dock', world); return world.bar.hidden; };
+  same([dock(false, false, true), dock(false, false, false)], [true, false], 'away while the button of the page is in view, there when it is not');
+  same([dock(true, false, true), dock(false, true, true)], [false, false], 'it stays while the keyboard is in it, and under its own open cart');
+  run('dock', { bar: null, keyIn() { throw new Error('asked without a bar'); }, $: () => null, ownSeen: true });
+  const keyIn = (inside, matches) => run('keyIn', { doc: { activeElement: { matches } }, bar: { contains: () => inside } });
+  same([keyIn(true, () => true), keyIn(true, () => false), keyIn(false, () => true), keyIn(true, () => { throw new SyntaxError('unknown'); })], [true, false, false, true], 'the keyboard, a finger, elsewhere, a browser of 2020');
+  const beside = (top, wide = true, sheet = null, panel = true) => run('beside', { wide: { matches: wide }, panel: panel ? { closest: () => sheet, getBoundingClientRect: () => ({ top }) } : null });
+  same([beside(10), beside(-10), beside(10, false), beside(10, true, {}), beside(10, true, null, false)], [true, false, false, false, false], 'the cart stands beside the tools and has not left the window with its column');
 });
 
 // A cart can be older than the shop: a tool was taken down, has another name, or can be ordered now.

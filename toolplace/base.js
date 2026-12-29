@@ -221,7 +221,7 @@
   /* the arm stands on the left, and a line runs from its flange to the base */
   let drawn = '';
   const small = window.matchMedia('(max-width: 699px)'), middle = window.matchMedia('(max-width: 1179px)');
-  [small, middle].forEach((query) => query.addEventListener('change', () => render()));
+  [small, middle].forEach((query) => { if (query.addEventListener) query.addEventListener('change', () => render()); else query.addListener(() => render()); });          /* Safari 13 */
   const draw = (lib, ok) => {
     const mark = JSON.stringify([lib.kind, lib.axes, lib.mm, lib.kg, ok, small.matches, middle.matches]), box = $('[data-arm-draw]');
     if (mark === drawn) return;

@@ -387,7 +387,7 @@ class Tools(Case):
             self.assertEqual([tool[k] for k in ('mass_kg', 'size_mm', 'reach_mm', 'price', 'limits', 'spec', 'listing')], [None] * 7, tool['slug'])
             for start in LANGS:
                 p = page(f'{start}toolplace/{tool["slug"]}')
-                text, line = p.text(without=('pc', 'script', 'footer', 'code'))          # the cards of similar tools have figures of their own
+                text, line = p.text(without=('pc', 'script', 'footer', 'code'))          # the cards of other tools have figures of their own
                 faults += [f'{rel(p.path)}:{line(m.start())}: "{m.group(0)}" in "{near(text, m, 40)}"' for m in re.finditer(unit, text) if ' '.join(m.group(0).split()) not in known]
                 if '/tool.json' in p.html or 'shape.ply' in p.html or '.pdf"' in re.search(r'<main.*?</main>', p.html, re.S).group(0):
                     faults.append(f'{rel(p.path)}: offers a data file of a tool that does not exist')
@@ -771,13 +771,14 @@ class Shop(Case):
                 self.assertEqual(bool(said), not silent, rel(p.path))
 
     def test_one_set_of_names_for_the_lines_of_the_card_and_the_readings(self):
-        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人', '由制作者', '还没有人做', r'\b[Nn]obody has built\b', 'Not built yet', '旧款', '抄自', '放进购物车', 'Lumi 里', '由提供方给出(?!，熙联迈没有)', 'Given by the provider', 'provider gives', '等有底座之后', 'has to wait until there is a base', '工具页']), 'an old name')
+        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人', '由制作者', '还没有人做', r'\b[Nn]obody has built\b', 'Not built yet', '旧款', '抄自', '放进购物车', 'Lumi 里', '由提供方给出(?!，熙联迈没有)', 'Given by the provider', 'provider gives']), 'an old name')
+        self.none(finds(PLACE, ['等有底座之后', 'has to wait until there is a base', '工具页', '同类工具', 'Similar tools']), 'an old name on any page of the shop')          # the row at the foot of a tool is filled up with tools of other uses
         for start in LANGS:
             text = page(f'{start}toolplace/screwdriver').text()[0]
             for words in ('怎么用', '不能做什么', '怎样算完成', '出错时怎么办', '工具卡') if start else ('How to use it', 'What to avoid', 'Done when', 'If it fails', 'Tool card', 'Actual turning speed'):
                 self.assertIn(words, text)
         self.assertIn('灯头', page('zh-cn/toolplace/work-light').text()[0])
-        self.assertNotIn('镜头', page('zh-cn/toolplace/work-light').text(without=('pc',))[0])          # the cards of similar tools: a camera has one
+        self.assertNotIn('镜头', page('zh-cn/toolplace/work-light').text(without=('pc',))[0])          # the cards of other tools: a camera has one
 
     def test_a_drawing_names_the_side_it_shows(self):
         """The iron is drawn from its long side: 236 mm is its depth."""

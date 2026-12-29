@@ -111,7 +111,7 @@
     sums([now.arms * now.tools - was[0], now.arms + now.tools - was[1]]);
     limits();
   });
-  narrow.addEventListener('change', function () { draw(); });
+  if (narrow.addEventListener) narrow.addEventListener('change', function () { draw(); }); else narrow.addListener(function () { draw(); });          /* Safari 13 */
   if (narrow.matches) draw();
   limits();
 

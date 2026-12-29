@@ -452,7 +452,7 @@ def manual(t):
         ('publish', t('List your tool', '把你的工具上架'), t.say('terms'),
          table([t('Your tool', '你的工具'), t('What you do', '你要做的'), t('What reaches us', '我们收到的'), t('Start here', '从这里开始')], [
              [t('Without electricity', '不用电'), t('Put it on a sheet of A4 and film once around it with a phone. The page makes the model, and you mark the grip and the working part on it.', '放在 A4 纸上，用手机绕着拍一圈。网页生成模型，你在模型上点出夹持位置和工作部位'),
-              t('The form, and the model file or a link to the video in your reply to the confirmation email', '表单，以及你回复确认邮件时附上的模型文件或视频链接'), to('publish/scan/', t('Film your tool', '去拍一圈'))],
+              t('The form, and the model file, your own 3D file or a link to the video in your reply to the confirmation email', '表单，以及你回复确认邮件时附上的模型文件、自己的 3D 文件或视频链接'), to('publish/scan/', t('Film your tool', '去拍一圈'))],
              [t('Electric', '用电'), t('Follow the design guide to convert or design it.', '按设计教程改装或设计'),
               t('The form, and the 3D file by link or in your reply to the confirmation email', '表单，以及 3D 文件：放在链接里，或者回复确认邮件时附上'), f'{to("design/", t.say("guide"))}<br>{to("publish/files/", t.say("send_design"))}'],
              [t('Made in quantity', '批量生产'), t('Write to us: product page or model, quantity, supply and power, and whether the housing can be changed. We design the interface for your tool.', '写信告诉我们：产品页面或型号、数量、供电和功率、外壳能不能改。我们为你的工具设计接口'),

@@ -169,6 +169,7 @@
     if (d === host && !host.open) restore();          /* not when it was opened again at once for something else */
     lock();
     used = null;
+    window.requestAnimationFrame(() => { if (body.classList.contains('has-cartbar')) dock(); });
     if (toast && toast.classList.contains('is-on')) { aside(); window.requestAnimationFrame(aside); }          /* the message lies over the page again, and a filter may have moved the list */
   }, true);
   const openCart = () => {
@@ -470,7 +471,7 @@
      button does not stand twice on one screen. It stays while the keyboard is in it */
   let ownSeen = !!ownBuy && 'IntersectionObserver' in window;          /* taken as in view until the observer has looked: the bar comes, it never goes away again at once */
   const keyIn = () => { const at = doc.activeElement; if (!bar.contains(at)) return false; try { return at.matches(':focus-visible'); } catch (e) { return true; } };          /* a browser of 2020 does not know the word */
-  const dock = () => { if (bar && !keyIn()) bar.hidden = ownSeen; };
+  const dock = () => { if (bar && !keyIn() && !$('dialog.tpsheet[open]')) bar.hidden = ownSeen; };          /* not under the open cart: the focus goes back to the button that opened it */
   if (ownSeen) {
     new IntersectionObserver((seen) => { ownSeen = seen[seen.length - 1].isIntersecting; if (body.classList.contains('has-cartbar')) dock(); }, { rootMargin: '-64px 0px -64px 0px', threshold: 0.6 }).observe(ownBuy.parentNode);
   }
@@ -806,7 +807,7 @@
     cartWas = '';
     sync();
   };
-  [wide, phone].forEach((query) => query.addEventListener('change', onWidth));
+  [wide, phone].forEach((query) => { if (query.addEventListener) query.addEventListener('change', onWidth); else query.addListener(onWidth); });          /* Safari 13 */
   let frame = 0, sized = false;
   const soon = (event) => {
     if (event && event.type === 'resize') sized = true;

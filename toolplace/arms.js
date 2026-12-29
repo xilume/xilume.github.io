@@ -223,6 +223,8 @@
     else rows(a, b);
     V.scrollTop = off - a * rowH;
   }
+  /* all rows are here again: the place that was kept for them is given up, unless the library itself is still on its way */
+  function free() { if (!hold || !library || full || failed) { hold = 0; W.style.minHeight = ''; } }
   function tail(upTo) {
     var n = shown.length, more = $('.more:not(.more--end)', end), all = $('[data-all-shown]', end), every = more && $('[data-all-list]', more);
     if (!more) return;
@@ -277,7 +279,7 @@
     if (home) toHead(n ? top : undefined);
     filling = setTimeout(function step() {
       append(Math.min(upTo, to + 24));
-      if (to < upTo) filling = setTimeout(step, 40); else if (!hold || !library || full || failed) { hold = 0; W.style.minHeight = ''; }
+      if (to < upTo) filling = setTimeout(step, 40); else free();
     }, 80);
   }
   /* an address with #id of an arm: the row may not be in the page yet */
@@ -544,20 +546,42 @@
   }
 
   /* ---------- paper: the whole table, also when the page shows cards. The library holds its first 200 rows, a maker's page all of them ---------- */
-  var PAPER = 200, paper = false;
+  var PAPER = 200, paper = false, stood = null;
   function print() {
     paper = true;
+    /* the page is shorter while the sheets are made. Afterwards it stands where it stood, and so does the focus. Two prints in a row: the first place counts.
+       A card on a phone has its true height only once it has been in view, so the first card in the window is remembered with its place */
+    var at = doc.activeElement, tr = at && tbody.contains(at) && at.closest('tr');
+    var eye = view === 'cards' && $$('tr[data-i]', tbody).filter(function (x, i, all) { return i === all.length - 1 || x.getBoundingClientRect().bottom > barH; })[0];
+    if (!stood) stood = { y: window.scrollY, row: eye ? eye.id : '', top: eye ? eye.getBoundingClientRect().top : 0, id: tr ? tr.id : '', nth: tr ? $$('a, [tabindex]', tr).indexOf(at) : -1 };
     var n = library ? Math.min(shown.length, PAPER) : shown.length, line = $('[data-armprint]'), was = view;
     if (line) line.textContent = n < shown.length ? fill(T.print_part, { n: num(n), total: num(shown.length) }) : '';
     clearTimeout(filling);
     root.dataset.armview = view = 'table';
-    W.style.height = '';
+    W.style.height = W.style.minHeight = '';
     rows(0, n);
     V.scrollTop = 0;
     view = was;
   }
+  function settle(was) { var tr = was.row && doc.getElementById(was.row); if (tr) window.scrollBy(0, tr.getBoundingClientRect().top - was.top); }
+  function printed() {
+    var was = stood, tr, at;
+    paper = false;
+    stood = null;
+    root.dataset.armview = view;
+    measured = false;
+    draw();
+    if (!was) return;
+    if (view === 'cards') { clearTimeout(filling); append(end && $('.more', end) ? Math.min(shown.length, pageN) : shown.length); free(); }
+    window.scrollTo(0, was.y);
+    place(true);
+    if (view === 'cards') { settle(was); requestAnimationFrame(function () { requestAnimationFrame(function () { settle(was); }); }); }          /* the cards that come into view then get their heights */
+    tr = was.id && doc.getElementById(was.id);
+    at = tr && tbody.contains(tr) && $$('a, [tabindex]', tr)[was.nth];
+    if (at) at.focus({ preventScroll: true });
+  }
   window.addEventListener('beforeprint', print);
-  window.addEventListener('afterprint', function () { paper = false; root.dataset.armview = view; measured = false; draw(); });
+  window.addEventListener('afterprint', printed);
 
   /* ---------- what the visitor does ---------- */
   doc.addEventListener('xl-pick', function (e) {
