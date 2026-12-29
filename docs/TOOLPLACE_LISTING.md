@@ -1,135 +1,265 @@
-# ToolPlace 上架设计者作品
+# ToolPlace 上架别人的工具
 
-适用：设计者通过 `/toolplace/publish/` 或邮件发来一个设计，要在 ToolPlace 上有自己的页面。整理日期：2026-12-22。
+适用：有人从“发布工具”页或用邮件发来一把工具，要放进商城。整理日期：2026-12-22。第一次做，先把“先练一次”走一遍。
 
-我们对设计者和买方只承诺四件事：一个工作日内回复；佣金 0%，没有上架费；设计者要求下架就下架；数据由设计者提供，熙联迈没有在机械臂上运行过的工具不写“能装、适配、兼容”。回信和页面都不超出这四条。仓库是公开的：邮件原文、邮箱、电话、报价和库存都不进仓库。
+别人的工具和我们的工具用同样的四个文件、同样的字段、同样的商品页。没有一步要手改 HTML，也没有一张图要手画。
 
-> 页面、工具墙上的卡片、提交需求表单里的选项、`catalog.json` 和 sitemap 都由脚本生成，不手改 HTML。首页写着“熙联迈的五把工具”，第一个设计上架时按需要改首页那一行。
+**我们承诺的只有四件事**：一个工作日内回复；佣金 0%，没有上架费；对方要求下架就下架；页面写明设计和数据由提供方给出。**我们不说**一把工具能用在哪台机械臂上，回信和页面都不写“能装、适配、兼容”。仓库是公开的，邮件原文、邮箱、电话、视频链接和报价都不进仓库。
 
-## 一封邮件里有什么
+## 收到的是什么
 
-| 文件 | 说明 |
-| --- | --- |
-| `tool.json` | 必需。设计者在发布页点“保存 tool.json”得到的文件，格式 `toolplace-listing/1`。原样保存，不改 |
-| `shape.ply` | 可选。设计者在发布页点“保存外形”得到的文件，有它才能画图 |
-| 图片 | 可选。设计者回信发来、并同意我们展示的一张图，WebP，宽度不小于 1200 px |
-| 邮件正文 | 设计文件的 https 链接、许可、署名（可以没有，页面写“设计者未署名”） |
+| 哪条路 | 邮件 | 随后收到 |
+| --- | --- | --- |
+| A 不用电的工具，由 Lumi 夹持 | 表单邮件，主题以 `ToolPlace tool, no electricity` 开头。质量的单位是克，`1,250` 是 1250 克，`0,25` 是小数 | 网页保存的模型（`.glb`），或者视频的链接 |
+| B 用电的工具 | 表单邮件，主题以 `ToolPlace design` 开头，里面有设计的链接，或者写着 `files by email` | 3D 文件：STL、OBJ、3MF、PLY 或 GLB，在附件里或在链接里 |
+| B，但是只要 ToolIF 描述 | 同一张表单，里面有 `goal` 一行 | 不上架，把写好的描述用邮件发给对方 |
+| 工具厂家 | 普通邮件：产品页面或型号、数量、供电和功率、外壳能不能改 | 谈妥以后收到 3D 文件，按 B 上架 |
+| C 我们规划中的工具 | 没有邮件 | 见“我们自己的工具” |
 
-## 七步
+## 准备
 
-**1. 当天回信。** 用下面“设计已收到”。把附件存到仓库外的文件夹，例如 `D:\mail\cable-stripper\`。
+Python 3.12、Node.js 24 和 Chrome。画图和数据手册还要三个包，装在仓库外，只装一次。第二行每开一个新的 PowerShell 窗口都要写：
 
-**2. 上架前核对。** 任何一条不满足就先问设计者，不要猜。
-
-- 链接是 `https://`，自己打开看过，里面确实有设计文件
-- 有写明名称的许可。四种写法：`sell` 任何人可以制作和销售；`share` 可以制作和销售，改动要同样公开；`ask` 商业使用要设计者同意；`own` 以仓库里的许可为准，并写出它的名称。
-- 发件人有权公开这个设计和图片。有疑问就问一句，把回答留在邮件里
-- 名称和一句话是英文，说工具做什么。不写品牌机械臂的型号，不写“兼容、认证、安全”
-- 质量、尺寸看起来合理：单位是 kg 和 m，z 是离开机械臂的方向
-- 危险部位（高温、刀刃、运动部件、强光）写在 `hazards` 里。`/toolplace/policy/` 规则不允许的东西不上架
-
-**3. 运行一条命令。** 在仓库根目录、独立分支上：
-
-```sh
-python scripts/add-design.py D:\mail\cable-stripper\tool.json D:\mail\cable-stripper\shape.ply --slug cable-stripper
+```powershell
+npm.cmd install --prefix D:\tools playwright-core sharp pdf-lib
+$env:NODE_PATH = 'D:\tools\node_modules'
 ```
 
-没有 `shape.ply` 就只写第一个文件；第一个文件可以是 `tool.json`，也可以是存成文本的整封邮件。邮件里说了而文件里没有的，加在后面：`--link https://…`、`--licence sell`、`--licence-name CERN-OHL-P-2.0`、`--licence-link https://…`、`--maker "署名"`、`--maker-link https://…`、`--build maker`（或 `workshop`、`ask`）、`--picture D:\mail\cable-stripper\photo.webp`。
+下面的命令都在仓库根目录、独立分支上运行。邮件和附件存在仓库外，例如 `D:\mail\`。
 
-命令把文件放进 `scripts/toolplace/designs/cable-stripper/`，然后在屏幕上说三件事：从文件里取到了什么，缺什么，还要在哪里写什么。它拒绝时只说一句原因，并且什么都不写。常见原因：没有 https 链接；没有许可；卡片超过 512 字节；尺寸大于 2 m 或小于 5 mm（多半是单位错了）；质量大于 50 kg；地址已被工具、征集或页面占用；`shape.ply` 读不了，或和 `tool.json` 的尺寸相差超过 5%。
+## 先练一次
 
-**4. 补全 `page.json`。** 打开 `scripts/toolplace/designs/cable-stripper/page.json`，按屏幕上的清单写：`name.zh`、`does.zh`、`part.zh`（中文句末不加句号），可选的 `alt`、`words`、`licence.name`。设计者的英文卡片不翻译、不改写。屏幕上“Read these before you go on”下面的每一条都要处理：数字可疑就问设计者，承诺性的词不抄进 `page.json`。
-
-**5. 画图、生成、测试。**
+一把用电的剥线钳，一把用手机拍出来的提袋钩。命令都带 `--dry-run`，不改仓库里的任何东西：
 
 ```sh
-node scripts/render/designs.cjs scripts/toolplace/designs/cable-stripper
+python scripts/add-design.py scripts/toolplace/fixtures/stripper-mail.txt scripts/toolplace/fixtures/stripper.stl --dry-run
+python scripts/add-design.py scripts/toolplace/fixtures/hook-mail.txt scripts/toolplace/fixtures/hook.glb --name-en "Practice hook" --dry-run
+python scripts/add-design.py scripts/toolplace/fixtures/hook-mail.txt --dry-run
+```
+
+前两条写出读到的资料、尺寸、还缺什么，以及图片在哪个文件夹。打开里面的 `look.jpg`：新工具摆在我们的两把工具中间。看完把那个文件夹删掉。第三条没有给 3D 文件，可以看到它拒绝时怎么说。
+
+## 四步
+
+**1. 存邮件，先试一次。** 表单邮件整封另存为 `.eml`，Outlook 选“仅文本”（`.txt`）。附件存在旁边。给出邮件和 3D 文件；3D 文件还没有收到，就只给邮件：
+
+```sh
+python scripts/add-design.py D:\mail\stripper.eml D:\mail\part.stl --dry-run
+```
+
+缺什么、哪里不对，屏幕上一次全部列出，每一条都写明怎么办。要由对方回答的，下面有写好的中文和英文，直接贴进回信。
+
+**2. 自己核对，然后只回一封信。** 下面几条程序看不出来：
+
+- 打开链接：不用登录，里面有设计文件，许可和表单里选的一致
+- 读名称和那一句话：不写机械臂，不写别人的品牌，不承诺什么。程序只认得常见的名字。英文不通顺可以替对方改，意思不变，对方看预览时会确认
+- 有没有高温、刀刃、运动部件、强光。两张表单都问这一条，都可以不答。选了“没有”或“以上都没有”，就是对方说没有，不用再问。没有答的，看模型和说明，问过对方再写 `--hazards "sharp edge"`，没有就写 `--hazards none`
+- `/toolplace/policy/` 不收武器和抄袭的设计。对方有权公开这把工具
+- 有人订购时由谁供货。暂时没有人供货的，加 `--status soon`
+
+都清楚了，用“工具已收到”回信。有一条不清楚，用“这把工具暂时不能上架”，一次问完。不猜，也不替对方填；只有用途可以由我们选。
+
+**3. 写上答复，看图，上架。** 存好的邮件不改。对方的答复和我们的决定写在命令后面，还是先试：
+
+```sh
+python scripts/add-design.py D:\mail\stripper.eml D:\mail\part.stl --category cut --licence sell --mass 410g --hazards "moving blade, sharp edge" --dry-run
+```
+
+打开屏幕上说的 `look.jpg`。看不出中间那把不是我们的，才上架。不对就在命令后面加：
+
+| 看到的 | 加上 |
+| --- | --- |
+| 尺寸和表单不一样 | 屏幕上写着加哪一个：单位不同加 `--unit cm`，文件对而表单填错加 `--measure` |
+| 单位是猜的 | 问清楚工具有多长，再加 `--unit mm`，或 `cm`、`m`、`in` |
+| 倒着或横着 | `--up z`，写文件里朝上的方向：`x`、`y`、`z`、`-x`、`-y`、`-z` |
+| 正面看不到，或者左右反了 | `--turn 90`，转动的角度，从文件原来的方向算起；反了是 `--turn 180`，屏幕上已经写着 turned 180 的用 `--turn 0` |
+| 应该躺着、立着、头朝下 | `--lie`、`--stand`、`--hang` |
+| 文件没有颜色，配得不好看 | `--colour orange,black`，或只改第三个零件 `--colour 3=steel` |
+| 拍出来的模型缺一块，或者边缘毛糙 | 不上架，见“只有视频，或者拍不出来” |
+
+工具厂家没有填表。在 `https://xilume.co/zh-cn/toolplace/publish/files/` 打开他的 3D 文件，替他填好，不发送，点“保存描述文件（tool.json）”，用它代替邮件：
+
+```sh
+python scripts/add-design.py D:\mail\tool.json D:\mail\polisher.3mf --licence shown --dry-run
+```
+
+全部选项见 `python scripts/add-design.py --help`。图和资料都对了，去掉 `--dry-run` 再运行一次。命令给出下一个编号（从 TP-2001 开始，用过的不再用），把资料写进 `scripts/toolplace/designs/<slug>/`，把四个文件写进 `images/toolplace/tools/`。最后把存好的邮件改名为编号，例如 `D:\mail\TP-2001.eml`：以后有人订购，对方的邮箱只能在这里找到。
+
+**4. 补文字，生成，给对方看，发布。** 按屏幕上的清单补 `scripts/toolplace/designs/<slug>/page.json`。对方只写了一种语言，另一种由人来写，程序不翻译。中文句末不加句号。步骤里的控制项，中文写“把转速设为 40”，英文写机器人读到的名称：`Set speed to 40.`。卡片的英文超过 512 字节，由我们改短。表单里有两个选填项，命令只在屏幕上提醒，不写进仓库，也不上页面：“你的单价和币种”报价时用；“实际高度”已经算进模型和尺寸。然后，日期写当天：
+
+```sh
+node scripts/render/share.cjs cable-stripper
+node scripts/render/datasheet.cjs cable-stripper      # 两种语言的数据手册，改过数据以后要再运行一次
 python scripts/build-toolplace.py
 python scripts/sync-site-chrome.py
-python scripts/build-sitemap.py 2027-01-15 /toolplace/
+python scripts/build-sitemap.py 2026-12-28 /toolplace/cable-stripper/
 python scripts/test-designs.py
+python scripts/test-pages.py
 python scripts/test-toolplace.py
+node scripts/test-order.cjs
 python scripts/build-site.py
 python scripts/check-site.py _site
+python -m http.server 8000 --bind 127.0.0.1 --directory _site
 ```
 
-第一条用 `shape.ply` 画线稿和点图，放在 `pictures/`，零件上方画出每把工具都带的工具模块（需要 Node.js 24 和 sharp；第 3 步找到 Node 时已经画过）。打开 `pictures/day.webp` 看一眼：正面看不出形状就在 `page.json` 里改 `turn`（角度），再画一次。日期写当天。
+第一条画两张分享图，几把工具可以一起写。打开 `http://127.0.0.1:8000/toolplace/cable-stripper/` 和中文页，电脑和手机宽度都看：名称、署名、许可、链接、数字，拖动图片，转动 3D 模型。
 
-**6. 预览，请设计者确认。** 本地打开 `http://127.0.0.1:8000/toolplace/cable-stripper/` 和中文页，桌面和手机宽度都看：名称、署名、链接、许可和数字都要对，页面上要有这一句：“数据由设计者提供，熙联迈没有在机械臂上运行过这把工具”。推送分支，把 Cloudflare 预览地址用“页面可以看了”发给设计者，等对方回复同意。
+提交前看一遍改动的文件，里面不能有邮件和附件。推送到预览分支，只有它会生成预览站。预览分支有自己的提交，直接推送会被拒绝，也不强推；下面第二行把当前提交的内容放成预览分支上的一个新提交，不改动当前分支：
 
-**7. 发布并回信。** 合并到 `main`，发布后打开 `https://xilume.co/toolplace/cable-stripper/`、中文页、`tool.json` 和工具墙核对，再发“页面已上线”，更新 `docs/WEBSITE_STATUS.md`。
+```powershell
+git fetch origin
+git push origin "$(git commit-tree 'HEAD^{tree}' -p origin/codex/cloudflare-20261011 -p HEAD -m 'Preview: cable-stripper'):refs/heads/codex/cloudflare-20261011"
+```
+
+把 `https://codex-cloudflare-20261011.xilume.pages.dev/zh-cn/toolplace/cable-stripper/`（英文去掉 `zh-cn/`）用“页面可以看了”发给对方。对方同意以后合并到 `main`，打开正式页面核对，发“页面已上线”，更新 `docs/WEBSITE_STATUS.md`。
+
+## 只有视频，或者拍不出来
+
+**只有视频。** 下载视频，在 `https://xilume.co/toolplace/publish/scan/` 打开它，生成模型，在模型上点出夹持位置和工作部位，保存模型（GLB）。再点“复制填好的内容”，粘贴到存好的邮件末尾。然后从第 1 步开始，给出邮件和 `.glb`。视频只在自己的电脑上处理，不会上传。
+
+**拍不出来。** 钢制、反光、白色或灰色的部分和纸太像，页面会拒绝，或者模型缺一块。我们用同一段视频也做不出更好的。请对方二选一：给这些部分贴满彩色哑光胶带再拍一圈，胶带的颜色会留在商品图上；或者发来 3D 文件。3 mm 以下的细丝和细杆只能用 3D 文件。两样都没有，先不上架。工具太长、伸到纸外面的，请对方沿纸的对角线斜着放，再拍一圈。
+
+不用电的工具用 3D 文件时，要写出夹持位置和工作部位：`--grip 0.05,0,0.01 --work -0.12,0,0.004`。这是 3D 文件里的坐标，单位换成米。先不写，屏幕上会说明文件的范围。
 
 ## 修改与下架
 
-- 设计者发来新文件：`python scripts/add-design.py 新的tool.json [新的shape.ply] --slug cable-stripper --update`。`revision` 加一，`changed` 改为当天，`page.json` 里手写的文字保留。然后重复第 5 到 7 步
-- 只改文字、链接或许可：直接改 `page.json`，把 `revision` 加一、`changed` 改为当天，重复第 5 到 7 步
-- 下架：`python scripts/add-design.py --remove cable-stripper`，然后重复第 5 步和第 7 步。命令删除这个设计的文件夹，只在 `scripts/toolplace/designs/removed.json` 里留下地址、名称和日期。卡片、文件、数据和 sitemap 条目随之消失，原地址只剩一句
-- 有人指出设计不安全或是抄来的：一个工作日内回复，核实后下架
+```sh
+python scripts/add-design.py --update cable-stripper D:\mail\part-v2.stl     # 换 3D 文件，也可以给新的邮件
+python scripts/add-design.py --update cable-stripper --mass 390g             # 只改数字
+python scripts/add-design.py --remove cable-stripper                         # 下架
+```
+
+`page.json` 里手写的文字保留。要改就直接改这个文件，改完先运行 `python scripts/add-design.py --update cable-stripper`，公开数据里的版次和日期才会跟着变。换了 3D 文件，看屏幕上 Read this 一段：工作部位和平衡点可能要重新问。之后都从第 4 步的命令继续，下架的从 `python scripts/build-toolplace.py` 开始。下架后编号不再使用，原地址只留一句“已下架”。有人指出一把工具不安全或是抄来的，一个工作日内回复，核实后下架。
+
+所有图片都可以随时重拍，光、角度和比例不变，我们自己的工具也用这一条：`node scripts/scan/cover.cjs --out images/toolplace/tools images/toolplace/tools/cable-stripper.glb`
+
+## 我们自己的工具
+
+编号、地址和页面都不变，只改 `scripts/toolplace/catalog.json` 里那一行，再从第 4 步的命令继续：
+
+- **往前走一步**：`status` 从 `planned` 改成 `soon` 或 `available`，`by` 从 `null` 改成 `"xilume"`，`changed` 写当天。实物做出来以前不改
+- **不用电的**：加上量出来的 `"mass_kg": 0.085`、`"size_mm": [320, 82, 38]`（放在 A4 纸上的长、宽、高）、`"reach_mm": 268`（夹持位置到工作部位）
+- **用电的**：先把量出来的数据写进 `toolif/tools.js`，用 `scripts/sample-shapes.mjs` 生成 `toolif/shapes.js`，再在那一行写 `key`。缺什么，生成器会说
+- **图片换成实物的**：用同一个程序，`node scripts/scan/bring.cjs D:\work\whisk.glb --slug whisk --level 0`，用电的写 `--level 2`
+
+规划中的工具被别人做出来了：新工具有自己的编号和地址，规划中的那一把下架。删掉 `catalog.json` 里那一行、它的四个图片文件、两张分享图和中英文两个页面文件夹，在 `_redirects` 里把旧地址转到新工具，写法照文件里已有的。
 
 ## 回信
 
-方括号里的内容每次替换。不写交期、销量、审核结论，不替设计者承诺。
+方括号里的内容每次替换。不写销量，不替对方承诺，价格和交期只写对方给出的。
 
-### 设计已收到 / Design received
+### 工具已收到 / Tool received
 
 > [称呼] 你好，
-> [工具名] 的资料收到了。我们会核对链接、许可和数据，一个工作日内给你回复。上架不收费，佣金 0%。有不清楚的地方我们会先问你，不会替你填。
+> [工具名] 收到了，资料齐全。我们做好商品页以后发给你看，你同意以后再上架。佣金 0%，没有上架费。[有人订购时，由你制作和发货吗？]
 > 熙联迈 ToolPlace · contact@xilume.co
 
 > Hello [name],
-> We have received the files for [tool name]. We will check the link, the licence and the numbers and answer within one working day. Listing costs nothing and the commission is 0%. Where something is unclear we ask you and do not fill it in for you.
+> We have received [tool name], and nothing is missing. We make its page and send it to you, and we publish it after you agree. The commission is 0% and there is no listing fee. [When somebody orders it, do you build and ship it?]
+> Xilume ToolPlace · contact@xilume.co
+
+### 这把工具暂时不能上架 / We cannot list this yet
+
+> [称呼] 你好，
+> 谢谢你发来 [工具名]。上架之前还需要你补充：
+> [屏幕上的中文，一条一行]
+> 不清楚的地方我们先问你，不会替你填。回这封邮件就可以，我们一个工作日内再看。佣金 0%，没有上架费。
+> 熙联迈 ToolPlace · contact@xilume.co
+
+> Hello [name],
+> Thank you for sending [tool name]. Before we can list it, we need a few things from you:
+> [the English lines from the screen, one below the other]
+> Where something is unclear we ask you and do not fill it in for you. Please reply to this email, and we look again within one working day. The commission is 0% and there is no listing fee.
+> Xilume ToolPlace · contact@xilume.co
+
+### 拍不出来的工具 / A tool that cannot be filmed as it is
+
+> [称呼] 你好，
+> 谢谢你发来 [工具名]。它的 [刀面] 和白纸太像，从视频里分不出轮廓，所以模型缺了一块。请二选一：
+> - 给 [刀面] 贴满一层彩色哑光胶带，照页面上的拍法再拍一圈。胶带的颜色会出现在商品图上
+> - 你有这把工具的 3D 文件的话，附在回信里：STL、OBJ、3MF 或 GLB
+> 回这封邮件就可以，我们一个工作日内再看。
+> 熙联迈 ToolPlace · contact@xilume.co
+
+> Hello [name],
+> Thank you for sending [tool name]. Its [blade] looks too much like the white paper, so its outline cannot be found in the video and a part of the model is missing. Please choose one of two ways:
+> - Cover the [blade] completely with coloured matte tape and film once around it again, as the page describes. The colour of the tape will show in the picture of the tool.
+> - If you have a 3D file of the tool, attach it to your reply: STL, OBJ, 3MF or GLB.
+> Please reply to this email, and we look again within one working day.
+> Xilume ToolPlace · contact@xilume.co
+
+### 这把工具不能上架 / We do not list this tool
+
+> [称呼] 你好，
+> 谢谢你发来 [工具名]。ToolPlace 不收武器和抄袭的设计。[这把工具属于武器。/ 这把工具和 [原设计的链接] 相同，我们没有看到你可以公开它。]所以它不能上架。规则在 https://xilume.co/zh-cn/toolplace/policy/ 。如果我们看错了，请回这封邮件说明。
+> 熙联迈 ToolPlace · contact@xilume.co
+
+> Hello [name],
+> Thank you for sending [tool name]. ToolPlace does not list weapons or copied designs. [This tool is a weapon. / This tool is the same as [link to the original], and we have not seen that you may publish it.] So we do not list it. The rules are at https://xilume.co/toolplace/policy/ . If we are wrong, please reply to this email and tell us why.
 > Xilume ToolPlace · contact@xilume.co
 
 ### 页面可以看了 / Your page is ready to look at
 
 > [称呼] 你好，
-> [工具名] 的页面做好了，还没有公开：[预览地址]。请看名称、署名、链接、许可和数字是否正确。页面上写明数据由你提供，熙联迈没有在机械臂上运行过这把工具。你回复确认后我们再发布，要改的地方直接告诉我们。
-> 熙联迈 ToolPlace
+> [工具名] 的商品页做好了，还没有公开：[预览地址]。请看名称、说明、署名、许可、链接和数字是否正确。图片和 3D 模型由你发来的文件生成。页面写明设计和数据由你给出，熙联迈没有在机械臂上运行过这把工具。
+> 你回复同意以后我们再上架，要改的地方直接告诉我们。
+> 熙联迈 ToolPlace · contact@xilume.co
 
 > Hello [name],
-> The page for [tool name] is ready and not public yet: [preview address]. Please check the name, your name as maker, the link, the licence and the numbers. The page states that the numbers come from you and that Xilume has not run this tool on an arm. We publish it after you confirm. Tell us what to change.
-> Xilume ToolPlace
+> The page for [tool name] is ready and not public yet: [preview address]. Please check the name, the text, the name you are shown under, the licence, the link and the numbers. The pictures and the 3D model are made from the file you sent. The page states that the design and the numbers come from you and that Xilume has not run this tool on an arm.
+> We publish it after you agree. Tell us what to change.
+> Xilume ToolPlace · contact@xilume.co
 
 ### 页面已上线 / Your page is live
 
 > [称呼] 你好，
-> [工具名] 已经上线：https://xilume.co/toolplace/[slug]/ 。有人提交这把工具的需求时，我们会转给你。要修改或下架，回这封邮件即可。
-> 熙联迈 ToolPlace
-
-> Hello [name],
-> [Tool name] is live: https://xilume.co/toolplace/[slug]/ . We pass requests for this tool on to you. To change the page or take it down, reply to this email.
-> Xilume ToolPlace
-
-### 需求已收到 / Request received
-
-> [称呼] 你好，
-> 你对 [工具名] 的需求收到了。这把工具由 [设计者署名] 设计，数据由设计者提供，熙联迈没有在机械臂上运行过。我们会和设计者确认能否制作，一个工作日内回复你。
+> [工具名] 已经在商城里：https://xilume.co/zh-cn/toolplace/[slug]/ ，编号 [TP-2001]。有人订购时，我们写邮件告诉你数量，向你要价格和交期。要修改或下架，回这封邮件即可。
 > 熙联迈 ToolPlace · contact@xilume.co
 
 > Hello [name],
-> We have received your request for [tool name]. It is designed by [maker], the numbers come from the maker, and Xilume has not run this tool on an arm. We check with the maker whether it can be built and answer you within one working day.
+> [Tool name] is in the shop: https://xilume.co/toolplace/[slug]/ , item number [TP-2001]. When somebody orders it, we write to you with the quantity and ask for your price and delivery time. To change the page or take it down, reply to this email.
 > Xilume ToolPlace · contact@xilume.co
 
-### 报价 / Quote
+### 有人订购你的工具 / An order for your tool
 
 > [称呼] 你好，
-> [工具名] × [数量] 的报价如下，已经和设计者确认：
-> 制作方：[设计者 / 加工厂名称]　价格：[金额与币种]　交期：[制作方给出的日期]　有效期至：[日期]
-> 熙联迈不收佣金，价格由制作方确定。接受报价或有问题，请回这封邮件。
-> 熙联迈 ToolPlace
+> 有人在 ToolPlace 上订购 [工具名]（[TP-2001]）× [数量]，机械臂是 [型号]。请今天回复：单价和币种，交期，由谁制作和发货，报价有效到哪一天。熙联迈不收佣金，你给的价格就是我们转告买方的价格。
+> 熙联迈 ToolPlace · contact@xilume.co
 
 > Hello [name],
-> Here is the quote for [quantity] × [tool name], confirmed with the maker:
-> Built by: [maker / workshop]  Price: [amount and currency]  Delivery: [date given by the builder]  Valid until: [date]
-> Xilume takes no commission; the builder sets the price. To accept or to ask a question, reply to this email.
-> Xilume ToolPlace
+> Somebody has ordered [quantity] × [tool name] ([TP-2001]) on ToolPlace, for a [model of the arm]. Please tell us today: the price per piece with its currency, the delivery time, who builds and ships it, and until when the quote is valid. Xilume takes no commission: the price you give is the price we pass on.
+> Xilume ToolPlace · contact@xilume.co
 
-### 这个设计暂时不能上架 / We cannot list this
+### 订单的价格和交期 / Price and delivery for your order
+
+买方只发来机械臂、底座、工具和邮箱。页面上答应的是一个工作日内回复：能报价的写明价格和交期，还不能订的也说明。页面还说了几件事由这封回信讲清楚，所以下面每一行都不能少：Basalt 的质量；机器人一侧的 ToolIF 程序在这款机械臂上怎么做；哪些工具需要从机械臂外面接 24 V 线。法兰“待确认”的，加上方括号里的问题。提供方当天没有给出价格，也在一个工作日内回信：写上已经有的价格，说明哪一把还在等，哪一天给出。
+
+> 你好，
+> 你的订单收到了，机械臂是 [型号]：
+> [Basalt] × [数量]　价格：[金额与币种]　交期：[日期或天数]　质量：[千克]
+> [TP-2001 工具名] × [数量]　价格：[金额与币种]　交期：[日期或天数]　由 [提供方] 制作
+> [工具名] × [数量]　现在还不能订。[什么时候能订；没有定的，写“能订的时候我们写信告诉你”]
+> 机器人一侧：[ToolIF 程序在这款机械臂上怎么做]。[工具名] 需要从机械臂外面接一根 24 V 线。
+> 寄送和开票要用到收货的国家或地区和开票抬头，请回复告诉我们。
+> 报价有效期至 [日期]。接受报价之后才付款，回这封邮件即可。[我们没有查到这台机械臂法兰的公开数据，请告诉我们螺孔的数量和孔距，或者发一张法兰的照片。][工具名] 的设计和数据由提供方给出，熙联迈没有在机械臂上运行过。
+> 熙联迈 ToolPlace · contact@xilume.co
+
+> Hello,
+> We have received your order for a [model of the arm]:
+> [Basalt] × [quantity]  Price: [amount and currency]  Delivery: [date or days]  Mass: [kg]
+> [TP-2001 tool name] × [quantity]  Price: [amount and currency]  Delivery: [date or days]  Built by: [provider]
+> [Tool name] × [quantity]  This tool cannot be ordered yet. [When it can be; if no date is set: "We write to you when it can be ordered."]
+> On the robot's side: [how the ToolIF program is done for this arm]. [Tool name] needs a 24 V cable from outside the arm.
+> For delivery and the invoice we need your country and the name for the invoice. Please reply with both.
+> The quote is valid until [date]. You pay only after you accept it; a reply to this email is enough. [We found no public figure for the flange of this arm. Please tell us the number of screw holes and the hole circle, or send a photo of the flange.] The design and the numbers of [tool name] come from its provider, and Xilume has not run it on an arm.
+> Xilume ToolPlace · contact@xilume.co
+
+### 工具厂家来信 / Mail from a manufacturer
 
 > [称呼] 你好，
-> 谢谢你发来 [工具名]。它现在还不能上架，原因是：[一句话，例如“没有可以公开打开的 https 链接”“还没有许可”“尺寸和形状文件对不上”]。补上之后回这封邮件，我们一个工作日内再看。
-> 熙联迈 ToolPlace
+> 你的邮件收到了，我们看过产品以后一个工作日内回复。我们为 [产品] 设计和 Basalt 连接的接口，之后客户可以在 ToolPlace 上买到它，价格由你定，佣金 0%，没有上架费。[还需要：产品页面的链接或型号，数量，供电和功率，外壳能不能改。]
+> 熙联迈 ToolPlace · contact@xilume.co
 
 > Hello [name],
-> Thank you for sending [tool name]. We cannot list it yet, because [one sentence, for example "there is no https link that opens for everyone", "there is no licence yet", "the sizes and the shape file do not agree"]. Reply to this email once that is in place and we look again within one working day.
-> Xilume ToolPlace
+> Thank you for your email. We look at the product and answer within one working day. We design the interface between [product] and Basalt, and after that customers can buy it on ToolPlace. You set the price, the commission is 0% and there is no listing fee. [We still need: the product page or the model, the quantity, the supply and power, and whether the housing can be changed.]
+> Xilume ToolPlace · contact@xilume.co

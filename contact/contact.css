@@ -54,6 +54,7 @@
 
 /* the phone number moves to a second line here, so the heading stands beside the first */
 @media (max-width: 1260px) { .ct-top .co-grid { align-items: baseline; } }
+@media (max-width: 1260px) { .ct-mail { flex-basis: 100%; } }          /* a line of its own from the start: with the typeface it does not wrap later and push the page down */
 @media (max-width: 900px) {
   .ct-top .co-grid { row-gap: 18px; }
   .ct-row { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; }
@@ -63,7 +64,7 @@
 }
 @media (max-width: 700px) {
   .ct-direct { margin-top: 18px; }
-  .ct-mail { flex-basis: 100%; margin: -7px 0; padding: 7px 0; }
+  .ct-mail { flex-basis: 100%; margin: -7px 0; padding: 7px 0; font-size: min(30px, 8.8vw); }
   .ct-doors .rowlink { grid-template-columns: minmax(0, 1fr) 14px; }
   .ct-doors .rowlink > span { grid-column: 1; }
   .ct-doors .rowlink small { grid-column: 1; grid-row: 3; margin-top: 4px; font-size: 17px; }

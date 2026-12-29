@@ -38,6 +38,14 @@ jobs:
         run: python scripts/test-designs.py
       - name: Test the model file reader
         run: node scripts/test-mesh.mjs
+      - name: Test the scan of a tool from a phone video
+        run: node scripts/test-scan.mjs
+      - name: Test the order, the cart and the search
+        run: node scripts/test-order.cjs
+      - name: Test the choice of a base for an arm
+        run: node scripts/test-base.cjs
+      - name: Check that the data sheets match the data
+        run: node scripts/render/datasheet.cjs --check
       - name: Test language navigation
         run: node scripts/test-language-navigation.cjs
       - name: Test contact form

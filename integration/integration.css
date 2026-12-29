@@ -1,0 +1,41 @@
+/* The integration page: links under the table, the form and the drawing beside it. The rest of the page stands in xl-pages.css. */
+.intg-more { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+
+/* ---------- the field for the robot arm ---------- */
+.intg-form { gap: 28px; }
+.intg-form textarea { min-height: 148px; }
+.intg-send { margin-top: 6px; }
+.intg-find__box { position: relative; }
+.intg-find__list { position: absolute; z-index: 5; inset: calc(100% + 6px) 0 auto; max-height: 372px; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border: 1px solid var(--rule); border-radius: 12px; background: #fff; box-shadow: 0 18px 44px rgba(11, 19, 38, 0.16); }
+.intg-find__list li { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 18px; min-height: 44px; padding: 11px 10px; border-radius: 8px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.intg-find__list b { font-weight: 520; overflow-wrap: anywhere; }
+:lang(zh) .intg-find__list b { font-weight: 450; }
+.intg-find__list span { flex: none; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.intg-find__list li:hover { background: rgba(11, 19, 38, 0.05); }
+.intg-find__list li[aria-selected="true"] { background: rgba(11, 19, 38, 0.09); }
+/* what is known about the arm */
+.intg-said p { font-size: 15px; color: var(--ink-2); text-wrap: pretty; }
+.intg-said a { color: var(--ink); font-weight: 520; text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; }
+.intg-said a:hover { text-decoration-color: currentColor; }
+.intg-said dl { display: none; }
+
+/* ---------- the drawing: a flange that is different stands apart from the base ---------- */
+.intg-rig.has-gap { --down: calc(9.7 * var(--k)); }
+.intg-rig__tag b { flex: none; max-width: 100%; overflow: hidden; font-weight: inherit; text-overflow: ellipsis; white-space: nowrap; }
+.intg-rig__tag--gap { --at: 50; --to: 95; opacity: 0; color: var(--alert); }
+.intg-rig.has-gap .intg-rig__tag--gap { opacity: 1; }
+.intg-rig__own [data-rig-own] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+@media (max-width: 900px) {          /* the drawing is not shown: its figures stand under the field */
+  .intg-said dl { display: grid; margin-top: 12px; border-bottom: 1px solid var(--rule); }
+  .intg-said dl div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--rule); font-size: 14px; }
+  .intg-said dt { color: var(--ink-2); }
+  .intg-said a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+}
+@media (max-width: 420px) {
+  .intg-find__list li { display: block; }
+  .intg-find__list span { display: block; }
+}
+@media (forced-colors: active) {
+  .intg-find__list li[aria-selected="true"] { outline: 2px solid Highlight; }
+}

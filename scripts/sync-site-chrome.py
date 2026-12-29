@@ -4,13 +4,16 @@
 Run after adding a page or changing the navigation:  python scripts/sync-site-chrome.py
 New pages (<body class="xl">) load /xl.css themselves; older product pages keep their own
 stylesheets and get /xl.css and /xl-legacy.css appended last so the shared header and footer
-never inherit page overrides. The script is idempotent and needs no other repository file.
+never inherit page overrides. The script is idempotent. The only other files it reads are the two public data files
+toolplace/catalog.json and toolplace/arms/arms.json: every element with data-catalog-count gets its number from them, counted as
+scripts/check-site.py counts it, so a page written by hand never states an old number. Without these files the numbers stay as they are.
 """
+import json
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20261222-toolplace'
+VERSION = '20261229-shop'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [
@@ -21,12 +24,15 @@ NAVIGATION = [
     ('products', '调试工具', 'Debug tools'),
     ('about', '公司', 'Company'),
 ]
-# The pages of ToolPlace, listed under it in the small-screen menu.
-PLACE = [('toolplace', '工具', 'Tools'), ('toolplace/briefs', '公开征集', 'Open briefs'), ('toolplace/arms', '机械臂', 'Robot arms'), ('toolplace/manual', '使用手册', 'Manual')]
+# The pages of ToolPlace, listed under it in the small-screen menu: the shop and the four links of its white bar, in the same order.
+PLACE = [('toolplace', '商城', 'Shop'), ('toolplace/arms', '机械臂库', 'Robot arms'), ('toolplace/publish', '发布工具', 'List a tool'),
+         ('toolplace/design', '设计教程', 'Design guide'), ('toolplace/manual', '使用手册', 'Manual')]
+# The footer has room for all of them.
+PLACE_FOOT = [*PLACE[:4], ('toolplace/suppliers', '工具厂家合作', 'For tool manufacturers'), PLACE[4], ('toolplace/policy', '规则', 'Rules')]
 # Older sections that belong to the debug tools line (CAN FD and serial hardware).
 HARDWARE_SECTIONS = ('shop', 'solutions', 'downloads', 'documentation', 'applications', 'chip-selector')
 # The second line of navigation on those pages, and the same column in the footer.
-DEBUG = [('products', '产品', 'Products'), ('shop', '商店', 'Shop'), ('downloads', '软件与驱动', 'Software and drivers'),
+DEBUG = [('products', '产品', 'Products'), ('shop', '调试工具商店', 'Debug tool shop'), ('downloads', '软件与驱动', 'Software and drivers'),
          ('documentation', '技术资料', 'Documentation'), ('solutions', '选型指南', 'Selection guide'), ('applications', '安装示例', 'Installation examples')]
 
 
@@ -74,17 +80,22 @@ def header(zh, path):
     p = '/zh-cn' if zh else ''
     name = '熙联迈' if zh else 'Xilume'
     nav = links(zh, path, p)
+    # The shop has its own bar with the cart. Everywhere else the header shows the cart only while something is in it:
+    # site.js writes the number and takes "hidden" away, xl.css hides the link as long as the number is hidden.
+    shop = (path[len(p):].strip('/') + '/').startswith('toolplace/')
+    cart = '' if shop else f'''
+      <a class="site-cart" href="{p}/toolplace/#cart">{'购物车' if zh else 'Cart'}<b data-count hidden></b></a>'''
     return f'''<header class="site-header">
     <div class="header-inner">
       <a class="site-brand" href="{p}/" aria-label="{'熙联迈首页' if zh else 'Xilume home'}"><img src="/images/xilume-official-wordmark.webp" width="160" height="62" alt="{name}" fetchpriority="high"></a>
-      <nav class="site-nav" aria-label="{'主导航' if zh else 'Primary navigation'}">{nav}</nav>
+      <nav class="site-nav" aria-label="{'主导航' if zh else 'Primary navigation'}">{nav}</nav>{cart}
       {other_language(zh, path, 'site-lang')}
       <a class="site-cta btn btn--line" href="{p}/contact/">{'联系' if zh else 'Contact'}</a>
       <a class="site-menu" href="#site-foot" role="button" aria-expanded="false" aria-controls="site-menu"><span>{'菜单' if zh else 'Menu'}</span><b data-count hidden></b></a>
     </div>
     <div class="menu" id="site-menu" hidden>
       <nav aria-label="{'主导航，小屏' if zh else 'Primary navigation, small screens'}">{links(zh, path, p, small=True)}</nav>
-      <div class="menu__end"><span class="menu__links"><a href="{p}/contact/">{'联系' if zh else 'Contact'}</a>{other_language(zh, path)}</span><span class="menu__act"><a class="btn btn--light" data-request href="{p}/toolplace/request/">{'提交需求' if zh else 'Request tools'}<b data-count hidden></b></a><a class="btn btn--line" href="{p}/toolplace/publish/">{'发布设计' if zh else 'Publish a design'}</a></span></div>
+      <div class="menu__end"><span class="menu__links"><a href="{p}/contact/">{'联系' if zh else 'Contact'}</a>{other_language(zh, path)}</span><span class="menu__act"><a class="btn btn--light" href="{p}/toolplace/">{'选购工具' if zh else 'Shop tools'}<b data-count hidden></b></a><a class="btn btn--line" href="{p}/toolplace/publish/">{'发布工具' if zh else 'List a tool'}</a></span></div>
     </div>
   </header>'''
 
@@ -108,10 +119,7 @@ def footer(zh, path):
         body = ''.join(f'<a href="{p}/{target}/">{text}</a>' for target, text in items)
         return f'<nav aria-label="{label}"><h2>{title}</h2>{body}</nav>'
 
-    place = column('ToolPlace', 'ToolPlace', [
-        *[(t, c if zh else e) for t, c, e in PLACE],
-        ('toolplace/publish', '发布设计' if zh else 'Publish a design'), ('toolplace/request', '提交需求' if zh else 'Request tools'),
-        ('toolplace/policy', '规则' if zh else 'Rules')])
+    place = column('ToolPlace', 'ToolPlace', [(t, c if zh else e) for t, c, e in PLACE_FOOT])
     tool_base = column('平台' if zh else 'Platform', '平台' if zh else 'Platform', [
         ('products/basalt', 'Basalt'), ('toolif', 'ToolIF'), ('integration', '集成方案' if zh else 'Integration solutions')])
     hardware = column('调试工具' if zh else 'Debug tools', '调试工具' if zh else 'Debug tools',
@@ -136,14 +144,16 @@ def footer(zh, path):
 
 
 FONT_PRELOAD = '<link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>'
-# Chrome loads a page ahead when the pointer rests on its link. A page loaded ahead already runs its scripts, so the two forms
-# that remember what a visitor picked are left out, and so is every link with a question mark.
-AHEAD = r'''<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/request/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply"]}}]},"eagerness":"moderate"}]}</script>'''
+# Chrome loads a page ahead when the pointer rests on its link. A page loaded ahead already runs its scripts, so the pages that change
+# the order when they open (base/?arm=…), the order itself, the pages that carry a form or read a model, and every link with a question
+# mark are left out. scripts/toolplace/core.py writes the same rule into the pages it makes; the two are kept the same.
+AHEAD = r'''<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>'''
 # The fade from page to page is switched on in xl.css. Chrome looks for it before the first picture of a page, and at that moment it may
 # not have read the styles yet; then the fade is dropped with an error in the console. Asking for a size makes the browser read them.
 READ_STYLES = '<script>document.documentElement.offsetWidth</script>'
 # The picture that chat apps and search engines show for a link: page -> (file in /images, what it shows in English, in Chinese). A Chinese page
-# takes the file whose name ends in -zh. scripts/render/share.cjs draws them; pages that are not listed here name their picture themselves.
+# takes the file whose name ends in -zh. scripts/render/share.cjs draws them; pages that are not listed here name their picture themselves,
+# as every page of ToolPlace does (scripts/toolplace/core.py: /images/toolplace/share/).
 ARM = ('A robot arm, Basalt and a screwdriver with its tool module, pulled apart along one line.', '机械臂、Basalt 和装着工具模块的电动螺丝刀，沿一条线拆开')
 CARD = ('A clothes iron on a robot arm, next to the card that it stores.', '机械臂上的熨斗，旁边是它保存的工具卡')
 BOARD = ('A Mini PCIe CAN FD and RS-485 adapter from Xilume.', '熙联迈的 Mini PCIe CAN FD 和 RS-485 模块')
@@ -153,9 +163,8 @@ SHARE = {
     'toolif': ('share/toolif', *CARD), 'toolif/describe': ('share/toolif', *CARD),
     'integration': ('share/integration', 'Line drawing of a robot arm with Basalt on its flange.', '机械臂线稿，法兰上装着 Basalt'),
     'products': ('share/debug', *BOARD), 'documentation': ('share/debug', *BOARD), 'downloads': ('share/debug', *BOARD),
-    'toolplace/arms': ('toolplace/og-arms', 'Line drawings of three robot arms with Basalt on the flange.', '三台机械臂的线稿，法兰上都装着 Basalt'),
-    'toolplace/briefs': ('toolplace/og-briefs', 'Line drawings of six tools: suction cup, gripper, brush, soldering iron, pipette and kitchen turner.', '六种工具的线稿：吸盘、夹爪、刷子、电烙铁、移液器和锅铲'),
-    'toolplace/manual': ('toolplace/og-manual', 'Line drawing of the tool side of Basalt.', 'Basalt 工具一侧的线稿'),
+    'documentation/dual-canfd': ('share/debug', *BOARD), 'documentation/interface-ics': ('share/debug', *BOARD), 'documentation/octant-xe826': ('share/debug', *BOARD),
+    'downloads/control-center': ('share/debug', *BOARD),
 }
 
 
@@ -173,6 +182,40 @@ def share(text, zh, path):
     block = ''.join(f'\n{indent}{tag}' for tag in tags)
     text = text.replace('\0', block, 1) if '\0' in text else text.replace('\n</head>', f'{block}\n</head>', 1)
     return text.replace('\0', '')
+
+
+def catalogue_counts():
+    """What data-catalog-count may name, counted as catalogue_counts() in scripts/check-site.py counts it. A file that is missing or not
+    in the expected format gives no numbers, and the pages keep theirs."""
+    counts = {}
+    for name, expected, key in (('toolplace/catalog.json', 'toolplace-catalog/2', 'tools'), ('toolplace/arms/arms.json', 'toolplace-arms/2', 'arms')):
+        try:
+            data = json.loads((ROOT / name).read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        rows = data.get(key) if isinstance(data, dict) and data.get('format') == expected else None
+        if not isinstance(rows, list) or not rows:
+            continue
+        counts[key] = len(rows)
+        if key == 'tools':
+            for status in ('soon', 'planned'):
+                counts[status] = sum(row.get('status') == status for row in rows)
+        else:
+            counts['makers'] = len({row.get('maker') for row in rows})
+            counts['supported'] = sum(row.get('basalt') == 'yes' for row in rows)
+    return counts
+
+
+COUNTS = catalogue_counts()
+
+
+def numbers(text):
+    """Write today's number into every element that states one. The element holds the number and nothing else;
+    a number that was written with a comma (4,541) keeps it."""
+    def fill(m):
+        n = COUNTS.get(m.group(2))
+        return m.group() if n is None else f'{m.group(1)}{n:,}' if ',' in m.group(3) else f'{m.group(1)}{n}'
+    return re.sub(r'(<[a-z][a-z0-9]*\b[^>]*\bdata-catalog-count="([a-z]+)"[^>]*>)([^<]*)(?=</)', fill, text)
 
 
 # Every stylesheet and script of this site; an address with a colon belongs to another site.
@@ -209,6 +252,7 @@ for file in ROOT.rglob('*.html'):
     text = re.sub(r'<script type="speculationrules">.*?</script>', lambda _: AHEAD, text, flags=re.S)
     text = re.sub(rf'\s*{re.escape(READ_STYLES)}', '', text).replace('</head>', f'  {READ_STYLES}\n</head>', 1)
     text = share(text, zh, path)
+    text = numbers(text)
     text = re.sub(r'<meta name="theme-color" content="[^"]*">', '<meta name="theme-color" content="#010611">', text)
     if '<main' in text and 'class="skip-link"' not in text:
         main = re.search(r'<main\b[^>]*>', text)

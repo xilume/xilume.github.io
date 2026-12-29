@@ -1,15 +1,220 @@
-"""Data files: one listing and one shape per tool, and the catalogue."""
+"""Tools as data. Reads scripts/toolplace/catalog.json, adds what toolif/tools.js and toolif/shapes.js say about the tools
+that have a description there, checks all of it, and writes the public files:
+
+    /toolplace/catalog.json                 every tool of the shop, format toolplace-catalog/2
+    /toolplace/<slug>/tool.json, shape.ply  one listing and one shape per tool with data, format toolplace-listing/1 (/2 for a tool by another maker)
+
+What a page reads from here:
+
+    CATEGORIES   [{'key', 'en', 'zh'}] in the order of the shop
+    TOOLS        every tool in the order of the shop, then the tools by other makers. Every tool has the same keys: NOTHING
+    BY_SLUG      the same tools by slug
+    DESIGNS      the tools by other makers (scripts/toolplace/designs/), as designs.load() returns them
+    FILE_KB      {slug: (KB of tool.json, KB of shape.ply)} for the tools with data
+
+This file imports no module of the pages, so each of them may import it. A file is written only when its content changes."""
 import array
 import base64
 import hashlib
 import json
-import shutil
+import re
 import struct
 import sys
+from pathlib import Path
 
 from . import designs
-from .core import BRIEFS, DESIGNS, ROOT, SHAPES, SITE, size, TOOLS
 
+HERE = Path(__file__).resolve().parent
+ROOT, SITE = designs.ROOT, designs.SITE
+PICTURES = 'images/toolplace/tools'          # <slug>.webp is the cover of a tool: its model on a sheet of A4
+STATUS = ('available', 'soon', 'planned')
+# what a line of catalog.json may hold; tool() gives every tool all of these keys, None where a tool has none
+FIELDS = ('no', 'slug', 'key', 'level', 'status', 'category', 'by', 'name', 'does', 'alt', 'price', 'holder', 'grip', 'working',
+          'controls', 'readings', 'use', 'avoid', 'done', 'fail', 'revision', 'changed', 'data', 'words', 'mass_kg', 'size_mm', 'reach_mm')
+# every key of a tool as a page gets it: tool() and design_tool() fill in what is known
+NOTHING = dict.fromkeys((*FIELDS, 'base', 'maker', 'spec', 'hazards', 'points', 'supply_v', 'amps', 'limits', 'page', 'listing', 'shape', 'licence', 'link', 'model_from', 'design'))
+# the limits of a working part: their names in toolif/tools.js and in the public files
+LIMITS = (('press', 'press_n'), ('distance', 'distance_m'), ('speed', 'max_speed_mps'), ('dwell', 'max_dwell_s'))
+
+
+def js_object(text):
+    """The object literal in toolif/tools.js or toolif/shapes.js as Python data."""
+    body = text[text.index('{', text.index('window.')):text.rindex('}') + 1]
+    body = re.sub(r'"(?:\\.|[^"\\])*"|([A-Za-z_]\w*)\s*:', lambda m: m.group(0) if m.group(1) is None else f'"{m.group(1)}":', body)
+    return json.loads(body)
+
+
+CATALOG = json.loads((HERE / 'catalog.json').read_text(encoding='utf-8'))
+CATEGORIES = CATALOG['categories']
+SPECS = js_object((ROOT / 'toolif' / 'tools.js').read_text(encoding='utf-8'))
+SHAPES = js_object((ROOT / 'toolif' / 'shapes.js').read_text(encoding='utf-8'))
+DESIGNS, _problems = designs.load()
+if _problems:
+    sys.exit('A design in scripts/toolplace/designs/ is not complete:\n  ' + '\n  '.join(_problems))
+
+
+# ---------------------------------------------------------------- the catalogue, checked
+def both(value, kind=str):
+    """True for {'en': …, 'zh': …} with a text, or a list of texts, in each language."""
+    if not isinstance(value, dict) or set(value) != {'en', 'zh'}:
+        return False
+    if kind is list:
+        return all(isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v) for v in value.values()) and len(value['en']) == len(value['zh'])
+    return all(isinstance(v, str) and v.strip() for v in value.values())
+
+
+def sentences(text):
+    """The sentences of a card text, as the steps of a list."""
+    return [s.strip() for s in re.findall(r'[^.]+\.', text)]
+
+
+def problems(item, seen):
+    """Why a line of catalog.json cannot be used, as sentences. seen: the numbers and slugs of the lines before it."""
+    said, where = [], item.get('slug') or item.get('no') or '?'
+    say = lambda text: said.append(f'{where}: {text}')
+    for key in set(item) - set(FIELDS):
+        say(f'"{key}" is not a field of the catalogue.')
+    if not re.fullmatch(r'TP-\d{4}', str(item.get('no'))):
+        say('"no" must be an item number like TP-1041.')
+    if not re.fullmatch(r'[a-z][a-z0-9]*(-[a-z0-9]+)*', str(item.get('slug'))):
+        say('"slug" must be small letters, digits and hyphens.')
+    for key in ('no', 'slug'):
+        if item.get(key) in seen:
+            say(f'{item.get(key)} is used twice.')
+        seen.add(item.get(key))
+    if item.get('level') not in (0, 1, 2):
+        say('"level" must be 0, 1 or 2.')
+    if item.get('status') not in STATUS:
+        say(f'"status" must be one of {", ".join(STATUS)}.')
+    if item.get('category') not in {c['key'] for c in CATEGORIES}:
+        say(f'the category "{item.get("category")}" is not in "categories".')
+    by = item.get('by')
+    if not (by is None or by == 'xilume' or isinstance(by, dict) and by.get('name')):
+        say('"by" must be "xilume", {"name", "url"} or null.')
+    if (by is None) != (item.get('status') == 'planned'):
+        say('a planned tool has "by": null, and every other tool says who provides it.')
+    for key in ('name', 'does', 'alt'):
+        if not both(item.get(key)):
+            say(f'"{key}" needs a text in en and in zh.')
+        elif item[key]['zh'].rstrip().endswith('。'):
+            say(f'{key}.zh ends with 。.')
+        elif key != 'name' and not re.search(r'[^.]\.$', item[key]['en']):          # the pages put figures behind the line
+            say(f'{key}.en ends with one full stop, as the lines of the designs by other makers do.')
+    if 'price' not in item or item['price'] is not None and not (isinstance(item['price'], dict) and set(item['price']) == {'usd', 'cny'}):
+        say('"price" must be null or {"usd", "cny"}.')
+    if not re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])', str(item.get('changed'))):
+        say('"changed" must be a day, as in 2027-01-15.')
+    if not isinstance(item.get('words'), str) or not item['words'].strip('|'):
+        say('"words" needs search words, separated by |.')
+    if item.get('key'):          # the tool has a description in toolif/tools.js: nothing here may say something else
+        spec = SPECS.get(item['key'])
+        if not spec or item['key'] not in SHAPES:
+            return said + [f'{where}: toolif/tools.js or toolif/shapes.js has no "{item["key"]}".']
+        if item.get('name') != spec['label'] or item.get('level') != spec['level']:
+            say(f'name and level must be those of toolif/tools.js: {json.dumps(spec["label"], ensure_ascii=False)}, level {spec["level"]}.')
+        for key in ('use', 'avoid'):
+            if not both(item.get(key), list):
+                say(f'"{key}" needs the same number of steps in en and in zh.')
+            elif item[key]['en'] != sentences(spec['card'][key]):
+                say(f'{key}.en must be the sentences of the card in toolif/tools.js: {json.dumps(sentences(spec["card"][key]))}')
+        for key in ('done', 'fail'):
+            if not both(item.get(key)) or item[key]['en'] != spec['card'][key]:
+                say(f'{key}.en must be the card in toolif/tools.js: "{spec["card"][key]}", and {key}.zh says the same.')
+        for key in ('revision', 'data'):
+            if not item.get(key):
+                say(f'"{key}" is missing.')
+        for key in ('holder', 'grip', 'working', 'controls', 'readings', 'mass_kg', 'size_mm', 'reach_mm'):
+            if item.get(key) is not None:
+                say(f'"{key}" is for tools without a description in toolif/tools.js.')
+        return said
+    for key in ('use', 'avoid', 'done', 'fail', 'revision', 'data'):
+        if item.get(key) is not None:
+            say(f'"{key}" is for tools with a description in toolif/tools.js ("key").')
+    if not both(item.get('working')):
+        say('"working" names the working part in en and in zh.')
+    if item.get('level') == 0:          # held by Lumi: where it is held is all there is to say
+        if item.get('holder') != 'lumi' or not both(item.get('grip')):
+            say('a tool of level 0 has "holder": "lumi" and "grip": where Lumi holds it, in en and in zh.')
+        if item.get('controls') is not None or item.get('readings') is not None:
+            say('a tool of level 0 has no controls and no readings.')
+        size = item.get('size_mm')
+        measured = [isinstance(item.get('mass_kg'), (int, float)) and 0 < item['mass_kg'] < 10, isinstance(size, list) and len(size) == 3 and all(isinstance(v, int) and 0 < v < 1000 for v in size), isinstance(item.get('reach_mm'), int) and 0 < item['reach_mm'] < 1000]
+        if item.get('status') != 'planned' and not all(measured):
+            say('a tool of level 0 that exists has been weighed and measured: "mass_kg", "size_mm" [width, depth and height on the sheet of A4] and "reach_mm", from the grip to the working part.')
+    else:
+        if item.get('holder') is not None or item.get('grip') is not None:
+            say('"holder" and "grip" are for tools of level 0.')
+        for key in ('controls', 'readings'):
+            if not both(item.get(key), list):
+                say(f'"{key}" needs the same number of names in en and in zh.')
+        if item.get('level') == 1 and both(item.get('controls'), list) and item['controls']['en']:
+            say('a tool of level 1 only senses: it has readings and no controls.')
+        if item.get('status') != 'planned':
+            say('an electric tool that exists has its measured figures in toolif/tools.js and its points in toolif/shapes.js: name them with "key".')
+    if (item.get('level') != 0 or item.get('status') == 'planned') and any(item.get(key) is not None for key in ('mass_kg', 'size_mm', 'reach_mm')):
+        say('"mass_kg", "size_mm" and "reach_mm" are for a tool of level 0 that exists. The figures of an electric tool stand in toolif/tools.js.')
+    if any(re.search(r'\d', x) for key in ('working', 'grip', 'controls', 'readings') if isinstance(item.get(key), dict) for v in item[key].values() for x in ([v] if isinstance(v, str) else v)):
+        say('a tool without data has no figures: take the numbers out of working, grip, controls and readings.')
+    return said
+
+
+def mm(value):
+    return round(value * 1000)
+
+
+def tool(item):
+    """One tool with every key a page may ask for. What is not known, or what a tool has not, is None.
+    From catalog.json: the keys in FIELDS. Added here:
+      base      'basalt', the base it goes on. holder: 'lumi' for a tool of level 0, which Lumi holds on Basalt
+      maker     the name of who provides it: 'Xilume', a maker's name, or None while nobody makes it
+      spec      the tool's entry in toolif/tools.js, with points, the number of points of its shape. None for a tool without data
+      hazards   {'en', 'zh'}: what can hurt a person, or None. A tool of level 0 can have one too, such as a sharp edge
+      mass_kg, size_mm [x, y, z], supply_v, limits {press_n, distance_m, max_speed_mps, max_dwell_s}: read from spec, never typed. Only a tool
+                of level 0 has no spec: once it exists, catalog.json holds its mass_kg, size_mm (as it lies on the sheet) and reach_mm, as measured
+      page      its address on the site, /toolplace/<slug>/. listing, shape: the addresses of tool.json and shape.ply, or None
+      licence, link, model_from, amps, design: only for a tool by another maker, see design_tool()
+    controls and readings are the names suggested for a tool nobody has made yet. The real ones of a tool with data are in spec."""
+    spec, slug = SPECS[item['key']] if item.get('key') else None, item['slug']
+    out = {**NOTHING, **item, 'base': 'basalt', 'maker': 'Xilume' if item['by'] == 'xilume' else (item['by'] or {}).get('name'), 'spec': spec, 'page': f'/toolplace/{slug}/'}
+    if spec:
+        low, high = spec['bbox']
+        site = spec['site']
+        out.update(hazards=spec['hazards'], points=SHAPES[item['key']]['n'], mass_kg=spec['mass'], size_mm=[mm(high[i] - low[i]) for i in range(3)],
+                   supply_v=next((o['value'] for o in spec['obs'] if o['name'] == 'supply_v'), None),
+                   limits={name: site[key] for key, name in LIMITS if key in site} or None,
+                   listing=f'/toolplace/{slug}/tool.json', shape=f'/toolplace/{slug}/shape.ply')
+    return out
+
+
+def design_tool(d):
+    """A tool by another maker with the same keys. Its item number, use and status stand in its page.json, its figures in its tool.json. What is different:
+      by        {'name', 'url'}, both None when the maker is not named
+      spec      as in toolif/tools.js, but with only the keys the maker knew: read it with .get(). None for a tool of level 0
+      size_mm   level 0: as it lies on the sheet, width, depth, height. Level 1 and 2: without the tool module, whose height is not published
+      reach_mm  level 0: from the place where Lumi holds the tool to its working part. amps: the largest current the maker states
+      licence   {'key', 'name', 'url', 'en', 'zh'}: en and zh are the sentence for the page. link: {'url', 'host'} of the design files, or None
+      model_from  'scan' (made from a video on the sheet of A4) or 'file' (the maker's 3D file)
+      design    the tool as designs.load() returns it"""
+    made, slug, held = d['tool'], d['slug'], d['level'] == 0
+    licence, press = d['licence'], made.get('site', {}).get('press')
+    return {**NOTHING, **{key: d[key] for key in ('no', 'slug', 'level', 'status', 'category', 'by', 'name', 'does', 'alt', 'price', 'working', 'use', 'avoid', 'done', 'fail', 'revision', 'changed', 'words')},
+            'holder': 'lumi' if held else None, 'grip': d['grip'] if held else None, 'base': 'basalt', 'maker': d['by']['name'],
+            'spec': None if held else designs.spec(d), 'hazards': d['hazards'], 'points': d['shape']['points'], 'mass_kg': made.get('mass'), 'size_mm': designs.size_mm(made), 'reach_mm': designs.reach_mm(made),
+            'supply_v': None if held else 24, 'amps': made.get('amp'), 'limits': {'press_n': press} if press else None,
+            'page': f'/toolplace/{slug}/', 'listing': f'/toolplace/{slug}/tool.json', 'shape': f'/toolplace/{slug}/shape.ply',
+            'licence': {**licence, **dict(zip(('en', 'zh'), designs.LICENCES[licence['key']][1:]))}, 'link': {'url': d['design'], 'host': designs.host(d['design'])} if d['design'] else None,
+            'model_from': 'file' if made.get('model', {}).get('from') == 'file' else 'scan', 'design': d}
+
+
+_seen = set()
+_problems = [line for item in CATALOG['tools'] for line in problems(item, _seen)]
+if _problems:
+    sys.exit('scripts/toolplace/catalog.json:\n  ' + '\n  '.join(_problems))
+TOOLS = [tool(item) for item in CATALOG['tools']] + [design_tool(d) for d in DESIGNS]
+BY_SLUG = {t['slug']: t for t in TOOLS}
+
+
+# ---------------------------------------------------------------- the files of a tool with data
 def shape_file(tool):
     """Binary PLY in metres: position, normal, and 1 where a point is on the working part."""
     raw = SHAPES[tool['key']]
@@ -38,10 +243,11 @@ READS = {'state': 'state', 'timer': 'timer', 'follow': 'number', 'fixed': 'numbe
 
 
 def listing(tool):
-    """One tool as data. The same fields describe a tool from any maker. Within one format number, keys are only added."""
+    """One tool as data. The same fields describe a tool from any maker. Within one format number, keys are only added.
+    status stays "coming next" here: the word belongs to format 1, and the catalogue says "soon" for the same thing."""
     s = tool['spec']
     site = {'name': s['site']['name'], 'kind': s['site']['kind'], 'at_m': s['site']['at']}
-    for key, out in (('size', 'size_m'), ('press', 'press_n'), ('distance', 'distance_m'), ('speed', 'max_speed_mps'), ('dwell', 'max_dwell_s')):
+    for key, out in (('size', 'size_m'), *LIMITS):
         if key in s['site']:
             site[out] = s['site'][key]
     # off: the value that switches a control off. It says nothing about whether the tool is safe then
@@ -60,39 +266,51 @@ def fingerprint(tool):
     return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode() + shape_file(tool)).hexdigest()[:12]
 
 
-def write_designs():
-    """The files of the designs by other makers. tool.json is written from the checked values, never copied from the maker.
-    design.marker tells build-toolplace.py that it may delete the folder when the design is taken down."""
-    for d in DESIGNS:
-        folder = ROOT / 'toolplace' / d['slug']
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / 'design.marker').write_bytes(b'')
-        (folder / 'tool.json').write_text(json.dumps(designs.public_listing(d), ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
-        for name in ('shape.ply', 'picture.webp'):
-            if (d['folder'] / name).is_file():
-                shutil.copyfile(d['folder'] / name, folder / name)
-        for name in ('points-day', 'points-night') if 'art' in d else ():
-            shutil.copyfile(d['folder'] / 'pictures' / f'{name}.webp', folder / f'{name}.webp')
+# ---------------------------------------------------------------- the catalogue as the site serves it
+def entry(tool):
+    """The line of one tool in /toolplace/catalog.json. Every line has the same keys; null says that a tool has none, or that it is not known.
+    id is the name in the address, as in tool.json. cover is null until the picture is in images/toolplace/tools/."""
+    by, slug = tool['by'], tool['slug']
+    cover = f'{PICTURES}/{slug}.webp'
+    return {'no': tool['no'], 'id': slug, 'name': tool['name'], 'does': tool['does'], 'category': tool['category'], 'level': tool['level'], 'status': tool['status'],
+            'by': {'name': 'Xilume', 'url': f'{SITE}/'} if by == 'xilume' else {'name': by.get('name') or None, 'url': by.get('url') or None} if by else None,
+            'base': tool['base'], 'holder': tool['holder'], 'mass_kg': tool['mass_kg'], 'size_mm': tool['size_mm'], 'price': tool['price'],
+            'revision': tool['revision'], 'changed': tool['changed'], 'page': SITE + tool['page'],
+            'cover': f'{SITE}/{cover}' if (ROOT / cover).is_file() else None,
+            'listing': SITE + tool['listing'] if tool['listing'] else None}
+
+
+def put(file, data):
+    """Writes a file when its content is new, so that building twice touches nothing."""
+    if not file.is_file() or file.read_bytes() != data:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+
+
+def as_json(data):
+    return (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
 
 
 def write_data():
-    """Writes the data files. Returns, per tool, the size of tool.json and of shape.ply in KB."""
-    sizes, old = {}, [tool for tool in TOOLS if tool['data'] != fingerprint(tool)]
+    """Writes the data files. Returns, per tool with data, the size of tool.json and of shape.ply in KB."""
+    ours = [t for t in TOOLS if t['key']]
+    files = {t['slug']: (as_json(listing(t)), shape_file(t)) for t in ours}
+    old = [t for t in ours if t['data'] != fingerprint(t)]
     if old:
         sys.exit('The data of these tools changed. In scripts/toolplace/catalog.json raise "revision", set "changed" to today and write the new fingerprint:\n' + '\n'.join(f'  {x["slug"]}: "data": "{fingerprint(x)}"' for x in old))
-    for tool in TOOLS:
-        folder = ROOT / 'toolplace' / tool['slug']
-        folder.mkdir(parents=True, exist_ok=True)
-        text, shape = json.dumps(listing(tool), ensure_ascii=False, indent=2) + '\n', shape_file(tool)
-        (folder / 'tool.json').write_text(text, encoding='utf-8', newline='\n')
-        (folder / 'shape.ply').write_bytes(shape)
-        sizes[tool['slug']] = (max(1, round(len(text.encode()) / 1024)), round(len(shape) / 1024))
-    write_designs()
-    index = {'format': 'toolplace-catalog/1', 'site': f'{SITE}/toolplace/', 'changed': max(x['changed'] for x in TOOLS + DESIGNS),
-             'tools': [{'id': x['slug'], 'name': x['name'], 'does': x['does'], 'maker': x['maker'], 'status': 'coming next', 'level': x['spec']['level'], 'mass_kg': x['spec']['mass'], 'size_mm': size(x), 'revision': x['revision'], 'changed': x['changed'], 'page': f'{SITE}/toolplace/{x["slug"]}/', 'listing': f'{SITE}/toolplace/{x["slug"]}/tool.json'} for x in TOOLS] + [designs.catalog_entry(d) for d in DESIGNS],
-             'briefs': [{'id': b['slug'], 'name': b['name'], 'does': b['does'], 'level': b['level'], 'page': f'{SITE}/toolplace/briefs/#{b["slug"]}'} for b in BRIEFS]}
-    (ROOT / 'toolplace' / 'catalog.json').write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
-    return sizes
+    for d in DESIGNS:          # written from the checked values, never copied from the maker. The mark tells build-toolplace.py that this folder may go when the tool is taken down
+        files[d['slug']] = as_json(designs.public_listing(d)), (d['folder'] / 'shape.ply').read_bytes()
+        put(ROOT / 'toolplace' / d['slug'] / 'design.marker', b'')
+    for slug, (text, shape) in files.items():
+        put(ROOT / 'toolplace' / slug / 'tool.json', text)
+        put(ROOT / 'toolplace' / slug / 'shape.ply', shape)
+    index = {'format': 'toolplace-catalog/2', 'site': f'{SITE}/toolplace/', 'changed': max([t['changed'] for t in TOOLS] + [r['date'] for r in designs.removed()]),
+             'categories': CATEGORIES, 'tools': [entry(t) for t in TOOLS]}
+    put(ROOT / 'toolplace' / 'catalog.json', as_json(index))
+    return {slug: (max(1, round(len(text) / 1024)), round(len(shape) / 1024)) for slug, (text, shape) in files.items()}
 
 
 FILE_KB = write_data()
+
+if __name__ == '__main__':          # from the folder scripts: python -m toolplace.data
+    print(f'toolplace/catalog.json: {len(TOOLS)} tools, {len(FILE_KB)} of them with tool.json and shape.ply')

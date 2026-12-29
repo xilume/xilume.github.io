@@ -1,0 +1,23 @@
+# Addresses that moved. Cloudflare Pages reads this file, it is not served.
+# source target 301, one per line. Lines with * come last. A rule also wins over a page that still exists.
+# Both forms, with and without the slash at the end, are needed. The part after # stays: /toolplace/briefs/#gripper
+# arrives at /toolplace/#gripper. scripts/check-site.py checks every line.
+
+# 2026-12-22: ToolPlace became a shop
+/toolplace/briefs /toolplace/ 301
+/toolplace/briefs/ /toolplace/ 301
+/toolplace/request /toolplace/arms/ 301
+/toolplace/request/ /toolplace/arms/ 301
+/toolplace/request/sent /toolplace/order/sent/ 301
+/toolplace/request/sent/ /toolplace/order/sent/ 301
+/zh-cn/toolplace/briefs /zh-cn/toolplace/ 301
+/zh-cn/toolplace/briefs/ /zh-cn/toolplace/ 301
+/zh-cn/toolplace/request /zh-cn/toolplace/arms/ 301
+/zh-cn/toolplace/request/ /zh-cn/toolplace/arms/ 301
+/zh-cn/toolplace/request/sent /zh-cn/toolplace/order/sent/ 301
+/zh-cn/toolplace/request/sent/ /zh-cn/toolplace/order/sent/ 301
+
+/toolplace/briefs/* /toolplace/ 301
+/toolplace/request/* /toolplace/arms/ 301
+/zh-cn/toolplace/briefs/* /zh-cn/toolplace/ 301
+/zh-cn/toolplace/request/* /zh-cn/toolplace/arms/ 301

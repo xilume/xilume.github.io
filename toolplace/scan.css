@@ -1,0 +1,222 @@
+/* ToolPlace: /toolplace/publish/scan/. Loaded after toolplace.css, which holds the frame, the fields and the product card. */
+.scan__pane { padding: 20px; }
+.scan__h { font-size: 20px; line-height: 28px; font-weight: 650; }
+.scan__h:focus { outline: none; }
+
+/* ---------- how to film ---------- */
+.scan__how { display: grid; grid-template-columns: 225px 192px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 12px; }
+.scan__film { position: relative; border-radius: var(--rc); overflow: hidden; background: var(--ground); }
+.scan__film video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+.scan__pause { position: absolute; right: 8px; bottom: 8px; min-width: 60px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--rc); background: #fff; color: var(--ink); font-size: 13px; font-weight: 560; cursor: pointer; }
+.scan__pause:hover { background: var(--bg); }
+.scan__draws { display: grid; gap: 14px; }
+.scan__draw svg { display: block; width: 100%; height: auto; border-radius: var(--rc); background: var(--ground); }
+.scan__draw figcaption { margin-top: 6px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.scan__way { fill: none; stroke: var(--dash); stroke-width: 5; stroke-dasharray: 16 12; }
+.scan__gone { fill: none; stroke: var(--blue); stroke-width: 7; }
+.scan__sheet { fill: #fff; }
+.scan__tool { fill: #5d6a80; }
+.scan__desk { fill: none; stroke: var(--edge); stroke-width: 5; }
+.scan__arrow { fill: none; stroke: var(--ink2); stroke-width: 5; }
+.scan__tip { fill: var(--ink2); }
+.scan__phone rect { fill: var(--ink); }
+.scan__phone path { fill: var(--blue); opacity: 0.14; }
+.scan__tape { margin-top: 12px; }
+.scan__more { margin-top: 8px; }
+.scan__more summary { width: fit-content; color: var(--blue); cursor: pointer; }
+.scan__tips.pv { margin-top: 8px; }
+/* a link that needs https: the corrected address, ready to take */
+.tp .scan__offer.tlink { justify-self: start; max-width: 100%; padding: 0; border: 0; background: none; color: var(--blue); font-size: 15px; line-height: 22px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.scan__offer[hidden] { display: none; }
+.scan__tips.pv > div { grid-template-columns: 58px minmax(0, 1fr); padding: 7px 0; }
+.phead .acts:has(.scan__jump) { display: none; }          /* on a wide screen the place for the video is in view already */
+
+/* ---------- the form: the video and the questions on the left, the card on the right, in view all the way ---------- */
+.scan__form { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: 16px 24px; align-items: start; margin-top: 16px; }
+.scan__form > .pane { grid-column: 1; min-width: 0; scroll-margin-top: calc(var(--bar-h) + 12px); }
+.scan__side { grid-column: 2; grid-row: 1 / span 3; align-self: stretch; min-width: 0; }
+.scan__stick { position: sticky; top: calc(var(--bar-h) + 12px); }
+.scan__stick h2 { font-size: 16px; line-height: 24px; font-weight: 640; }
+.scan__stick h2 + p { margin: 2px 0 10px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.scan__pc.pc { margin-bottom: 0; }
+.scan__num { font-size: 13px; line-height: 20px; color: var(--ink2); }
+.scan__pc:hover { border-color: var(--line); }
+.scan__pc .is-empty { font-weight: 400; color: var(--ink3); }
+.scan__pc .pic { position: relative; }
+.scan__pc .pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scan__pc .has-pic .scan__wait { display: none; }
+.scan__wait { position: absolute; left: 16px; right: 16px; top: 16px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.scan__pc .pc__name, .scan__pc .pc__does { overflow-wrap: anywhere; }
+/* the button of the card as it will stand in the shop, pale because there is nothing to buy yet */
+.scan__buy.btn-buy, .scan__buy.btn-buy:hover { background: #fdf5e4; color: var(--ink2); cursor: default; }
+
+/* ---------- waiting for a video ---------- */
+.scan__work { margin-top: 12px; }
+html:not(.tpjs) .scan__work { display: none; }
+.scan__none { margin-top: 8px; color: var(--ink2); }
+.scan__none a { color: var(--blue); }
+.scan__drop { position: relative; display: grid; align-items: center; min-height: 250px; padding: 24px; border: 1.5px dashed var(--edge); border-radius: var(--rc); background: var(--bg); }
+.scan__drop > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 32px; align-items: start; }
+.scan__drop > div > * { grid-column: 1; }
+.scan__big { font-size: 16px; line-height: 24px; font-weight: 620; }
+.scan__finger { display: none; }
+.scan__drop .acts { margin-top: 14px; }
+.scan__drop [data-film-now] { display: none; }
+.scan__private { margin-top: 12px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.scan__drop .scan__try { grid-column: 2; grid-row: 1 / span 4; display: grid; grid-template-columns: 84px minmax(0, 150px); gap: 14px; align-items: center; padding: 0; border: 0; border-radius: var(--rc); background: none; color: var(--blue); text-align: left; font-size: 15px; line-height: 22px; cursor: pointer; }
+.scan__try img { display: block; width: 84px; height: 112px; object-fit: cover; object-position: 50% 62%; border-radius: 4px; }
+.scan__try:hover span { text-decoration: underline; }
+.scan__over { display: none; position: absolute; inset: 0; place-items: center; border-radius: inherit; background: var(--tint); color: var(--blue); font-size: 20px; font-weight: 640; }
+.is-over .scan__over { display: grid; }
+.is-over .scan__drop { border-color: var(--blue); }
+.scan__odd { margin-top: 8px; font-size: 15px; }
+.scan__odd:empty { display: none; }
+
+/* ---------- at work ---------- */
+.scan__busy { min-height: 250px; }
+.scan__bar { height: 8px; border-radius: 4px; background: var(--ground); overflow: hidden; }
+.scan__bar i { display: block; width: 0; height: 100%; background: var(--blue); }
+.scan__stages { margin: 14px 0 16px; }
+.scan__stages li { position: relative; padding: 6px 0 6px 26px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.scan__stages li::before { content: ""; position: absolute; left: 3px; top: 12px; width: 9px; height: 9px; border: 1px solid var(--edge); border-radius: 1px; }
+.scan__stages .is-now { color: var(--ink); font-weight: 560; }
+.scan__stages .is-now::before { border-color: var(--blue); box-shadow: inset 4px 0 0 var(--blue); }
+.scan__stages .is-done::before { border-color: var(--ink); background: var(--ink); }
+.scan__quiet { font-size: 13px; line-height: 19px; color: var(--ink2); }
+
+/* ---------- no model ---------- */
+.scan__no h3 { font-size: 16px; line-height: 24px; font-weight: 640; }
+.scan__no h3:focus, .scan__result:focus { outline: none; }
+.scan__no > p { margin-top: 4px; }
+.scan__no .scan__do { margin: 16px 0 6px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.scan__no .acts { margin-top: 16px; }
+
+/* ---------- the model and the two clicks ---------- */
+.scan__done { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto auto auto 1fr; gap: 0 24px; }
+.scan__done > * { grid-column: 2; }
+.scan__result { font-weight: 620; }
+.scan__model { position: relative; grid-column: 1; grid-row: 1 / span 5; height: 500px; border-radius: var(--rc); background: var(--ground); overflow: hidden; }
+.scan__model canvas:focus-visible { outline: 2px solid var(--blue); }
+/* by keyboard the place under this small cross is marked. It begins in the middle; Shift and the arrow keys move it (model-view.mjs) */
+.scan__model:has(canvas:focus-visible)::after { content: ""; position: absolute; left: calc(var(--cross-x, 50%) - 10px); top: calc(var(--cross-y, 50%) - 10px); width: 21px; height: 21px; background: linear-gradient(var(--blue), var(--blue)) 50% 50% / 21px 1.5px no-repeat, linear-gradient(var(--blue), var(--blue)) 50% 50% / 1.5px 21px no-repeat; pointer-events: none; }
+.scan__mark { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.scan__mark i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.scan__mark b { position: absolute; left: 14px; top: -12px; padding: 0 8px; border-radius: 4px; background: #fff; font-size: 12px; line-height: 24px; font-weight: 560; white-space: nowrap; }
+.scan__mark.is-left b { left: auto; right: 14px; }
+.scan__mark.is-behind i { background: transparent; }
+/* lines on the model, at its upper edge: the tool stands in the middle and below */
+.scan__lines { position: absolute; z-index: 2; left: 8px; right: 8px; top: 8px; display: grid; justify-items: start; gap: 4px; pointer-events: none; }
+.scan__lines p { display: none; padding: 6px 10px; border-radius: 4px; background: #fff; font-size: 13px; line-height: 19px; text-wrap: pretty; }
+.scan__model:has(canvas:focus-visible) .scan__keys { display: block; }
+.scan__lines .scan__heard { font-weight: 560; }
+.scan__help { margin-top: 4px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+.scan__clicks { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.scan__clicks h3 { font-size: 16px; line-height: 24px; font-weight: 640; }
+.scan__clicks h3 + p { margin-top: 2px; color: var(--ink2); }
+.scan__clicks ol { margin-top: 10px; }
+.scan__clicks li { padding: 8px 10px; border-radius: var(--rc); color: var(--ink2); }
+.scan__clicks .is-now { background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--blue); color: var(--ink); }
+.scan__clicks .is-done { color: var(--ink); }
+.scan__said { min-height: 22px; margin-top: 8px; font-weight: 560; }
+.scan__said.is-heard { height: 22px; overflow: hidden; color: transparent; }          /* what the marked line above says already: only spoken */
+.is-blind .scan__clicks ol, .is-blind .scan__clicks h3 + p, .is-blind .scan__help, .is-blind .scan__model { display: none; }
+.is-blind.scan__done { grid-template-columns: minmax(0, 1fr); }
+.is-blind.scan__done > * { grid-column: 1; }
+.scan__warn { margin-top: 8px; font-size: 13px; line-height: 19px; }
+.scan__warn li { padding: 8px 10px; border-radius: var(--rc); background: var(--bg); }
+.scan__done .acts { align-self: start; align-content: start; margin-top: 12px; }
+.scan__size { margin-top: 12px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+/* the size, and the height by the real tool: below the model and the clicks */
+.scan__measure { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 12px 24px; align-items: start; grid-row: 6; margin-top: 16px; }
+.scan__done > .scan__measure { grid-column: 1 / -1; }
+.scan__measure .scan__size { margin-top: 0; }
+.scan__measure p { text-wrap: pretty; }
+.scan__done > .field__error, .scan__clicks .field__error { font-size: 15px; }
+.scan__clicks .scan__said:has(+ .field__error) { display: none; }
+
+/* ---------- the questions and the end ---------- */
+.scan__brief { margin-top: 4px; color: var(--ink2); }
+.scan__fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 20px; margin-top: 12px; }
+.scan__fields > .field { grid-column: span 2; }
+.scan__fields > .field:is(:nth-child(2), :nth-child(3)) { grid-column: span 1; }
+.scan__fields > .field:is(:nth-child(4), :nth-child(7)), .scan__fields > :is(.field--opts, .scan__hazard) { grid-column: 1 / -1; }
+.scan__fields .opts { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.scan__end > p + p { margin-top: 8px; }
+.scan__keep { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.scan__keep strong { font-weight: 620; }
+.scan__keep p { color: var(--ink2); }
+.scan__keep .btn-line { flex: none; }
+.scan__keep + .field__error { margin-top: 10px; font-size: 15px; }
+.scan__end .send { margin-top: 18px; }
+.scan__end .form__status, .scan__end .note { margin-top: 10px; }
+.scan__end .note { max-width: none; }
+.scan__end .note a { color: var(--blue); }
+.scan__next { margin-top: 20px; }
+.scan__next h2 { margin-bottom: 8px; font-size: 16px; line-height: 24px; font-weight: 640; }
+
+@media (max-width: 1239px) {
+  .scan__how { grid-template-columns: 200px 176px minmax(0, 1fr); gap: 20px; }
+  .scan__done { grid-template-columns: minmax(0, 1fr); }
+  .scan__done > * { grid-column: 1; grid-row: auto; }
+  .scan__model { margin-top: 10px; height: min(500px, 70vh); }
+  /* the lines about the clicks are below the model here: the answer to a tap stands on the model too */
+  .scan__lines .scan__heard:not(:empty) { display: block; }
+}
+@media (max-width: 1039px) {
+  .phead .acts:has(.scan__jump) { display: flex; margin-top: 8px; }
+  .scan__form { grid-template-columns: minmax(0, 1fr); }
+  .scan__pc.pc { max-width: 320px; }
+  .scan__side { grid-column: 1; grid-row: auto; }
+  .scan__stick { position: static; }
+  .scan__how { grid-template-columns: minmax(0, 24fr) minmax(0, 76fr); }          /* film and drawings come out equally tall */
+  .scan__draws { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; align-self: start; }
+  .scan__steps { grid-column: 1 / -1; }
+}
+@media (max-width: 799px) { .scan__fields .opts > :nth-child(3) { grid-column: 1 / -1; } }
+@media (max-width: 699px) {
+  .scan__pane { padding: 16px; }
+  .scan__form { gap: 10px; margin-top: 10px; }
+  .scan__side { padding: 10px 0; }
+  /* the button for the video comes within reach of the first screen: a small film beside the two steps, the drawings with the rest in the fold */
+  .phead .acts:has(.scan__jump) { display: none; }
+  .scan__how { grid-template-columns: 88px minmax(0, 1fr); gap: 0 14px; margin-top: 8px; }
+  .scan__steps { display: contents; }
+  .scan__steps .usesteps { border-top: 0; }
+  .scan__steps .usesteps li { grid-template-columns: 20px minmax(0, 1fr); padding: 0 0 8px; border-bottom: 0; }
+  .scan__steps .usesteps p, .scan__tape { font-size: 13px; line-height: 19px; }
+  .scan__tape, .scan__more, .scan__draws { grid-column: 1 / -1; }
+  .scan__tape { margin-top: 8px; }
+  .scan__more { margin: 0 0 -8px; }
+  .scan__more summary { padding: 11px 0; }
+  .scan__draws { order: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  .scan__how:not(:has(.scan__more[open])) .scan__draws { display: none; }
+  /* on this card the two figures are what the visitor has to give, so their names stay */
+  .scan__pc .pc__figs dt { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .scan__pc .pc__figs dd { margin-left: auto; text-align: right; }
+  .scan__keep { flex-wrap: wrap; }
+  .scan__drop { min-height: 0; padding: 16px; }
+  .tp .scan__drop .acts { gap: 8px; }
+  .tp .scan__drop .acts .btn--l { padding-right: 14px; padding-left: 14px; }          /* choose and film stand side by side */
+  .scan__drop > div { grid-template-columns: minmax(0, 1fr); }
+  .scan__drop .scan__try { grid-column: 1; grid-row: auto; grid-template-columns: 56px minmax(0, 1fr); margin-top: 16px; }
+  .scan__try img { width: 56px; height: 64px; }
+  .scan__model { height: auto; aspect-ratio: 1; }
+  .scan__measure { grid-template-columns: minmax(0, 1fr); }
+  .scan__fields { grid-template-columns: minmax(0, 1fr); }
+  .scan__fields > .field.field { grid-column: 1; }
+}
+@media (pointer: coarse) {
+  .scan__drop [data-film-now] { display: inline-flex; }
+  .scan__mouse { display: none; }
+  .scan__finger { display: inline; }
+  .scan__jump { min-height: 44px; display: inline-flex; align-items: center; }
+  .scan__pause { height: 44px; }
+  .tp .scan__offer.tlink { min-height: 44px; }
+  .tp .scan__form.scan__form.scan__form .field :is(input:not([type="radio"], [type="checkbox"]), select) { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .scan__bar { border: 1px solid CanvasText; }
+  .scan__bar i { background: Highlight; forced-color-adjust: none; }
+  .scan__mark, .scan__stages li::before { forced-color-adjust: none; }
+  .scan__clicks .is-now, .scan__try, .scan__pause { border: 1px solid; }
+}

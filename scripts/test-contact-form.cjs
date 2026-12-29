@@ -188,7 +188,7 @@ for (const language of ['en', 'zh-CN']) {
     assert.equal(p.fields._captcha.value, 'true');
     assert.equal(p.fields.language.value, language);
     assert.match(p.fields._autoresponse.value, /Thank you for contacting Xilume/);
-    assert.match(p.fields._autoresponse.value, /Your message has been received/);
+    assert.match(p.fields._autoresponse.value, /We have received your message and reply within one working day/);
     assert.match(p.fields._autoresponse.value, /This is an automated confirmation email/);
     assert.equal(p.fields.email.required, true);
     assert.equal(p.fields.message.required, true);

@@ -17,7 +17,8 @@ const server = http.createServer((q, s) => {
   fs.readFile(file, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); s.end(d); });
 });
 (async () => {
-  const jobs = require('./pictures.cjs').filter((j) => !only || only.test(j.name));
+  /* without a filter only pictures that the site has are drawn again: the list also keeps the jobs of pictures that were taken off the pages */
+  const jobs = require('./pictures.cjs').filter((j) => (only ? only.test(j.name) : fs.existsSync(path.join(root, 'images', 'toolplace', `${j.name}.webp`))));
   fs.mkdirSync(out, { recursive: true });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ executablePath: process.env.CHROME, channel: process.env.CHROME ? undefined : 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--force-color-profile=srgb'].concat(process.platform === 'win32' ? ['--use-angle=d3d11'] : []) });

@@ -34,6 +34,15 @@
     updateLanguageLinks();
     window.addEventListener("hashchange", updateLanguageLinks);
     window.addEventListener("popstate", updateLanguageLinks);
+    /* What somebody wrote into a form stays on its page, so the link asks first. The order keeps its one field in both languages, and a form
+       with data-asks asks by itself. */
+    const written = (field) => field.type !== "hidden" && !field.closest(".honey") && (field.tagName === "SELECT"
+      ? [...field.options].some((option) => option.selected !== option.defaultSelected) && field.selectedIndex > 0
+      : /^(checkbox|radio)$/.test(field.type) ? field.checked !== field.defaultChecked : "defaultValue" in field && field.value.trim() !== field.defaultValue.trim());
+    languageLinks.forEach((link) => link.addEventListener("click", (event) => {
+      const open = [...document.querySelectorAll('form[method="post"]:not([data-order-form], [data-asks])')].some((form) => [...form.elements].some(written));
+      if (open && !window.confirm(isSimplifiedChinese ? "填写的内容不会带到英文页面。仍然切换语言吗？" : "What you wrote in the form does not move to the Chinese page. Change the language anyway?")) event.preventDefault();
+    }));
 
     /* Small-screen menu. The control is a link to the footer, so it still leads to every page
        when this script does not run. */
@@ -89,61 +98,207 @@
   window.addEventListener("load", show, { once: true });          /* once more when the typeface is there: its words are wider */
 })();
 
-/* What the visitor picked, kept on their own device only: the tools in their request and their robot arm.
-   Every page can show it. When the browser refuses storage, everything works and nothing is remembered.
-     XLRequest.list()        slugs of tools and briefs, in the order they were picked
-     XLRequest.set(slugs)    also updates every [data-count]
-     XLArm.get()             { id, name, flange, supply, amps, bus, payload } or null; empty parts are missing
-     XLArm.set(arm or null)
-     XLArm.line(arm)         one line, for example "50 mm flange, 24 V, CAN, 5 kg payload"
-   A change fires "xl-request" or "xl-arm" on window. */
+/* The order: robot arm, base, tools. It is kept on the visitor's own device only, under one name for both languages, and nothing is
+   sent. When the browser refuses storage, it holds until the page is left. What stands in storage is never trusted: every reading
+   goes through tidy(), and what is not an order is an empty one.
+     XLOrder.get()                a copy: { v, arm, base, items, want }
+                                  want: the tools that wait for arm and base, a LIST of tools of the same shape as items, [] when none waits.
+                                  For whoever reads it:
+                                    does something wait?   order.want.length > 0   (an empty list is true in an if: never ask "if (order.want)")
+                                    its name in words      XLOrder.waiting(lang), with the quotation marks: one “A”, two “A” and “B” / “A”和“B”,
+                                                           more “A”, “B” and 2 more / “A”、“B”等 4 把工具, '' when none waits.
+                                                           The sentence around it writes no quotation marks of its own, and its verb suits one and several
+                                    is this tool among them?   order.want.some((tool) => tool.slug === slug)
+                                    let one more wait      XLOrder.put(tool, 1); it joins the others, the same tool replaces itself, quantity 0 takes it out
+     XLOrder.setArm(arm | null)   the base goes away without an arm, or when the arm cannot take it (basalt "no"); the tools stay.
+                                  false when arm is not an arm; then nothing changes
+     XLOrder.setBase(qty, lumi)   0 takes the base away. lumi only when the visitor sets it by hand; until then one Lumi comes along with
+                                  a tool of level 0. false without an arm that takes the base. The tools that wait go in, and their list
+                                  is returned; true when none waited
+     XLOrder.put(tool, qty)       "in", or where the visitor has to go first: "arm", "base", or "none" (no base for this arm). The tool
+                                  then joins those that wait (want). qty 0 takes it out. false when tool is not a tool
+     XLOrder.add(tool)            one more of it, same answers
+     XLOrder.waiting(lang, tools) the names of the tools that wait, in words; tools: another list of tools, named in the same way
+     XLOrder.flange(arm, lang)    the flange of an arm in words, also of one typed in by hand (80-6-M8 is "6 × M8 on an 80 mm circle"); '' when
+                                  it is not known or when the visitor chose "other"
+     XLOrder.kept()               false when the browser refused to keep the last change: it holds on this page and is gone on the next
+     XLOrder.count()              pieces of tools
+     XLOrder.stage()              the first step that is not done: 1 arm, 2 base, 3 tools; 4 when there are tools
+     XLOrder.text(lang)           { arm, base, tools, line } in plain words
+     XLOrder.sent()               empties the tools, keeps arm and base
+     XLOrder.clear()              empties everything
+   A change fires "xl-order" on window; detail.why is "arm" (also after clear), "base", "items", "sent", "other tab" or "back".
+   Names of arms and tools are plain text: write them with textContent. */
 (() => {
-  const chinese = document.documentElement.lang.toLowerCase().startsWith("zh");
-  const held = {};          /* when the browser refuses storage, a pick holds until the page is left */
-  const read = (key) => { try { return window.localStorage.getItem(key) || held[key] || null; } catch { return held[key] || null; } };
-  const write = (key, value) => { held[key] = ""; try { if (value) window.localStorage.setItem(key, value); else window.localStorage.removeItem(key); } catch { held[key] = value; } };
-  const tell = (name) => window.dispatchEvent(new CustomEvent(name));
+  const KEY = "xl-order", MOST = 99;
+  const page = document.documentElement.lang;
+  const isChinese = (lang) => /^zh/i.test(lang || page);
+  let held = null;          /* the order as text, while the browser refuses to keep it */
 
-  const list = () => (read("xl-request") || "").split(",").filter(Boolean);
+  /* ---------- from anything to an order ---------- */
+  const thing = (value) => (value && typeof value === "object" ? value : {});
+  const words = (value) => (typeof value === "string" ? value.slice(0, 400).replace(/[\s\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 120).replace(/\p{Cs}/gu, "").trim() : "");          /* never half an emoji: addresses cannot hold it */
+  const code = (value) => (typeof value === "string" && /^[a-z0-9][a-z0-9-]{0,99}$/.test(value) ? value : "");
+  const number = (value) => { const n = typeof value === "string" && value.trim() ? Number(value) : value; return typeof n === "number" && Number.isFinite(n) ? n : null; };
+  const figure = (value, most) => { const n = number(value); return n > 0 && n <= most ? n : null; };
+  const whole = (value, most, otherwise) => { const n = number(value); return n === null ? otherwise : Math.min(Math.max(Math.trunc(n), 0), most); };
+  const one = (value, list, otherwise) => (list.includes(value) ? value : otherwise);
+  /* the flange of an arm typed in by hand: its hole pattern as the visitor chose it (80-6-M8: circle, holes, thread), "other", or "" when it is not known */
+  const PATTERN = /^\d{1,3}(?:\.\d)?-\d{1,2}-M\d{1,2}(?:\.\d)?$/, TAKES = /^50-[478]-M6$/;
+  const patternWords = (hole) => {
+    const [circle, holes, thread] = hole.split("-");
+    return hole === "50-4-M6" ? { en: "ISO 9409-1-50-4-M6", zh: "ISO 9409-1-50-4-M6" } : { en: `${holes} × ${thread} on a${/^8|^1[18]$/.test(circle) ? "n" : ""} ${circle} mm circle`, zh: `${circle} mm 圆周上 ${holes} × ${thread}` };
+  };
+  /* a flange without an ISO name comes in two languages */
+  const flange = (value) => { const en = words(thing(value).en), zh = words(thing(value).zh); return en || zh ? { en: en || zh, zh: zh || en } : words(value); };
+
+  const armOf = (value) => {
+    const a = thing(value), model = words(a.model), answers = ["yes", "no", "ask"];
+    if (!model) return null;
+    if (a.own === true) {
+      const hole = typeof a.flange === "string" && PATTERN.test(a.flange) ? a.flange : one(a.flange, ["other"], "");
+      return { own: true, model, flange: hole, kg: figure(a.kg, 5000), basalt: one(a.basalt, answers, hole ? (TAKES.test(hole) ? "yes" : "no") : "ask") };
+    }
+    return code(a.id) ? { id: a.id, maker: words(a.maker), zh: words(a.zh), model, kind: words(a.kind), axes: figure(a.axes, 50), kg: figure(a.kg, 10000), mm: figure(a.mm, 20000),
+      flange: flange(a.flange), basalt: one(a.basalt, answers, "ask") } : null;
+  };
+  const toolOf = (value, qty) => {
+    const t = thing(value), slug = code(t.slug), en = words(t.en), zh = words(t.zh);
+    return slug ? { slug, qty: whole(qty, MOST, 1), level: whole(t.level, 2, 2), status: one(t.status, ["available", "soon", "planned"], "planned"), en: en || zh || slug, zh: zh || en || slug } : null;
+  };
+  const toolsOf = (value) => {
+    const tools = [], seen = new Set();
+    for (const entry of Array.isArray(value) ? value : []) {
+      const tool = toolOf(entry, thing(entry).qty);
+      if (tool && tool.qty && !seen.has(tool.slug)) { seen.add(tool.slug); tools.push(tool); }
+    }
+    return tools;
+  };
+  const tidy = (value) => {
+    const o = thing(value), arm = armOf(o.arm), items = toolsOf(o.items);
+    const b = thing(o.base), qty = arm && arm.basalt !== "no" && b.id === "basalt" ? whole(b.qty, MOST, 0) : 0, byHand = b.lumiSet === true;
+    const base = qty ? { id: "basalt", qty, lumi: byHand ? whole(b.lumi, MOST, 0) : Number(items.some((tool) => tool.level === 0)), lumiSet: byHand } : null;
+    return { v: 1, arm, base, items, want: base ? [] : toolsOf([].concat(o.want)) };          /* an earlier version kept one tool, not a list */
+  };
+
+  /* ---------- keeping it ---------- */
+  const load = () => {
+    let text = held;
+    try {
+      if (text === null) text = window.localStorage.getItem(KEY);
+      const order = JSON.parse(text);
+      return tidy(thing(order).v === 1 ? order : null);
+    } catch { return tidy(null); }
+  };
+  const save = (order, why) => {
+    const text = JSON.stringify(tidy(order));
+    if (text === JSON.stringify(load())) return;          /* nothing changed, nobody is told */
+    const keep = () => { try { window.localStorage.setItem(KEY, text); held = null; return true; } catch { return false; } };
+    /* a full storage often takes the new order once the old one is gone, and an old order must not come back on the next page */
+    if (!keep()) { try { window.localStorage.removeItem(KEY); } catch { /* it takes nothing at all */ } if (!keep()) held = text; }
+    tell(why);
+  };
+  const tell = (why) => { show(); window.dispatchEvent(new CustomEvent("xl-order", { detail: { why } })); };
+
+  const count = () => load().items.reduce((sum, tool) => sum + tool.qty, 0);
+  /* the number on every [data-count]. A link that carries one says the number in words as well */
   const show = () => {
-    const count = list().length;
+    const pieces = count(), chinese = isChinese();
     document.querySelectorAll("[data-count]").forEach((badge) => {
-      badge.textContent = count;
-      badge.hidden = !count;
-      const link = badge.closest("a");
+      const link = badge.closest("a"), menu = link && link.classList.contains("site-menu");
+      badge.textContent = "";
+      const written = link && link.textContent.replace(/\s+/g, " ").trim();
+      const name = menu ? (chinese ? "菜单" : "Menu") : written || (chinese ? "购物车" : "Cart");
+      badge.textContent = pieces;
+      badge.hidden = !pieces;
       if (!link) return;
-      const menu = link.classList.contains("site-menu"), name = menu ? (chinese ? "菜单" : "Menu") : chinese ? "提交需求" : "Request tools";
-      const said = count ? (chinese ? `${name}，已选 ${count} 项` : `${name}, ${count} picked`) : "";
+      const cart = /cart|购物车/i.test(name);          /* "Cart, 2 tools", but "Menu, 2 tools in the cart" */
+      const said = pieces ? (chinese ? `${name}，${cart ? "" : "购物车里有 "}${pieces} 把工具` : `${name}, ${pieces} ${pieces === 1 ? "tool" : "tools"}${cart ? "" : " in the cart"}`) : "";
       if (menu) link.dataset.said = said;          /* the open menu says "Close" */
       if (said && link.getAttribute("aria-expanded") !== "true") link.setAttribute("aria-label", said);
+      else if (!written) link.setAttribute("aria-label", name);          /* a link that is only a picture is never without a name */
       else link.removeAttribute("aria-label");
     });
   };
-  window.XLRequest = { list, set(slugs) { write("xl-request", [...new Set(slugs.filter(Boolean))].join(",")); show(); tell("xl-request"); } };
-  show();
-  window.addEventListener("pageshow", show);
 
-  window.XLArm = {
-    get() {
-      try { const arm = JSON.parse(read("xl-arm")); return arm && typeof arm === "object" && Object.keys(arm).length ? arm : null; } catch { return null; }
-    },
-    set(arm) {
-      const kept = Object.fromEntries(Object.entries(arm || {}).filter(([, value]) => value !== "" && value != null));
-      write("xl-arm", Object.keys(kept).length ? JSON.stringify(kept) : "");
-      tell("xl-arm");
-    },
-    line(arm) {
-      if (!arm) return "";
-      const known = (value) => value && !["unsure", "none", "other"].includes(value), parts = [];
-      if (arm.flange === "50-7") parts.push(chinese ? "50 mm 七孔法兰" : "50 mm flange with 7 holes");
-      else if (known(arm.flange)) parts.push(chinese ? `${arm.flange} mm 法兰` : `${arm.flange} mm flange`);
-      if (known(arm.supply)) parts.push(`${arm.supply} V`);
-      if (known(arm.bus)) parts.push(arm.bus === "can" ? "CAN" : "RS-485");
-      if (arm.payload) parts.push(chinese ? `负载 ${arm.payload} kg` : `${arm.payload} kg payload`);
-      const facts = parts.join(chinese ? "，" : ", ");
-      return arm.name ? arm.name + (facts ? (chinese ? "：" : ": ") + facts : "") : facts;
-    }
+  /* ---------- changing it ---------- */
+  const place = (list, tool) => {
+    const at = list.findIndex((item) => item.slug === tool.slug);
+    if (at < 0) list.push(tool); else list[at] = tool;
   };
+  const put = (tool, qty, more) => {
+    const order = load(), had = order.items.find((item) => item.slug === thing(tool).slug), now = had ? had.qty : 0;
+    const next = toolOf({ ...had, ...thing(tool) }, more ? now + 1 : whole(qty, MOST, now || 1));
+    if (!next) return false;
+    const first = !order.arm ? "arm" : order.arm.basalt === "no" ? "none" : !order.base ? "base" : "";
+    const waits = first && next.qty > now;          /* a tool that is already in can always become fewer */
+    if (waits) place(order.want, next);
+    else {
+      /* Lumi at 0 by hand was meant for the tools that were in the cart then. The first tool that needs one again brings one again */
+      if (order.base && !order.base.lumi && !now && next.qty && next.level === 0 && order.items.every((item) => item.level > 0)) order.base.lumiSet = false;
+      if (next.qty) place(order.items, next); else order.items = order.items.filter((item) => item !== had);
+      order.want = order.want.filter((item) => item.slug !== next.slug);
+    }
+    save(order, "items");
+    return waits ? first : "in";
+  };
+
+  const holesOf = (arm, lang) => {
+    const hole = thing(arm).flange, said = !hole || (arm.own && hole === "other") ? "" : typeof hole === "string" && PATTERN.test(hole) ? patternWords(hole) : hole;
+    return typeof said === "string" ? said : (isChinese(lang) ? said.zh : said.en) || "";
+  };
+  const waiting = (lang, tools) => {
+    const chinese = isChinese(lang), names = toolsOf(tools || load().want).map((tool) => `“${chinese ? tool.zh : tool.en}”`), n = names.length;
+    if (n < 3) return names.join(chinese ? "和" : " and ");
+    return chinese ? `${names[0]}、${names[1]}等 ${n} 把工具` : `${names[0]}, ${names[1]} and ${n - 2} more`;
+  };
+  const text = (lang) => {
+    const { arm, base, items } = load(), chinese = isChinese(lang), comma = chinese ? "，" : ", ", say = (en, zh) => (chinese ? zh : en);
+    const holes = !arm ? "" : holesOf(arm, lang) || (!arm.own ? say("no data for the flange", "法兰未查到") : arm.flange ? say("another flange", "其他法兰") : say("flange not entered", "法兰未填写"));
+    const said = {
+      arm: arm ? [`${say(arm.maker, arm.zh || arm.maker) || ""} ${arm.model}`.trim(), arm.kg && `${arm.kg} kg`, arm.mm && `${arm.mm} mm`, holes].filter(Boolean).join(comma) : "",
+      base: base ? [`Basalt × ${base.qty}`, base.lumi && `Lumi × ${base.lumi}`].filter(Boolean).join(comma) : "",
+      tools: items.map((tool) => `${say(tool.en, tool.zh)} × ${tool.qty}`).join(comma)
+    };
+    return { ...said, line: [said.arm, said.base, said.tools].filter(Boolean).join(chinese ? "；" : "; ") };
+  };
+
+  window.XLOrder = {
+    get: load,
+    setArm(value) {
+      const arm = armOf(value);
+      if (!arm && value !== null) return false;          /* an arm that was not found is undefined and must not empty the order */
+      save({ ...load(), arm }, "arm");
+      return true;
+    },
+    setBase(qty, lumi) {
+      const order = load(), old = order.base, byHand = whole(lumi, MOST, null);
+      if (!order.arm || order.arm.basalt === "no") return false;
+      const pieces = whole(qty, MOST, old ? old.qty : 1), came = pieces ? order.want : [];
+      order.base = pieces ? { id: "basalt", qty: pieces, lumi: byHand ?? (old ? old.lumi : 0), lumiSet: byHand !== null || !!old && old.lumiSet } : null;
+      came.forEach((tool) => place(order.items, tool));
+      if (pieces) order.want = [];
+      save(order, "base");
+      return came.length ? came : true;
+    },
+    put: (tool, qty) => put(tool, qty, false),
+    add: (tool) => put(tool, 0, true),
+    count,
+    stage() { const { arm, base, items } = load(); return !arm ? 1 : !base ? 2 : items.length ? 4 : 3; },
+    text,
+    waiting,
+    flange: holesOf,
+    kept: () => held === null,
+    sent() { save({ ...load(), items: [], want: [] }, "sent"); },
+    clear() { save(null, "arm"); }
+  };
+
+  ["xl-request", "xl-arm"].forEach((old) => { try { window.localStorage.removeItem(old); } catch { /* nothing was kept */ } });          /* names of an earlier version */
+  show();
+  window.addEventListener("storage", (event) => { if (event.key === KEY || event.key === null) { held = null; tell("other tab"); } });
+  /* a page from the history, or one the browser prepared in advance, may be older than the order */
+  window.addEventListener("pageshow", (event) => { if (event.persisted) tell("back"); else show(); });
+  document.addEventListener("prerenderingchange", () => tell("back"));
 })();
 
 /* The browser fades from page to page (@view-transition in xl.css). When a visitor goes on before the fade has begun, it drops the

@@ -270,3 +270,174 @@
   } else if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });          /* a page the browser has loaded ahead of a click stays still until somebody looks at it */
   else start();
 })();
+
+/* Home, the part about ToolPlace.
+   "Which robot arm do you have?" finds arms while somebody types, as the band above the products of the shop does: the list of arms
+   (/toolplace/arms/list.json) and the search (/toolplace/find.js) are fetched when somebody goes to the field, never before.
+   An arm leads to step 2, /toolplace/base/?arm=ID, where the order takes it. The arrow keys choose a line and Enter takes it;
+   Enter with no line chosen searches the library, as in the shop.
+   Without this script, and until the list is there, the field is a plain search that leads to the library with ?q=.
+   "Add to cart" on a product card: with arm and base chosen the tool goes into the order and the shop opens with its cart;
+   otherwise the visitor goes where the order starts, and the tool waits there (XLOrder in site.js keeps it). */
+(function () {
+  'use strict';
+  var form = document.querySelector('[data-armfind]');
+  var zh = /^zh/i.test(document.documentElement.lang), shop = (zh ? '/zh-cn' : '') + '/toolplace/';
+
+  /* ---------- "Add to cart" ---------- */
+  document.addEventListener('click', function (e) {
+    var add = e.target.closest ? e.target.closest('.home-shop [data-buy] [data-add]') : null, buy = add && add.closest('[data-buy]'), words = buy && buy.closest('[data-added]'), answer;
+    if (!buy || !window.XLOrder || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    try { answer = window.XLOrder.add({ slug: buy.getAttribute('data-buy'), level: buy.getAttribute('data-level'), status: buy.getAttribute('data-status'), en: buy.getAttribute('data-en'), zh: buy.getAttribute('data-zh') }); } catch (err) { return; }
+    if (answer === 'in') {
+      /* the shop says what happened when it opens: the same place toolplace.js uses for a message that a new page cut short */
+      try { if (words && window.XLOrder.kept()) window.sessionStorage.setItem('tp-say', JSON.stringify([Date.now(), words.getAttribute('data-added').split('{name}').join(buy.getAttribute(zh ? 'data-zh' : 'data-en'))])); } catch (err) { /* then the cart alone shows it */ }
+      e.preventDefault();
+      window.location.href = shop + '#cart';
+    } else if (answer === 'base' || answer === 'none') {          /* an arm is chosen: the base page says what comes next, or why there is no base yet */
+      e.preventDefault();
+      window.location.href = shop + 'base/';
+    }          /* 'arm': the link itself leads to the library, which names the tool that waits */
+  });
+
+  /* ---------- the finder ---------- */
+  var input = form && form.querySelector('input'), list = form && form.querySelector('[role="listbox"]');
+  if (!input || !list || !window.fetch || !window.Promise) return;
+  var KINDS = { cobot: 'Cobot|协作机械臂', industrial: 'Industrial robot|工业机器人', scara: 'SCARA', desktop: 'Desktop arm|桌面机械臂', dual: 'Dual-arm robot|双臂机器人', palletizer: 'Palletizer|码垛机器人', delta: 'Delta robot|并联机器人' };
+  var STATUS = { y: ['full', 'data-yes'], a: ['half', 'data-ask'], n: ['not', 'data-no'] };
+  var MOST = 8;
+  var base = form.getAttribute('data-armfind'), library = form.getAttribute('action');
+  var me = (document.querySelector('script[src*="/home.js"]') || {}).src || '', ver = (me.match(/[?&]v=([\w.-]+)/) || [])[1];
+  var wanted = null, arms = null, index = null, lines = [], sel = -1, typing = false, telling = 0;
+  var say = document.createElement('p');
+  say.className = 'visually-hidden';
+  say.setAttribute('role', 'status');
+  form.appendChild(say);
+
+  function text(key, values) {
+    var t = form.getAttribute(key) || '';
+    Object.keys(values || {}).forEach(function (k) { t = t.split('{' + k + '}').join(values[k]); });
+    return t;
+  }
+  function el(tag, words, cls) {
+    var n = document.createElement(tag);
+    if (words != null) n.textContent = words;
+    if (cls) n.className = cls;
+    return n;
+  }
+  /* list.json and find.js, once, when somebody goes to the field. If one of them does not arrive the field stays a plain search */
+  function fetchAll() {
+    wanted = wanted || Promise.all([
+      window.fetch(shop.replace(/^\/zh-cn/, '') + 'arms/list.json').then(function (r) { if (!r.ok) throw new Error('list.json ' + r.status); return r.json(); }),
+      window.XLFind ? null : new Promise(function (done, fail) {
+        var s = document.createElement('script');
+        s.src = '/toolplace/find.js' + (ver ? '?v=' + ver : '');
+        s.onload = done;
+        s.onerror = function () { fail(new Error('find.js')); };
+        document.head.appendChild(s);
+      })
+    ]).then(function (got) {
+      var data = got[0], at = {}, rows;
+      if (!data || !Array.isArray(data.arms) || !Array.isArray(data.columns) || !window.XLFind) throw new Error('list.json');
+      data.columns.forEach(function (name, i) { at[name] = i; });
+      arms = {};
+      rows = data.arms.map(function (r) {
+        var maker = (data.makers || [])[r[at.maker]] || [], kind = (data.kinds || [])[r[at.kind]] || '';
+        var a = { id: r[at.id], maker: maker[0] || '', makerZh: maker[1] || '', model: r[at.model], kg: r[at.kg] || 0, mm: r[at.mm] || 0, basalt: r[at.basalt] };
+        arms[a.id] = a;
+        return {
+          key: a.id, model: a.model, makers: [a.maker, a.makerZh, a.maker === 'Universal Robots' ? 'UR' : ''].filter(Boolean), also: String(r[at.also] || '').split('|').filter(Boolean),
+          words: [KINDS[kind], r[at.series], a.kg && a.kg + ' kg', a.mm && a.mm + ' mm', r[at.axes] && r[at.axes] + ' axes', r[at.axes] && r[at.axes] + '轴'].filter(Boolean).join('|')
+        };
+      });
+      index = window.XLFind.arms(rows);
+      later(learn);
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-controls', list.id);
+      input.setAttribute('aria-expanded', 'false');
+      if (document.activeElement === input) draw();
+    }).catch(function (err) {
+      index = null;
+      if (window.console) console.warn('Arm finder not started:', err.message);
+    });
+    return wanted;
+  }
+
+  /* what the corrections of a misspelt model need is worked out in small parts while nothing else happens: otherwise the first typing error waits for it */
+  function later(work) { if (window.requestIdleCallback) window.requestIdleCallback(work, { timeout: 600 }); else setTimeout(work, 60); }
+  function learn(left) { if (index && index.learn && !index.learn(left && left.timeRemaining ? Math.min(12, Math.max(3, left.timeRemaining())) : 6)) later(learn); }
+
+  /* the number of arms, or that there is none, for a screen reader: when the typing pauses, not after every letter */
+  function tell(words) { clearTimeout(telling); telling = setTimeout(function () { if (say.textContent !== words) say.textContent = words; }, 500); }
+
+  function shut() {
+    tell('');
+    list.hidden = true;
+    lines = [];
+    sel = -1;
+    if (index) input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function mark() {
+    lines.forEach(function (li, i) { li.setAttribute('aria-selected', i === sel ? 'true' : 'false'); });
+    if (sel >= 0) { input.setAttribute('aria-activedescendant', lines[sel].id); if (lines[sel].scrollIntoView) lines[sel].scrollIntoView({ block: 'nearest' }); }
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function line(href, cls) {
+    var li = el('li', null, cls), a = el('a');
+    li.id = 'home-arm-' + lines.length;
+    li.setAttribute('role', 'option');
+    a.href = href;
+    a.tabIndex = -1;          /* the field keeps the focus; the arrow keys move through the lines */
+    li.appendChild(a);
+    list.appendChild(li);
+    lines.push(li);
+    return a;
+  }
+  function draw() {
+    var q = input.value.trim().slice(0, 80), hits, near = '', to = library + '?q=' + encodeURIComponent(q);
+    if (!index || !q) return shut();
+    hits = index.find(q);
+    if (!hits) return shut();          /* nothing to search for yet */
+    if (!hits.length && (near = index.near(q))) hits = index.find(near) || [];
+    list.textContent = '';
+    lines = [];
+    if (near && hits.length) list.appendChild(el('li', text('data-near', { q: q, near: near }), 'home-find__note')).setAttribute('role', 'presentation');
+    hits.slice(0, MOST).forEach(function (hit) {
+      var arm = arms[hit.key], state = STATUS[arm.basalt] || STATUS.a, a = line(base + '?arm=' + encodeURIComponent(arm.id));
+      a.appendChild(el('strong', arm.model));
+      a.appendChild(el('span', [zh && arm.makerZh || arm.maker, arm.kg && arm.kg + '\u00a0kg', arm.mm && arm.mm + '\u00a0mm'].filter(Boolean).join(' \u00b7 ')));
+      a.appendChild(el('span', text(state[1]), 'status status--' + state[0]));
+    });
+    if (hits.length > MOST) line(near ? library + '?q=' + encodeURIComponent(near) : to, 'home-find__more').textContent = text('data-all', { n: hits.length });
+    if (!hits.length) line(to, 'home-find__none').textContent = text('data-none', { q: q });
+    sel = -1;
+    mark();
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    tell(!hits.length ? text('data-none', { q: q }) : near ? text('data-near', { q: q, near: near }) : text(hits.length === 1 ? 'data-found-1' : 'data-found', { n: hits.length }));
+  }
+
+  input.addEventListener('focus', function () { fetchAll(); draw(); });
+  input.addEventListener('pointerenter', fetchAll);
+  input.addEventListener('compositionstart', function () { typing = true; });
+  input.addEventListener('compositionend', function () { typing = false; draw(); });
+  input.addEventListener('input', function (e) { fetchAll(); if (!typing && !e.isComposing) draw(); });          /* not while an input method is still composing the word */
+  input.addEventListener('keydown', function (e) {
+    if (e.isComposing || typing) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && lines.length) {
+      e.preventDefault();
+      sel = sel < 0 ? (e.key === 'ArrowDown' ? 0 : lines.length - 1) : (sel + (e.key === 'ArrowDown' ? 1 : lines.length - 1)) % lines.length;
+      mark();
+    } else if (e.key === 'ArrowDown' && list.hidden) draw();
+    else if (e.key === 'Enter' && !list.hidden && lines[sel]) {
+      e.preventDefault();
+      window.location.href = lines[sel].firstChild.href;
+    } else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); shut(); }
+  });
+  input.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== input) shut(); }, 160); });          /* a click on a line comes first */
+  list.addEventListener('mousedown', function (e) { e.preventDefault(); });          /* the field keeps the focus while a line is clicked */
+  document.addEventListener('pointerdown', function (e) { if (!form.contains(e.target)) shut(); });
+  form.addEventListener('submit', function (e) { if (!input.value.trim()) { e.preventDefault(); window.location.href = library; } });          /* nothing typed: the whole library */
+})();

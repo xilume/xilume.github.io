@@ -124,7 +124,7 @@
       if (!seen.some(function (s) { return s.isIntersecting; })) return;
       io.disconnect();
       fig.classList.remove('is-wait'); fig.classList.add('is-run');
-    }, { threshold: 0.35 }).observe(fig.querySelector('.net__halves'));
+    }, { rootMargin: '0px 0px -30% 0px' }).observe(fig.querySelector('.net__halves'));
   }
   if (document.prerendering) document.addEventListener('prerenderingchange', watch, { once: true }); else watch();
 })();

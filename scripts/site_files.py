@@ -1,11 +1,11 @@
 """The existing Pages publication allowlist, shared by build and verification."""
 
 ROOT_FILES = """
-index.html 404.html xl.css xl-pages.css xl-legacy.css styles.css site-refinement.css company-applications.css zh-cn.css
+index.html 404.html xl.css xl-pages.css home.css xl-legacy.css styles.css site-refinement.css company-applications.css zh-cn.css
 finder.js chip-selector.js home.js network.js site.js favicon.svg favicon.ico
 xilume-icon-96.png xilume-icon-180.png xilume-icon-192.png xilume-icon-512.png
 site.webmanifest brand-mark-48.png brand-mark-96.png brand-mark-180.png
-brand-mark-192.png brand-mark-512.png .nojekyll CNAME robots.txt sitemap.xml
+brand-mark-192.png brand-mark-512.png .nojekyll CNAME robots.txt sitemap.xml _redirects
 google9b5d5cd94eca340c.html
 """.split()
 
@@ -17,6 +17,8 @@ applications solutions zh-cn shop toolif toolplace integration stage vendor
 
 def excluded(path):
     """Keep local maintenance material out even inside a public directory."""
+    if path.as_posix().removeprefix("zh-cn/").split("/")[:2] == ["toolplace", "kit"]:
+        return True  # every part of the shop in every state, for the people who build it: scripts/build-toolplace.py kit
     for part in path.parts:
         name = part.lower()
         if name in {"agents.md", "agents.override.md", "readme.md", "docs", "scripts",

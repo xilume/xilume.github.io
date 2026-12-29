@@ -14,7 +14,10 @@
     plane: 'plane', edge: 'edge', point: 'point', press: 'Press force', speed: 'Speed', dwell: 'Time on one spot', upto: 'up to ', longest: 'up to ', none: 'None', box: 'box'
   };
   /* readings whose field name does not read well */
-  var READ = zh ? { supply_v: '供电电压', on_time: '已开启时间', ready: '就绪', heat_on: '加热中' } : { supply_v: 'Supply voltage' };
+  var READ = zh ? { supply_v: '供电电压', on_time: '已开启时间', ready: '就绪', heat_on: '加热中', turn_now: '当前转速', speed_now: '当前速度', feed_now: '当前出胶量', light_now: '当前亮度' }
+    : { supply_v: 'Supply voltage', turn_now: 'Actual turning speed', feed_now: 'Actual glue feed', light_now: 'Actual brightness' };
+  /* the same names as in the shop: scripts/toolplace/tool.py */
+  var PART = zh ? { sole: '底板', blade: '刀刃', bit: '批头', lens: '灯头', tip: '胶嘴' } : {}, SET = zh ? { heat: '加热', speed: '速度', turn: '转动', light: '亮度', feed: '出胶' } : {}, STATE = zh ? { off: '关', on: '开', no: '否', yes: '是' } : {};
   var C = { line: 'rgba(168,190,235,0.5)', back: 'rgba(168,190,235,0.16)', mist: '#9ba8be', dim: '#7f8ba3', fog: '#edf1f7', soft: '#78acff', gold: '#eab65a', deck: '#0b1730' };
   var RAMP = ['', 'rgba(96,128,204,0.55)', 'rgba(110,148,226,0.82)', '#8fb2f0', '#bdd3f8', '#f3f7ff'];
   var MONO = '"Martian Mono", ui-monospace, Menlo, Consolas, monospace';
@@ -26,7 +29,7 @@
   function reading(name) {
     if (READ[name]) return READ[name];
     var now = /^(.+)_now$/.exec(name);
-    return now ? (zh ? '当前 ' + human(now[1]) : human(now[1]) + ' now') : human(name);
+    return now ? (zh ? '当前 ' + human(now[1]) : 'Actual ' + now[1].replace(/_/g, ' ')) : human(name);
   }
   function mm(v) { return Math.round(v * 1000); }
   function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -453,7 +456,7 @@
         if (!flat && k[0] < 4 && dz > 1.5 * Math.max(dx, dy)) lx2 = vx2 < 0 ? Math.min(lx2, ox - half) : Math.max(lx2, ox + half);          /* a slim tool: one size on each side of its axis */
         label(lx2, best.y + vy2 / n2 * 15, mm(k[1]) + ' mm', C.mist);
       });
-      if (sp0 && site.name && !s3) label(sp0[0] - (site.kind === 'plane' ? 0 : 12), sp0[1] + (site.kind === 'plane' ? 18 : 0), site.name, hot ? C.gold : C.soft, site.kind === 'plane' ? 'center' : 'right');
+      if (sp0 && site.name && !s3) label(sp0[0] - (site.kind === 'plane' ? 0 : 12), sp0[1] + (site.kind === 'plane' ? 18 : 0), PART[site.name] || site.name, hot ? C.gold : C.soft, site.kind === 'plane' ? 'center' : 'right');
       if (press) label(press.x, press.y, press.text, C.gold);
       var tagb = null;
       ring(rb, zb - 0.009).forEach(function (q0) { var q1 = P(q0); if (!tagb || q1[0] > tagb[0]) tagb = q1; });
@@ -511,8 +514,9 @@
       return s.level;
     };
     s.busy = function () { return act.some(function (a) { return on(a.name) || s.now[a.name] !== 0; }); };
-    s.text = function (o) {
-      return o.kind === 'state' ? (o.labels || ['off', 'on'])[on(o.of) ? 1 : 0]
+    s.text = function (o, raw) {          /* raw: the word the tool itself sends */
+      var word = (o.labels || ['off', 'on'])[on(o.of) ? 1 : 0];
+      return o.kind === 'state' ? (!raw && STATE[word]) || word
         : o.kind === 'timer' ? s.time[o.of].toFixed(1) + ' ' + (o.unit || 's')
         : o.kind === 'follow' ? Math.round(s.now[o.of]) + (o.unit ? ' ' + o.unit : '')
         : o.kind === 'fixed' ? Number(o.value).toFixed(o.digits || 0) + (o.unit ? ' ' + o.unit : '') : '';
@@ -531,14 +535,14 @@
       tool.act.forEach(function (a, i) {
         var id = 'xl-ctl-' + (++uid);
         if (a.kind === 'level') {
-          html += '<div class="ctl"><label class="ctl__name" for="' + id + '">' + human(a.name) + '</label>' +
+          html += '<div class="ctl"><label class="ctl__name" for="' + id + '">' + (SET[a.name] || human(a.name)) + '</label>' +
             '<input id="' + id + '" type="range" min="' + (a.min || 0) + '" max="' + (a.max == null ? 100 : a.max) + '" step="1" value="' + (a.min || 0) + '" data-act="' + i + '">' +
             '<output for="' + id + '">' + (a.min || 0) + (a.unit ? ' ' + a.unit : '') + '</output></div>';
         } else {
           var lab = a.labels || ['off', 'on'];
-          html += '<div class="ctl"><span class="ctl__name" id="' + id + '">' + human(a.name) + '</span><span class="seg" role="group" aria-labelledby="' + id + '">' +
-            '<button type="button" data-act="' + i + '" data-v="0" aria-pressed="true">' + lab[0] + '</button>' +
-            '<button type="button" data-act="' + i + '" data-v="1" aria-pressed="false">' + lab[1] + '</button></span></div>';
+          html += '<div class="ctl"><span class="ctl__name" id="' + id + '">' + (SET[a.name] || human(a.name)) + '</span><span class="seg" role="group" aria-labelledby="' + id + '">' +
+            '<button type="button" data-act="' + i + '" data-v="0" aria-pressed="true">' + (STATE[lab[0]] || lab[0]) + '</button>' +
+            '<button type="button" data-act="' + i + '" data-v="1" aria-pressed="false">' + (STATE[lab[1]] || lab[1]) + '</button></span></div>';
         }
       });
     }
@@ -605,7 +609,7 @@
     if (tool.mass) rows.push([L.mass, tool.mass + ' kg']);
     if (tool.com) rows.push([L.com, '(' + tool.com.map(mm).join(', ') + ') mm']);
     if (s) {
-      rows.push([L.site, s.name + ' \u00b7 ' + (L[s.kind] || s.kind) + (s.size && s.kind === 'plane' ? ' ' + mm(s.size[0]) + ' \u00d7 ' + mm(s.size[1]) + ' mm' : s.size && s.kind === 'edge' ? ' ' + mm(s.size[0]) + ' mm' : '')]);
+      rows.push([L.site, (PART[s.name] || s.name) + ' \u00b7 ' + (L[s.kind] || s.kind) + (s.size && s.kind === 'plane' ? ' ' + mm(s.size[0]) + ' \u00d7 ' + mm(s.size[1]) + ' mm' : s.size && s.kind === 'edge' ? ' ' + mm(s.size[0]) + ' mm' : '')]);
       if (s.press) rows.push([L.press, s.press[0] + '\u2013' + s.press[1] + ' N']);
       if (s.speed) rows.push([L.speed, L.upto + s.speed + ' m/s']);
       if (s.dwell) rows.push([L.dwell, L.longest + s.dwell + ' s']);

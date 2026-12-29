@@ -1,105 +1,62 @@
 {
-  "format": "toolplace-catalog/1",
+  "format": "toolplace-catalog/2",
   "site": "https://xilume.co/toolplace/",
-  "changed": "2026-12-22",
+  "changed": "2026-12-29",
+  "categories": [
+    {
+      "key": "grip",
+      "en": "Grip and suction",
+      "zh": "夹取与吸附"
+    },
+    {
+      "key": "fasten",
+      "en": "Fasten",
+      "zh": "拧紧"
+    },
+    {
+      "key": "cut",
+      "en": "Cut",
+      "zh": "切割"
+    },
+    {
+      "key": "finish",
+      "en": "Sand and scrape",
+      "zh": "打磨与刮平"
+    },
+    {
+      "key": "dispense",
+      "en": "Glue, seal, spray",
+      "zh": "涂胶与喷涂"
+    },
+    {
+      "key": "heat",
+      "en": "Heat and cure",
+      "zh": "加热与固化"
+    },
+    {
+      "key": "clean",
+      "en": "Clean and iron",
+      "zh": "清洁与熨烫"
+    },
+    {
+      "key": "inspect",
+      "en": "Inspect and light",
+      "zh": "检测与照明"
+    },
+    {
+      "key": "kitchen",
+      "en": "Kitchen",
+      "zh": "厨房"
+    },
+    {
+      "key": "lab",
+      "en": "Lab and writing",
+      "zh": "实验与书写"
+    }
+  ],
   "tools": [
     {
-      "id": "clothes-iron",
-      "name": {
-        "en": "Clothes iron",
-        "zh": "熨斗"
-      },
-      "does": {
-        "en": "Presses fabric flat with a heated plate.",
-        "zh": "用加热的底板把布料压平"
-      },
-      "maker": "Xilume",
-      "status": "coming next",
-      "level": 2,
-      "mass_kg": 0.76,
-      "size_mm": [
-        100,
-        236,
-        124
-      ],
-      "revision": 2,
-      "changed": "2026-12-22",
-      "page": "https://xilume.co/toolplace/clothes-iron/",
-      "listing": "https://xilume.co/toolplace/clothes-iron/tool.json"
-    },
-    {
-      "id": "work-light",
-      "name": {
-        "en": "Work light",
-        "zh": "工作灯"
-      },
-      "does": {
-        "en": "Lights the spot the arm is working on.",
-        "zh": "照亮机械臂正在处理的位置"
-      },
-      "maker": "Xilume",
-      "status": "coming next",
-      "level": 2,
-      "mass_kg": 0.24,
-      "size_mm": [
-        62,
-        62,
-        152
-      ],
-      "revision": 2,
-      "changed": "2026-12-22",
-      "page": "https://xilume.co/toolplace/work-light/",
-      "listing": "https://xilume.co/toolplace/work-light/tool.json"
-    },
-    {
-      "id": "carving-knife",
-      "name": {
-        "en": "Carving knife",
-        "zh": "电动刀"
-      },
-      "does": {
-        "en": "Slices food with two blades that slide past each other.",
-        "zh": "两片刀刃来回滑动，把食物切开"
-      },
-      "maker": "Xilume",
-      "status": "coming next",
-      "level": 2,
-      "mass_kg": 0.62,
-      "size_mm": [
-        60,
-        60,
-        440
-      ],
-      "revision": 2,
-      "changed": "2026-12-22",
-      "page": "https://xilume.co/toolplace/carving-knife/",
-      "listing": "https://xilume.co/toolplace/carving-knife/tool.json"
-    },
-    {
-      "id": "glue-gun",
-      "name": {
-        "en": "Glue gun",
-        "zh": "热熔胶枪"
-      },
-      "does": {
-        "en": "Melts a glue stick and lays a line of glue.",
-        "zh": "熔化胶棒，沿着路线涂出一道胶"
-      },
-      "maker": "Xilume",
-      "status": "coming next",
-      "level": 2,
-      "mass_kg": 0.38,
-      "size_mm": [
-        60,
-        60,
-        200
-      ],
-      "revision": 2,
-      "changed": "2026-12-22",
-      "page": "https://xilume.co/toolplace/glue-gun/",
-      "listing": "https://xilume.co/toolplace/glue-gun/tool.json"
-    },
-    {
+      "no": "TP-1001",
       "id": "screwdriver",
       "name": {
         "en": "Screwdriver",
@@ -109,23 +66,162 @@
         "en": "Turns a screw until it is tight.",
         "zh": "把螺丝拧紧"
       },
-      "maker": "Xilume",
-      "status": "coming next",
+      "category": "fasten",
       "level": 2,
+      "status": "soon",
+      "by": {
+        "name": "Xilume",
+        "url": "https://xilume.co/"
+      },
+      "base": "basalt",
+      "holder": null,
       "mass_kg": 0.41,
       "size_mm": [
         60,
         60,
         235
       ],
+      "price": null,
       "revision": 2,
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/screwdriver/",
+      "cover": "https://xilume.co/images/toolplace/tools/screwdriver.webp",
       "listing": "https://xilume.co/toolplace/screwdriver/tool.json"
-    }
-  ],
-  "briefs": [
+    },
     {
+      "no": "TP-1002",
+      "id": "clothes-iron",
+      "name": {
+        "en": "Clothes iron",
+        "zh": "熨斗"
+      },
+      "does": {
+        "en": "Presses fabric flat with a heated soleplate.",
+        "zh": "用加热的底板把布料压平"
+      },
+      "category": "clean",
+      "level": 2,
+      "status": "soon",
+      "by": {
+        "name": "Xilume",
+        "url": "https://xilume.co/"
+      },
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": 0.76,
+      "size_mm": [
+        100,
+        236,
+        124
+      ],
+      "price": null,
+      "revision": 2,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/clothes-iron/",
+      "cover": "https://xilume.co/images/toolplace/tools/clothes-iron.webp",
+      "listing": "https://xilume.co/toolplace/clothes-iron/tool.json"
+    },
+    {
+      "no": "TP-1003",
+      "id": "glue-gun",
+      "name": {
+        "en": "Glue gun",
+        "zh": "热熔胶枪"
+      },
+      "does": {
+        "en": "Melts a glue stick and lays a line of glue.",
+        "zh": "熔化胶棒，沿着路线涂出一道胶"
+      },
+      "category": "dispense",
+      "level": 2,
+      "status": "soon",
+      "by": {
+        "name": "Xilume",
+        "url": "https://xilume.co/"
+      },
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": 0.38,
+      "size_mm": [
+        60,
+        60,
+        200
+      ],
+      "price": null,
+      "revision": 3,
+      "changed": "2026-12-29",
+      "page": "https://xilume.co/toolplace/glue-gun/",
+      "cover": "https://xilume.co/images/toolplace/tools/glue-gun.webp",
+      "listing": "https://xilume.co/toolplace/glue-gun/tool.json"
+    },
+    {
+      "no": "TP-1004",
+      "id": "carving-knife",
+      "name": {
+        "en": "Carving knife",
+        "zh": "电动刀"
+      },
+      "does": {
+        "en": "Slices food with two blades that slide back and forth.",
+        "zh": "两片锯齿刀片来回滑动，切开食物"
+      },
+      "category": "cut",
+      "level": 2,
+      "status": "soon",
+      "by": {
+        "name": "Xilume",
+        "url": "https://xilume.co/"
+      },
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": 0.62,
+      "size_mm": [
+        60,
+        60,
+        440
+      ],
+      "price": null,
+      "revision": 2,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/carving-knife/",
+      "cover": "https://xilume.co/images/toolplace/tools/carving-knife.webp",
+      "listing": "https://xilume.co/toolplace/carving-knife/tool.json"
+    },
+    {
+      "no": "TP-1005",
+      "id": "work-light",
+      "name": {
+        "en": "Work light",
+        "zh": "工作灯"
+      },
+      "does": {
+        "en": "Lights the place it points at.",
+        "zh": "照亮灯头对准的位置"
+      },
+      "category": "inspect",
+      "level": 2,
+      "status": "soon",
+      "by": {
+        "name": "Xilume",
+        "url": "https://xilume.co/"
+      },
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": 0.24,
+      "size_mm": [
+        62,
+        62,
+        152
+      ],
+      "price": null,
+      "revision": 2,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/work-light/",
+      "cover": "https://xilume.co/images/toolplace/tools/work-light.webp",
+      "listing": "https://xilume.co/toolplace/work-light/tool.json"
+    },
+    {
+      "no": "TP-1006",
       "id": "gripper",
       "name": {
         "en": "Gripper",
@@ -133,25 +229,441 @@
       },
       "does": {
         "en": "Closes on a small part and holds it.",
-        "zh": "夹住一个小零件并拿稳"
+        "zh": "夹住小零件并拿稳"
       },
+      "category": "grip",
       "level": 2,
-      "page": "https://xilume.co/toolplace/briefs/#gripper"
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/gripper/",
+      "cover": "https://xilume.co/images/toolplace/tools/gripper.webp",
+      "listing": null
     },
     {
+      "no": "TP-1007",
       "id": "suction-cup",
       "name": {
         "en": "Suction cup",
         "zh": "吸盘"
       },
       "does": {
-        "en": "Lifts parts that are flat and smooth.",
+        "en": "Lifts flat, smooth parts by vacuum.",
         "zh": "吸起平整光滑的零件"
       },
+      "category": "grip",
       "level": 2,
-      "page": "https://xilume.co/toolplace/briefs/#suction-cup"
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/suction-cup/",
+      "cover": "https://xilume.co/images/toolplace/tools/suction-cup.webp",
+      "listing": null
     },
     {
+      "no": "TP-1008",
+      "id": "soft-gripper",
+      "name": {
+        "en": "Soft gripper",
+        "zh": "柔性夹爪"
+      },
+      "does": {
+        "en": "Picks up fruit and other delicate things with soft fingers.",
+        "zh": "用软手指拿起水果这类怕压的东西"
+      },
+      "category": "grip",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/soft-gripper/",
+      "cover": "https://xilume.co/images/toolplace/tools/soft-gripper.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1009",
+      "id": "electromagnet",
+      "name": {
+        "en": "Electromagnet",
+        "zh": "电磁铁"
+      },
+      "does": {
+        "en": "Holds steel parts while the current is on.",
+        "zh": "通电吸住铁件，断电放开"
+      },
+      "category": "grip",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/electromagnet/",
+      "cover": "https://xilume.co/images/toolplace/tools/electromagnet.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1010",
+      "id": "hook",
+      "name": {
+        "en": "Hook",
+        "zh": "钩子"
+      },
+      "does": {
+        "en": "Lifts a bag or a bucket by its handle.",
+        "zh": "钩住提手，提起袋子或水桶"
+      },
+      "category": "grip",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/hook/",
+      "cover": "https://xilume.co/images/toolplace/tools/hook.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1011",
+      "id": "nut-runner",
+      "name": {
+        "en": "Nut runner",
+        "zh": "电动扳手"
+      },
+      "does": {
+        "en": "Tightens hex nuts and bolts with a socket.",
+        "zh": "用套筒拧紧六角螺母和螺栓"
+      },
+      "category": "fasten",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/nut-runner/",
+      "cover": "https://xilume.co/images/toolplace/tools/nut-runner.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1012",
+      "id": "scissors",
+      "name": {
+        "en": "Electric scissors",
+        "zh": "电动剪刀"
+      },
+      "does": {
+        "en": "Cuts fabric, card and film.",
+        "zh": "剪开布料、纸板和薄膜"
+      },
+      "category": "cut",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/scissors/",
+      "cover": "https://xilume.co/images/toolplace/tools/scissors.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1013",
+      "id": "pruner",
+      "name": {
+        "en": "Electric pruner",
+        "zh": "电动修枝剪"
+      },
+      "does": {
+        "en": "Cuts twigs and fruit stems.",
+        "zh": "剪断细枝和果柄"
+      },
+      "category": "cut",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/pruner/",
+      "cover": "https://xilume.co/images/toolplace/tools/pruner.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1014",
+      "id": "wire-stripper",
+      "name": {
+        "en": "Wire stripper",
+        "zh": "剥线钳"
+      },
+      "does": {
+        "en": "Strips the insulation from the end of a wire.",
+        "zh": "剥掉导线端部的绝缘皮"
+      },
+      "category": "cut",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/wire-stripper/",
+      "cover": "https://xilume.co/images/toolplace/tools/wire-stripper.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1015",
+      "id": "sander",
+      "name": {
+        "en": "Sander",
+        "zh": "砂光机"
+      },
+      "does": {
+        "en": "Sands wood or paintwork smooth.",
+        "zh": "把木头或漆面磨平"
+      },
+      "category": "finish",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/sander/",
+      "cover": "https://xilume.co/images/toolplace/tools/sander.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1016",
+      "id": "polisher",
+      "name": {
+        "en": "Polisher",
+        "zh": "抛光机"
+      },
+      "does": {
+        "en": "Buffs a surface to a shine.",
+        "zh": "把表面抛亮"
+      },
+      "category": "finish",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/polisher/",
+      "cover": "https://xilume.co/images/toolplace/tools/polisher.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1017",
+      "id": "rotary-tool",
+      "name": {
+        "en": "Rotary tool",
+        "zh": "电磨"
+      },
+      "does": {
+        "en": "Removes burrs and trims small edges.",
+        "zh": "去毛刺，修整小边角"
+      },
+      "category": "finish",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/rotary-tool/",
+      "cover": "https://xilume.co/images/toolplace/tools/rotary-tool.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1018",
+      "id": "putty-knife",
+      "name": {
+        "en": "Putty knife",
+        "zh": "油灰刀"
+      },
+      "does": {
+        "en": "Smooths filler and scrapes off old paint.",
+        "zh": "刮平腻子，铲掉旧漆"
+      },
+      "category": "finish",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/putty-knife/",
+      "cover": "https://xilume.co/images/toolplace/tools/putty-knife.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1019",
+      "id": "dispenser",
+      "name": {
+        "en": "Syringe dispenser",
+        "zh": "点胶器"
+      },
+      "does": {
+        "en": "Dispenses a set amount of glue or paste from a syringe.",
+        "zh": "从针筒里挤出定量的胶水或膏体"
+      },
+      "category": "dispense",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/dispenser/",
+      "cover": "https://xilume.co/images/toolplace/tools/dispenser.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1020",
+      "id": "sealant-gun",
+      "name": {
+        "en": "Sealant gun",
+        "zh": "打胶枪"
+      },
+      "does": {
+        "en": "Lays a bead of sealant along a joint.",
+        "zh": "沿着缝隙打出一道密封胶"
+      },
+      "category": "dispense",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/sealant-gun/",
+      "cover": "https://xilume.co/images/toolplace/tools/sealant-gun.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1021",
+      "id": "spray-gun",
+      "name": {
+        "en": "Spray gun",
+        "zh": "喷枪"
+      },
+      "does": {
+        "en": "Sprays paint or cleaner as a fine mist.",
+        "zh": "把油漆或清洁剂喷成细雾"
+      },
+      "category": "dispense",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/spray-gun/",
+      "cover": "https://xilume.co/images/toolplace/tools/spray-gun.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1022",
+      "id": "paint-roller",
+      "name": {
+        "en": "Paint roller",
+        "zh": "滚筒刷"
+      },
+      "does": {
+        "en": "Rolls paint onto a wall.",
+        "zh": "把涂料滚到墙面上"
+      },
+      "category": "dispense",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/paint-roller/",
+      "cover": "https://xilume.co/images/toolplace/tools/paint-roller.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1023",
       "id": "soldering-iron",
       "name": {
         "en": "Soldering iron",
@@ -161,36 +673,101 @@
         "en": "Heats one solder joint at a time on a circuit board.",
         "zh": "逐个加热电路板上的焊点"
       },
+      "category": "heat",
       "level": 2,
-      "page": "https://xilume.co/toolplace/briefs/#soldering-iron"
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/soldering-iron/",
+      "cover": "https://xilume.co/images/toolplace/tools/soldering-iron.webp",
+      "listing": null
     },
     {
-      "id": "pipette",
+      "no": "TP-1024",
+      "id": "hot-air-gun",
       "name": {
-        "en": "Pipette",
-        "zh": "移液器"
+        "en": "Hot air gun",
+        "zh": "热风枪"
       },
       "does": {
-        "en": "Takes in a small volume of liquid and releases it.",
-        "zh": "吸取少量液体，再放到指定位置"
+        "en": "Blows hot air to shrink tubing or lift soldered parts.",
+        "zh": "用热风收缩热缩管、拆下贴片元件"
       },
+      "category": "heat",
       "level": 2,
-      "page": "https://xilume.co/toolplace/briefs/#pipette"
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/hot-air-gun/",
+      "cover": "https://xilume.co/images/toolplace/tools/hot-air-gun.webp",
+      "listing": null
     },
     {
-      "id": "kitchen-turner",
+      "no": "TP-1025",
+      "id": "uv-lamp",
       "name": {
-        "en": "Kitchen turner",
-        "zh": "锅铲"
+        "en": "UV curing lamp",
+        "zh": "UV 固化灯"
       },
       "does": {
-        "en": "Slides under food in a pan and turns it over.",
-        "zh": "伸到锅里的食物下面，把它翻面"
+        "en": "Cures UV glue with ultraviolet light.",
+        "zh": "用紫外光照射，让 UV 胶固化"
       },
-      "level": 0,
-      "page": "https://xilume.co/toolplace/briefs/#kitchen-turner"
+      "category": "heat",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/uv-lamp/",
+      "cover": "https://xilume.co/images/toolplace/tools/uv-lamp.webp",
+      "listing": null
     },
     {
+      "no": "TP-1026",
+      "id": "vacuum-head",
+      "name": {
+        "en": "Vacuum head",
+        "zh": "吸尘头"
+      },
+      "does": {
+        "en": "Vacuums up chips and dust.",
+        "zh": "吸走碎屑和灰尘"
+      },
+      "category": "clean",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/vacuum-head/",
+      "cover": "https://xilume.co/images/toolplace/tools/vacuum-head.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1027",
       "id": "brush",
       "name": {
         "en": "Brush",
@@ -200,8 +777,358 @@
         "en": "Sweeps crumbs, dust or chips off a surface.",
         "zh": "扫掉台面上的碎屑和灰尘"
       },
+      "category": "clean",
       "level": 0,
-      "page": "https://xilume.co/toolplace/briefs/#brush"
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/brush/",
+      "cover": "https://xilume.co/images/toolplace/tools/brush.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1028",
+      "id": "squeegee",
+      "name": {
+        "en": "Squeegee",
+        "zh": "玻璃刮"
+      },
+      "does": {
+        "en": "Wipes water off glass and worktops.",
+        "zh": "刮干玻璃和台面上的水"
+      },
+      "category": "clean",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/squeegee/",
+      "cover": "https://xilume.co/images/toolplace/tools/squeegee.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1029",
+      "id": "camera",
+      "name": {
+        "en": "Camera",
+        "zh": "相机"
+      },
+      "does": {
+        "en": "Takes close-up pictures of a part.",
+        "zh": "近距离给零件拍照"
+      },
+      "category": "inspect",
+      "level": 1,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/camera/",
+      "cover": "https://xilume.co/images/toolplace/tools/camera.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1030",
+      "id": "thermal-camera",
+      "name": {
+        "en": "Thermal camera",
+        "zh": "热像仪"
+      },
+      "does": {
+        "en": "Shows the temperature of a surface and where it runs hot.",
+        "zh": "拍出表面的温度，找到发热的位置"
+      },
+      "category": "inspect",
+      "level": 1,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/thermal-camera/",
+      "cover": "https://xilume.co/images/toolplace/tools/thermal-camera.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1031",
+      "id": "barcode-scanner",
+      "name": {
+        "en": "Barcode scanner",
+        "zh": "扫码器"
+      },
+      "does": {
+        "en": "Reads barcodes and QR codes.",
+        "zh": "读取条码和二维码"
+      },
+      "category": "inspect",
+      "level": 1,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/barcode-scanner/",
+      "cover": "https://xilume.co/images/toolplace/tools/barcode-scanner.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1032",
+      "id": "test-probe",
+      "name": {
+        "en": "Test probe",
+        "zh": "检测探针"
+      },
+      "does": {
+        "en": "Touches a contact and measures the voltage.",
+        "zh": "碰一下触点，测出电压"
+      },
+      "category": "inspect",
+      "level": 1,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/test-probe/",
+      "cover": "https://xilume.co/images/toolplace/tools/test-probe.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1033",
+      "id": "kitchen-turner",
+      "name": {
+        "en": "Spatula",
+        "zh": "锅铲"
+      },
+      "does": {
+        "en": "Slides under food in a pan and turns it over.",
+        "zh": "伸到锅里的食物下面，把它翻面"
+      },
+      "category": "kitchen",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-29",
+      "page": "https://xilume.co/toolplace/kitchen-turner/",
+      "cover": "https://xilume.co/images/toolplace/tools/kitchen-turner.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1034",
+      "id": "whisk",
+      "name": {
+        "en": "Whisk",
+        "zh": "打蛋器"
+      },
+      "does": {
+        "en": "Beats eggs and cream.",
+        "zh": "搅打鸡蛋和奶油"
+      },
+      "category": "kitchen",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/whisk/",
+      "cover": "https://xilume.co/images/toolplace/tools/whisk.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1035",
+      "id": "ladle",
+      "name": {
+        "en": "Ladle",
+        "zh": "汤勺"
+      },
+      "does": {
+        "en": "Serves soup from the pot into a bowl.",
+        "zh": "把汤从锅里舀到碗里"
+      },
+      "category": "kitchen",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/ladle/",
+      "cover": "https://xilume.co/images/toolplace/tools/ladle.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1036",
+      "id": "scoop",
+      "name": {
+        "en": "Ice cream scoop",
+        "zh": "冰淇淋勺"
+      },
+      "does": {
+        "en": "Scoops one ball of ice cream.",
+        "zh": "挖出一个冰淇淋球"
+      },
+      "category": "kitchen",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/scoop/",
+      "cover": "https://xilume.co/images/toolplace/tools/scoop.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1037",
+      "id": "pipette",
+      "name": {
+        "en": "Pipette",
+        "zh": "移液器"
+      },
+      "does": {
+        "en": "Draws up a small volume of liquid and dispenses it.",
+        "zh": "吸取少量液体，移到另一处排出"
+      },
+      "category": "lab",
+      "level": 2,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": null,
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/pipette/",
+      "cover": "https://xilume.co/images/toolplace/tools/pipette.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1038",
+      "id": "pencil",
+      "name": {
+        "en": "Pencil",
+        "zh": "铅笔"
+      },
+      "does": {
+        "en": "Writes, draws lines and marks parts.",
+        "zh": "写字、画线、做标记"
+      },
+      "category": "lab",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/pencil/",
+      "cover": "https://xilume.co/images/toolplace/tools/pencil.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1039",
+      "id": "marker",
+      "name": {
+        "en": "Marker pen",
+        "zh": "记号笔"
+      },
+      "does": {
+        "en": "Writes bold marks on boxes and parts.",
+        "zh": "在纸箱和零件上写醒目的字"
+      },
+      "category": "lab",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/marker/",
+      "cover": "https://xilume.co/images/toolplace/tools/marker.webp",
+      "listing": null
+    },
+    {
+      "no": "TP-1040",
+      "id": "stamp",
+      "name": {
+        "en": "Stamp",
+        "zh": "印章"
+      },
+      "does": {
+        "en": "Presses an inked mark onto paper or packaging.",
+        "zh": "在纸张和包装上盖章"
+      },
+      "category": "lab",
+      "level": 0,
+      "status": "planned",
+      "by": null,
+      "base": "basalt",
+      "holder": "lumi",
+      "mass_kg": null,
+      "size_mm": null,
+      "price": null,
+      "revision": null,
+      "changed": "2026-12-22",
+      "page": "https://xilume.co/toolplace/stamp/",
+      "cover": "https://xilume.co/images/toolplace/tools/stamp.webp",
+      "listing": null
     }
   ]
 }

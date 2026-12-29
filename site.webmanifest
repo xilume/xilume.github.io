@@ -1,11 +1,11 @@
 {
   "name": "Xilume",
   "short_name": "Xilume",
-  "description": "Embedded interface modules and controller ICs for CAN FD, RS-485, and smart-battery systems.",
+  "description": "Xilume makes Basalt, a tool base for robot arms, ToolIF, the open protocol that describes each tool, and ToolPlace, the shop for the tools.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#020712",
-  "theme_color": "#020712",
+  "background_color": "#010611",
+  "theme_color": "#010611",
   "icons": [
     {
       "src": "/xilume-icon-192.png?v=20260907-brand2",
