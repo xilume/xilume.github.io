@@ -45,7 +45,12 @@
 .gd-q--1 .gd-svg { max-width: 300px; }
 .gd-svg--top { --fs: 6.5px; }
 .gd-q .gd-small { margin-top: 8px; }
-.gd-go { margin-top: 6px; font-size: 13px; line-height: 19px; }
+.gd-go { row-gap: 8px; margin-top: 6px; font-size: 13px; line-height: 19px; }
+@media (pointer: coarse) {
+  .gd-go { row-gap: 16px; }
+  .gd-go a { position: relative; }
+  .gd-go a::after { content: ""; position: absolute; inset: -8px -4px; }          /* 35 px high for a finger, and the two do not touch */
+}
 .gd-lim > div { padding: 8px 0; }
 .gd-lim dd b { display: block; font-size: 16px; line-height: 24px; font-weight: 620; }
 .gd-lim dd small { line-height: 19px; }

@@ -95,6 +95,26 @@ test('an arm typed in by hand, and one whose data did not load', () => {
   }
 });
 
+test('the page asks for the figures of the arm before its styles and scripts arrive, with the same address as base.js', () => {
+  for (const p of ['', 'zh-cn/']) {
+    const html = fs.readFileSync(path.join(SITE, p, 'toolplace', 'base', 'index.html'), 'utf8'), at = html.indexOf('<script>(function(){var q='), code = html.slice(at + 8, html.indexOf('</script>', at));
+    assert.ok(at > 0 && at < html.indexOf('<link rel="stylesheet"'), 'the script stands before the first style sheet: behind it, it would wait for it');
+    const asks = (search, stored) => {
+      const links = [], document = { createElement: () => ({}), head: { appendChild: (l) => links.push(l) } }, localStorage = { getItem: () => { if (stored === null) throw new Error('blocked'); return stored; } };
+      new Function('location', 'document', 'localStorage', code)({ search }, document, localStorage);
+      return links;
+    };
+    for (const row of library.filter((_, i) => i % 97 === 0)) {
+      const [link, more] = asks(`?tool=scoop&arm=${row.id}`, null);
+      assert.equal(more, undefined);
+      assert.deepEqual([link.href, link.rel, link.as, link.crossOrigin], [`/toolplace/base/arms/${drawer(row.id)}.json`, 'preload', 'fetch', 'anonymous']);
+      assert.equal(asks('', JSON.stringify({ arm: { id: row.id } }))[0].href, link.href);
+    }
+    for (const no of ['UR5E', 'ur5e%20x', '', '../x', 'a'.repeat(101)]) assert.deepEqual(asks(`?arm=${no}`, '{"arm":{"id":"universal-robots-ur5e"}}'), [], `base.js does not ask for "${no}"`);
+    for (const stored of [null, '', '{}', '{"arm":null}', '{"arm":{"own":true,"model":"A1"}}', 'nonsense']) assert.deepEqual(asks('', stored), []);
+  }
+});
+
 test('the drawing of a hole pattern has as many holes as the maker says', () => {
   for (const row of library.filter((r) => r.pcd_mm && r.holes && r.thread)) assert.equal(pattern({ pcd: row.pcd_mm, holes: row.holes, thread: row.thread }, 0).split('p-hole').length - 1, row.holes, row.id);
   assert.equal(shaftOf({ flange: { en: 'Tool shaft, 25 mm diameter', zh: '丝杆轴，直径 25 mm' } }), 25);
@@ -151,6 +171,8 @@ test('the scripts of both pages', () => {
     assert.doesNotMatch(text, /!order\(\)\.want\b|\.want\.(?:en|zh|slug)\b/, `${name} reads the list as one tool`);
   }
   assert.match(base, /AbortController/, 'a request that hangs ends after a while');
+  assert.ok(library.some((row) => row.reach_note && !row.reach_mm), 'an arm whose maker gives a note and no figure for the reach');
+  assert.match(base, /lib\.mm \? say\('reach', \{ mm: lib\.mm \}\) : W\.reach_only/, 'such a note stands behind "Reach", not behind "Reach  mm"');
   assert.match(rule(css, '.brow > .btext'), /grid-template-columns: minmax\(0, 1fr\)/, 'a long line does not widen the text over the buying column');
   assert.match(rule(css, '.bsum'), /flex-wrap: wrap/);
   assert.match(css, /max-width: 1339px\) \{\s*\.bsum dl:lang\(en\) \{ grid-template-columns: repeat\(2, auto\)/, 'the four results stand in two rows where four times "To be confirmed" is too wide');
@@ -158,6 +180,9 @@ test('the scripts of both pages', () => {
   /* the library */
   assert.match(arms, /try \{[^}]*decodeURIComponent/, 'an address with a broken % does not stop the page');
   assert.match(table, /size: A4 landscape/);
+  assert.match(arms, /function refit\(\) \{[^}]*if \(view === 'table'\)/, 'the bar of a phone that goes or comes does not empty the cards');
+  assert.match(arms, /if \(home\) pageN = PAGE;/, 'the way back leads to the same card, also behind "Show more"');
+  assert.match(arms, /T\.chosen_no/, 'an arm that Basalt does not support does not lead on to the base');
   assert.match(arms, /beforeprint/);
   assert.match(table, /scroll-padding-inline/, 'a figure that gets the focus is not hidden behind the fixed columns');
   for (const [i, page] of ARMS.entries()) {

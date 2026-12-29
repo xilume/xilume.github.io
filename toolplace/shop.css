@@ -1,17 +1,9 @@
 /* The shop, /toolplace/. Everything shared comes from toolplace.css (cards, filters, sort bar, cart); here is only what this page has alone:
-   the band that asks for the arm, the row of uses on a phone, the list view, and the layout without a cart.
+   the band that asks for the arm, the row of uses on a phone and the list view.
    <html> carries the state of the order, set before the first paint: shop-arm (an arm is chosen), and with it one of
    shop-nobase (no base yet), shop-none (Basalt does not support the arm), shop-base (arm and base: no band).
    With an arm the band shows only below 1040 px, where the cart is a sheet. */
 
-/* ---------- without an arm the catalogue has the whole width: six cards in a row at 1440 ---------- */
-@media (min-width: 1040px) {
-  html.tpjs:not(.shop-arm) .shop .tpcols { grid-template-columns: minmax(0, 1fr); }
-  html.tpjs:not(.shop-arm) .shop .tpcols__side { display: none; }
-}
-@media (min-width: 700px) {
-  html.tpjs:not(.shop-arm) .shop__cards { grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); }
-}
 @media (min-width: 700px) and (max-width: 1039px) {          /* the cart is a sheet here: three cards in a row on a tablet */
   .shop .shop__cards { grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); }
 }
@@ -37,17 +29,18 @@ html.shop-base .shop__band { display: none; }
 html.shop-arm .shop__ask { display: none; }
 .shop__q { flex: none; font-size: 20px; line-height: 28px; font-weight: 650; }
 :lang(zh) .shop__q { font-weight: 600; }
-.shop__f { position: relative; flex: 1 1 160px; min-width: 140px; max-width: 460px; }
+.shop__f { position: relative; flex: 1 1 220px; min-width: 220px; max-width: 460px; }          /* 220: the example in the field is never cut */
 .shop__f input { display: block; width: 100%; height: 40px; margin: 0; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font-size: var(--in); -webkit-appearance: none; appearance: none; }
 .shop__f input:focus-visible { outline: none; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
 .shop__f input::placeholder { color: var(--ink3); opacity: 1; }
 .shop__f input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .shop__why { order: 4; flex: 0 0 100%; font-size: 13px; line-height: 19px; color: var(--ink2); }
-.shop__common { order: 5; display: flex; align-items: baseline; gap: 12px; flex: 0 0 100%; min-width: 0; height: 24px; overflow: hidden; }
+.shop__common { order: 5; display: flex; align-items: baseline; gap: 12px; flex: 0 0 100%; min-width: 0; height: 24px; }
 .shop__common > span { flex: none; font-size: 13px; color: var(--ink2); white-space: nowrap; }
-.shop__common ul { display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; height: 24px; overflow: hidden; }          /* as many arms as one line holds */
+.shop__common ul { display: flex; flex-wrap: wrap; gap: 8px 18px; min-width: 0; height: 32px; margin: -4px; padding: 4px; overflow: hidden; scroll-padding: 4px; }          /* as many arms as one line holds, and 4 px for the frame of the focus */
 .shop__common a { color: var(--blue); line-height: 24px; white-space: nowrap; }
 .shop__common a:hover, .shop__all:hover { text-decoration: underline; }
+.shop__common a:focus-visible { outline-offset: 1px; }          /* clear of the field above */
 .shop__all { flex: none; margin-left: auto; color: var(--blue); font-weight: 600; white-space: nowrap; }
 .shop__next { display: none; align-items: center; justify-content: space-between; gap: 10px 24px; min-height: 48px; padding: 4px 8px 4px 20px; }
 .shop__next p { line-height: 20px; text-wrap: pretty; }
@@ -60,9 +53,9 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
 }
 /* two columns where there is room: question and reason, field and common arms on one left edge */
 @media (min-width: 1200px) {
-  .tpjs .shop__ask { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 32px; padding: 6px 20px 4px; }
+  .tpjs .shop__ask { display: grid; grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr); gap: 0 32px; padding: 6px 20px 4px; }
   .tpjs .shop__l { display: block; }
-  .tpjs .shop__r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: center; }
+  .tpjs .shop__r { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 2px 20px; align-items: center; }
   .tpjs .shop__f { grid-area: 1 / 1; max-width: none; }
   .tpjs .shop__all { grid-area: 1 / 2; }
   .tpjs .shop__common { grid-area: 2 / 1 / 3 / 3; }
@@ -70,6 +63,11 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
 
 /* what the field of the band offers: a menu over the page */
 .shop__drop { position: absolute; z-index: 6; left: 0; top: calc(100% + 6px); width: max(100%, 440px); max-width: calc(100vw - 2 * var(--gutter) - 40px); border: 1px solid var(--line); border-radius: var(--rc); background: #fff; box-shadow: 0 12px 32px rgba(11, 19, 38, 0.14); }
+@media (min-width: 700px) and (max-width: 1199px) {          /* the field may stand anywhere in the band: its menu takes the whole width of it */
+  .shop__ask { position: relative; }
+  .shop__f { position: static; }
+  .shop__drop { left: 20px; right: 20px; top: auto; width: auto; max-width: none; margin-top: 6px; }
+}
 .shop__say { padding: 10px 12px; font-size: 13px; line-height: 19px; color: var(--ink2); }
 .shop__k { padding: 8px 12px 2px; border-top: 1px solid var(--line); font-size: 13px; line-height: 19px; color: var(--ink2); }
 @media (min-width: 700px) { .shop__say--why { display: none; } .shop__say--why + .shop__k { border-top: 0; } }          /* it stands beside the field */
@@ -171,6 +169,7 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
 .shop__nil h2 + div p { margin-top: 6px; }
 .shop__nil .acts { margin-top: 18px; }
 .shop__words { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.shop__nil h2 + div .shop__else { margin-top: 14px; overflow-wrap: anywhere; }
 .shop__word { height: 36px; padding: 0 12px; border: 0; border-radius: var(--rc); background: var(--bg); color: var(--blue); font-size: 15px; cursor: pointer; }
 .shop__word:hover { background: var(--tint); }
 .shop__cat:has(.shop__empty:not([hidden])) ~ :is(.notes, .shop__makers) { display: none; }          /* they speak about products and repeat the button */
@@ -203,6 +202,7 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
   .shop__next { flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; padding: 12px 14px 14px; }
   .tpjs .shop__uses { display: flex; gap: 6px; margin: 0 calc(-1 * var(--gutter)) 6px; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
   .shop__uses::-webkit-scrollbar { display: none; }
+  .shop__uses .fval:focus-visible { outline-offset: -2px; }
   .shop__uses .fval { flex: none; height: 40px; border-radius: var(--rc); background: #fff; box-shadow: inset 0 0 0 1px var(--line); line-height: 40px; }
   .shop__uses .fval[aria-pressed="true"] { background: var(--tint); box-shadow: inset 0 0 0 1px var(--blue); }
   .shop__uses .fval:disabled { background: none; }

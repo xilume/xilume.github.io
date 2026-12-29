@@ -90,6 +90,7 @@ def words(t):
         'found_1': t('1 robot arm found', '找到 1 款机械臂'),
         'near': t('Nothing found for “{q}”. These are the results for “{near}”.', '没有找到“{q}”，下面是“{near}”的结果'),
         'chosen': t('The {arm} is chosen. Go on to the base, or choose another arm below.', '已选 {arm}。可以直接去选底座，也可以在下面换一款'),
+        'chosen_no': t('Basalt does not support the {arm} yet. You can choose another arm below.', 'Basalt 暂不支持 {arm}。可以在下面换一款'),
         'chosen_base': t('The {arm} and Basalt are chosen. Go back to the shop, or choose another arm below.', '已选 {arm} 和 Basalt。可以回到商城，也可以在下面换一款'),
         'pick_base': t.say('pick_base'), 'back_shop': t.say('back_shop'),
         'none_q': t('Nothing found for “{q}”', '没有找到“{q}”'),
@@ -110,7 +111,7 @@ def words(t):
         'print_part': t('This print holds the first {n} of {total} robot arms. Narrow the list with the search or the filters, or download the whole table.', '这里打印的是 {total} 款中的前 {n} 款。可以先用搜索或筛选缩小范围，也可以下载整张表'),
         'skip': t('Skip to the results', '跳到结果'),
         'clear_all': t.say('clear_all'), 'clear_search': t.say('clear_search'),
-        'more': t.say('show_more_arms', n='{n}'), 'all': t('Show all {n} robot arms', '显示全部 {n} 款机械臂'),
+        'more': t.say('show_more_arms', n='{n}'),
         'own': t('Enter it by hand', '自己填写'),
         'own_link': t('Your arm is not in the library: enter it by hand', '没有找到你的机械臂，自己填写'),
         'own_h': t('Enter your arm by hand', '自己填写机械臂'),
@@ -157,9 +158,10 @@ def words(t):
     }
 
 
-HEADS = (('name', 'Model', '型号', ''), ('kind', 'Type', '类型', ''), ('axes', 'Axes', '轴数', ''), ('kg', 'Payload', '负载', 'kg'), ('mm', 'Reach', '臂展', 'mm'),
+# "Base" stands beside the model: it is the answer this step is about, and a narrow window cuts the last columns
+HEADS = (('name', 'Model', '型号', ''), ('ok', 'Base', '底座', ''), ('kind', 'Type', '类型', ''), ('axes', 'Axes', '轴数', ''), ('kg', 'Payload', '负载', 'kg'), ('mm', 'Reach', '臂展', 'mm'),
          ('mass', 'Mass', '自重', 'kg'), ('rep', 'Repeatability', '重复精度', '± mm'), ('fl', 'Flange', '法兰', ('Bolt circle · threads', '分布圆直径 · 螺纹孔')), ('sup', 'Wrist supply', '末端供电', ''),
-         ('bus', 'Wrist bus', '末端总线', ''), ('ok', 'Base', '底座', ''), ('src', 'Source', '来源', ''))
+         ('bus', 'Wrist bus', '末端总线', ''), ('src', 'Source', '来源', ''))
 SORTABLE = {'name', 'kind', 'axes', 'kg', 'mm', 'mass', 'rep', 'ok'}
 NUMS = {'axes', 'kg', 'mm', 'mass', 'rep'}
 
@@ -224,10 +226,10 @@ def row(t, r, w, sources=True):
     ended = f'<small>{w["ended"]}</small>' if r['sold'] == 'ended' else ''
     return (f'<tr id="{r["id"]}"{full} data-d="{data}" data-m="{escape(r["maker"], quote=True)}|{escape(r["maker_zh"] or "", quote=True)}">'
             f'<th scope="row" class="c-name"><i class="c-pic"></i><span>{escape(maker)}</span><strong>{escape(r["model"])}</strong><em>{kind_line(t, r)}</em></th>'
-            f'<td class="c-kind">{KIND[r["kind"]][1 if zh else 0]}{ended}</td>'
+            f'<td class="c-ok">{status(t, r["basalt"])}</td><td class="c-kind">{KIND[r["kind"]][1 if zh else 0]}{ended}</td>'
             + num('axes', r['axes']) + num('kg', r['payload_kg'], said('payload_note')) + num('mm', r['reach_mm'], said('reach_note'))
             + num('mass', r['mass_kg'], said('mass_note')) + num('rep', r['repeat_mm']) + flange + supply + bus
-            + f'<td class="c-ok">{status(t, r["basalt"])}</td><td class="c-src">{source}</td>'
+            + f'<td class="c-src">{source}</td>'
             f'<td class="c-pick"><a class="btn-line btn--s" href="{t.url("base/")}?arm={r["id"]}" data-choose>{w["pick"]}<span class="visually-hidden"> {escape(arm)}</span></a></td></tr>')
 
 
@@ -249,7 +251,7 @@ def table(t, w, rows, sources, total):
 
 def config(t, w, maker=''):
     """What arms.js reads from the page: addresses, the edges of the filters, and its texts in the language of the page."""
-    keys = ('count', 'count_maker', 'count_1', 'found', 'found_1', 'near', 'chosen', 'chosen_base', 'pick_base', 'back_shop', 'loading', 'lost', 'lost_find', 'part', 'part_q', 'part_f', 'part_line', 'print_part', 'none_q', 'none_q_line', 'none_f', 'none_f_line', 'none_both', 'none_both_1', 'clear_all', 'clear_search', 'more', 'all', 'own_no_model', 'own_no_kg', 'unpublished', 'nothing', 'dio_only',
+    keys = ('count', 'count_maker', 'count_1', 'found', 'found_1', 'near', 'chosen', 'chosen_no', 'chosen_base', 'pick_base', 'back_shop', 'loading', 'lost', 'lost_find', 'part', 'part_q', 'part_f', 'part_line', 'print_part', 'none_q', 'none_q_line', 'none_f', 'none_f_line', 'none_both', 'none_both_1', 'clear_all', 'clear_search', 'more', 'own_no_model', 'own_no_kg', 'unpublished', 'nothing', 'dio_only',
             'pick', 'picked', 'ended', 'yes', 'no', 'ask', 'source', 'tool_maker', 'show', 'show_1')
     data = {'list': '/toolplace/arms/list.json', 'more': f'/toolplace/arms/table.{t.key}.json', 'catalog': '/toolplace/catalog.json', 'base': t.url('base/'), 'arms': t.url('arms/'), 'shop': t.url(),
             'maker': maker, 'first': FIRST, 'total': len(ROWS), 'kg': KG, 'mm': MM, 'keys': KINDS, 'words': [f'{en}|{zh}' for en, zh in armdata.KINDS.values()], 'kinds': [KIND[k][1 if t.zh else 0] for k in KINDS], 'bus': {k: v[1 if t.zh else 0] for k, v in armdata.BUSES.items()},
@@ -298,7 +300,8 @@ def state(w):
 
 
 def ending(t, w, left, total):
-    return (f'<div class="armend">{more(t, left, total, arms=True)}'
+    every = f'<button type="button" class="tlink" data-all-list hidden>{t("Show all", "显示全部")}</button>'          # for the table, whose button goes on by 200 rows
+    return (f'<div class="armend">{more(t, left, total, arms=True, beside=every)}'
             f'<p class="armend__own"><button type="button" class="tlink" data-open="own">{w["own_link"]}</button></p></div>')
 
 
@@ -338,7 +341,7 @@ def library(t, w):
     total = n_(len(ROWS))
     bar = sortbar(t, w['h1'], sorts=[('rel', t('Relevance', '综合')), ('maker', t.say('maker')), ('kg', t('Payload', '负载')), ('mm', t('Reach', '臂展'))],
                   views=[('cards', t('Cards', '卡片')), ('table', t('Table', '对照表'))], sorted_by='rel', view='table', filters='filters')
-    bar = bar.replace('role="status"></span>', f'role="status">{w["count"].format(n=total, m=len(MAKERS))}</span>', 1).replace('class="views"', f'class="views" aria-label="{w["view"]}"', 1)
+    bar = bar.replace('role="status"></span>', f'role="status">{w["count"].format(n=total, m=len(MAKERS))}</span>', 1)
     mk = (f'<div class="armmk__f"><label class="visually-hidden" for="mk-q">{w["makers_find"]}</label>'
           f'<input id="mk-q" type="search" autocomplete="off" spellcheck="false" placeholder="{w["makers_find"]}"></div>'
           f'<div class="armmk" role="group" aria-label="{t.say("maker")}" data-pick="maker" data-multi data-makers></div><p class="armmk__none" data-makers-none hidden>{w["makers_none"]}</p>')
@@ -365,7 +368,7 @@ def maker_page(t, w, name, zh, slug, rows):
                  if wide(x + ' | ToolPlace') <= t(61, 30))
     bar = sortbar(t, escape(both), sorts=[('rel', t('Relevance', '综合')), ('kg', t('Payload', '负载')), ('mm', t('Reach', '臂展'))],
                   views=[('cards', t('Cards', '卡片')), ('table', t('Table', '对照表'))], sorted_by='rel', view='table')
-    bar = bar.replace('role="status"></span>', f'role="status">{count}</span>', 1).replace('class="views"', f'class="views" aria-label="{w["view"]}"', 1)
+    bar = bar.replace('role="status"></span>', f'role="status">{count}</span>', 1)
     back = f'<p class="armend__own"><a class="tlink" href="{t.url("arms/")}">{w["all_arms"]}</a> · <button type="button" class="tlink" data-open="own">{w["own_link"]}</button></p>'
     body = wrap(
         crumbs(t, [(w['h1'], t.url('arms/')), (escape(both), '')]) + lead(t, w)

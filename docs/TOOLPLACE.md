@@ -88,6 +88,8 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 
 **改图片。** 所有工具的图都由同一个程序画：同一张 A4 纸、同一个角度、同一束光、同一个比例，大小可以直接比较。做法见 `docs/TOOLPLACE_LISTING.md`。不给单把工具另做图。规划中的工具的模型在 `scripts/scan/models/`，改完先用 `node scripts/scan/preview.cjs --out 文件夹 slug` 看四个方向。机械臂的图由 `toolplace/arm-draw.js` 按类型、轴数、臂展和负载画出，不用厂商的照片。分享图由 `scripts/render/share.cjs` 画，图上的字在 `scripts/render/share.json`；工具的分享图自动生成。这些脚本要 Chrome，`NODE_PATH` 里要有 `playwright-core` 和 `sharp`。
 
+**删图片。** 先看 `scripts/check-site.py` 的 `named_by_scripts()`。有些图片的文件名是脚本拼出来的（ToolIF 页的夜间图、首页网络图里的小图、商城的缩略图），在网页和样式里搜不到名字，看上去像没人用。给脚本加一种新的拼法时，把它也写进那个函数：少一张，`check-site.py` 就停下来。
+
 **改设计教程。** 文字在 `scripts/toolplace/guide-text.json`，中英文并排；尺寸图由 `guide_draw.py` 画。教程里的渲染图由 `scripts/scan/guide.cjs` 画，场景在 `scripts/scan/models/guide/scenes.mjs`。重画步骤图以后再运行 `node scripts/scan/models/guide/thumbs.cjs`（要有 sharp），它从步骤图裁出教程第一屏的八张小图。锚点（`#interface`、`#size`、`#supply`、`#step-1` 等）被别的页面引用，不改名。没有公布的数字（工具模块高度、允许的扭矩和下压力、工具质量上限、输入电容）不写进教程。
 
 **多一款底座。** 要改的地方：`armdata.py` 的 `basalt()`（哪种法兰配哪款底座）、`base.py`、`site.js` 里的 `XLOrder.setBase`、`docs/WEBSITE_CONTEXT.md` 里关于底座的决定。改之前先问用户规格和名称。

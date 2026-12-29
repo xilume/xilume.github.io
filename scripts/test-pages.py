@@ -24,6 +24,7 @@ GONE = re.compile(r'找工具|核对机械臂|提交需求|公开征集|需求�
 class Node:
     def __init__(self, tag, attrs, parent):
         self.tag, self.attrs, self.parent, self.kids = tag, dict(attrs), parent, []
+        self.twice = len(attrs) > len(self.attrs)
 
     def text(self):
         """What is read aloud: words and the alternatives of pictures, without what is hidden from a screen reader."""
@@ -108,6 +109,9 @@ class Pages(unittest.TestCase):
             self.assertEqual([f'<{n.tag} {key}="{one}">' for n in page.nodes for key in ('for', 'list', 'aria-controls', 'aria-labelledby', 'aria-describedby')
                               for one in n.attrs.get(key, '').split() if one not in page.ids], [])
         self.each(check)
+
+    def test_an_attribute_stands_once_in_a_tag(self):
+        self.each(lambda page: self.assertEqual([f'<{n.tag} {n.attrs}>' for n in page.nodes if n.twice], []))
 
     def test_links_buttons_and_fields_have_a_name(self):
         def check(page):

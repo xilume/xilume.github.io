@@ -628,6 +628,28 @@ class Forms(Case):
     def test_no_script_sends_anything(self):
         self.none(in_code(SCRIPTS + [ROOT / 'contact/contact.js'], [r'XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.submit\(\)|requestSubmit|formsubmit\.co', r'fetch\(\s*[`"\'](?:https?:)?//', r'method:\s*[`"\'](?:post|put)']), 'a form is a plain POST, no script sends anything')
 
+    def test_no_function_shares_its_name_with_a_variable(self):
+        """In one place a script may say "function x" and "var x": the variable wins, without a word, and the function is gone."""
+        said = []
+        for path in [*SCRIPTS, *(ROOT / 'contact').glob('*.js')]:
+            open_ = {}          # by its indentation: the names of the block that is open there
+            for n, line in enumerate(code(path).split('\n'), 1):
+                if not line.strip():
+                    continue
+                deep = len(line) - len(line.lstrip())
+                open_ = {d: names for d, names in open_.items() if d <= deep}
+                made, kept = open_.setdefault(deep, ({}, {}))
+                if found := re.match(r'\s*(?:async )?function (\w+)', line):
+                    made.setdefault(found.group(1), n)
+                elif found := re.match(r'\s*(?:var|let|const) ', line):
+                    level, names = 0, re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`[^`]*`", "''", line[found.end() - 1:])
+                    for part in re.finditer(r'[(\[{]|[)\]}]|(?:^|,)\s*([\w$]+)\s*(?==(?![=>])|,|;|$)', names):
+                        level += 1 if part.group(0) in '([{' else -1 if part.group(0) in ')]}' else 0
+                        if part.group(1) and not level:
+                            kept.setdefault(part.group(1), n)
+                said += [f'{rel(path)}:{made[name]} and :{kept[name]}: {name}' for name in made.keys() & kept.keys() if n in (made[name], kept[name])]
+        self.none(said, 'one name for a function and for a variable')
+
     def test_the_name_of_a_model_file_stays_with_the_visitor(self):
         """The pages say that the file stays on the device. Its name does not go into the form either."""
         self.none(in_code([ROOT / 'toolplace' / x for x in ('files.js', 'scan-page.js', 'drop.mjs')], [r'\.value\s*=[^;\n]*\bfile\.name', r'\b(?:o|data|made|out)\.\w+\s*=[^;\n]*\bfile\.name', r'\bshape\.name\b']), 'the name of a file goes into the form')

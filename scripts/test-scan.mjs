@@ -244,9 +244,24 @@ test('the scan page: what stands for one video does not stay for the next, and i
 });
 test('the pages for makers: a comma, a rounded limit and the keyboard keep what they promise', () => {
   const file = (name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8'), files = file('toolplace/files.js'), view = file('toolplace/model-view.mjs');
-  const figure = vm.runInNewContext('let v0; const val = () => v0;' + files.match(/^  function figure\(name\) \{[\s\S]*?^  \}/m)[0] + '\n(x) => { v0 = x; return figure(""); }');
-  assert.deepEqual(['0,5', '-0,5', '\u22125', '12.5', '0', '', 'abc', 'minus 100'].map(figure), ['0.5', '-0.5', '-5', '12.5', '0', '', '', '']);
-  assert.deepEqual(['10,000', '-1,250,000', '1,000.5', '0,500', '\uff0d\uff11\uff10\uff10', '\uff11\uff0e\uff15'].map(figure), ['10000', '-1250000', '1000.5', '0.500', '-100', '1.5'], 'thousands, and what a Chinese keyboard writes');
+  const page = { window: {}, document: { querySelector: () => null } };
+  vm.runInNewContext(files, page);
+  const { measure, figure } = page.window.XLBring, reads = (unit, given, wanted, why) => assert.deepEqual(given.map((x) => measure(x, unit)), wanted, why || unit);
+  reads('', ['0,5', '-0,5', '\u22125', '12.5', '0', '', 'abc', 'minus 100', '5 V', '1-2'], [0.5, -0.5, -5, 12.5, 0, NaN, NaN, NaN, NaN, NaN]);
+  reads('', ['10,000', '-1,250,000', '1,000.5', '0,500', '\uff0d\uff11\uff10\uff10', '\uff11\uff0e\uff15'], [10000, -1250000, 1000.5, 0.5, -100, 1.5], 'thousands, and what a Chinese keyboard writes');
+  reads('mm', ['120', '120 mm', '1,250', '1,250 mm', '1,250,000', '12,5', '0,5', '1250.5', '\uff11\uff12\uff10', '120\u3002', '35.250'], [120, 120, 1250, 1250, 1250000, 12.5, 0.5, 1250.5, 120, 120, 35.25]);
+  reads('mm', ['1.200,5', '1,200.5', '1 200', "1'200", '1\u00a0200,5', '1.200.000'], [1200.5, 1200.5, 1200, 1200, 1200.5, 1200000], 'every mark for thousands');
+  reads('mm', ['12 cm', '1.2 m', '4.5 in', '4.5"', '12厘米', '\uff11\uff12\uff43\uff4d', '1,250 m'], [120, 1200, 114.3, 114.3, 120, 120, 1250], 'another unit of length');
+  reads('mm', ['12 5', '120 x 50', '5 kg', 'about 120', '1,250,5', '-', '.'], [NaN, NaN, NaN, NaN, NaN, NaN, NaN], 'not one length: the page asks again');
+  reads('a', ['2,500', '1,250', '2.5', '2,5 A', '500 mA', '1,250 mA', '60 W', '0.5-0.8'], [2.5, 1.25, 2.5, 2.5, 0.5, 1.25, NaN, NaN], 'a comma in a current is the decimal comma');
+  reads('n', ['20', '1,250', '5 kN', '20 牛', '2 kg'], [20, 1250, 5000, 20, NaN]);
+  reads('kg', ['0.42', '1,250', '420 g', '850克', '\uff18\uff15\uff10\uff47'], [0.42, 1.25, 0.42, 0.85, 0.85]);
+  reads('g', ['85', '1,250', '1.250', '1.2 kg', '0.250'], [85, 1250, 1250, 1200, 0.25]);
+  const heard = {}, line = {}, input = { id: 'size-x-mm', name: 'size_x_mm', value: '', addEventListener: (kind, run) => { heard[kind] = run; }, setAttribute: (k, v) => { input[k] = v; }, removeAttribute: (k) => { delete input[k]; } };
+  page.document.getElementById = () => line;
+  const rule = figure(input, (v) => (v >= 0 ? '' : 'one number in mm')), leave = (text) => { input.value = text; heard.input(); heard.change(); return [input.value, line.textContent, input['aria-invalid'] || '']; };
+  assert.deepEqual(['12 cm', '120.0', '1,250', '12 5', '-5', ''].map(leave), [['120', '', ''], ['120.0', '', ''], ['1250', '', ''], ['12 5', 'one number in mm', 'true'], ['-5', 'one number in mm', 'true'], ['', '', '']], 'what was understood stands in the field, what was not is said there');
+  input.value = 'wide'; assert.equal(rule(), 'one number in mm', 'and it stops the form'); input.disabled = true; assert.equal(rule(), '', 'a field that is switched off does not');
   const mb = vm.runInNewContext(file('toolplace/drop.mjs').match(/const mb = (.*?);/)[1]);
   assert.equal(mb(60.04e6), 60.1, 'a file over the limit never shows the figure of the limit'); assert.equal(mb(60e6), 60);
   assert.ok(/e\.shiftKey && WAYS/.test(view) && /b\.width \* cross\[0\]/.test(view), 'Enter takes the place under the cross, and Shift with an arrow key moves the cross');

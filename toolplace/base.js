@@ -178,7 +178,7 @@
     const facts = [!lib.kind && arm.own ? W.by_hand : '', W.kinds[lib.kind] ? (lib.axes ? say('type', { type: W.kinds[lib.kind], axes: lib.axes }) : W.kinds[lib.kind]) : '', a.kg ? say('payload', { kg: a.kg }) : '', lib.mm ? say('reach', { mm: lib.mm }) : '',
       !lib.kind && arm.own && arm.flange ? (words(own.flange, zh) ? say('flange', { flange: words(own.flange, zh) }) : W.other_flange) : '', lib.ended ? W.ended : ''];
     $('[data-arm-line]').innerHTML = facts.filter(Boolean).map((x) => `<span>${TP.esc(x)}</span>`).join(' ');
-    text('[data-arm-note]', lib.mm_note ? `${say('reach', { mm: lib.mm })}${zh ? '：' : ': '}${firm(words(lib.mm_note, zh))}` : '');
+    text('[data-arm-note]', lib.mm_note ? `${lib.mm ? say('reach', { mm: lib.mm }) : W.reach_only}${zh ? '：' : ': '}${firm(words(lib.mm_note, zh))}` : '');
     const hosts = new Set(), links = [lib.source, a.chosen ? '' : lib.source_flange, lib.source_wrist].filter(Boolean).map((x) => link(x, maker)).filter((x) => { const host = x.replace(/<[^>]*>/g, ''); return x && !hosts.has(host) && hosts.add(host); }), source = $('[data-arm-source]');
     source.hidden = !links.length;
     source.innerHTML = W.source.replace('{links}', links.join(' · '));

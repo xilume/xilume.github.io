@@ -75,7 +75,9 @@
   .home-find__f { grid-row: 3; margin-top: 12px; }
   .home-find input { height: 44px; font-size: 16px; }
   .home-find ul { top: 48px; width: 100%; max-width: none; }
-  .home-find li > a { min-height: 44px; }
+  .home-find li > a { display: flex; flex-wrap: wrap; justify-content: space-between; min-height: 44px; }          /* the name has a line of its own; the status goes below the figures when both do not fit */
+  .home-find li strong { flex: 0 0 100%; }
+  .home-find li span { flex: 0 1 auto; }
   .home-find__eg { grid-area: 4 / 1; margin-top: 6px; gap: 0 18px; }
   .home-find__eg a, .home-find__all { padding: 11px 0; }
   .home-find__eg a:nth-of-type(n + 5) { display: none; }
@@ -87,9 +89,10 @@
   .home-way__list { gap: 4px; margin-top: 4px; }
 }
 @media (pointer: coarse) {
-  .home-find input { height: 44px; }
+  .home-find input { height: 44px; font-size: 16px; }          /* below 16 px a phone enlarges the page when the field gets the focus */
   .home-find ul { top: 48px; }
   .home-find li > a { min-height: 44px; }
   .home-find__eg a, .home-find__all { padding: 11px 0; }
   .home-way__list a { display: inline-flex; align-items: center; min-height: 44px; }
 }
+@media (max-width: 359px) { .home-find input { padding-inline: 8px; } }          /* the example in the field is whole */

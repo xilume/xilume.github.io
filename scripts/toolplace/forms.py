@@ -22,7 +22,7 @@ def chips(name, items, checked=None, required=False):
 
 
 def privacy(t):
-    """The two links below every form. Where a line is full, both go to the next one: no dot is left alone at its end."""
+    """The two links below every form, on a line of their own. Where it is full, the second goes to the next one: no dot is left alone at its end."""
     return (f'<span class="bits bits--in"><span><a href="{t.url("policy/")}#data">{t("What happens to your data", "你的数据怎么处理")}</a></span> '
             f'<span><a href="https://formsubmit.co/privacy.pdf">{t("FormSubmit’s privacy policy", "FormSubmit 隐私政策")}</a></span></span>')
 

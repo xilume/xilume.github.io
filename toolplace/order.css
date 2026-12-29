@@ -8,8 +8,8 @@
 .orderpage .ogone { margin: -4px 0 16px; padding: 10px 16px; border: 1px solid var(--edge); border-radius: 8px; background: #fff; }          /* a tool in the cart was taken down */
 .orderpage .ogone[hidden] { display: none; }
 /* an empty cart: a heading, a sentence, the way on, and five tools of the shop below */
-.orderpage .cart__msg h3 { margin-bottom: 4px; font-size: 20px; line-height: 28px; font-weight: 650; }
-.orderpage .cart__msg h3:lang(zh) { font-weight: 600; }
+.orderpage .cart__msg h2 { margin-bottom: 4px; font-size: 20px; line-height: 28px; font-weight: 650; }
+.orderpage .cart__msg h2:lang(zh) { font-weight: 600; }
 .omore { margin-top: 28px; }
 .omore__h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; margin-bottom: 12px; }
 .omore__h h2 { font-size: 20px; line-height: 28px; font-weight: 650; }
@@ -43,6 +43,19 @@ html:is(.tp-arm, .tp-wait) .omore { display: none; }
 @media (max-width: 699px), (pointer: coarse) {
   .omore__h .tlink { display: inline-block; line-height: 44px; }
   .orderpage .cart--order .cart__foot > a:not([class*="btn"]) { display: inline-block; margin: -11px 0; padding: 11px 0; }
+}
+
+/* the bar that leads to the email field: only where the field stands below the list */
+@media (min-width: 1040px) { .obar { display: none; } }
+@media (max-width: 1039px) {
+  .obar__sum { flex: 1; min-width: 0; }
+  .obar__sum strong { display: block; font-size: 15px; line-height: 22px; font-weight: 620; }
+  .obar__sum span { display: flex; flex-wrap: wrap; align-content: flex-end; height: 18px; overflow: hidden; font-size: 13px; line-height: 18px; color: var(--ink2); }          /* one line. When base and tools do not fit side by side, the tools stand alone in it */
+.obar__sum i { overflow: hidden; max-width: 100%; font-style: normal; text-overflow: ellipsis; white-space: pre; }
+  .obar .btn-buy { flex: none; }
+@media (max-width: 359px) { .obar__sum span { display: none; } }          /* beside the button there is room for the total only */
+  html:has(> .has-obar) { scroll-padding-bottom: 100px; }
+  .has-obar .toast { bottom: 76px; }
 }
 
 /* after sending */

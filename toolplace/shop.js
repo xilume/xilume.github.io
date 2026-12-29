@@ -56,7 +56,7 @@
   /* ---------- what the page holds ---------- */
   const field = doc.getElementById('tp-q'), form = field && field.form;
   const block = doc.getElementById('filters'), quick = $('.shop__uses');
-  const resultsEl = $('[data-results]'), cardsEl = $('.shop__cards'), listEl = $('[data-list]'), rowsEl = $('[data-rows]'), emptyEl = $('[data-empty]'), emptyHead = $('[data-empty-h]'), emptyWords = $('[data-empty-q]'), emptyClear = $('[data-shop-clear]'), emptyBuild = $('[data-empty-build]');
+  const resultsEl = $('[data-results]'), cardsEl = $('.shop__cards'), listEl = $('[data-list]'), rowsEl = $('[data-rows]'), emptyEl = $('[data-empty]'), emptyHead = $('[data-empty-h]'), emptyWords = $('[data-empty-q]'), emptyClear = $('[data-shop-clear]'), emptyBuild = $('[data-empty-build]'), emptyElse = $('[data-empty-else]');
   const result = $('[data-result]'), chosen = $('[data-picked]'), moreEl = $('[data-more-list]'), leftEl = $('[data-left]'), endEl = $('[data-all-shown]');
   if (!block || !resultsEl || !cardsEl || !listEl || !rowsEl || !emptyEl || !result) return void ready();
   const ALL = ['use', 'power', 'status', 'by', 'mass', 'price'];
@@ -219,9 +219,11 @@
     listEl.hidden = !list || !out.length;
     emptyEl.hidden = out.length > 0;
     if (!out.length) {          /* what was too much, the search or the filters, and only that is offered to be cleared */
-      if (emptyHead) emptyHead.textContent = !met ? say('empty_q', { q: S.q }) : S.q ? many('empty_both', met, { q: near || S.q }) : W.empty_f;
+      const base = !met && /basalt|底座/i.test(S.q);          /* the field of the shop is the largest one: some look for their arm or for the base in it */
+      if (emptyHead) emptyHead.textContent = !met ? say('empty_q', { q: S.q }) : hits ? many('empty_both', met, { q: near || S.q }) : W.empty_f;
       if (emptyWords) emptyWords.hidden = met > 0;
-      if (emptyBuild) emptyBuild.hidden = !!S.q && met > 0;          /* the tool is there, only the filters hide it */
+      if (emptyElse) emptyElse.innerHTML = met ? '' : base ? `${W.is_base}<br><a class="tlink" href="${zh ? '/zh-cn' : ''}/products/basalt/">${W.see_base}</a>` : `<a class="tlink" href="${D.home}arms/?q=${encodeURIComponent(S.q)}">${esc(say('ask_arms', { q: S.q }))}</a>`;
+      if (emptyBuild) emptyBuild.hidden = base || (!!hits && met > 0);          /* the tool is there, only the filters hide it */
       if (emptyClear) emptyClear.textContent = met ? W.clear_all : W.clear_search;
     }
     if (moreEl) {
@@ -237,7 +239,7 @@
       values(g).forEach((value) => { map[value] = n[key][value] || 0; });
       TP.counts(g, map);
     }));
-    const text = near ? say('n_near', { q: S.q, near }) : S.q ? many('n_q', out.length, { q: S.q }) : on.length ? many('n_found', out.length) : many('n_all', out.length);
+    const text = near ? say('n_near', { q: S.q, near }) : hits ? many('n_q', out.length, { q: S.q }) : on.length ? many('n_found', out.length) : many('n_all', out.length);
     if (result.textContent !== text) result.textContent = text;
     TP.chips(chosen, on.map((key) => ({ key, value: S[key], text: label(G[key][0], S[key]) })));          /* the search stands in its field, with its own × */
     block.dataset.done = many('done', out.length);
@@ -308,7 +310,6 @@
   window.addEventListener('popstate', () => { stepped = false; S = read(); controls(); show(''); links(); });
 
   /* ---------- the band: which arm, and what comes next ---------- */
-  const cartEl = $('[data-cart]');
   const band = () => {
     let o = null;
     try { o = window.XLOrder.get(); } catch { /* no order: the band asks for the arm */ }
@@ -321,20 +322,12 @@
       $$('[data-arm-name]', el).forEach((s) => {
         const before = s.previousSibling;
         if (zh && arm && before && before.nodeType === 3) before.data = before.data.trimEnd() + (/^[\u4e00-\u9fff]/.test(TP.armName(arm)) ? '' : ' ');          /* 已选节卡 Zu7, but 已选 UR5e */
-        s.textContent = arm ? TP.armName(arm) : ''; s.classList.toggle('nw', s.textContent.length < 26);          /* IRB 6700-150/3.20 stays on one line */
+        s.textContent = arm ? TP.armName(arm) : ''; s.classList.toggle('nw', s.textContent.replace(/[^\u0000-\u2e7f]/g, '··').length < 26);          /* IRB 6700-150/3.20 stays on one line; a Chinese character takes the room of two letters */
       });
       el.classList.toggle('is-set', !!arm);
     });
-    /* without an arm the catalogue has the whole width, and the cart of the bar opens over the page */
-    const kind = arm ? 'panel' : 'sheet';
-    if (cartEl && cartEl.dataset.cart !== kind && !cartEl.closest('dialog')) {
-      cartEl.dataset.cart = kind;
-      TP.sync();
-      window.dispatchEvent(new Event('resize'));          /* the cart takes its place beside the list, or leaves it: both are measured again */
-    }
   };
   window.addEventListener('xl-order', band);
-  doc.addEventListener('xl-sheet', (event) => { if (event.detail && !event.detail.open) band(); });
 
   /* ---------- the finder for the arm ---------- */
   const ask = $('[data-ask]'), input = ask && $('input', ask);
@@ -395,7 +388,7 @@
     };
     const draw = () => {
       if (doc.activeElement !== input) return;
-      const q = input.value.trim().slice(0, 80), list = (items) => `<ul role="listbox" id="shop-arms" aria-label="${esc(W.ask_list)}">${items}</ul>`;
+      const q = input.value.trim().slice(0, 80), list = (items) => `<ul role="listbox" id="shop-arms" tabindex="-1" aria-label="${esc(W.ask_list)}">${items}</ul>`;
       let hits = null, near = '', out = '', heard = '';
       if (q && armIndex) {
         try { hits = armIndex.find(q); if (hits && !hits.length && (near = armIndex.near(q))) hits = armIndex.find(near) || []; } catch { hits = null; }
@@ -436,7 +429,7 @@
       else if (event.key === 'Escape' && !drop.hidden) { event.preventDefault(); open(false); }
       else if (event.key === 'Enter' && picked >= 0 && !drop.hidden) { event.preventDefault(); go(($$('[role="option"]', drop)[picked] || {}).dataset.id); }
     });
-    ask.addEventListener('focusout', (event) => { if (!ask.contains(event.relatedTarget)) open(false); });
+    drop.parentNode.addEventListener('focusout', (event) => { if (!drop.parentNode.contains(event.relatedTarget)) open(false); });          /* the menu lies over the common arms below the field: it goes when the focus goes there */
     const names = $('.shop__common ul', ask);          /* one line high: the keyboard scrolls it to the arms that did not fit, and it goes back afterwards */
     if (names) names.addEventListener('focusout', (event) => { if (!names.contains(event.relatedTarget)) names.scrollTop = 0; });
     drop.addEventListener('mousedown', (event) => { if (!event.target.closest('a')) event.preventDefault(); });          /* the field keeps the focus until the click has arrived */

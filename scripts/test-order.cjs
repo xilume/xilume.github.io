@@ -49,12 +49,12 @@ function browser({ stored = {}, refuse = '', room = Infinity } = {}) {
   }
   return { tab, data, clear() { data.clear(); tabs.forEach(page => page.fire('storage', { key: null })); } };
 }
-function badge({ words = '', menu = false, open = false, link = true }) {
-  const attributes = new Map(open ? [['aria-expanded', 'true']] : []);
+function badge({ words = '', menu = false, open = false, link = true, shop = false }) {
+  const attributes = new Map(open ? [['aria-expanded', 'true']] : shop ? [['data-cart-link', '']] : []);
   const mark = { textContent: '', hidden: true, closest: () => holder };
   const holder = link ? {
     classList: { contains: name => menu && name === 'site-menu' }, dataset: {}, get textContent() { return words + mark.textContent; },
-    getAttribute: name => attributes.get(name) ?? null, setAttribute: (name, value) => attributes.set(name, String(value)), removeAttribute: name => attributes.delete(name)
+    getAttribute: name => attributes.get(name) ?? null, hasAttribute: name => attributes.has(name), setAttribute: (name, value) => attributes.set(name, String(value)), removeAttribute: name => attributes.delete(name)
   } : null;
   return Object.assign(mark, { holder });
 }
@@ -482,17 +482,17 @@ test('the names of the earlier version are gone, from storage and from the page'
 });
 
 test('the count on every page, in words for a screen reader', () => {
-  for (const [lang, cart, one, menu, three] of [['en', 'Cart', 'Cart, 1 tool', 'Menu, 3 tools in the cart', 'Cart, 3 tools'], ['zh-CN', '购物车', '购物车，1 把工具', '菜单，购物车里有 3 把工具', '购物车，3 把工具']]) {
-    const { order, badges } = ready({}, { lang, links: [{ words: cart }, { words: '', }, { words: 'Menu', menu: true }, { words: 'Close', menu: true, open: true }, { link: false }] });
+  for (const [lang, cart, one, menu, three, none] of [['en', 'Cart', 'Cart, 1 tool', 'Menu, 3 tools in the cart', 'Cart, 3 tools', 'Cart, no tools'], ['zh-CN', '购物车', '购物车，1 把工具', '菜单，购物车里有 3 把工具', '购物车，3 把工具', '购物车，没有工具']]) {
+    const { order, badges } = ready({}, { lang, links: [{ words: cart }, { words: '', }, { words: 'Menu', menu: true }, { words: 'Close', menu: true, open: true }, { link: false }, { words: cart, shop: true }] });
     const said = () => badges.map(b => b.holder && b.holder.getAttribute('aria-label'));
     assert.ok(badges.every(b => b.hidden));
-    const quiet = [null, cart, null, null, null];          // a link that is only a picture keeps its name at 0
+    const quiet = [null, cart, null, null, null, none];          // a link that is only a picture keeps its name at 0, and the cart of the shop says that it is empty
     assert.deepEqual(said(), quiet);
     order.add(DRIVER);
     assert.equal(said()[0], one);
     order.put(DRIVER, 3);
     assert.ok(badges.every(b => !b.hidden && b.textContent === 3));
-    assert.deepEqual(said(), [three, three, menu, null, null], 'an icon without words is the cart; the open menu says Close');
+    assert.deepEqual(said(), [three, three, menu, null, null, three], 'an icon without words is the cart; the open menu says Close');
     assert.equal(badges[3].holder.dataset.said, menu);
     order.put(DRIVER, 0);
     assert.deepEqual(said(), quiet);
@@ -531,7 +531,8 @@ test('the shop: messages, focus, touch, print, and what is asked before a list i
   const css = read('toolplace/toolplace.css'), js = read('toolplace/toolplace.js'), core = read('scripts/toolplace/core.py'), own = read('toolplace/order.js'), orderCss = read('toolplace/order.css');
   const has = (text, part, why) => assert.ok(text.includes(part), `${why}: ${part}`);
   has(css, 'dialog.tpsheet .toast { top: 16px; bottom: auto; }', 'a message over the open cart is a line, not a column');
-  has(css, 'html:has(.tpbar input:focus) { scroll-padding-top: 0; }', 'typing in the search field of the bar does not move the page');
+  has(css, 'html:has(.tpbar :focus) { scroll-padding-top: 0; }', 'typing in the search field of the bar, or Tab through it, does not move the page');
+  assert.match(own, /rootMargin: '\d{5,}px 0px -72px 0px'/, 'the bar of the order page also sees a jump over the email field');
   assert.match(css, /html:has\(> \.has-cartbar\) \{ scroll-padding-bottom: \d+px; \}/, 'the focus is not behind the bar at the lower edge');
   assert.match(css, /@media print \{[\s\S]*?print-color-adjust: exact/, 'the marks of the status are printed');
   assert.match(orderCss, /\.cart--order \.ti__rm \{[^}]*position: relative; z-index: \d/, 'Remove on the order page takes the click of the mouse');
@@ -647,6 +648,7 @@ test('robot arms: lists while somebody types', () => {
   assert.ok(list('5').includes('zu5') && list('5').includes('ur5e') && !list('5').includes('ur15') && !list('5').includes('ec66'), 'a number is a whole number');
   assert.equal(list('cr5')[0], 'cr5');
   assert.ok(list('cr5').includes('cr5a'));
+  for (const q of ['KUKA KR 10', 'KUKA KR 100', 'KUKA KR 70', 'KUKA KR 30', 'KR 60']) assert.match(armRows.find((r) => r.key === armIndex.find(q)[0].key).model, new RegExp(`(^|\\D)${q.match(/\d+/)[0]}(\\D|$)`), `${q}: a longer number does not stand first`);
   const near35 = XLFind.arms([{ key: 35, model: 'Zu 35', makers: ['JAKA'] }, { key: 50, model: 'Zu 50', makers: ['JAKA'] }, { key: '5s', model: 'Zu 5s', makers: ['JAKA'] }, { key: 5, model: 'Zu 5', makers: ['JAKA'] }]);
   assert.deepEqual(keys(near35.find('zu 5')), [5, '5s', 50]);
   assert.deepEqual(keys(near35.find('jaka zu35')), [35]);

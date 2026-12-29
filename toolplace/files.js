@@ -8,7 +8,9 @@
    The first part, window.XLBring, serves /toolplace/publish/scan/ too, which loads this file before its own (the rest does nothing there). It reads a link and a
    mass as scripts/toolplace/designs.py reads them (https, kilograms), so that nothing passes on a page that is refused when the tool is listed.
      link(input, words)      watches a field for an address and returns its rule for XLForm. words: { link, link_odd, link_use }
-     grams(text, unit)       grams from a mass as people write it, 0 when it is none. unit: what a bare number counts in, 'g' or 'kg' */
+     measure(text, unit)     one figure as people write it, in that unit: 'mm', 'n', 'a', 'g', 'kg', or '' for a plain figure. NaN when it is not one
+     grams(text, unit)       grams from a mass, 0 when it is none. unit: what a bare number counts in, 'g' or 'kg'
+     figure(input, say)      watches a field for one figure and returns its rule for XLForm. say(value): the sentence for a value that cannot be used, or '' */
 window.XLBring = (function () {
   'use strict';
   var PLAIN = /^https:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[^\s"'<>\\`{}|^]*)?$/, EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/, NAME = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
@@ -49,15 +51,42 @@ window.XLBring = (function () {
     return problem;
   }
 
-  /* a comma or a point before exactly three figures separates thousands: 1,250 g and 1.250 g are 1250 g. 0,250 and 85,5 are decimals, and so is 1,250 kg */
-  function grams(text, unit) {
-    var found = /^([1-9]\d{0,2}(?:[.,]\d{3})+|\d+)?(?:[.,](\d+))?(?:(kg|kilos?|kilograms?|千克|公斤)|g|gr|grams?|克)?\.?$/i.exec(String(text).replace(/\s/g, '').replace(/，/g, ',').replace(/．/g, '.'));
-    if (!found || !(found[1] || found[2])) return 0;
-    var heavy = !!found[3] || (unit === 'kg' && /[\d.,]$/.test(text.trim())), whole = found[1] || '0', cut = whole.split(/[.,]/);
-    var v = heavy && cut.length === 2 && !found[2] ? cut.join('.') : cut.join('') + '.' + (found[2] || '0');
-    return Math.round(parseFloat(v) * (heavy ? 1000 : 1) * 1000) / 1000;
+  /* A figure with another unit of the same kind is converted: 12 cm, 4.5 in, 500 mA. Marks for thousands count: 1,250.5 and 1.250,5 and 1 250. One mark before exactly
+     three figures can mean both. In a small unit it separates thousands, in a large one it is the decimal mark: 1,250 g is 1250 g, 1,250 kg is 1.25 kg. A point does so for
+     g and mA only, because a CAD program writes 35.250 mm. UNITS: for each unit of a field its own words first, then the others of the kind: [words, how many of the
+     field's unit one of them is, marks that separate thousands] */
+  var G = 'g|gr|grams?|克', KG = 'kg|kilos?|kilograms?|千克|公斤', UNITS = {
+    g: [[G, 1, ',.'], [KG, 1000, '']],
+    kg: [[KG, 1, ''], [G, 0.001, ',.']],
+    mm: [['mm|millimet(?:er|re)s?|毫米', 1, ','], ['cm|centimet(?:er|re)s?|厘米|公分', 10, ''], ['m|met(?:er|re)s?|米', 1000, ''], ['in|inch(?:es)?|["\u201d]|[\'\u2019\u2032]{2}|英寸|吋', 25.4, '']],
+    n: [['n|newtons?|牛顿?', 1, ','], ['kn|千牛', 1000, '']],
+    a: [['a|amps?|amperes?|安培?', 1, ''], ['ma|毫安', 0.001, ',.']]
+  };
+  function measure(text, unit) {
+    var said = String(text).normalize('NFKC').replace(/\u3002/g, '.').replace(/[\u2010-\u2014\u2212]/g, '-').replace(/\s+/g, ' ').trim().replace(/\.$/, '');          /* what a Chinese keyboard writes, too */
+    var found = /^([+-]?) ?([1-9]\d{0,2}(?:([ ,.'\u2019])\d{3})(?:\3\d{3})*(?!\d)|\d+)?(?:([.,])(\d*))? ?(\D*)$/.exec(said);
+    if (!found || !(found[2] || found[5]) || found[3] && found[3] === found[4]) return NaN;
+    var kinds = UNITS[unit] || [['', 1, ',']], kind = found[6] ? kinds.filter(function (k) { return new RegExp('^(?:' + k[0] + ')$', 'i').test(found[6]); })[0] : kinds[0];
+    if (!kind) return NaN;
+    var cut = (found[2] || '0').split(found[3] || ' '), one = cut.length === 2 && !found[4] && /[.,]/.test(found[3]) && kind[2].indexOf(found[3]) < 0;
+    return Math.round(parseFloat(found[1] + (one ? cut.join('.') : cut.join('') + '.' + (found[5] || '0'))) * kind[1] * 1e6) / 1e6;
   }
-  return { link: link, https: https, grams: grams };
+  function grams(text, unit) { var v = measure(text, unit); return v > 0 ? Math.round(v * (unit === 'kg' ? 1e6 : 1e3)) / 1e3 : 0; }
+  /* The name of the field ends in its unit: size_x_mm, mass_kg. When the visitor leaves the field, the figure is written back as it was understood (12 cm becomes 120), and
+     one that was not is said under the field at once. A field without a unit, the limit of a control, may be below zero */
+  function figure(input, say) {
+    var line = document.getElementById(input.id + '-err'), unit = input.name.split('_').pop();
+    function problem() { return input.disabled || !input.value.trim() ? '' : say(measure(input.value, unit)); }
+    function tell(text) { if (line) { line.textContent = text; if (text) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); } }
+    input.addEventListener('input', function () { tell(''); });
+    input.addEventListener('change', function () {
+      var v = measure(input.value, unit), text = input.value.trim();
+      if ((v >= 0 || !UNITS[unit] && v < 0) && (parseFloat(text) !== v || !/^-?\d*\.?\d*$/.test(text))) input.value = String(v);
+      tell(problem());
+    });
+    return problem;
+  }
+  return { link: link, https: https, measure: measure, grams: grams, figure: figure };
 })();
 
 (function () {
@@ -71,13 +100,9 @@ window.XLBring = (function () {
   var asked = here.get('tool'), brief = asked && Object.prototype.hasOwnProperty.call(PLANNED, asked) ? asked : '', plan = brief ? PLANNED[brief] : null, shape = null, filled = false, leaving = false;
   function bytes(s) { return enc ? enc.encode(s).length : unescape(encodeURIComponent(s)).length; }
   function val(name) { var x = el[name]; return x && x.value != null ? String(x.value).trim() : ''; }
-  function num(name) { var v = parseFloat(val(name).replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; }
-  /* a figure of a control: below zero too, with a decimal point or comma, "10,000" and what a Chinese keyboard writes. '' when it is none */
-  function figure(name) {
-    var v = val(name).normalize('NFKC').replace(/^[\u2212\u2013]/, '-');
-    v = /^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(v) ? v.replace(/,/g, '') : v.replace(',', '.');
-    return v !== '' && isFinite(v) ? v : '';
-  }
+  function num(name) { var v = window.XLBring.measure(val(name), name.split('_').pop()); return v > 0 ? v : 0; }
+  /* the limit of a control: below zero too. '' when it is no figure */
+  function limit(name) { var v = window.XLBring.measure(val(name), ''); return isNaN(v) ? '' : v; }
   function kilos() { return window.XLBring.grams(val('mass_kg'), 'kg') / 1000; }
   function own() { return shape && !shape.example ? shape : null; }
 
@@ -87,7 +112,7 @@ window.XLBring = (function () {
     KEYS.forEach(function (k) { var v = $('[data-k="' + k + '"]').value.trim(); if (v) t.card[k] = v; });
     for (i = 1; i <= 4; i++) {
       n = val('control_' + i + '_name');
-      if (n && lv >= 2) t.act.push({ name: n, type: val('control_' + i + '_type'), unit: val('control_' + i + '_unit'), min: figure('control_' + i + '_min'), max: figure('control_' + i + '_max') });
+      if (n && lv >= 2) t.act.push({ name: n, type: val('control_' + i + '_type'), unit: val('control_' + i + '_unit'), min: limit('control_' + i + '_min'), max: limit('control_' + i + '_max') });
       n = val('reading_' + i + '_name');
       if (n) t.obs.push({ name: n, unit: val('reading_' + i + '_unit') });
     }
@@ -126,7 +151,7 @@ window.XLBring = (function () {
     if (t.act.length) about.controls = t.act.map(function (a) {
       var c = { name: a.name };
       if (a.type) c.type = a.type;          /* the preset of a planned tool names a control and leaves its type to the maker */
-      if (a.type === 'level') { if (a.unit) c.unit = a.unit; if (a.min !== '') c.min = +a.min; if (a.max !== '') c.max = +a.max; c.off = Math.min(Math.max(c.min || 0, 0), a.max !== '' ? c.max : Infinity); }          /* off is zero, or what is nearest to it: -100 to 100 stops at 0 */ else if (a.type) c.off = 'off';
+      if (a.type === 'level') { if (a.unit) c.unit = a.unit; if (a.min !== '') c.min = a.min; if (a.max !== '') c.max = a.max; c.off = Math.min(Math.max(c.min || 0, 0), a.max !== '' ? c.max : Infinity); }          /* off is zero, or what is nearest to it: -100 to 100 stops at 0 */ else if (a.type) c.off = 'off';
       return c;
     });
     if (t.obs.length) about.readings = t.obs.map(function (r) { var c = { name: r.name }; if (r.unit) c.unit = r.unit; return c; });
@@ -213,7 +238,7 @@ window.XLBring = (function () {
   }
 
   /* ---------- the 3D file ---------- */
-  function sizes() { shape.size_mm.forEach(function (v, i) { el[FROM[i]].value = String(Math.round(v)); }); }
+  function sizes() { shape.size_mm.forEach(function (v, i) { el[FROM[i]].value = String(Math.round(v)); el[FROM[i]].dispatchEvent(new Event('change')); }); }          /* change: a message under the field goes */
   window.XLPublish = {
     shape: function (result) {
       var was = own(); shape = result;
@@ -270,11 +295,18 @@ window.XLBring = (function () {
   var typed = false; form.addEventListener('input', function (e) { if (e.isTrusted && e.target.name && e.target.name !== 'file_unit') typed = true; });
   window.addEventListener('beforeunload', function (e) { if (!leaving && typed) { e.preventDefault(); e.returnValue = ''; } });
   var limits = $$('[name^="control_"]').filter(function (x) { return /_(min|max)$/.test(x.name); });
+  limits.forEach(function (x) { window.XLBring.figure(x, function () { return ''; }); });
+  /* the figures with a unit. What cannot be read is said, never left out in silence */
+  var EXAMPLE = { mm: '120', kg: '0.42', N: '20', A: '2.5' };
+  var measured = $$('.field--unit input').map(function (x) {
+    var unit = $('i', x.parentNode).textContent, rule = window.XLBring.figure(x, function (v) { return v >= 0 ? '' : TEXT.measure.replace('{unit}', unit).replace('{example}', EXAMPLE[unit]); });
+    return { at: x, problem: function () { var text = rule(); if (text) fold.open = true; return text; } };
+  });
   window.XLForm(form, [
     { at: el.tool_what, problem: function () { return val('tool_what') ? '' : TEXT.name; } },
     { at: link, problem: function () { return link.disabled ? '' : address() || (link.required && !val('design_link') ? TEXT.link : ''); } },
     window.XLForm.email(el.email)
-  ].concat(limits.map(function (x) { return { at: x, problem: function () { var bad = !x.disabled && x.value.trim() && figure(x.name) === ''; if (bad) fold.open = true; return bad ? TEXT.figure : ''; } }; }), names.map(function (x) { return { at: x, problem: function () { var text = twice(x); if (text) fold.open = true; return text; } }; })), function () {
+  ].concat(measured, limits.map(function (x) { return { at: x, problem: function () { var bad = !x.disabled && x.value.trim() && limit(x.name) === ''; if (bad) fold.open = true; return bad ? TEXT.figure : ''; } }; }), names.map(function (x) { return { at: x, problem: function () { var text = twice(x); if (text) fold.open = true; return text; } }; })), function () {
     update(); leaving = true;
     try { sessionStorage.setItem('xl-sent-tool', 'files'); } catch (e) { /* without storage the next page shows both ways on */ }
     /* what was left empty stays out of the email, and so does the unit switch of the 3D file */

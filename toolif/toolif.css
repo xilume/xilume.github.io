@@ -164,7 +164,7 @@
 
 /* the strip of tabs and the frame of the drawing cut off what stands out of them: there the focus ring runs inside */
 .tif-page .tabs button:focus-visible { outline-offset: -2px; border-radius: 10px; }
-.live__view canvas:focus-visible { outline-offset: -8px; border-radius: 14px; }
+.live__view :is(canvas, .live__start):focus-visible { outline-offset: -8px; border-radius: 14px; }
 /* a finger needs 44 px: the place to touch reaches past the switch and the slider, on a touch screen the tabs grow */
 .tif-page .seg button { position: relative; }
 .tif-page .seg button::before { content: ""; position: absolute; inset: -5px -1px; }

@@ -199,7 +199,7 @@
   function own() { return result && !example ? result : null; }
   /* A flat tool comes out too thick, so its maker may give the height. It then counts on the card, in the description and in the saved file. tall(): how much
      of the measured height is left. kept(): the file that was saved has the height that stands in the field now */
-  function height() { var v = parseFloat(val('real_height_mm').replace(',', '.')); return own() && v > 0 && v <= 2 * result.report.size.y ? v : 0; }
+  function height() { var v = window.XLBring.measure(val('real_height_mm'), 'mm'); return own() && v > 0 && v <= 2 * result.report.size.y ? v : 0; }
   function tall() { return height() ? height() / result.report.size.y : 1; }
   function kept() { return saved && savedAt === height(); }
   function kilos(g) { return String(Math.round(g * 1000) / 1e6).replace(/^(\d+\.\d*?)0+$/, '$1') + '\u00a0kg'; }
@@ -277,14 +277,15 @@
   form.addEventListener('change', update);
   /* what the page itself wrote does not count as typed */
   form.addEventListener('input', function (e) { if (e.isTrusted && e.target.name) typed = true; });
+  var weight = window.XLBring.figure(el.mass_g, function (g) { return g >= 1 ? '' : g > 0 ? TEXT.light : TEXT.mass; });
   window.XLForm(form, [
     { at: title, under: title, problem: function () { return own() || val('video_link') ? '' : result ? TEXT.example : TEXT.model; } },
     { at: $('[data-result]'), under: clicked, problem: function () { return !own() || noView || (spots.grip && spots.work) ? '' : TEXT.clicks; } },
-    { at: el.real_height_mm, problem: function () { return !own() || !val('real_height_mm') || height() ? '' : fill(TEXT.tall, { h: sizes(result).h }); } },
+    { at: el.real_height_mm, problem: window.XLBring.figure(el.real_height_mm, function () { return !own() || height() ? '' : fill(TEXT.tall, { h: sizes(result).h }); }) },
     { at: el.tool_what, problem: function () { return val('tool_what') ? '' : TEXT.name; } },
     { at: el.category, problem: function () { return val('category') ? '' : TEXT.category; } },
     { at: el.tool_does, problem: function () { return val('tool_does') ? '' : TEXT.does; } },
-    { at: el.mass_g, problem: function () { var g = grams(); return g >= 1 ? '' : g ? TEXT.light : TEXT.mass; } },
+    { at: el.mass_g, problem: function () { return weight() || (val('mass_g') ? '' : TEXT.mass); } },
     { at: video, problem: address },
     window.XLForm.email(el.email),
     /* the model lives only on this page, and we need it with the reply: nobody leaves without the file, unless a link to the video goes with the form */
