@@ -16,6 +16,7 @@ from collections import Counter
 import csv
 from html import escape, unescape
 from html.parser import HTMLParser
+import importlib.util
 import io
 import json
 from pathlib import Path
@@ -832,15 +833,22 @@ class Addresses(Case):
         self.none(sorted(faults))
 
     def test_no_file_is_left_that_nothing_uses(self):
-        """Scripts, styles and pictures of pages that are gone would stay public for ever."""
+        """Scripts, styles and pictures of pages that are gone would stay public for ever. A picture whose name a script puts together
+        is in use: 24 of them were once deleted because this test did not know them."""
         texts = [p for p in ROOT.rglob('*') if p.suffix in ('.html', '.css', '.js', '.mjs', '.cjs', '.py', '.json') and (p.is_relative_to(ROOT / 'scripts') or published(p.relative_to(ROOT))) and p.name != Path(__file__).name and '__pycache__' not in p.parts]
         used, kind = set(), re.compile(r'\.(?:css|m?js|webp|jpg|png|svg|glb|pdf|mp4)')
         for p in texts:
             used |= set(re.findall(r'[\w.-]+', p.read_text(encoding='utf-8', errors='replace'))) - {p.name}
         named = lambda p: p.name in used or p.suffix in ('.webp', '.jpg') and p.stem in used          # some pages name a picture without its ending
         made = {f'{t["slug"]}{x}' for t in TOOLS for x in ('.webp', '-s.webp', '-turn.webp', '.glb', '.jpg', '-zh.jpg')}
+        spec = importlib.util.spec_from_file_location('check_site', ROOT / 'scripts' / 'check-site.py')
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        built, wrong = checker.named_by_scripts(ROOT, {rel(p) for p in texts if published(p.relative_to(ROOT))})
+        self.assertEqual(wrong, [])
+        self.assertGreater(len(built), 80)
         self.none([f'{rel(p)}: nothing uses it' for folder in ('toolplace', 'images/toolplace') for p in sorted((ROOT / folder).rglob('*'))
-                   if p.is_file() and kind.fullmatch(p.suffix) and not named(p) and p.name not in made and published(p.relative_to(ROOT))])
+                   if p.is_file() and kind.fullmatch(p.suffix) and not named(p) and p.name not in made and rel(p) not in built and published(p.relative_to(ROOT))])
 
 
 class Growing(Case):

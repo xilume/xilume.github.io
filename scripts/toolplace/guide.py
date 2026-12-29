@@ -20,7 +20,7 @@ PUBLISHED = ('https://hdl.handle.net/11572/491133', 'https://edepot.wur.nl/50913
 W, H = 1600, 1067          # every picture of the guide
 SMALL = (320, 213)         # the same pictures in the strip of the first screen: step-N-t.webp (scripts/scan/models/guide/thumbs.cjs)
 SHARED = {'draw.b1': 'mail', 'draw.b2': 'copy_mail', 'draw.reply': 'reply', 'size.7 more': 'diagram', 's8.4': 'risk', 'send.next quoted': 'community', 'send.terms': 'terms'}
-UNIT = r'(?:N·m|mm²|m/s²|mm|kg|µF|kΩ|Ω|°C|V|A|W|N|m|s|g|%)'
+UNIT = r'(?:Mbit/s|N·m|mm²|m/s²|mm|kg|µF|kΩ|Ω|°C|V|A|W|N|m|s|g|%)'
 SUM = re.compile(rf'\d[\d.]*(?: {UNIT})?(?: [×÷=≈−→] \d[\d.]*(?: {UNIT})?)+')
 # A step with a fold: the lines that stand open, and the lines inside the fold. The other steps are short enough to stand open whole.
 # Whoever opens no fold still builds a safe tool: what protects the reader, the boards and the tool stands open, the reason is in the fold.

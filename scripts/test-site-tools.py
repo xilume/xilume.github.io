@@ -135,6 +135,20 @@ class PublicationTests(unittest.TestCase):
         finally:
             path.write_bytes(original)
 
+    def test_missing_pictures_that_only_scripts_name_are_detected(self):
+        """24 of them were deleted once because no page names them: the ToolIF page and the home page then showed broken pictures."""
+        gone = {"images/toolplace/knife-night.webp": "toolif/index.html", "images/toolplace/attach-glue-night.webp": "toolif/index.html",
+                "images/toolplace/mini-turner-day.webp": "network.js", "images/toolplace/arm-scara-night.webp": "network.js",
+                "images/toolplace/tools/screwdriver-s.webp": "toolplace/toolplace.js", "images/basalt/basalt-side-day-160.webp": "toolplace/toolplace.js"}
+        with self.changed(dict.fromkeys(gone)):
+            errors, _ = checker.check(self.site)
+        for name, who in gone.items():
+            with self.subTest(name=name):
+                self.assertTrue(any(error.endswith(f"{who}: {name} is missing") for error in errors), errors[:8])
+        with self.changed({"network.js": "var TOOL = [];"}):
+            errors = checker.drawn(self.site, {"network.js"})
+        self.assertEqual(errors, [f"network.js: the list of its pictures {kind}-*.webp is not there" for kind in ("mini", "arm")])
+
     @contextlib.contextmanager
     def changed(self, files):
         """Write files into the built site, or delete those given as None, and put everything back afterwards."""
