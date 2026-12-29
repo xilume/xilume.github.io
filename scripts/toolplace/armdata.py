@@ -201,7 +201,7 @@ def write_public(rows, checked, site='https://xilume.co'):
     about = {'payload_kg': 'as published by the maker, for a load close to the flange', 'reach_mm': 'as published by the maker', 'flange': 'hole pattern of the tool flange',
              'supply_v': 'voltages at the wrist or tool connector; [] none, null no public figure found', 'bus': 'interfaces at the wrist; wires: free wires through the arm for the customer, DIO: digital signals; [] none, null no public figure found',
              'basalt': 'yes: the flange takes Basalt (ISO 9409-1-50-4-M6). no: another hole pattern. ask: no public figure found for the flange or its screws',
-             'flange_from': 'tool-maker: the flange comes from the mounting list of a maker of end effectors', 'source': 'document of the maker the figures were copied from'}
+             'flange_from': 'tool-maker: the flange comes from the mounting list of a maker of end effectors', 'source': 'public document the figures were copied from'}
     lines = ',\n'.join(json.dumps(tidy(r), ensure_ascii=False, separators=(',', ':')) for r in rows)
     head = json.dumps({'format': 'toolplace-arms/2', 'site': f'{site}/toolplace/arms/', 'checked': checked, 'about': about}, ensure_ascii=False)
     (folder / 'arms.json').write_text(f'{head[:-1]}, "arms": [\n{lines}\n]}}\n', encoding='utf-8', newline='\n')

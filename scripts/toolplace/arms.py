@@ -195,7 +195,7 @@ def row(t, r, w, sources=True):
     said = lambda name: armdata.words(r[name], zh)
     maker = f'{r["maker_zh"]} {r["maker"]}' if zh and r['maker_zh'] else r['maker']
     arm = f'{(zh and r["maker_zh"]) or r["maker"]} {r["model"]}'
-    num = lambda key, value, note='': f'<td class="c-{key} num">{noted(fig(value), note)}</td>' if value else f'<td class="c-{key} num nil">—</td>'
+    num = lambda key, value, note='': f'<td class="c-{key} num">{noted(fig(value), note)}</td>' if value else f'<td class="c-{key} num nil">{w["unpublished"]}</td>'
     if r['supply_v'] is None:
         supply, cls = w['unpublished'], ' nil'
     elif not r['supply_v']:

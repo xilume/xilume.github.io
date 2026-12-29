@@ -344,9 +344,10 @@
         box.remove();
         if (!done && source) getSelection().selectAllChildren(source);
       }
+      button.style.minWidth = button.getBoundingClientRect().width + "px";          // the shorter word must not move what stands beside the button
       button.textContent = done ? (chinese ? "已复制" : "Copied") : (chinese ? "按 Ctrl+C 复制" : "Press Ctrl+C");
       clearTimeout(timer);
-      timer = setTimeout(() => { button.textContent = label; }, 2000);
+      timer = setTimeout(() => { button.textContent = label; button.style.minWidth = ""; }, 2000);
     });
   });
 })();

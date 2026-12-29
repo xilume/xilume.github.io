@@ -10,6 +10,7 @@ ToolPlace 是机械臂工具的商城。买方按一个方向走，一步一页�
 | --- | --- | --- |
 | 商城 | `/toolplace/` | `shop.py` |
 | 首页上的五张商品卡 | `/` 里两行 `product cards` 注释之间 | `home.py`，用 `build-toolplace.py home` 生成，不手改 |
+| 公司页上的法兰孔位墙和“支持多少款”的横条 | `/about/` 里 `flange wall`、`base and arms` 两对注释之间 | `company.py`，用 `build-toolplace.py company` 生成，不手改 |
 | 工具的商品页，全部用同一个模板 | `/toolplace/<slug>/` | `tool.py` |
 | 机械臂库，以及每家厂商一页对照表 | `/toolplace/arms/`、`/toolplace/arms/<厂商>/` | `arms.py` |
 | 底座 | `/toolplace/base/` | `base.py` |
@@ -61,7 +62,7 @@ python scripts/check-site.py _site
 
 **工具往前走一步。** `status` 只有三种：`planned` 规划中、`soon` 即将推出、`available` 可以订购。规划中的工具没有质量、尺寸和价格，页面写明它还没有提供方。改成 `soon` 或 `available` 之前，数据必须是量出来的，图片必须是这把工具自己的：不用电的在 `catalog.json` 里写 `mass_kg`、`size_mm`、`reach_mm`，用电的写进 `toolif/tools.js`，步骤见 `docs/TOOLPLACE_LISTING.md` 的“我们自己的工具”。编号公开以后不再改，也不给别的工具用。
 
-**加机械臂，或改一个数值。** 只抄厂商自己公开的资料，写上资料地址。厂商没有写的留 `null`，不从相似型号推断，不凭印象写。把新的行写进仓库外的一个 JSON 文件，例如：
+**加机械臂，或改一个数值。** 只抄厂商公开的资料，写上资料地址：先用厂商自己的网站，没有再用经销商网站上的厂商文件或存档网页。厂商没有写的留 `null`，不从相似型号推断，不凭印象写。把新的行写进仓库外的一个 JSON 文件，例如：
 
 ```json
 { "rows": [ { "id": "maker-model-900", "maker": "Maker", "maker_zh": "厂商中文名", "series": null, "model": "Model 900", "also": ["M900"], "kind": "cobot", "axes": 6,
@@ -84,7 +85,7 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 - 几个 `…_note` 说明旁边那个数字的条件，中英文各一句，不带句号
 - 厂商已经有后续型号或不再销售的写 `"sold": "ended"`，页面显示“旧型号”
 
-导入以后运行 `python scripts/build-toolplace.py` 和 `python scripts/sync-site-chrome.py`。厂商页、公开的 `arms.csv`、`arms.json`、`list.json`、底座页用的小文件，以及全站写着的数量，都在这一次一起更新。`arms.json` 多了一个字段时，要在 `manual.py` 的“数据文件”一节补一行说明，`scripts/test-toolplace.py` 会检查。
+导入以后运行 `python scripts/build-toolplace.py` 和 `python scripts/sync-site-chrome.py`。厂商页、公开的 `arms.csv`、`arms.json`、`list.json`、底座页用的小文件，公司页的法兰孔位墙，以及全站写着的数量，都在这一次一起更新。`arms.json` 多了一个字段时，要在 `manual.py` 的“数据文件”一节补一行说明，`scripts/test-toolplace.py` 会检查。
 
 **改图片。** 所有工具的图都由同一个程序画：同一张 A4 纸、同一个角度、同一束光、同一个比例，大小可以直接比较。做法见 `docs/TOOLPLACE_LISTING.md`。不给单把工具另做图。规划中的工具的模型在 `scripts/scan/models/`，改完先用 `node scripts/scan/preview.cjs --out 文件夹 slug` 看四个方向。机械臂的图由 `toolplace/arm-draw.js` 按类型、轴数、臂展和负载画出，不用厂商的照片。分享图由 `scripts/render/share.cjs` 画，图上的字在 `scripts/render/share.json`；工具的分享图自动生成。这些脚本要 Chrome，`NODE_PATH` 里要有 `playwright-core` 和 `sharp`。
 
@@ -93,6 +94,8 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 **改投稿页的短片。** 示例视频是 `images/toolplace/scan/example.mp4`。页面上循环播放的小短片 `loop.mp4` 由它生成：`node scripts/scan/loop.cjs --out 文件夹`，看过再放进 `images/toolplace/scan/`。换了示例视频，封面 `loop.webp` 和 `scripts/toolplace/scan.py` 里手机的角度（`PATH`）也要换。
 
 **改设计教程。** 文字在 `scripts/toolplace/guide-text.json`，中英文并排；尺寸图由 `guide_draw.py` 画。教程里的渲染图由 `scripts/scan/guide.cjs` 画，场景在 `scripts/scan/models/guide/scenes.mjs`。重画步骤图以后再运行 `node scripts/scan/models/guide/thumbs.cjs`（要有 sharp），它从步骤图裁出教程第一屏的八张小图。锚点（`#interface`、`#size`、`#supply`、`#step-1` 等）被别的页面引用，不改名。没有公布的数字（工具模块高度、允许的扭矩和下压力、工具质量上限、输入电容）不写进教程。教程里的“联系工程师”通向联系页的“设计协助”，说法是“设计协助和技术支持全部免费，我们在一个工作日内回复”。
+
+**改公司页的三张图。** 同一把电动螺丝刀，分别由人手、一款机械臂和另一款机械臂拿着，橙色只用来表示专门为这一款机械臂和这一把工具做的零件。画法和设计教程的图相同：`node scripts/scan/guide.cjs now-hand now-arm now-other`，成图直接写进 `images/company/`，每张一大一小（1280 × 1600 和 640 × 800）；先看小样时加 `--look 文件夹`。场景在 `scripts/scan/models/guide/now*.mjs`。画里的机械臂是示意，不照着任何型号画，也不带品牌。
 
 **多一款底座。** 要改的地方：`armdata.py` 的 `basalt()`（哪种法兰配哪款底座）、`base.py`、`site.js` 里的 `XLOrder.setBase`、`docs/WEBSITE_CONTEXT.md` 里关于底座的决定。改之前先问用户规格和名称。
 

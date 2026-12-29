@@ -156,7 +156,7 @@
   }
   function rowHtml(a) {
     var x = a.x || [], note = function (k) { return x[k] && X ? X.notes[x[k] - 1] : ''; };
-    var cell = function (key, v, n) { return v ? '<td class="c-' + key + ' num">' + noted(String(v), n) + '</td>' : '<td class="c-' + key + ' num nil">—</td>'; };
+    var cell = function (key, v, n) { return v ? '<td class="c-' + key + ' num">' + noted(String(v), n) + '</td>' : '<td class="c-' + key + ' num nil">' + T.unpublished + '</td>'; };
     var kind = C.kinds[a.kind], flange = shortFlange(ZH ? a.flZh || a.fl : a.fl), state = a.b === 'y' ? ['full', T.yes] : a.b === 'n' ? ['not', T.no] : ['half', T.ask];
     var supply = a.volt === null ? [T.unpublished, ' nil'] : !a.volt ? [T.nothing, ''] : [String(a.volt).split('/').join(' / ') + '\u00a0V' + (a.amp ? C.comma + a.amp + '\u00a0A' : ''), ''];
     var bus = a.bus === null ? [T.unpublished, ' nil'] : !a.bus ? [T.nothing, ''] : [a.bus === 'DIO' ? T.dio_only : a.bus.split(' ').map(function (b) { return (C.bus[b] || b).replace(/ /g, '\u00a0'); }).join(' · '), ''];

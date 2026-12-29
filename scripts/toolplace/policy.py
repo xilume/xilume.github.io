@@ -39,7 +39,7 @@ def policy(t):
             t(f'To take it down, write to {mail}. We remove the page, the pictures and the files, and one line stays at its address.', f'想下架，写信到 {mail}。我们撤下页面、图片和文件，原地址只留一句说明'))),
         ('fees', t('Fees', '费用'), t('Fees', '费用'), li(
             t('ToolPlace takes 0% commission and has no listing fee.', 'ToolPlace 佣金 0%，没有上架费'),
-            t('Xilume earns from the base on the arm and the tool module in each electric tool.', '熙联迈的收入来自底座 Basalt，以及每把用电的工具里的工具模块'),
+            t('On ToolPlace Xilume earns from its own products: the bases, the tool module in each electric tool, and its own tools.', '熙联迈在 ToolPlace 上的收入来自自己的产品：底座、用电的工具里的工具模块，以及熙联迈自己的工具'),
             t('Xilume writes the ToolIF description of an electric tool with you. The first description costs nothing.', '用电的工具，ToolIF 描述由熙联迈和你一起写，第一份描述不收费'),
             t('If this changes, we say so here and by email before it starts.', '如果有变化，会在生效前在这里写明，并用邮件通知'))),
         ('buy', t('Buying', '购买'), t('Buying', '购买'), li(
@@ -47,7 +47,8 @@ def policy(t):
             t('You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot ship yet. A quote also says who builds the tool.', '一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明。报价里还写明由谁制作'),
             t('You pay only after you accept the quote. Nothing is paid on this site.', '接受报价之后才付款，网站上不收款'),
             t('Each arm needs one Basalt. An electric tool holds a tool module from Xilume, and a tool without electricity is clamped in Lumi. The tool module and Lumi are coming soon.', '每台机械臂需要一个 Basalt。用电的工具里有一个熙联迈的工具模块，不用电的工具夹在 Lumi 上。工具模块和 Lumi 即将推出'),
-            t(f'An order for an arm that Basalt does not support yet cannot be placed. Leave your email address on the {link("base/", "page of the base")} and we write to you when there is a base for it.', f'Basalt 暂不支持的机械臂，订单还不能提交。在{link("base/", "选底座")}页留下邮箱，有底座时我们通知你'))),
+            t('You can order for an arm that is to be confirmed. We check its flange with you in our reply.', '待确认的机械臂可以下单，我们在回复里和你确认法兰'),
+                t(f'An order for an arm that Basalt does not support yet cannot be placed. Leave your email address on the {link("base/", "page of the base")} and we write to you when there is a base for it.', f'Basalt 暂不支持的机械臂，订单还不能提交。在{link("base/", "选底座")}页留下邮箱，有底座时我们通知你'))),
         ('labels', t('What the labels mean', '标签的含义'), t('Labels', '标签'), spec(labels)),
         ('addresses', t('Numbers and addresses', '编号和地址'), t('Addresses', '地址'), li(
             t('A listed tool keeps its item number and its address.', '上架的工具，编号和地址都不变'),
