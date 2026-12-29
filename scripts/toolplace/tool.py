@@ -1,7 +1,7 @@
 """The page of a tool, /toolplace/<slug>/: one template for every tool in the shop, whoever provides it.
 
     head       pictures (cover, the model to turn, dimension drawing) · name and facts with the documents · the buying box
-    below      Specifications · How to use it · What the robot reads · Similar tools
+    below      Specifications · How to use it · What the robot reads · Other tools
 
 Nothing about a tool is typed here. Every value comes from the record of the tool in data.py (catalog.json, toolif/tools.js,
 or the folder of a tool by another provider). One rule for a field without data: it has no row. A planned tool therefore
@@ -678,7 +678,7 @@ def tool_page(t, tool):
     lead = note(t('The table holds what is settled. Mass, size and limits are added once the tool has a provider.',
                   '下面是已经确定的几项。质量、尺寸和限值，有提供方之后给出'), 'toolread__lead') if planned(tool) else ''
     line, row = similar(t, tool)
-    names = [('params', t('Specifications', '参数')), ('use', t('How to use it', '怎么用')), ('robot', t('What the robot reads', '机器人读到的内容')), ('same', t('Similar tools', '同类工具'))]
+    names = [('params', t('Specifications', '参数')), ('use', t('How to use it', '怎么用')), ('robot', t('What the robot reads', '机器人读到的内容')), ('same', t('Other tools', '其他工具'))]
     words = {'your': t('Your robot arm', '你的机械臂'), 'payload': t('{model} payload', '{model} 负载'), 'this': t('This tool', '这把工具'),
              'no_mass': t('Mass not given yet', '质量还没有给出'), 'no_payload': t('No data', '未查到'), 'not_entered': t('Not entered', '未填写'),
              'load': t.say('load'), 'not_now': t('Basalt does not support the {arm} yet, so the tool cannot go into the cart now.', 'Basalt 暂不支持 {arm}，现在不能加入购物车'),

@@ -45,6 +45,7 @@ SAY = {
     'link_odd': ('Paste the link alone, without other words or an email address in it.', '请只粘贴链接本身，里面不要有别的文字或邮箱地址'),
     'link_use': ('Use {link}', '改用 {link}'),
     'model': ('There is no model yet. Open your video to make one, or enter a link to the video.', '还没有模型。请先打开视频生成模型，或者填上视频的链接'),
+    'busy': ('The model is still being made. Send the form when it is ready.', '模型还在生成，完成后再发送'),
     'clicks': ('Mark the grip and the working part on the model first.', '请先在模型上点出夹持位置和工作部位'),
     'save': ('Save the model first. It is gone once you leave this page.', '请先保存模型，离开这个页面后模型就没有了'),
     'kept': ('The model is saved', '模型已保存'),
@@ -238,15 +239,15 @@ def own_card(t, seat, wait):
 
 def scan(t):
     policy = t.url('policy/')
-    auto = reply(t, 'We have received your tool. We look at it and reply within one working day.\nThe model file was not sent with the form. Please reply to this email with the model file you saved (.glb). If you gave the link to your video in the form, no file is needed.',
-                 '我们已收到你的工具，会先看一遍，并在一个工作日内回复。\n模型文件没有随表单发送。请回复本邮件，附上你保存的模型文件（.glb）。如果表单里已经填了视频链接，就不用再发文件。')
+    auto = reply(t, 'We have received your tool. We look at it and reply within one working day.\nThe model file was not sent with the form. Please reply to this email with the model file you saved (.glb). If the video gave no model, reply with your own 3D file (STL, OBJ, 3MF or GLB) or with a link to the video. If you gave the link in the form, no file is needed.',
+                 '我们已收到你的工具，会先看一遍，并在一个工作日内回复。\n模型文件没有随表单发送。请回复本邮件，附上你保存的模型文件（.glb）；视频没有生成模型的，附上你自己的 3D 文件（STL、OBJ、3MF 或 GLB），或者写上视频的链接。如果表单里已经填了视频链接，就不用再发文件。')
     planned = {x['slug']: {'name': t.of(x['name']), 'category': x['category'], 'does': t.of(x['does'])} for x in TOOLS if x['level'] == 0 and x['status'] == 'planned'}
     after = [t('We check the model and your entries and reply within one working day.', '我们核对模型和你填的内容，一个工作日内回复'),
              t('We send you the product page to look at.', '我们把商品页发给你看'),
              t('After you confirm, the tool is listed.', '你确认后，工具上架')]
     end = pane(f'''
         <p>{t('The form carries what you entered, the measured size and the two places. The video and the model file are not sent with it.', '表单里只有你填的内容、量出的尺寸和两个位置。视频和模型文件不随表单发送')}</p>
-        <p>{t('After sending you get a confirmation email. Reply to it with the saved model file (GLB). If you gave a link to the video, no file is needed.', '提交后你会收到一封确认邮件。请直接回复，附上保存的模型文件（GLB）。填了视频的链接就不用再发文件')}</p>
+        <p>{t('After sending you get a confirmation email. Reply to it with the saved model file (GLB). If the video gave no model, reply with your own 3D file or with a link to the video. If you gave the link in the form, no file is needed.', '提交后你会收到一封确认邮件。请直接回复，附上保存的模型文件（GLB）；视频没有生成模型的，附上你自己的 3D 文件，或者写上视频的链接。表单里填了链接就不用再发文件')}</p>
         <p>{t('Sending allows Xilume to show the page, the model and the description of this tool on ToolPlace.', '发送即表示同意熙联迈在 ToolPlace 上展示这把工具的页面、模型和描述。')} <a class="tlink" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
         <div class="scan__keep" data-keep hidden><div><strong data-keep-head>{t('Save the model before you send', '发送之前，先保存模型')}</strong><p data-keep-text>{t('Sending leads away from this page, and the model is not kept here. You attach the file to your reply.', '发送后会离开这个页面，模型不会留在这里。回信时要附上这个文件')}</p></div>{button(t('Save the model (GLB)', '保存模型（GLB）'), kind='line', size='l', attrs='data-save id="save-model"')}</div>
         {end_of_form(t, t.say('send_tool'),

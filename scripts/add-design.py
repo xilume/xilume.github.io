@@ -141,6 +141,7 @@ def named(tool, args):
 def missing(data, tool, files, old):
     """What a tool is not listed without: [D.Reason]."""
     held, need = tool.get('level') == 0, []
+    made = held and tool.get('model', {}).get('from') != 'file'          # 'file': the video gave no model, and the page asked for a 3D file of their own
     ask = lambda text, zh='', en='': need.append(D.Reason(text, zh, en))
     if 'level' not in tool:
         ask('No level is given: --level 1 when it senses, 2 when it is powered, 0 for a tool without electricity.', '这把工具只做检测，还是由底座供电来动作（例如电机、加热）？', 'Does the tool only sense, or does the base power it, for example a motor or a heater?')
@@ -163,11 +164,11 @@ def missing(data, tool, files, old):
             (f'链接 {link} 不是 https 开头的' if safe else f'链接“{link}”不完整' if link else '许可选的是“沿用仓库里已有的许可”，但没有仓库的链接') + '。请给一个 https 开头、不用登录就能打开的链接',
             (f'The link {link} does not begin with https.' if safe else f'The link "{link}" is not complete.' if link else 'You chose the licence that is already in your repository, and there is no link to the repository.') + ' Please send one that begins with https:// and opens without an account.')
     if not old and not files.keys() & {'model', 'video'}:
-        ask('No 3D file: add ' + ('the .glb the maker saved to the command, or their video, --video clip.mp4.' if held else 'the STL, OBJ, 3MF, PLY or GLB file of the maker to the command.'),
-            '还没有收到模型。请回这封邮件，附上你保存的模型文件（.glb），或者视频的链接' if held else '还没有收到 3D 文件。请回这封邮件，附上 STL、OBJ、3MF、PLY 或 GLB 文件',
-            'We do not have the model yet. Please reply to this email with the model file you saved (.glb), or with a link to the video.' if held else 'We do not have the 3D file yet. Please reply to this email with the STL, OBJ, 3MF, PLY or GLB file.')
+        ask('No 3D file: add ' + ('the .glb the maker saved to the command, or their video, --video clip.mp4.' if made else 'the STL, OBJ, 3MF, PLY or GLB file of the maker to the command.'),
+            '还没有收到模型。请回这封邮件，附上你保存的模型文件（.glb），或者视频的链接' if made else '还没有收到 3D 文件。请回这封邮件，附上 STL、OBJ、3MF、PLY 或 GLB 文件',
+            'We do not have the model yet. Please reply to this email with the model file you saved (.glb), or with a link to the video.' if made else 'We do not have the 3D file yet. Please reply to this email with the STL, OBJ, 3MF, PLY or GLB file.')
     if held and not (tool.get('grip') and tool.get('site', {}).get('at')):
-        ask(f'{PLACES}, where Lumi holds the tool and where it works. Open the video on {PAGE}, click them and paste the copied answers behind the mail, or --grip x,y,z --work x,y,z.')
+        ask(f'{PLACES}, where Lumi holds the tool and where it works. ' + (f'Open the video on {PAGE}, click them and paste the copied answers behind the mail, or ' if made else 'Give ') + '--grip x,y,z --work x,y,z.')
     return need
 
 

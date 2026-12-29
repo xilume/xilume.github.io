@@ -29,7 +29,7 @@ def policy(t):
     rules = [
         ('list', t('What can be listed', '什么可以上架'), t('Listing', '上架'), li(
             t('A tool that a robot arm can use, with or without electricity.', '机械臂末端用的工具，用电的和不用电的都可以'),
-            t(f'A tool without electricity needs a model made from a video of it on a sheet of A4. An electric tool needs its 3D file. {link("publish/", "How to list a tool")}', f'不用电的工具需要一个模型，由它在 A4 纸上的视频生成。用电的工具需要 3D 文件。{link("publish/", "怎样上架")}'),
+            t(f'A tool without electricity needs a model made from a video of it on a sheet of A4. If the video gives no model, a 3D file of the tool will do. An electric tool needs its 3D file. {link("publish/", "How to list a tool")}', f'不用电的工具需要一个模型，由它在 A4 纸上的视频生成；视频生成不了模型时，可以用它的 3D 文件。用电的工具需要 3D 文件。{link("publish/", "怎样上架")}'),
             t('You see the product page first. The tool is listed after you confirm it.', '商品页先发给你看，你确认后才上架'),
             t('No weapons and no copied designs.', '不接受武器和抄袭的设计'))),
         ('own', t('Who owns the design', '设计归谁'), t('Ownership', '归属'), li(

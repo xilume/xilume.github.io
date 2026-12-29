@@ -7,7 +7,7 @@
    makes it too high, and the reference of the interface says so.) The scan has to find the cameras, give back the block at its
    size as a closed model in a .glb, and say no, with the right reason, to films it cannot do. */
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { reconstruct, LIMITS, WORDS } from '../toolplace/scan/engine.mjs';
 import { locate } from '../toolplace/scan/track.mjs';
@@ -236,11 +236,32 @@ test('a form that gets no answer can be sent again', () => {
   assert.equal(f.submit(), false); assert.equal(f.send.disabled, true); assert.equal(f.send.textContent, 'Sending'); assert.equal(f.timers[0][1], 15000);
   f.timers[0][0](); assert.equal(f.send.disabled, false); assert.equal(f.send.textContent, 'Send'); assert.deepEqual(f.form.heard, ['xl-ready'], 'the page puts back what it had switched off');
 });
+test('two figures that belong together: whoever puts the other one right has answered the message as well', () => {
+  const f = formOf({ field: { top: 100, bottom: 200 }, message: { top: 120, bottom: 140 } }), low = f.el('low'), high = f.el('high');
+  f.win.XLForm(f.form, [{ at: high, also: low, problem: () => 'The first figure is larger than the second.' }]);
+  assert.equal(f.submit(), true); assert.deepEqual([f.made.length, high.attrs['aria-invalid']], [1, 'true']);
+  low.on.input(); assert.deepEqual([f.made.length, high.attrs['aria-invalid']], [0, undefined], 'the message is gone');
+  assert.ok(readFileSync(new URL('../toolplace/files.js', import.meta.url), 'utf8').includes('return { at: x, also: low, problem:'), 'the form for files says which figure is the other one');
+});
 test('the scan page: what stands for one video does not stay for the next, and its film is small', () => {
   const js = readFileSync(new URL('../toolplace/scan-page.js', import.meta.url), 'utf8'), forget = js.slice(js.indexOf('function forget()'), js.indexOf('function isVideo('));
   assert.ok(forget.includes("remove('is-blind')"), 'a device that lost its 3D once gets another try with the next video');
   for (const file of ['scan-page.js', 'files.js']) assert.ok(!/addEventListener\('pageshow'/.test(readFileSync(new URL('../toolplace/' + file, import.meta.url), 'utf8')), `${file} listens to xl-ready, which also comes when nobody answered`);
-  assert.ok(statSync(new URL('../images/toolplace/scan/loop.mp4', import.meta.url)).size < 200e3, 'it is shown 88 px wide on a phone');
+  const film = readFileSync(new URL('../images/toolplace/scan/loop.mp4', import.meta.url)), sizes = film.indexOf('stsz') + 12, first = film.readUInt32BE(sizes + 4);
+  assert.ok(film.length < 200e3, 'it is shown 88 px wide on a phone');
+  assert.ok(film.readUInt32BE(sizes) === 210 && first > 1000, `its first picture has ${first} bytes: a black one has less than a hundred, and the film flashes at every turn`);
+});
+test('the scan page: whoever has a 3D file gets past a video that gave no model', () => {
+  const js = readFileSync(new URL('../toolplace/scan-page.js', import.meta.url), 'utf8'), rule = /problem: (function \(\) \{ return own\(\) [^\n]*?TEXT\.model; \})/.exec(js);
+  assert.ok(rule, 'the rule about the model');
+  const ask = (state, { model = false, link = '', example = false } = {}) => vm.runInNewContext(`(${rule[1]})()`, { own: () => model, val: () => link, state: () => state, example, TEXT: { example: 'example', busy: 'busy', model: 'none' } });
+  assert.deepEqual(['empty', 'busy', 'no'].map((x) => ask(x)), ['none', 'busy', ''], 'nothing yet, being made, not possible');
+  assert.deepEqual([ask('empty', { link: 'https://…' }), ask('done', { model: true }), ask('done', { example: true }), ask('busy', { example: true })], ['', '', 'example', 'example']);
+  assert.ok(/state\(\) === 'no'\) o\.model = \{ from: 'file' \}/.test(js), 'the email says that a 3D file is coming');
+  assert.match(js, /function refused\(r\) \{[\s\S]*?example = false; unsay\(title\);/, 'the message about the missing model goes when the video is refused');
+  assert.match(js, /\$\('\[data-height\]'\)\.hidden = el\.real_height_mm\.disabled = !own\(\);/, 'a height that was typed for an earlier model is not sent');
+  const pages = ['', 'zh-cn/'].map((x) => readFileSync(new URL(`../${x}toolplace/publish/scan/index.html`, import.meta.url), 'utf8'));
+  for (const page of pages) assert.ok(/name="_autoresponse" value="[^"]*STL[^"]*(?:a link to the video|视频的链接)[^"]*"/.test(page), 'the automatic reply names that file and the link');
 });
 test('the pages for makers: a comma, a rounded limit and the keyboard keep what they promise', () => {
   const file = (name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8'), files = file('toolplace/files.js'), view = file('toolplace/model-view.mjs');

@@ -12,7 +12,7 @@ def publish_sent(t):
     mail = f'<a href="mailto:{MAIL}">{MAIL}</a>'
     parts = [
         ('scan', t('One step is left', '还差一步'), t('A tool without electricity', '不用电的工具'),
-         t('Reply to the confirmation email with the saved model file (GLB) or a link to the video.', '请直接回复确认邮件，附上保存的模型文件（GLB）或视频的链接')),
+         t('Reply to the confirmation email with the saved model file (GLB), your own 3D file or a link to the video.', '请直接回复确认邮件，附上保存的模型文件（GLB）、你自己的 3D 文件，或者视频的链接')),
         ('scan-link', t('No file is needed', '不用再发文件'), t('A tool without electricity', '不用电的工具'),
          t('You gave the link to your video in the form. We make the model from it.', '你已经在表单里给了视频的链接，由我们来生成模型')),
         ('files', t('Have this ready for our reply', '收到回复前，可以先准备'), t('An electric tool', '用电的工具'),
