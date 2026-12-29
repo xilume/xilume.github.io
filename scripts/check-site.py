@@ -29,7 +29,7 @@ WRITTEN_ADDRESS = re.compile(r"""(?:["'`}](?:(?:https?:)?//xilume\.co)?|https?:/
 WRITTEN_IN = {".html", ".js", ".mjs", ".json", ".csv", ".txt", ".svg", ".webmanifest"}
 # Limits of Cloudflare Pages: developers.cloudflare.com/pages/configuration/redirects/ (read 2026-12-22)
 MAX_STATIC, MAX_DYNAMIC, MAX_LINE = 2000, 100, 1000
-COUNTS = ("tools", "soon", "planned", "arms", "makers", "supported")
+COUNTS = ("tools", "soon", "planned", "arms", "makers", "supported", "asked", "unsupported", "holes", "patterns")
 
 
 class Page(HTMLParser):
@@ -224,7 +224,10 @@ def catalogue_counts(root, files):
                 counts[status] = sum(row.get("status") == status for row in rows)
         else:
             counts["makers"] = len({row.get("maker") for row in rows})
-            counts["supported"] = sum(row.get("basalt") == "yes" for row in rows)
+            for name, fits in (("supported", "yes"), ("asked", "ask"), ("unsupported", "no")):
+                counts[name] = sum(row.get("basalt") == fits for row in rows)
+            holes = [(row["pcd_mm"], row["holes"], row["thread"]) for row in rows if row.get("pcd_mm") and row.get("holes") and row.get("thread")]
+            counts.update(holes=len(holes), patterns=len(set(holes)))
     return counts, errors
 
 

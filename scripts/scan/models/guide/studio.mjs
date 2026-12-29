@@ -32,7 +32,7 @@ async function start(name) {
   if (s.paper !== false) whole.add(page);
   whole.add(s.root); tracer.model(whole);
   now = { view: s.view, marks: s.marks || {}, whole, root: s.root };
-  return { triangles: tracer.triangles, ms: Math.round(performance.now() - t0) };
+  return { triangles: tracer.triangles, ms: Math.round(performance.now() - t0), size: s.size, rays: s.rays };
 }
 async function save(file, o) {
   const t0 = performance.now(), W = o.size[0], H = o.size[1], v = eye({ ...now.view, ...(o.view || {}) });

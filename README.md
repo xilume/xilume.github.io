@@ -32,7 +32,7 @@ This is a plain HTML, CSS, and JavaScript site, with no application build step. 
 - `/products/mini-pcie-dual-can-fd/` — Dual Mini PCIe CAN FD interface
 - `/products/mini-pcie-canfd-rs485/` — Mini PCIe expansion card with 2 CAN FD and 6 RS-485 channels, US$99 including two DB9 breakout cables
 - `/contact/` — direct pricing, product selection and support inquiries, plus email and phone contact options
-- `/about/` — what the company makes, how it earns, the market, where things stand
+- `/about/` — the problem Xilume solves, how, and the rules it works by; the wall of flange hole patterns is written by `scripts/build-toolplace.py company`
 
 ## Local preview
 

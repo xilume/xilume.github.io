@@ -33,16 +33,16 @@ for (const [name, s] of [['mount-line', 5.6], ['mount-line-small', 3.2]]) shot(n
 const B = { gripper: [22, 150, 60], brush: [16, 168, 50], turner: [18, 306, 56], suction: [24, 112, 52], soldering: [20, 194, 40], pipette: [28, 234, 40] };
 for (const [k, [turn, len, side]] of Object.entries(B)) for (const m of ['day', 'night'])
   shot(`${k}-${m}`, 82, { items: [{ key: k, turn }], W: Math.round(side * 2 * K), H: Math.round((len + 18) * K), k: K, el: 5, look: [0, (8 - len - 10) / 2000, 0], outer: 1.5, inner: 0.8, thin: 0.68, color: m === 'day' ? INK : NIGHTLINE, body: m === 'day' ? PAPER : NIGHTBODY, n: 64 }, 'line');
-/* arms, each with the same base in gold */
+/* arms, each with the same base in gold. The last number is the width of the picture: twice its widest place on Home and Company, which is also enough for a phone with three dots to the pixel */
 const armFill = (m) => ({ base: [m === 'day' ? '#e2a83f' : '#eab65a', 1], dark: [m === 'day' ? '#dde1e9' : '#16294f', 1], hole: [m === 'day' ? INK : NIGHTLINE, 1] });
-const A = { cobot: [900, 1100, 1.05, [{ make: 'cobot', pose: [1.9, 0.30, -1.5708] }], [0.13, 0.44, 0], -16, 8], scara: [900, 900, 1.15, [{ make: 'scara' }], [0.23, 0.33, 0], -16, 12], desk: [900, 900, 1.25, [{ make: 'desk' }], [0.05, 0.31, 0], -20, 8], mobile: [1000, 1000, 0.98, [{ make: 'mobile' }], [0.05, 0.42, 0], -20, 10] };
-for (const [k, [W, H, s, items, look, az, el]] of Object.entries(A)) for (const m of ['day', 'night'])
-  shot(`arm-${k}-${m}`, 82, { items, W, H, k: s, look, az, el, outer: 2.6, inner: 1.4, thin: 0.62, color: m === 'day' ? INK : NIGHTLINE, body: m === 'day' ? PAPER : NIGHTBODY, fill: armFill(m), n: 64 }, 'line', { width: Math.round(W * 0.6), trim: true });
+const A = { cobot: [900, 1100, 1.05, [{ make: 'cobot', pose: [1.9, 0.30, -1.5708] }], [0.13, 0.44, 0], -16, 8, 216], scara: [900, 900, 1.15, [{ make: 'scara' }], [0.23, 0.33, 0], -16, 12, 248], desk: [900, 900, 1.25, [{ make: 'desk' }], [0.05, 0.31, 0], -20, 8, 204], mobile: [1000, 1000, 0.98, [{ make: 'mobile' }], [0.05, 0.42, 0], -20, 10, 236] };
+for (const [k, [W, H, s, items, look, az, el, width]] of Object.entries(A)) for (const m of ['day', 'night'])
+  shot(`arm-${k}-${m}`, 88, { items, W, H, k: s, look, az, el, outer: 2.6, inner: 1.4, thin: 0.62, color: m === 'day' ? INK : NIGHTLINE, body: m === 'day' ? PAPER : NIGHTBODY, fill: armFill(m), n: 64 }, 'line', { width, trim: true });
 /* small tools for the diagram: same height, thicker line */
 const mini = { iron: [70, 124, 236], torch: [20, 152, 62], gripper: [22, 150, 90], suction: [24, 112, 60], glue: [-28, 200, 60], driver: [20, 235, 60], brush: [16, 168, 110], pipette: [28, 234, 60], soldering: [20, 194, 60], turner: [18, 306, 130] };
 for (const [k, [turn, len, wide]] of Object.entries(mini)) for (const m of ['day', 'night']) {
   const s = Math.min(400 / len, 400 / wide);
-  shot(`mini-${k}-${m}`, 82, { items: [{ key: k, turn }], W: 440, H: 440, k: s, el: 6, look: [0, -len / 2000, 0], outer: 2.8, inner: 1.5, thin: 0.6, color: m === 'day' ? INK : NIGHTLINE, body: m === 'day' ? PAPER : NIGHTBODY, n: 64 }, 'line', { width: 220 });
+  shot(`mini-${k}-${m}`, 88, { items: [{ key: k, turn }], W: 440, H: 440, k: s, el: 6, look: [0, -len / 2000, 0], outer: 2.8, inner: 1.5, thin: 0.6, color: m === 'day' ? INK : NIGHTLINE, body: m === 'day' ? PAPER : NIGHTBODY, n: 64 }, 'line', { width: 124 });
 }
 /* manual */
 const line = (name, W, H, k, spec) => shot(`manual-${name}`, 84, Object.assign({ W, H, k, color: INK, body: PAPER, fill, outer: 1.8, inner: 1.0, thin: 0.7, n: 64 }, spec), 'line');
@@ -81,13 +81,6 @@ const apart = (name, items) => shot(`stack-${name}-night`, 86, Object.assign({ i
 apart('arm', [...lying(end), { make: 'wrist', hide: ['arm'], paint: { all: 'rubber' }, at: [end, 0, 0] }]);
 apart('base', [{ key: 'basalt', turn: 90, at: [-0.0315 - gap, 0, 0] }]);
 apart('tool', [{ key: 'driver', turn: 20, at: [0, 0, 0] }]);
-/* the three things that are paid for, by daylight: 116 x 98 mm each, one scale, one line to stand on */
-const day = { key: { at: [-0.75, 1.6, 0.55], size: 0.55, k: 3.0, c: 0xffffff }, rim: { at: [0.7, 1.5, -0.7], size: 0.5, k: 1.3, c: 0xffffff }, sky: { k: 1.9, top: 0xffffff, low: 0xe9ebf0 } };
-const earn = (name, items, y, el, more) => shot(`earn-${name}-day`, 84, Object.assign({ items, mode: 'day', W: 812, H: 686, high: 0.098, n: 260, ring: false, fov: 12, el, az: 0, look: [0, y, 0], reach: 0.16 }, more), 'shot');
-const floor = { ground: 0, shadowK: 0.36, shadow: 0x0e1628, fade: [0.028, 0.055], light: day };
-earn('basalt', [{ key: 'basalt', turn: 20, tilt: [180, 0, 0] }], 0.0190, 34, floor);
-earn('module', [{ key: 'module', turn: 30, at: [0, 0.0195, 0] }], 0.0224, 34, floor);
-earn('arm', [{ make: 'forearm', paint: shell, at: [0, 0.0315, 0] }, { key: 'basalt', turn: 75, at: [0, 0.0315, 0] }], 0.0281, -18);
 /* the page that is not here: an arm with an empty base, and the outline of the missing tool. One field of 430 x 145 mm, 4 px per mm */
 const gone = { W: 1720, H: 580, az: 138, el: 14, look: [0.0265, 0.0265, 0] };
 shot('missing-arm-night', 86, Object.assign({ items: [...lying(-0.0955), { key: 'basalt', turn: 90, at: [-0.0955, 0, 0] }], high: 0.145, fov: 1.6, light: sun(-0.2, 2.2, 3.2) }, low, gone), 'row', { trim: true });

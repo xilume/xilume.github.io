@@ -643,19 +643,69 @@
 .preview .live__panel { padding: 16px 22px 20px; }
 
 /* ---------- company ----------
-   Every band hangs from the same two lines: the left edge and one third. --g is the gap, --c the first column. */
-.co-grid, .co-rows, .co-own, .ct-form { --g: clamp(24px, 3vw, 40px); --c: calc((100% - var(--g)) / 3); }
+   Every band hangs from the same lines: the left edge, one third and two thirds. --g is the gap, --c one of the three columns. The contact page uses the grid and the rows too. */
+.co-grid, .co-rows, .co-rules, .ct-form { --g: clamp(24px, 3vw, 40px); --c: calc((100% - 2 * var(--g)) / 3); }
 .co-grid { display: grid; grid-template-columns: var(--c) minmax(0, 1fr); gap: 20px var(--g); align-items: baseline; }
-.co-grid :is(h2, h3, dd, li p, p + p) { text-wrap: balance; }
+.co-grid :is(h2, h3, p + p) { text-wrap: balance; }
 .co-say { max-width: 40em; font-size: 21px; line-height: 1.45; text-wrap: balance; }
 .co-keep { white-space: nowrap; }          /* Chinese lines may break anywhere: this keeps words together that belong together */
+:lang(zh) :is(.co-hero .t-lede, .fw__lead, .fw__one, .co-now dd, .co-none, .co-key, .co-three p, .co-state, .co-rules p, .co-team p, .co-write) { word-break: keep-all; overflow-wrap: anywhere; }          /* a line ends behind a comma, not inside a word */
 .co-part { display: inline-block; }          /* a clause goes to the next line as a whole */
-/* arm, base and tool pulled apart along one line: three layers on one field of 1800 x 430, places as printed by scripts/render/render.cjs. The arm comes in from the edge of the screen, the tip of the tool ends on the edge of the wrap.
-   --dx and --dy are the way back to where the parts are joined: the page opens there */
-.co-hero { overflow: hidden; padding: clamp(36px, 6.4vh, 72px) 0 clamp(36px, 5vh, 52px); }
+.co-hero { overflow: hidden; padding: clamp(36px, 6.4vh, 72px) 0 clamp(56px, 8.6vh, 96px); }
 .co-hero h1 { max-width: 17.5em; text-wrap: balance; }
-.co-hero .t-lede { max-width: 48em; margin-top: 24px; color: var(--mist); text-wrap: balance; }
-.co-stack { position: relative; width: 133.93%; margin: 8px 0 0 -27.98%; aspect-ratio: 1800 / 430; }
+.co-hero h1:lang(zh) { font-size: min(clamp(40px, 5.15vw, 76px), (100vw - 40px) / 9.05); }          /* each half of the sentence stays on one line, also on a phone */
+.co-hero h1:lang(en) { font-size: min(clamp(40px, 5.15vw, 76px), (100vw - 40px) / 9.2); }          /* four lines on a phone, not five */
+.co-hero .t-lede { max-width: 48em; margin-top: 24px; color: var(--mist); text-wrap: pretty; }
+.co-hero .t-lede:lang(en) { text-wrap: balance; }
+
+/* every hole pattern of the arm library, all to one scale. --d is the width of a flange in millimetres, --k the percent of the wall for one of them:
+   the rows are the same at every width. scripts/toolplace/company.py chooses --wide, --mid and --slim. The words stand first, beside the largest flanges */
+.co-hero .wrap { container-type: inline-size; }
+.fw { --k: var(--wide); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6cqw; margin-top: clamp(32px, 5.4vh, 56px); }
+.fw__all { display: contents; }
+.fw svg { flex: none; width: calc(var(--d) * var(--k) * 1cqw); height: auto; overflow: visible; }
+@supports not (width: 1cqw) { .fw { gap: 6px; } .fw svg { width: calc(var(--d) * 0.2px); } }
+.fw circle { fill: none; pointer-events: all; }
+.fw .b { stroke: rgba(150, 180, 255, 0.42); vector-effect: non-scaling-stroke; }
+.fw .h { stroke: #dfe8ff; stroke-linecap: round; }
+.fw .is-basalt .b { stroke: var(--contact); stroke-width: 1.5px; }
+.fw .is-basalt .h { stroke: var(--contact); }
+.fw .is-on .b { stroke: var(--fog); stroke-width: 1.5px; }
+.fw figcaption { flex: 1 1 62%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 56px); align-items: start; margin-bottom: 8px; padding-right: clamp(20px, 3vw, 48px); }
+@media (min-width: 1300px) { .fw figcaption { --g: clamp(24px, 3vw, 40px); --c: calc((100cqw - 2 * var(--g)) / 3); flex-basis: 66%; grid-template-columns: var(--c) var(--c); gap: 0 var(--g); padding-right: 0; } }          /* number, words and the largest flanges stand on the three columns of the page */
+.fw__n { grid-row: 1 / 3; font-size: 21px; line-height: 1.3; color: var(--fog); }
+.fw__n b { display: block; margin-bottom: 0.06em; font-size: 72px; font-size: clamp(72px, 9cqw, 121px); font-weight: 630; font-stretch: 118%; line-height: 0.86; letter-spacing: -0.035em; }
+.fw__lead { max-width: 30em; color: var(--mist); text-wrap: pretty; }
+.fw__one { margin-top: 16px; padding-left: 22px; position: relative; color: var(--mist); text-wrap: pretty; }
+.fw__one::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 11px; height: 11px; border: 1.5px solid var(--contact); border-radius: 50%; }
+.fw:has(.is-on) .fw__one::before { border-color: var(--fog); }
+@media (prefers-reduced-motion: no-preference) { .fw svg { animation: co-show 0.45s calc((var(--most) - var(--d)) * 2.6ms) backwards; } }          /* from the largest to the smallest, in about a second */
+.fw__one b { margin-right: 0.3em; font-weight: 580; color: var(--fog); white-space: nowrap; }
+
+/* one screwdriver, held by a hand and by two arms: under each picture the same four rows, level with each other */
+.co-now { --g: clamp(24px, 3vw, 40px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--g); margin-top: clamp(28px, 4.4vh, 44px); }
+.co-now li { display: grid; align-content: start; }
+.co-now img { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--r-card); object-fit: cover; background: #e6eaef; }
+.co-now h3 { margin: 20px 0 12px; text-wrap: balance; }
+.co-now dl > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 0 12px; align-content: start; padding: 11px 0; border-top: 1px solid var(--rule); align-items: baseline; }
+.co-now dl > div:last-child { border-bottom: 1px solid var(--rule); }
+.co-now dt { font-size: 15px; color: var(--ink-2); }
+.co-now dd { text-wrap: balance; }
+@supports (grid-template-rows: subgrid) {
+  .co-now { grid-template-rows: repeat(6, auto); }
+  .co-now li { grid-row: span 6; grid-template-rows: subgrid; }
+  .co-now dl { display: contents; }
+}
+.co-none { display: none; }          /* on a phone it stands for the four rows under the hand */
+.co-key { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; text-wrap: balance; }
+.co-key::before { content: ""; flex: none; width: 13px; height: 13px; border-radius: 3px; background: #ff6410; translate: 0 1px; }
+@media (min-width: 701px) { .co-key { --g: clamp(24px, 3vw, 40px); margin: 16px 0 0 calc((100% - 2 * var(--g)) / 3 + var(--g)); } }          /* under the two arms: the hand has no orange part */
+.co-key + .net { margin-top: clamp(48px, 7vh, 80px); }
+
+/* arm, base and tool pulled apart along one line: three layers on one field of 1800 x 430, places as printed by scripts/render/render.cjs. The arm comes in from the edge of the screen, the tip of the tool ends on the edge of the wrap.
+   --dx and --dy are the way back to where the parts are joined: they come apart while the picture comes into view */
+.co-how { overflow: hidden; overflow: clip; }          /* hidden alone would make it a scroll container, and the parts would not follow the page */
+.co-stack { position: relative; width: 133.93%; margin: clamp(16px, 3vh, 32px) 0 0 -27.98%; aspect-ratio: 1800 / 430; }
 .co-stack > * { position: absolute; }
 .co-stack img { max-width: none; }
 .co-stack__arm { left: 0; top: 3.838%; width: 34.417%; }
@@ -672,14 +722,51 @@
 /* on a very wide screen the forearm fades out instead of ending */
 @media (min-width: 2060px) { .co-stack__arm { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44%); mask-image: linear-gradient(90deg, transparent, #000 44%); } }
 @media (prefers-reduced-motion: no-preference) {
-  .co-stack__base, .co-stack__tool { animation: co-open 0.5s var(--ease) 0.25s both; }
-  .co-stack__line, .co-stack figcaption { animation: co-show 0.4s ease-out 0.6s both; }
+  @supports (animation-timeline: view()) {
+    .co-stack { view-timeline: --stack block; }
+    .co-stack__base, .co-stack__tool { animation: co-open linear both; animation-timeline: --stack; animation-range: entry 60% cover 46%; }
+    .co-stack__line, .co-stack figcaption { animation: co-show linear both; animation-timeline: --stack; animation-range: cover 40% cover 50%; }
+  }
 }
 @keyframes co-open { from { translate: var(--dx) var(--dy); } }
 @keyframes co-show { from { opacity: 0; } }
-.co-grid + .net { margin-top: clamp(28px, 4.4vh, 44px); }
-.co-more { margin-top: 24px; }
-/* what is made, and how far each part is: a full dot can be had today, a ring comes next */
+.co-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 3vw, 40px); margin-top: clamp(40px, 6vh, 64px); }
+.co-three li { padding-top: 18px; border-top: 1px solid var(--hair-strong); }
+.co-three h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; text-decoration-color: var(--hair-strong); transition: text-decoration-color 0.2s; }          /* a phone has no hover: the line says that the name is a link */
+.co-three h3 a:hover { text-decoration-color: currentColor; }
+.co-three p { max-width: 27em; margin-top: 10px; color: var(--mist); text-wrap: pretty; }
+.co-state { max-width: 62em; margin-top: clamp(28px, 4.4vh, 44px); color: var(--fog); text-wrap: pretty; }
+
+/* what we hold to: the rule on the left, on the right what it means and where it can be read */
+.co-rules { margin-top: clamp(28px, 4.4vh, 44px); }
+.co-rules > li { display: grid; grid-template-columns: var(--c) minmax(0, 1fr); gap: 12px var(--g); padding: clamp(26px, 3.6vh, 36px) 0; border-top: 1px solid var(--rule); }
+.co-rules > li:last-child { border-bottom: 1px solid var(--rule); }
+.co-rules h3 { font-size: clamp(22px, 1.9vw, 27px); font-weight: 620; font-stretch: 110%; line-height: 1.24; letter-spacing: -0.012em; text-wrap: balance; }
+.co-rules h3:lang(zh) { font-weight: 600; letter-spacing: 0; line-height: 1.34; }
+.co-rules p { max-width: 38em; text-wrap: pretty; }
+.co-rules .line-link { display: inline-block; margin: 14px 28px 0 0; }
+/* the arms of the library by what Basalt can do for them. The three parts are as wide as their numbers, on every screen: the words stand under the bar */
+.co-fit { margin-top: 22px; }
+.co-fit p { display: flex; gap: 3px; max-width: none; }
+.co-fit i { flex: 0 1 0; height: 12px; background: var(--c-fit); }
+.co-fit i:first-child { border-radius: 6px 0 0 6px; }
+.co-fit i:last-child { border-radius: 0 6px 6px 0; }
+.co-fit .is-yes { --c-fit: #c98a1b; }
+.co-fit .is-ask { --c-fit: repeating-linear-gradient(115deg, #8d97a8 0 2px, transparent 2px 5px), #d7dce5; }
+.co-fit .is-no { --c-fit: #bcc4d1; }
+.co-fit ul { display: flex; flex-wrap: wrap; gap: 4px clamp(14px, 3vw, 36px); margin-top: 10px; }
+.co-fit li { display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 1.5; color: var(--ink-2); white-space: nowrap; }
+.co-fit li::before { content: ""; width: 11px; height: 11px; border-radius: 3px; background: var(--c-fit); translate: 0 1px; }
+.co-fit b { font-weight: 620; font-stretch: 108%; color: var(--ink); }
+@media (min-width: 701px) {          /* the picture of this part of the page */
+  .co-fit { margin: 26px 0 8px; }
+  .co-fit i { height: 30px; }
+  .co-fit ul { gap: 4px clamp(20px, 3vw, 44px); margin-top: 12px; }
+  .co-fit li { font-size: 17px; }
+  .co-fit b { font-size: 21px; }
+}
+
+/* rows with a status, on the contact page */
 .co-rows { margin-top: clamp(28px, 4.4vh, 44px); }
 .co-rows .rowlink { grid-template-columns: var(--c) minmax(0, 1fr) 15rem 20px; column-gap: var(--g); min-height: 84px; }
 .co-rows .rowlink b { font-size: 21px; font-weight: 620; font-stretch: 108%; letter-spacing: -0.008em; }
@@ -689,88 +776,85 @@
 .co-rows .rowlink small { position: relative; padding-left: 22px; font-size: 17px; color: var(--ink); }
 .co-rows .rowlink small::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-2); }
 .co-rows .rowlink small.is-now::before { background: #c98a1b; box-shadow: none; }
-.co-rows .co-sub { grid-template-columns: minmax(0, 1fr) 15rem 20px; min-height: 60px; margin-left: calc(var(--c) + var(--g)); }
-.co-rows .co-sub > span { color: var(--ink); }
-/* numbers read as one sentence: a small word, the number, what it counts */
-.co-num { display: grid; grid-template-rows: 1.45em auto auto; align-content: start; font-size: 21px; line-height: 1.45; color: var(--mist); }
-.co-num b { grid-row: 2; font-size: clamp(44px, 4.9vw, 72px); font-weight: 630; font-stretch: 118%; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; color: var(--fog); }
-.co-num b small { margin-left: 0.04em; font-size: 0.5em; font-weight: 600; letter-spacing: 0; }
-.co-num b + span { grid-row: 3; max-width: 21em; margin-top: 12px; text-wrap: balance; }
-.co-num--lead b { font-size: clamp(66px, 11.3vw, 164px); line-height: 0.95; }
-.co-num--lead b + span { max-width: none; margin-top: 18px; }
-/* under the line: where the numbers come from on the left edge, the two smaller ones from one third on */
-.co-nums { align-items: start; margin-top: clamp(40px, 6vh, 64px); padding-top: 24px; border-top: 1px solid var(--hair-strong); }
-.co-nums ul { grid-area: 1 / 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); }
-.co-nums .co-num { font-size: 17px; }
-.co-nums .note { grid-area: 1 / 1; padding-top: 4px; text-wrap: balance; }
-/* the three things that are paid for, at one scale. The left edge of each thing meets the left edge of its text: --in is the empty part of the picture */
-.co-earn { grid-template-columns: var(--c) repeat(2, minmax(0, 1fr)); align-items: start; margin-top: clamp(28px, 4.4vh, 44px); }
-.co-earn li { border-top: 1px solid var(--rule); }
-.co-earn img { width: auto; max-width: none; height: min(25vw, 360px); margin-bottom: 8px; translate: var(--in) 0; }
-.co-earn p { max-width: 22em; margin-top: 8px; color: var(--ink-2); }
-.co-own > div { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 6px 24px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--rule); }
-.co-own > div:last-child { border-bottom: 1px solid var(--rule); }
-.co-own dd { max-width: 36em; }
-.co-own .line-link, .co-earn .line-link { display: table; margin-top: 10px; color: var(--ink); }
+
 .co-team p + p { max-width: 40em; margin-top: 12px; color: var(--ink-2); }
-.co-write { max-width: 37em; margin: 20px auto 0; color: var(--mist); text-wrap: balance; }
-.co-mail { margin-top: clamp(24px, 4vh, 40px); font-size: clamp(31px, 5.6vw, 80px); font-weight: 630; font-stretch: 118%; line-height: 1.15; letter-spacing: -0.024em; }
+.co-team p:last-child { margin-top: 20px; font-size: 15px; }
+.co-team .line-link { margin-left: 0.4em; color: var(--ink); white-space: nowrap; }
+.co-write { max-width: 40em; margin: 20px auto 0; color: var(--mist); text-wrap: balance; }
+.co-mail { margin-top: clamp(24px, 4vh, 40px); font-size: min(clamp(31px, 5.6vw, 80px), (100vw - 40px) / 10.4); font-weight: 630; font-stretch: 118%; line-height: 1.15; letter-spacing: -0.024em; }
 .co-mail a { text-decoration: none; }
 .co-mail a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+@media (max-width: 1000px) {
+  .fw { --k: var(--mid); gap: 0.9cqw; }
+  .fw figcaption { flex-basis: 100%; margin-bottom: 22px; padding-right: 0; }
+  .co-now dl > div { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+}
 @media (max-width: 900px) {
-  .co-grid { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
-  .co-nums ul, .co-nums .note { grid-area: auto; }
-  .co-nums .note { margin-top: 14px; }
-  .co-earn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .co-own { margin-top: 10px; }
-  .co-more { margin-top: 14px; }
-  .co-own .line-link, .co-earn .line-link { display: flex; width: fit-content; margin-top: 0; }
+  .co-grid, .co-rules > li { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .co-three { grid-template-columns: minmax(0, 1fr); }
+  .co-three p { max-width: 38em; }
+  /* a link is 44 px high to the finger: it stands in the middle of them, and the row stays as high as on a desktop */
+  .co-rules .line-link { display: inline-flex; margin: 5px 28px -9px 0; }
+  .co-team .line-link { display: inline; padding-block: 9px; }
   /* name and status on the first line, the sentence under them */
   .co-rows .rowlink { grid-template-columns: minmax(0, 1fr) auto 14px; column-gap: 16px; padding: 18px 0; }
   .co-rows .rowlink > span { grid-column: 1 / 3; grid-row: 2; }
   .co-rows .rowlink::after { grid-row: 1 / span 2; }
-  .co-rows .co-sub { min-height: 56px; margin-left: 22px; padding: 14px 0; }
-  .co-rows .co-sub > span { grid-area: 1 / 1; }
-  .co-rows .co-sub::after { grid-row: 1; }
 }
 @media (max-width: 700px) {
   .co-hero ~ .band, .co-hero ~ .sheet > .band { padding-block: 76px; }          /* the whole page stays within eight screens of a phone */
   .co-hero ~ .sheet > .band + .band { padding-top: 0; }
+  .fw figcaption { grid-template-columns: minmax(0, 1fr); }
+  .fw__n { grid-row: auto; }
+  .fw__lead { margin-top: 12px; }
+  /* a picture and its four rows, one under the other: the middle square of the picture is enough */
+  .co-now { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 40px; }
+  .co-now li { display: block; }
+  .co-now dl { display: block; }
+  .co-now li:first-child dl { display: none; }
+  .co-none { display: block; padding-top: 11px; border-top: 1px solid var(--rule); text-wrap: balance; }
+  .co-now dl > div { grid-template-columns: 5.4em minmax(0, 1fr); }
+  .co-now img { aspect-ratio: 1; object-position: 50% 85%; }
   /* the parts move closer together and the crop closes in on the interface: the middle of the screen is at 515 of 1296 px */
   .co-stack { width: 1296px; margin-left: calc(50% - 515px); }
-  .co-stack__base { --dx: -74px; --dy: -11px; translate: -30px -4px; }
-  .co-stack__tool { --dx: -227px; --dy: -30px; translate: -60px -8px; }
-  .co-stack__line--tool { translate: -30px -4px; }
+  .co-stack__base { --dx: -74px; --dy: -11px; left: calc(33.944% - 30px); top: calc(18.721% - 4px); }
+  .co-stack__tool { --dx: -227px; --dy: -30px; left: calc(48.278% - 60px); top: calc(27.558% - 8px); }
+  .co-stack__line--tool { left: calc(41.22% - 30px); top: calc(43.491% - 4px); }
   .co-tag { padding-left: 9px; font-size: 15px; }
   .co-tag--arm { left: 27.5%; }
   .co-tag--base { left: calc(40% - 30px); }
   .co-tag--module { left: calc(49.6% - 60px); top: 70%; }
   .co-tag--tool { display: none; }
-  .co-grid + .net .net__name { font-size: 28px; translate: 0 4px; }
+  .co-key + .net .net__name { font-size: 28px; translate: 0 4px; }
   .co-say:lang(zh) { font-size: 20px; }
+  .co-write { text-wrap: pretty; }          /* more than six lines are not balanced */
   .co-rows .rowlink small { font-size: 15px; }
-  .co-rows .co-sub > span { grid-column: 1 / 3; }
-  .co-rows .co-sub small { grid-area: 2 / 1 / 3 / 3; }
-  .co-rows .co-sub::after { grid-row: 1 / span 2; }
-  .co-num { font-size: 17px; }
-  .co-nums ul { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .co-nums .co-num:not(:has(> :first-child:not(b))) { grid-template-rows: 0 auto auto; }
-  /* picture left, words right: one row each */
-  .co-earn { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .co-earn li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 140px; }
-  .co-earn li:last-child { border-bottom: 1px solid var(--rule); }
-  .co-earn img { height: 122px; margin: 0; }
-  .co-earn li:last-child img { align-self: start; }          /* the arm comes out of the line here too */
-  .co-earn li > div { padding: 14px 0; }
-  .co-earn p { margin-top: 4px; }
-  .co-own > div { grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
 }
 
-@media (max-width: 345px) {          /* 320 px: the address and the names stay inside the page */
-  .co-mail { font-size: 28px; }
+@media (max-width: 480px) { .fw { --k: var(--slim); gap: 1.35cqw; } }
+@media (max-width: 345px) {          /* 320 px: the names stay inside the page */
   .co-tag { font-size: 14px; }
   .co-tag--module { left: calc(49.2% - 64px); }
   .co-say .co-keep { white-space: normal; }
+}
+@media (min-width: 901px) and (max-width: 950px) { .co-rules h3:lang(zh) { font-size: 20px; } }          /* the longest first half stays on one line */
+/* on paper nothing scrolls: the parts stand apart with their names, and the wall is dark on white */
+@media print {
+  .fw svg, .co-stack__base, .co-stack__tool, .co-stack__line, .co-stack figcaption { animation: none; }
+  .fw .b { stroke: #7f899e; }
+  .fw .h { stroke: #0b1326; }
+  .co-fit i, .co-fit li::before, .co-key::before, .co-stack__line { print-color-adjust: exact; }
+  .co-stack, .co-now > li, .co-rules > li, .net__half { break-inside: avoid; }
+  main h2 { break-after: avoid; }
+}
+/* contrast themes: the browser lays a plate behind every line of text, and the plate of one clause would cover the clause above it */
+@media (forced-colors: active) {
+  .co-part, .fw__n b { forced-color-adjust: none; color: CanvasText; }
+  .co-fit i, .co-fit li::before, .co-key::before, .co-stack__line { forced-color-adjust: none; }
+  .fw .b { stroke: GrayText; }
+  .fw .h, .fw .is-on .b { stroke: CanvasText; }
+  .fw .is-basalt :is(.b, .h) { stroke: Highlight; }
+  .fw__one::before { border-color: Highlight; }
 }
 
 /* ---------- small pages ---------- */

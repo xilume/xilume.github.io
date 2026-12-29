@@ -176,8 +176,10 @@ class PublicationTests(unittest.TestCase):
         data = {"toolplace/catalog.json": json.dumps({"format": "toolplace-catalog/2", "tools": [
                     {"status": "soon"}, {"status": "planned"}, {"status": "planned"}, {"status": "available"}]}),
                 "toolplace/arms/arms.json": json.dumps({"format": "toolplace-arms/2", "arms": [
-                    {"maker": "A", "basalt": "yes"} for _ in range(1200)] + [{"maker": "B", "basalt": "ask"}]})}
-        right = {"tools": "4", "soon": "1", "planned": "2", "arms": "1,201", "makers": "2", "supported": "1200"}
+                    {"maker": "A", "basalt": "yes", "pcd_mm": 50, "holes": 4, "thread": "M6"} for _ in range(1200)] + [
+                    {"maker": "B", "basalt": "ask", "pcd_mm": 31.5, "holes": 4, "thread": None}, {"maker": "B", "basalt": "no", "pcd_mm": 27, "holes": 6, "thread": "M3"}]})}
+        right = {"tools": "4", "soon": "1", "planned": "2", "arms": "1,202", "makers": "2", "supported": "1200", "asked": "1", "unsupported": "1",
+                 "holes": "1,201", "patterns": "2"}
         cases = [(what, shown, wrong) for what, number in right.items() for shown, wrong in ((number, False), ("99", True), (number + ",", True), ("", True))]
         names = ("index.html", "zh-cn/index.html")
         # Every case stands in one version of both pages, so the whole site is read once: a message names its page, the number and what it counts.

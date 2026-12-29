@@ -38,6 +38,7 @@ html.tpjs.arm-wait .armlead:not(.is-set) p { visibility: hidden; animation: tp-s
 .armlist th, .armlist td { padding: 6px; border-bottom: 1px solid var(--line); background: #fff; font-weight: 400; text-align: left; vertical-align: middle; }
 .armlist .num { text-align: right; }
 .armlist .nil { color: var(--ink2); }
+.armlist .num.nil { font-size: 12px; white-space: nowrap; }          /* the words stay on one line in a narrow column */
 .armlist thead th { height: var(--arm-head); padding-top: 0; padding-bottom: 0; background: #fafbfc; color: var(--ink2); font-weight: 580; line-height: 17px; white-space: nowrap; }
 .armlist thead small { display: block; font-size: 12px; font-weight: 400; line-height: 15px; }
 .armlist thead button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }

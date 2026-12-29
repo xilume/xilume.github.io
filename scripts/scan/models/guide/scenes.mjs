@@ -10,6 +10,9 @@ import * as R from './robot.mjs';
 import * as B from './bench.mjs';
 import { Arm } from '/stage/rig.mjs';
 import { build as runner } from '../nut-runner.mjs';
+import * as N from './now.mjs';
+import { byHand } from './now-hand.mjs';
+import { onArm, onOther } from './now-arms.mjs';
 
 /* the hand tool and its housing lie on their side: LIE with half B up and the bit to the right, LID is half B opened like a book.
    UP: a tool standing on its module; DOWN: a part made lying, turned over */
@@ -125,5 +128,10 @@ export const SCENES = {
     const M = R.rig();
     for (let i = 0; i < 8; i++) s.add(metres(runner(THREE, M)), { basis: UP, turn: -90, at: [-108 + i * 84, 0] });
     s.mark('first', [-108, 110, 0]); s.mark('last', [-108 + 7 * 84, 110, 0]);
-  }).then((s) => ({ ...s, paper: false }))      /* a manufacturer scans nothing: no sheet of A4 */
+  }).then((s) => ({ ...s, paper: false })),      /* a manufacturer scans nothing: no sheet of A4 */
+
+  /* ---------- the Company page: one screwdriver, and what holds it ---------- */
+  'now-hand': () => scene(N.VIEW, (s) => byHand(s, N.tool(s))).then((s) => ({ ...s, paper: false, size: N.SIZE, rays: N.RAYS })),
+  'now-arm': () => scene(N.VIEW, (s) => onArm(s, N.tool(s))).then((s) => ({ ...s, paper: false, size: N.SIZE, rays: N.RAYS })),
+  'now-other': () => scene(N.VIEW, (s) => onOther(s, N.tool(s))).then((s) => ({ ...s, paper: false, size: N.SIZE, rays: N.RAYS }))
 };

@@ -32,7 +32,7 @@ from urllib.parse import parse_qsl
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from site_files import published  # noqa: E402
-from toolplace import armdata, fixtures  # noqa: E402
+from toolplace import armdata, company, fixtures  # noqa: E402
 from toolplace.core import CATEGORY, SITE, TOOLS, WORDS, Lang, card, cards, mass, size  # noqa: E402
 
 LANGS = ('', 'zh-cn/')
@@ -499,6 +499,14 @@ class Arms(Case):
                 faults.append(f'{row["id"]}: {row["basalt"]}, and the flange is "{said}"')
         self.none(faults)
 
+    def test_a_figure_that_was_not_found_says_so(self):
+        """In every column of the table: the words "No data", never a dash that a reader has to guess at."""
+        for start, words in zip(LANGS, ('No data', '未查到')):
+            for path in sorted((ROOT / start / 'toolplace/arms').rglob('index.html')):
+                cells = set(re.findall(r'<td class="[^"]*\bnil">(?:<div>)?(?:<span class="an" tabindex="0">)?([^<]*)', path.read_text(encoding='utf-8')))
+                self.assertLessEqual(cells, {words}, rel(path))
+        self.assertNotIn('—', ''.join(re.findall(r'<td class="[^>]*nil[^>]*>[^<]*<', (ROOT / 'toolplace/arms.js').read_text(encoding='utf-8'))))
+
     def test_every_arm_stands_on_the_page_of_its_maker(self):
         """Once, in both languages, with the figures of the list, the word its flange allows, and the address of its source."""
         faults = []
@@ -808,6 +816,57 @@ class Shop(Case):
         for start in LANGS:
             words = json.loads(re.search(r'id="tool-words">(.*?)</script>', page(f'{start}toolplace/screwdriver').html, re.S).group(1))
             self.assertEqual((words['no_payload'], words['not_entered']), ('未查到', '未填写') if start else ('No data', 'Not entered'))
+
+
+class Company(Case):
+    """The Company pages are written by hand, except for two pictures of the arm library: scripts/build-toolplace.py company writes these."""
+    FLANGE = re.compile(r'<svg( class="is-basalt")? style="--d:[\d.]+" viewBox="[^"]*" data-f="([\d.]+)\|(\d+)\|(M[\d.]+)\|(\d+)"><circle class="b" r="([\d.]+)"/><circle class="h" r="([\d.]+)" pathLength="(\d+)"')
+
+    def test_the_pictures_of_the_library_are_what_the_generator_writes(self):
+        for start in LANGS:
+            html, t = page(f'{start}about').html, Lang(bool(start))
+            for (begin, end), draw in zip(company.BLOCKS.values(), (company.wall, company.fit)):
+                with self.subTest(page=f'{start}about', block=begin[5:20]):
+                    self.assertEqual((html.count(begin), html.count(end)), (1, 1))
+                    self.assertEqual(html.split(begin)[1].split(end)[0].split(), draw(t).split(), 'run scripts/build-toolplace.py company')
+
+    def test_the_wall_shows_every_complete_hole_pattern_once(self):
+        """Counted here from the data, not with the code that draws. Only the pattern of Basalt is gold, and the circles are drawn to one scale."""
+        want = {}
+        for arm in ARMS:
+            if arm['pcd_mm'] and arm['holes'] and arm['thread']:
+                key = (float(arm['pcd_mm']), arm['holes'], arm['thread'])
+                want[key] = want.get(key, 0) + 1
+        for start in LANGS:
+            with self.subTest(page=f'{start}about'):
+                drawn = [(bool(gold), (float(circle), int(n), thread), int(arms), float(rim), float(dots), int(places))
+                         for gold, circle, n, thread, arms, rim, dots, places in self.FLANGE.findall(page(f'{start}about').html)]
+                self.assertEqual(len(drawn), len(want))
+                self.assertEqual({key: arms for _, key, arms, *_ in drawn}, want)
+                self.assertEqual([key for gold, key, *_ in drawn if gold], [(50.0, 4, 'M6')])
+                self.assertEqual([key[0] for _, key, *_ in drawn], sorted((key[0] for _, key, *_ in drawn), reverse=True), 'from the largest to the smallest')
+                for _, (circle, n, thread), _, rim, dots, places in drawn:
+                    self.assertAlmostEqual(dots, circle / 2, delta=0.06)
+                    self.assertGreater(rim, dots + float(thread[1:]) / 2, f'the holes of {circle} mm · {n} × {thread} reach over the rim')
+                    self.assertEqual(places, n + (n in (7, 11)))          # one place of the ISO pattern stays empty
+
+    def test_every_rule_leads_to_the_place_that_proves_it(self):
+        """Seven rules. The last link of each leads to the part of a page that says the same, or to the arms it is about, never to a page as a whole.
+        Two rules also say what to do next: choose the arm, contact an engineer."""
+        for start in LANGS:
+            with self.subTest(page=f'{start}about'):
+                rules = re.split(r'<li>\s*<h3>', page(f'{start}about').html.split('<ul class="co-rules">')[1].split('</section>')[0])[1:]
+                links = [re.findall(r'<a class="line-link" href="([^"]+)"', rule) for rule in rules]
+                self.assertEqual([len(x) for x in links], [2, 1, 1, 2, 1, 1, 1])
+                self.assertEqual([x[0] for x in links if len(x) == 2], [f'/{start}toolplace/arms/', f'/{start}contact/?product=tool-design'])
+                self.none([x[-1] for x in links if not re.search(r'#\w|\?\w+=', x[-1])], 'say where on the page')
+
+    def test_the_page_is_about_the_problem_and_how_we_work(self):
+        """Owner, 2026-12-29: the problem we solve and our attitude. Market figures, how we earn as a section and the product table are gone."""
+        for start in LANGS:
+            p = page(f'{start}about')
+            self.none([f'{rel(p.path)}:{line}: "{text}"' for line, text, _ in p.parts if re.search(r'\bmarket\b|\binvestors?\b|\bbillion\b|市场规模|投资人|亿美元', text, re.I)], 'this belongs into other papers')
+            self.assertIn('max-image-preview:none', p.robots)
 
 
 class Twins(Case):
