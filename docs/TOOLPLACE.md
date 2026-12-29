@@ -51,6 +51,7 @@ python scripts/check-site.py _site
 | 多个页面共用的句子和状态名 | `scripts/toolplace/core.py` 的 `WORDS` |
 | 工具的图片和 3D 模型 | `images/toolplace/tools/<slug>.webp`、`-s.webp`、`-turn.webp`、`.glb` |
 | 数据手册 PDF | `node scripts/render/datasheet.cjs`，数字来自上面的数据，不手写 |
+| 空白工具表格 PDF | `node scripts/render/form.cjs`。改过 `/toolif/describe/` 的问题或 `datasheet.css` 以后要再运行一次，`--check` 会说要不要 |
 | 导航、页脚、分享图对应关系 | `scripts/sync-site-chrome.py` |
 | 旧地址转到哪里 | 根目录的 `_redirects` |
 
@@ -77,6 +78,7 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 
 - `id` 相同就替换旧的一行。改一个数值，也是从 `arms.json` 抄出那一行，改好再导入
 - “支持 / 暂不支持 / 待确认”不手写，由程序按法兰算：50 mm 圆周上四个 M6（七孔、八孔的样式包含这四个孔）是支持，别的孔位是暂不支持，没有查到法兰或螺钉公开数据的是待确认。六孔均布的样式不包含这四个孔。规则在 `scripts/toolplace/armdata.py` 的 `basalt()`；改了规则，再运行一次 `python scripts/import-arms.py`（不带文件），全部机械臂会按新规则重算
+- 选底座的页面把末端供电和总线标成“一致”还是“待确认”，由 `armdata.py` 的 `doubts()` 按备注决定。导入新的机械臂以后读一遍它们的备注；出现新的限制说法，在 `scripts/test-base.cjs` 里加一个例子
 - `bus` 里的 `wires` 是只有几根用户线、没有自己的供电和总线；`[]` 是明确没有；`null` 是没有查到公开数据，页面上写“未查到 / No data”。不写“厂商没有公布”：我们只知道自己没有查到
 - 并联机器人的 `reach_mm` 写工作范围的直径
 - 几个 `…_note` 说明旁边那个数字的条件，中英文各一句，不带句号
@@ -84,7 +86,7 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 
 导入以后运行 `python scripts/build-toolplace.py` 和 `python scripts/sync-site-chrome.py`。厂商页、公开的 `arms.csv`、`arms.json`、`list.json`、底座页用的小文件，以及全站写着的数量，都在这一次一起更新。`arms.json` 多了一个字段时，要在 `manual.py` 的“数据文件”一节补一行说明，`scripts/test-toolplace.py` 会检查。
 
-**改图片。** 所有工具的图都由同一个程序画：同一张 A4 纸、同一个角度、同一束光、同一个比例，大小可以直接比较。做法见 `docs/TOOLPLACE_LISTING.md`。不给单把工具另做图。机械臂的图由 `toolplace/arm-draw.js` 按类型、轴数、臂展和负载画出，不用厂商的照片。分享图由 `scripts/render/share.cjs` 画，图上的字在 `scripts/render/share.json`；工具的分享图自动生成。这些脚本要 Chrome，`NODE_PATH` 里要有 `playwright-core` 和 `sharp`。
+**改图片。** 所有工具的图都由同一个程序画：同一张 A4 纸、同一个角度、同一束光、同一个比例，大小可以直接比较。做法见 `docs/TOOLPLACE_LISTING.md`。不给单把工具另做图。规划中的工具的模型在 `scripts/scan/models/`，改完先用 `node scripts/scan/preview.cjs --out 文件夹 slug` 看四个方向。机械臂的图由 `toolplace/arm-draw.js` 按类型、轴数、臂展和负载画出，不用厂商的照片。分享图由 `scripts/render/share.cjs` 画，图上的字在 `scripts/render/share.json`；工具的分享图自动生成。这些脚本要 Chrome，`NODE_PATH` 里要有 `playwright-core` 和 `sharp`。
 
 **改设计教程。** 文字在 `scripts/toolplace/guide-text.json`，中英文并排；尺寸图由 `guide_draw.py` 画。教程里的渲染图由 `scripts/scan/guide.cjs` 画，场景在 `scripts/scan/models/guide/scenes.mjs`。重画步骤图以后再运行 `node scripts/scan/models/guide/thumbs.cjs`（要有 sharp），它从步骤图裁出教程第一屏的八张小图。锚点（`#interface`、`#size`、`#supply`、`#step-1` 等）被别的页面引用，不改名。没有公布的数字（工具模块高度、允许的扭矩和下压力、工具质量上限、输入电容）不写进教程。
 

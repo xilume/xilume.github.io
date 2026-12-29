@@ -101,6 +101,7 @@ html.tool-arm .toolbuy:not(.is-drawn) .toolbuy__arm { min-height: 170px; }      
 .toolarm b { font-size: 15px; line-height: 22px; font-weight: 580; color: var(--ink); overflow-wrap: anywhere; }
 .toolarm .tlink { line-height: 44px; }
 .toolload { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 6px 0 8px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.toolload:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }          /* a tool without a mass: no sentence follows */
 .toolload dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toolload dd { font-size: 15px; line-height: 22px; font-weight: 580; color: var(--ink); }
 .toolload dd.is-none { font-weight: 400; color: var(--ink2); }
@@ -181,6 +182,11 @@ html.tool-arm .toolbuy:not(.is-drawn) .toolbuy__arm { min-height: 170px; }      
   .toolinfo__rev { align-items: center; }
   .toolbuy__arm p + p { margin: -4px 0 -10px; }
   .toolbuy__arm p .tlink, .toolsame__h .tlink { display: inline-block; line-height: 44px; }
+}
+.tooluse__after:lang(zh) > div { grid-template-columns: 84px minmax(0, 1fr); }          /* 出错时怎么办 stays on one line */
+@media (forced-colors: active) and (min-width: 700px) {          /* the chosen view has no ground behind its word here: the frame around the small picture shows it */
+  .toolgal .toolgal__tabs .fval[aria-pressed="true"] { background: none; color: CanvasText; }
+  .fval[aria-pressed="true"] > .toolgal__thumb::after { box-shadow: none; border: 3px solid Highlight; }
 }
 @media (forced-colors: active) {
   .tooldocs a { border: 1px solid ButtonText; }

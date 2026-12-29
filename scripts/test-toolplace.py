@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from site_files import published  # noqa: E402
 from toolplace import armdata, fixtures  # noqa: E402
-from toolplace.core import CATEGORY, SITE, TOOLS, Lang, card, cards, mass, size  # noqa: E402
+from toolplace.core import CATEGORY, SITE, TOOLS, WORDS, Lang, card, cards, mass, size  # noqa: E402
 
 LANGS = ('', 'zh-cn/')
 PLACE = sorted([*(ROOT / 'toolplace').rglob('*.html'), *(ROOT / 'zh-cn' / 'toolplace').rglob('*.html')])
@@ -44,7 +44,7 @@ ARMS = armdata.load()['arms']
 KEYED = [t for t in TOOLS if t['key']]          # they have a description, a shape and a data sheet
 PLANNED = [t for t in TOOLS if t['status'] == 'planned']
 SUPPORT = {key: {'': en, 'zh-cn/': zh} for key, (en, zh) in armdata.FITS.items()}
-STATUS = {'available': {'': 'Available', 'zh-cn/': '现货'}, 'soon': {'': 'Coming soon', 'zh-cn/': '即将推出'}, 'planned': {'': 'Planned', 'zh-cn/': '规划中'}}
+STATUS = {key: {'': WORDS[key][0], 'zh-cn/': WORDS[key][1]} for key in ('available', 'soon', 'planned')}
 FORMS = ('contact', 'integration', 'toolif/describe', 'toolplace/base', 'toolplace/order', 'toolplace/publish/files', 'toolplace/publish/scan')          # a new form is a decision
 
 
@@ -392,6 +392,17 @@ class Tools(Case):
                     faults.append(f'{rel(p.path)}: offers a data file of a tool that does not exist')
         self.none(faults, 'a tool that nobody has built has a figure')
 
+    def test_a_planned_tool_has_no_figures_on_its_label(self):
+        """The same holds for the pictures: a label says what the tool is. 24 V is what Basalt gives."""
+        faults = []
+        for tool in PLANNED:
+            model = ROOT / 'scripts' / 'scan' / 'models' / f'{tool["slug"]}.mjs'
+            if model.is_file():
+                for _, text in re.findall(r"""(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1""", model.read_text(encoding='utf-8')):
+                    if re.search(r'\d[\d.,]*\s?(?:V|W|A|mA|mm|cm|kg|g|N|Nm|K|°C?|nm|µm|bar|kPa|MP|Hz|rpm|ml|l|%)$|^\d+[.,]\d+$', text.strip()) and text.strip() != '24 V':
+                        faults.append(f'{rel(model)}: "{text}"')
+        self.none(faults, 'the picture of a tool that nobody has built carries a figure')
+
     def test_a_tool_with_data_shows_the_figures_of_its_data(self):
         faults = []
         for tool in TOOLS:
@@ -402,7 +413,8 @@ class Tools(Case):
                 text, _ = p.text(without=('pc', 'footer'))
                 want = [f'{number(tool["mass_kg"])} kg', ' × '.join(map(str, tool['size_mm'])) + ' mm']
                 if tool['limits'] and tool['limits'].get('press_n'):
-                    want.append('–'.join(number(v) for v in tool['limits']['press_n']) + ' N')
+                    low, high = tool['limits']['press_n']
+                    want.append(f'{number(low)}–{number(high)} N' if low else f'{number(high)} N')          # "up to 10 N"
                 faults += [f'{rel(p.path)}: does not say "{x}"' for x in want if x not in nobr(text)]
         self.none(faults)
 
@@ -466,11 +478,13 @@ class Arms(Case):
 
     def test_support_follows_from_the_flange_alone(self):
         """Four M6 on a circle of 50 mm take Basalt. Payload, supply and bus change nothing in this, and a flange nobody publishes is never a yes.
-        A 50 mm circle whose screws are not published is a question, unless its hole sizes rule out M6."""
+        A 50 mm circle whose screws are not published is a question, unless its hole sizes rule out M6. So is a circle nobody names, and an arm
+        whose maker offers 4 × M6 on 50 mm as an option."""
         for want, pcd, holes, thread, text in (('yes', 50, 4, 'M6', '4 × M6 on a 50 mm circle'), ('yes', 50, 7, 'M6', '7 × M6 on a 50 mm circle'), ('yes', 50, 8, 'M6', '8 × M6'), ('yes', None, None, None, 'ISO 9409-1-50-4-M6'),
                                                ('no', 50, 6, 'M6', '6 × M6'), ('no', 50, 4, 'M5', '4 × M5'), ('no', 40, 4, 'M6', 'ISO 9409-1-40-4-M6'), ('no', 63, 4, 'M6', '4 × M6'), ('no', None, None, None, 'Shaft, 20 mm'), ('ask', None, None, None, None),
                                                ('ask', 50, None, None, 'DIN ISO 9409-1-A50 (50 mm circle)'), ('ask', 50, 7, None, '7 holes, 5.0 mm core, plus a 6 mm pin hole on a 50 mm circle; thread not named'), ('ask', 50, None, 'M6', 'M6 on a 50 mm circle'),
-                                               ('no', 50, 4, None, '4 holes of 4.2 mm and 4 of 3.3 mm on a 50 mm circle'), ('no', 50, 4, None, '4 holes of 8.5 mm on a 50 mm circle'), ('no', 50, None, 'M5', 'M5 on a 50 mm circle'), ('no', 63, 4, None, '4 holes on a 63 mm circle')):
+                                               ('no', 50, 4, None, '4 holes of 4.2 mm and 4 of 3.3 mm on a 50 mm circle'), ('no', 50, 4, None, '4 holes of 8.5 mm on a 50 mm circle'), ('no', 50, None, 'M5', 'M5 on a 50 mm circle'), ('no', 63, 4, None, '4 holes on a 63 mm circle'),
+                                               ('ask', None, 4, 'M6', '4 × M6, 6 mm deep (circle not known)'), ('ask', 40, 4, 'M5', "4 × M5 on a 40 mm circle; maker's optional tool adapter gives 4 × M6 on 50 mm")):
             with self.subTest(flange=text):
                 self.assertEqual(armdata.basalt({'flange': text, 'pcd_mm': pcd, 'holes': holes, 'thread': thread, 'payload_kg': 1, 'supply_v': [], 'bus': []}), want)
         # and once more for every arm, with a rule written here
@@ -479,7 +493,7 @@ class Arms(Case):
             said = armdata.words(row['flange'])
             if row['basalt'] == 'yes' and not (row['pcd_mm'] in (50, None) and row['thread'] in ('M6', None) and re.search(r'\b50\b', said) and 'M6' in said):
                 faults.append(f'{row["id"]}: yes, but the flange is "{said}"')
-            open_ = row['pcd_mm'] == 50 and not (row['holes'] and row['thread'])
+            open_ = row['pcd_mm'] == 50 and not (row['holes'] and row['thread']) or 'circle not known' in said or 'optional' in said and re.search(r'M6 on (?:a )?50 mm', said)
             if row['basalt'] == 'ask' and (said or row['pcd_mm']) and not open_ or row['basalt'] == 'no' and not (said or row['pcd_mm']) or row['basalt'] == 'no' and open_ and not re.search(r'\b[34]\.\d mm', said):
                 faults.append(f'{row["id"]}: {row["basalt"]}, and the flange is "{said}"')
         self.none(faults)
@@ -691,6 +705,75 @@ class Words(Case):
         self.none(faults + in_code(SCRIPTS, [rule]), 'a number written by hand')
 
 
+class Shop(Case):
+    """The shop, the pages of the tools and the order: what was mended there once and could come back."""
+    TOOLS = [ROOT / start / 'toolplace' / tool['slug'] / 'index.html' for start in LANGS for tool in TOOLS]
+    ORDER = [ROOT / start / 'toolplace' / x / 'index.html' for start in LANGS for x in ('', 'order', 'order/sent')]
+
+    def test_an_order_promises_a_reply_and_not_a_price_for_everything(self):
+        """Some items cannot be quoted yet. Within one working day comes a reply; it gives price and lead time of what can be quoted."""
+        whole = lambda text, found: re.search(r'of (?:what|each item) we can quote today|能报价的写明$', text[max(0, found.start() - 8):found.end() + 45] if found.group(0).isascii() else text[max(0, found.start() - 6):found.start()])
+        self.none(finds(self.TOOLS + self.ORDER, [r'\bprice and (?:the )?lead time\b', '价格和交期'], allowed=whole, without=('script',)), 'say that some items cannot be quoted yet')
+        for p in pages(self.TOOLS):
+            text = p.text(without=('footer',))[0]
+            self.assertIn('一个工作日内收到回复' if p.zh else 'a reply within one working day', text, rel(p.path))
+            self.assertNotRegex(re.search(r'<aside class="pane toolbuy".*?</aside>', p.html, re.S).group(0), '能不能报价|Our reply says what we can quote', rel(p.path))          # one promise in the box, not two
+
+    def test_the_automatic_reply_names_what_is_still_open(self):
+        """The page asks for an email address only: country, invoice and the program on the side of the robot are named in the letter."""
+        for start in LANGS:
+            p = page(f'{start}toolplace/order')
+            letter = next(f['value'] for form in p.forms for f in form['fields'] if f.get('name') == '_autoresponse')
+            for words in ('收货的国家或地区和开票抬头', '由一个程序读取工具的描述', '还不能订的也会说明') if p.zh else ('your country and the name for the invoice', 'a program reads the description', 'cannot be ordered yet'):
+                self.assertIn(words, letter, rel(p.path))
+            self.assertEqual(p.html.count('开票' if p.zh else 'the invoice'), 1, 'only the letter asks for it, not the page')
+
+    def test_a_current_that_is_not_known_is_said(self):
+        for tool in TOOLS:
+            for start in LANGS:
+                p, silent = page(f'{start}toolplace/{tool["slug"]}'), tool['level'] == 0 or tool['amps']
+                said = re.search('电流还没有标出|电流由制作者提供' if p.zh else 'current of this tool is not stated here yet|gives its current', p.text()[0])
+                self.assertEqual(bool(said), not silent, rel(p.path))
+
+    def test_one_set_of_names_for_the_lines_of_the_card_and_the_readings(self):
+        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人']), 'an old name')
+        for start in LANGS:
+            text = page(f'{start}toolplace/screwdriver').text()[0]
+            for words in ('怎么用', '不能做什么', '怎样算完成', '出错时怎么办', '工具卡') if start else ('How to use it', 'What to avoid', 'Done when', 'If it fails', 'Tool card', 'Actual turning speed'):
+                self.assertIn(words, text)
+        self.assertIn('灯头', page('zh-cn/toolplace/work-light').text()[0])
+        self.assertNotIn('镜头', page('zh-cn/toolplace/work-light').text(without=('pc',))[0])          # the cards of similar tools: a camera has one
+
+    def test_a_drawing_names_the_side_it_shows(self):
+        """The iron is drawn from its long side: 236 mm is its depth."""
+        self.assertIn('236 mm deep', page('toolplace/clothes-iron').html)
+        self.assertIn('深 236 mm', page('zh-cn/toolplace/clothes-iron').html)
+
+    def test_without_the_script_a_tool_can_still_be_ordered(self):
+        for p in pages(self.TOOLS):
+            box = re.search(r'<aside class="pane toolbuy".*?</aside>', p.html, re.S).group(0)
+            self.assertRegex(box, r'(?s)<noscript>.*?href="mailto:contact@xilume\.co".*?</noscript>', rel(p.path))
+
+    def test_the_keyboard_gets_past_the_filters(self):
+        for start in LANGS:
+            html = page(f'{start}toolplace').html
+            self.assertLess(html.index('href="#results"'), html.index('id="filters"'))
+            self.assertRegex(html, r'id="results" tabindex="-1"[^>]*>\s*<h2 class="visually-hidden">')          # the cards begin at h3
+            self.assertIn('<h1 class="sortbar__h" tabindex="-1">', html)
+
+    def test_both_finders_know_the_reach_and_learn_in_idle_time(self):
+        for name in ('toolplace/shop.js', 'home.js'):
+            code = (ROOT / name).read_text(encoding='utf-8')
+            self.assertIn("a.mm && a.mm + ' mm'", code, name)
+            self.assertRegex(code, r'\.learn\(', name)
+
+    def test_an_arm_typed_in_by_hand_has_no_maker_who_stays_silent(self):
+        self.assertRegex((ROOT / 'toolplace/tool.js').read_text(encoding='utf-8'), r'a\.own \? words\.not_entered : words\.no_payload')
+        for start in LANGS:
+            words = json.loads(re.search(r'id="tool-words">(.*?)</script>', page(f'{start}toolplace/screwdriver').html, re.S).group(1))
+            self.assertEqual((words['no_payload'], words['not_entered']), ('未查到', '未填写') if start else ('No data', 'Not entered'))
+
+
 class Twins(Case):
     def test_both_languages_have_the_same_parts_and_links(self):
         faults = []
@@ -858,7 +941,7 @@ class Growing(Case):
             for start in LANGS:
                 left = {p.name for p in (copy / start / 'toolplace').iterdir() if p.is_dir()}
                 self.assertFalse(left & set(self.listed), left)
-                self.assertLessEqual({t['slug'] for t in TOOLS}, left)
+                self.assertLessEqual({t['slug'] for t in TOOLS if not t['design']}, left)
 
 
 

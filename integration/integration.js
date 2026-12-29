@@ -22,7 +22,7 @@
       arms = list.arms.map(function (row) {
         var get = function (name) { return row[at[name]]; }, maker = list.makers[get('maker')];
         var a = { id: get('id'), maker: maker[0], zh: maker[1] || '', model: get('model'), series: get('series') || '', kind: list.kinds[get('kind')] || '', axes: get('axes'), kg: get('kg'), mm: get('mm'),
-          basalt: { y: 'yes', n: 'no' }[get('basalt')] || 'ask', flange: get('flange') || '', flange_zh: get('flange_zh') || get('flange') || '', volt: get('volt'), ampere: get('ampere'), bus: get('bus'), also: [].concat(get('also') || []) };
+          basalt: { y: 'yes', n: 'no' }[get('basalt')] || 'ask', flange: get('flange') || '', flange_zh: get('flange_zh') || get('flange') || '', volt: get('volt'), ampere: get('ampere'), bus: get('bus'), also: String(get('also') || '').split('|').filter(Boolean) };
         byId.set(a.id, a);
         [a.maker + ' ' + a.model, a.zh + ' ' + a.model].forEach(function (n) { if (!byName.has(plain(n))) byName.set(plain(n), a); });
         return a;
@@ -44,7 +44,7 @@
   var name = function (a) { return (say(a.maker, a.zh || a.maker) + ' ' + a.model).trim(); };
 
   /* ---------- the figures in words ---------- */
-  var BUS = { DIO: ['digital I/O', '数字量 I/O'], Ethernet: ['Ethernet', '以太网'], wires: ['user wires', '用户线'], other: ['another bus', '其他总线'] };
+  var BUS = { DIO: ['digital I/O', '数字量 I/O'], Ethernet: ['Ethernet', '以太网'], wires: ['free wires', '用户线'], other: ['another bus', '其他总线'] };
   var firm = function (text) { return String(text).replace(/ISO [\d-]+(?:-M\d+)?/g, function (s) { return s.replace(/-/g, '\u2011'); }).replace(/RS-/g, 'RS\u2011').replace(/(\d) (?=(?:mm|kg|V|A|×)(?![a-z]))/g, '$1\u00a0'); };
   function facts(a, en) {
     var t = function (e, c) { return en || !zh ? e : c; };
@@ -64,8 +64,9 @@
   box.after(line);
   var chosen = null, shown = '';
   function tell(a, text) {
-    var key = a ? a.id || a.model : text ? '?' + text : '', f = a && a.id ? facts(a) : {}, none = say('not published', '未公布');
-    data.value = a && a.own ? 'flange: ' + (a.basalt === 'no' ? 'another flange' : 'ISO 9409-1-50-4-M6') + (a.kg ? '; payload: ' + a.kg + ' kg' : '') : a && a.id ? [a.id, 'flange: ' + (facts(a, true).flange || 'not published'), 'supply: ' + (facts(a, true).supply || 'not published'), 'bus: ' + (facts(a, true).bus || 'not published'),
+    var key = a ? a.id || a.model + '|' + a.flange : text ? '?' + text : '', f = a && a.id ? facts(a) : {}, none = say('no data', '未查到');
+    /* an arm typed in by hand carries the hole pattern it was entered with. XLOrder.flange() says it in words */
+    data.value = a && a.own ? 'flange: ' + (XLOrder.flange(a, 'en') || (a.flange === 'other' ? 'another flange' : 'not entered')) + (a.kg ? '; payload: ' + a.kg + ' kg' : '') : a && a.id ? [a.id, 'flange: ' + (facts(a, true).flange || 'no data'), 'supply: ' + (facts(a, true).supply || 'no data'), 'bus: ' + (facts(a, true).bus || 'no data'),
       a.kg && 'payload: ' + a.kg + ' kg', a.mm && 'reach: ' + a.mm + ' mm', 'Basalt: ' + { yes: 'supported', no: 'not supported', ask: 'to be confirmed' }[a.basalt]].filter(Boolean).join('; ') : '';
     if (key === shown) return;
     shown = key;
@@ -80,7 +81,7 @@
         sentence.append(link);
       } else sentence.textContent = say('Basalt supports this flange.', 'Basalt 支持这种法兰');
     } else if (a && a.basalt === 'no') sentence.textContent = say('Basalt does not support this arm yet: its flange is different. Bases for other flanges are in development, so write to us anyway.', 'Basalt 暂不支持这款机械臂，它的法兰不同。其他规格的底座在开发中，欢迎照样写信给我们');
-    else if (a && a.id) sentence.textContent = say('The maker does not publish the flange. We check it and tell you in our reply.', '厂商没有公布法兰，我们核对后在回复里告诉你');
+    else if (a && a.id) sentence.textContent = say('We found no public figure for the flange of the ' + a.model + '. We check it and tell you in our reply.', '没有查到 ' + a.model + ' 法兰的公开数据，我们核对后在回复里告诉你');
     else if (key) sentence.textContent = say('This name is not in our library. You can send it all the same. Add the flange, supply and bus below if you know them.', '机械臂库里没有这个名字，照样可以发送。知道法兰、供电和总线的话，请写在下面');
     if (a && a.id) [[say('Flange', '法兰'), f.flange], [say('Supply', '供电'), f.supply], [say('Bus', '总线'), f.bus]].forEach(function (pair) {
       var row = el('div');
@@ -90,7 +91,7 @@
     /* the drawing */
     rig.querySelector('[data-rig-name]').textContent = a ? a.id ? name(a) : a.model : say('Your arm', '你的机械臂');
     rig.classList.toggle('has-gap', !!a && a.basalt === 'no');
-    [['flange', say('Flange not published', '法兰未公布')], ['supply', say('Supply not published', '供电未公布')], ['bus', say('Bus not published', '总线未公布')]].forEach(function (pair) {
+    [['flange', say('Flange: no data', '法兰未查到')], ['supply', say('Supply: no data', '供电未查到')], ['bus', say('Bus: no data', '总线未查到')]].forEach(function (pair) {
       var own = rig.querySelector('[data-rig-own="' + pair[0] + '"]'), text = a && a.id ? f[pair[0]] || pair[1] : '';
       text = firm(text && !zh ? text[0].toUpperCase() + text.slice(1) : text);
       if (own.textContent === text) return;
@@ -187,7 +188,7 @@
     from.hidden = !a;
     chosen = null;
     if (!a) { tell(null, ''); return; }
-    if (a.own) { chosen = a.basalt === 'ask' ? null : { own: true, model: a.model, kg: a.kg, basalt: a.basalt }; tell(chosen, chosen ? '' : a.model); return; }
+    if (a.own) { chosen = a; tell(a, ''); return; }
     library().then(function () {
       if (input.value !== given) return;
       chosen = byId.get(a.id) || null;

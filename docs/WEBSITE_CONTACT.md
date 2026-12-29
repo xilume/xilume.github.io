@@ -27,6 +27,10 @@
 - 集成咨询的字段是 arm、message、email、name，隐藏字段 `arm_data` 带着访客在机械臂库里选中的那一行；只有 email 必填
 - ToolIF 描述表单从上到下是：工具做什么、六行工具卡、质量和尺寸、工作部位、控制项、读数、供电。只有工具名称和邮箱必填，隐藏字段 `description` 是页面拼好的描述
 - 扫描用的视频和发布页读取的模型文件不上传，文件名也不写进表单；表单里只有从文件量出的尺寸和访客自己填的内容。隐藏字段 `tool_json` 带着同样的内容，供 `scripts/add-design.py` 直接使用
+- 扫描页有一个选填的“实际高度”（`real_height_mm`，单位 mm），模型生成后才显示：平的工具扫出来偏厚。填了以后，卡片、`tool_json` 和保存的 GLB 都用这个高度；保存之后再改高度，要重新保存一次才能发送。超过量出高度两倍的数字不接受
+- 发布用电工具的页面有一个选填的“你的单价和币种”（`price_each`）：只随邮件发给我们，用来报价。它不写进 `tool_json`，`scripts/add-design.py` 只把它列为一条提醒，不存进公开仓库，也不显示在任何页面上
+- 点了发送之后，15 秒内没有打开验证页面，按钮会恢复，页面内容不变，访客可以再发一次；页面不自动重试。这一步和从验证页面返回时相同，由 `toolplace/forms.js` 在表单上发出 `xl-ready` 事件，`scan-page.js` 与 `files.js` 据此恢复停用的空字段
+- “已发出”页按 `sessionStorage` 里的 `xl-sent-tool` 显示下一步：`scan` 请访客回信附上模型，`scan-link` 表示表单里给了视频链接、没有自己的模型，不用再发文件，`files` 是用电的工具
 - 发送按钮下面只有两行：怎么发送（含“复制填好的内容”），以及数据怎么处理。表单里没有预先选好的答案
 
 **激活：** FormSubmit 按来源页面激活。2026-09 首次上线时，`https://xilume.co/contact/` 的第一次真实提交需要在业务邮箱里另点一次激活邮件。新的来源页面（`/toolplace/order/`、`/toolplace/base/`、`/toolplace/publish/scan/`、`/toolplace/publish/files/`、`/integration/` 及中文页）第一次真实提交很可能同样需要激活，激活前的提交由服务商保留 30 天。上线后请用真实来源各提交一次并在业务邮箱确认；没有做过这一步之前，不要写“已实收”。
@@ -54,12 +58,12 @@
 - 使用原生表单导航；不再调用 AJAX 接口，因为它不支持自动确认邮件
 - 表单值：`email`、`name`、`message`、`topic`；隐藏字段包含语言、固定公开来源页、主题、table 模板、验证码开关、用户提供的确认文案和蜜罐
 - `email` 作为可回复地址；没有客户端密钥、邮件密码或 SMTP 凭据
-- 仅在提交时发送；不把输入存进 localStorage、日志、分析事件或仓库；提交 payload 与固定 `_url` 不携带访问 URL 的 query/hash。浏览器自行发送的 Referer 头不属于离线测试已验证的字段
+- 仅在提交时发送；不把输入存进 localStorage、日志、分析事件或仓库；唯一的例外在订单页：点语言链接时，邮箱放进本标签页的 sessionStorage，另一种语言的页面打开后读一次就删掉；提交 payload 与固定 `_url` 不携带访问 URL 的 query/hash。浏览器自行发送的 Referer 头不属于离线测试已验证的字段
 - 页面说明通过 FormSubmit 发送并链接其 [隐私政策](https://formsubmit.co/privacy.pdf)
 
 按 [FormSubmit 文档](https://formsubmit.co/documentation) 和 [帮助](https://formsubmit.co/help)，首次需要收件人激活；未激活提交保留 30 天，激活后补投，服务亦提供 30 天提交归档。不要宣称服务不存储。AJAX 不支持自动回复；网页显示成功不等于自动给客户发送确认邮件。
 
-明确设置 `_captcha=true` 和 `_autoresponse`。中英文页面均使用用户在 2026-09-25 提供的英文确认文案，段落换行通过 HTML 字符引用保存在隐藏字段里；移除粘贴时的 Markdown 反斜线与链接语法，保留邮件内容。确认邮件由 FormSubmit 服务生成，不能声称由 Dynadot 发出或自定义了服务端 From/Subject。配置变更后须实收核验；本次单次实收及 Spam / 自动确认 Reply-To 证据见上方；供应商文档没有单独的 autoresponse Reply-To 设置。
+明确设置 `_captcha=true` 和 `_autoresponse`。中英文页面均使用用户在 2026-09-25 提供的英文确认文案；2026-12-29 只改了两处：正文写明一个工作日内回复，主题用英式拼写 enquiry。段落换行通过 HTML 字符引用保存在隐藏字段里；移除粘贴时的 Markdown 反斜线与链接语法，保留邮件内容。确认邮件由 FormSubmit 服务生成，不能声称由 Dynadot 发出或自定义了服务端 From/Subject。配置变更后须实收核验；本次单次实收及 Spam / 自动确认 Reply-To 证据见上方；供应商文档没有单独的 autoresponse Reply-To 设置。
 
 ## 交互与验证
 

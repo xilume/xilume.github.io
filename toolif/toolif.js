@@ -117,7 +117,7 @@
     if (made) made.tick(0);
     if (beside) beside.tick(0);
     items[3].style.setProperty('--level', Math.min(1, sim.level * 1.7).toFixed(3));          /* a tool at 60 % is plainly at work */
-    put(back, o.name + ' ' + sim.text(o));
+    put(back, o.name + ' ' + sim.text(o, true));
     if (view && view.act !== sim.level) { view.act = sim.level; view.kick(); }
   }
   function tick(now) {

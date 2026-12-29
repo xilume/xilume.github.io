@@ -25,19 +25,14 @@
                   { triangle: t }   the triangle that was clicked; its flat face, or the plane of that triangle on a curved place
                   { axis: '-z' }    that end of the file's box: '+x' '-x' '+y' '-y' '+z' '-z'
        quarter    0 to 3, turns of 90 degrees about the tool's z
-       working    as in 'work', but in the frame that this message makes
-       Answers: 'mesh', then 'points'. If a newer 'place' is already waiting, this one only answers 'superseded', and what it asked for is done together
-       with the newer one. If a newer one arrives after 'mesh', the 'points' of this one do not come.
-   { type: 'work', id, working }
        working    null              the far end of the tool, as the engine sees it
                   { face: i }       a flat face
                   { triangle: t, at: [x, y, z] }   what was clicked: its flat face, or a point at `at` (default: the middle of the triangle)
                   { kind: 'point', at: [x, y, z] }
                   { kind: 'edge', from: [x, y, z], to: [x, y, z] }
-                  Places are in metres in the frame of the last 'mesh'. They stay on the part when it is turned, mounted on another face or given another unit.
-       Answers: 'points' (the same points, with new flags).
-   { type: 'ply', id, comment }
-       Answers: 'ply' with the bytes of shape.ply in the site's layout. comment: the text after the word `comment` in the header.
+                  Places are in metres in the frame that this message makes. They stay on the part when it is turned, mounted on another face or given another unit.
+       Answers: 'mesh', then 'points'. If a newer 'place' is already waiting, this one only answers 'superseded', and what it asked for is done together
+       with the newer one. If a newer one arrives after 'mesh', the 'points' of this one do not come.
 
    ---- MESSAGES OUT ----
    { type: 'progress', id, fraction, stage }      fraction 0 to 1 over the whole of 'load'; stage: read, weld, edges, shells, voxels, winding, faces, mesh, points
@@ -66,7 +61,6 @@
        positions, normals   Float32Array, 3 per point, tool frame, from the mount outward; the mount face has points too       (transferred)
        flags      Uint8Array, 1 where the point is on the working part; marked is how many       (transferred)
        spacing    the least distance between two points, metres
-   { type: 'ply', id, bytes }                      ArrayBuffer (transferred)
    { type: 'superseded', id }
    { type: 'error', id, error }                    error: { code, ...data }. After an error in 'load' no file is held.
 
@@ -86,7 +80,7 @@
    empty                { format, skipped }                      no triangle with an area
    too-many-triangles   { format, triangles, limit, atLeast }    triangles is exact for binary STL, else an estimate with atLeast read so far
    out-of-memory        {}                                       the browser refused the memory
-   no-file              {}                                       'place', 'work' or 'ply' before a file is loaded
+   no-file              {}                                       'place' before a file is loaded
    bad-request          { detail }                               detail: file, unit, mount, working, type
    internal             { detail }                               anything else; a fault in this code, or a file that changed while it was read
 
@@ -94,7 +88,7 @@
    from the arm, x along the longer side before any quarter turn). */
 import * as mesh from './mesh.mjs';
 
-const TYPES = ['load', 'place', 'work', 'ply'], CHOICES = ['unit', 'mount', 'quarter', 'working'];
+const TYPES = ['load', 'place'], CHOICES = ['unit', 'mount', 'quarter', 'working'];
 let model = null, placed = null, work = null, count = 5000;
 let chosen = {};          /* what the page asked for. Picked places are kept in file numbers: in the tool frame they would stay behind when the tool is turned */
 let newest = null, passed = {}, queue = Promise.resolve();          /* the last 'place' that came, and what those it overtook had asked for */
@@ -151,22 +145,13 @@ async function handle(m) {
     if (!TYPES.includes(type)) throw new mesh.MeshError('bad-request', { detail: 'type' });
     if (type === 'load') { await load(id, m); return; }
     if (!model) throw new mesh.MeshError('no-file');
-    if (type === 'place') {
-      await pause();
-      const all = Object.assign(passed, asks(m));
-      if (newest !== m) { postMessage({ type: 'superseded', id }); return; }
-      passed = {};
-      sendMesh(id, all);
-      await pause();
-      if (newest === m) sendPoints(id);          /* else the points of the newer placement will follow */
-    } else if (type === 'work') {
-      const pick = m.working || null, W = mesh.working(model, placed, pick);
-      chosen.working = moved(pick, (p) => mesh.toFile(placed, p)); work = W;
-      sendPoints(id);
-    } else {
-      const out = mesh.ply(mesh.points(model, placed, work, { count }), m.comment || undefined);
-      postMessage({ type: 'ply', id, bytes: out.buffer }, [out.buffer]);
-    }
+    await pause();
+    const all = Object.assign(passed, asks(m));
+    if (newest !== m) { postMessage({ type: 'superseded', id }); return; }
+    passed = {};
+    sendMesh(id, all);
+    await pause();
+    if (newest === m) sendPoints(id);          /* else the points of the newer placement will follow */
   } catch (err) {
     if (type === 'load') model = placed = work = null;
     report(id, err);

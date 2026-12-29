@@ -37,6 +37,7 @@ def tidy(text):
     text = re.sub(rf'(\d) ({UNIT})(?![\w²])', '\\1\u00a0\\2', text)
     text = re.sub(r'(?<![\w>])\d[\d.]*–\d[\d.]*(?:\u00a0' + UNIT + r')?(?!\w)', r'<span class="nw">\g<0></span>', text)
     text = text.replace('ISO 9409', 'ISO\u00a09409')
+    text = re.sub(r'([×÷]) (?=\d)', '\\1\u00a0', text)          # a longer sum breaks before a sign, not behind it
     return re.sub(r'（(?:都是)?建议）|(?<!\w)\((?:all )?advice\)|算例：|Worked figure:', r'<span class="gd-mark">\g<0></span>', text)
 
 

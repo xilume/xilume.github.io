@@ -23,14 +23,14 @@ function init() {
     solidedge: 'Solid Edge', jt: 'JT', '3dm': 'Rhino', skp: 'SketchUp', dwg: 'DWG', dxf: 'DXF', fcstd: 'FreeCAD', scad: 'OpenSCAD', brep: 'BREP', usd: 'USD', blend: 'Blender', gcode: 'G-code', zip: 'ZIP', pdf: 'PDF' };
   const PICTURE = /^(png|jpe?g|webp|gif|heic|heif|bmp|tiff?|svg|avif)$/;
   function sorry(e, name) {
-    const mb = (b) => (b % 1e6 ? (b / 1e6).toFixed(1) : b / 1e6);
+    const mb = (b) => Math.ceil(b / 1e5) / 10;          /* up: 60.04 MB is over a limit of 60, not 60.0 */
     switch (e.code) {
       case 'unsupported': {
         const f = String(e.format || 'unknown');
-        if (PICTURE.test(f)) return T('This is a picture. Export the tool from your CAD program as STL, OBJ or 3MF, or fill in the form without a file.', '这是图片。请在 CAD 软件里把工具导出为 STL、OBJ 或 3MF，没有也可以直接填表单');
-        if (f === 'unknown') return T('This page reads STL, OBJ and 3MF files. Export the tool as one of them, or fill in the form without a file.', '本页可以读取 STL、OBJ 和 3MF 文件。请导出其中一种，没有也可以直接填表单');
+        if (PICTURE.test(f)) return T('This is a picture. Export the tool from your CAD program as STL, OBJ or 3MF, or fill in the form without a file.', '这是图片。请在 CAD 软件里把工具导出为 STL、OBJ 或 3MF，没有 3D 文件也可以直接填表单');
+        if (f === 'unknown') return T('This page reads STL, OBJ and 3MF files. Export the tool as one of them, or fill in the form without a file.', '本页可以读取 STL、OBJ 和 3MF 文件。请导出其中一种，没有 3D 文件也可以直接填表单');
         const k = KIND[f] || '.' + f;
-        return T(`This is a ${k} file. Export the tool from your CAD program as STL, OBJ or 3MF, or fill in the form without a file.`, `这是 ${k} 文件。请在 CAD 软件里把工具导出为 STL、OBJ 或 3MF，没有也可以直接填表单`);
+        return T(`This is a ${k} file. Export the tool from your CAD program as STL, OBJ or 3MF, or fill in the form without a file.`, `这是 ${k} 文件。请在 CAD 软件里把工具导出为 STL、OBJ 或 3MF，没有 3D 文件也可以直接填表单`);
       }
       case 'truncated': return T('The file is incomplete. Export it again and choose the new file.', '文件不完整，请重新导出，再选择新的文件');
       case 'broken': return T('This 3MF file cannot be opened. Save it again from your CAD program or slicer, or export an STL file.', '这个 3MF 文件打不开。请在 CAD 或切片软件里重新保存，或者导出 STL 文件');
@@ -87,7 +87,7 @@ function init() {
     const m = cur.mesh, pl = m.placement, u = cur.file.unit, says = $('[data-size]', work), fold = $('[data-unit]', work), note = $('[data-unit-note]', work), side = $('[data-side]', work);
     const size = pl.size.map((v) => Math.round(v * 1000)).join('\u00a0×\u00a0') + '\u00a0mm';
     show('placed');
-    says.textContent = cur.example ? T(`Example, the screwdriver without its tool module: ${size}`, `示例，电动螺丝刀，不含工具模块：${size}`) : T(`Your part: ${size}`, `你的部分：${size}`);
+    says.textContent = cur.example ? T(`Example, the screwdriver without its tool module: ${size}`, `示例，电动螺丝刀，不含工具模块：${size}`) : T(`Your part: ${size}`, `你做的部分：${size}`);
     $('[data-file-name]', work).textContent = cur.example ? '' : cur.name;          /* shown here only: it goes into no field */
     fold.hidden = cur.example;
     $$('input[name="file_unit"]', work).forEach((r) => { r.checked = r.value === pl.unit; });

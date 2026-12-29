@@ -6,8 +6,9 @@
    `src` is an address, an ArrayBuffer or a THREE.Object3D. Options besides:
      turn, above, zoom      where to begin: degrees from the cover (view k of the 24 is k * 15), degrees above the paper, times nearer
      signal                 an AbortSignal, to stop before it is ready
-     onview(view)           after every change of the picture, for marks that go with the model
-     onpick(point, view)    a click or tap that did not pull, or Enter, which takes the middle of the picture; point is null beside the model
+     onview(view)           after every change of the picture and of its size, for marks that go with the model
+     onpick(point, view)    a click or tap that did not pull, or Enter, which takes the place under the cross: the middle of the picture until Shift and an
+                            arrow key move it. The stage has that place in --cross-x and --cross-y. point is null beside the model
      onlost()               the graphics card has gone away; the view is closed and the cover is there again
    view.close()  view.reset()  view.set({ turn, above, zoom })
    view.pick(clientX, clientY)   the point of the model under a pointer, in metres on the sheet (x along its long side, y up), or null
@@ -203,7 +204,7 @@ export async function open(host, o = {}) {
     for (const k of ['turn', 'above', 'zoom']) if (now[k] !== goal[k]) { const e = k === 'zoom' ? 0.001 : 0.02; now[k] = calm || near(now[k], goal[k], e) ? goal[k] : now[k] + (goal[k] - now[k]) * (1 - Math.exp(-dt / 55)); moved = true; }
     if (moved) { pace += frames < 2 ? (dt - pace) * 0.15 : 0; frames = 0; if (pace > 36) { coarse = Math.max(0.4, coarse * 0.7); pace = 16; } }
     else if (view.steady) return;
-    frame(moved ? coarse : 1); if (moved && o.onview) o.onview(view); if (moved || !view.steady) ask();
+    const fresh = !frames; frame(moved ? coarse : 1); if ((moved || fresh) && o.onview) o.onview(view);          /* fresh without moved: the stage has another size */ if (moved || !view.steady) ask();
   }
 
   /* hands and keys */
@@ -215,10 +216,13 @@ export async function open(host, o = {}) {
     else { goal.turn += dx / w * 210; goal.above += dy / w * 120; const s = dx / w * 210 / Math.max(8, e.timeStamp - (p[2] || e.timeStamp - 16)); speed.turn = calm ? 0 : speed.turn * 0.6 + s * 0.4; }
     held.set(e.pointerId, [e.clientX, e.clientY, e.timeStamp]); limit(); ask();
   });
-  const drop = (e) => { const p = held.get(e.pointerId); if (!p) return; if (o.onpick && e.type === 'pointerup' && pull < 5) o.onpick(view.pick(e.clientX, e.clientY), view); if (held.size > 1 || e.timeStamp - (p[2] || 0) > 60) speed.turn = 0; held.delete(e.pointerId); if (!held.size) canvas.style.cursor = 'grab'; ask(); }; on(canvas, 'pointerup', drop); on(canvas, 'pointercancel', drop);
+  /* a finger covers more than one point: the model within 14 px of the tap counts */
+  const close = (x, y) => { for (const far of [7, 14]) for (let i = 0; i < 8; i++) { const p = view.pick(x + far * Math.cos(i * 45 * RAD), y + far * Math.sin(i * 45 * RAD)); if (p) return p; } return null; };
+  const drop = (e) => { const p = held.get(e.pointerId); if (!p) return; if (o.onpick && e.type === 'pointerup' && pull < 5) o.onpick(view.pick(e.clientX, e.clientY) || (e.pointerType === 'mouse' ? null : close(e.clientX, e.clientY)), view); if (held.size > 1 || e.timeStamp - (p[2] || 0) > 60) speed.turn = 0; held.delete(e.pointerId); if (!held.size) canvas.style.cursor = 'grab'; ask(); }; on(canvas, 'pointerup', drop); on(canvas, 'pointercancel', drop);
   on(canvas, 'wheel', (e) => { if (!e.ctrlKey && document.activeElement !== canvas) return; const was = goal.zoom; goal.zoom *= Math.exp(-e.deltaY * (e.deltaMode ? 16 : 1) * (e.ctrlKey ? 0.008 : 0.0014)); limit(); if (goal.zoom !== was || e.ctrlKey) e.preventDefault(); ask(); }, { passive: false });
-  const KEYS = { ArrowLeft: () => (goal.turn -= 15), ArrowRight: () => (goal.turn += 15), ArrowUp: () => (goal.above += 8), ArrowDown: () => (goal.above -= 8), '+': () => (goal.zoom *= 1.2), '=': () => (goal.zoom *= 1.2), '-': () => (goal.zoom /= 1.2), Home: () => view.reset(), 0: () => view.reset() }; if (o.onpick) KEYS.Enter = () => { const b = canvas.getBoundingClientRect(); o.onpick(view.pick(b.left + b.width / 2, b.top + b.height / 2), view); };
-  on(canvas, 'keydown', (e) => { if (!KEYS[e.key] || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); speed.turn = 0; KEYS[e.key](); limit(); ask(); });
+  const KEYS = { ArrowLeft: () => (goal.turn -= 15), ArrowRight: () => (goal.turn += 15), ArrowUp: () => (goal.above += 8), ArrowDown: () => (goal.above -= 8), '+': () => (goal.zoom *= 1.2), '=': () => (goal.zoom *= 1.2), '-': () => (goal.zoom /= 1.2), Home: () => view.reset(), 0: () => view.reset() }; if (o.onpick) KEYS.Enter = () => { const b = canvas.getBoundingClientRect(); o.onpick(view.pick(b.left + b.width * cross[0], b.top + b.height * cross[1]), view); };
+  const cross = [0.5, 0.5], WAYS = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }, aim = (dx, dy) => { cross[0] = Math.min(0.98, Math.max(0.02, cross[0] + dx / (host.clientWidth || 1))); cross[1] = Math.min(0.98, Math.max(0.02, cross[1] + dy / (host.clientHeight || 1))); cross.forEach((v, i) => host.style.setProperty(i ? '--cross-y' : '--cross-x', (v * 100).toFixed(2) + '%')); };
+  on(canvas, 'keydown', (e) => { if (!KEYS[e.key] || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (o.onpick && e.shiftKey && WAYS[e.key]) { aim(...WAYS[e.key]); return; } speed.turn = 0; KEYS[e.key](); limit(); ask(); });
   on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); view.close(); if (o.onlost) o.onlost(); });
   canvas.tabIndex = 0; canvas.setAttribute('role', 'application'); if (o.label) canvas.setAttribute('aria-label', o.label); if (o.help) canvas.setAttribute('aria-description', o.help);
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;border-radius:inherit;outline-offset:-3px';
@@ -228,7 +232,7 @@ export async function open(host, o = {}) {
     set(to) { Object.assign(goal, to); limit(); speed.turn = 0; ask(); }, reset() { const full = Math.round((goal.turn - start.turn) / 360) * 360; view.set({ ...start, turn: start.turn + full }); },
     pick(x, y) { const b = canvas.getBoundingClientRect(), h = hit((x - b.left) / b.width, (y - b.top) / b.height); if (!h) return null; const p = table.worldToLocal(h.point); return { x: p.x, y: p.y, z: p.z }; },
     spot(p) { const w = table.localToWorld(V3(p.x, p.y, p.z)), d = w.distanceTo(cam.position), s = w.clone().project(cam), x = s.x / 2 + 0.5, y = 0.5 - s.y / 2, h = hit(x, y); return { x: x * host.clientWidth, y: y * host.clientHeight, hidden: !!h && h.distance < d - 0.002 }; },
-    close() { if (closed) return; closed = true; cancelAnimationFrame(id); off.abort(); watch.disconnect(); canvas.remove(); tool.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); for (const x of Object.values(m.material)) if (x && x.isTexture) { x.dispose(); if (!o.src.isObject3D && x.image && x.image.close) x.image.close(); } m.material.dispose(); } }); cast.geometry.dispose(); cast.material.dispose(); quad.geometry.dispose(); keep.forEach((x) => x.dispose()); r.dispose(); if (!r.getContext().isContextLost()) r.forceContextLoss(); }
+    close() { if (closed) return; closed = true; cancelAnimationFrame(id); off.abort(); watch.disconnect(); canvas.remove(); host.style.removeProperty('--cross-x'); host.style.removeProperty('--cross-y'); tool.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); for (const x of Object.values(m.material)) if (x && x.isTexture) { x.dispose(); if (!o.src.isObject3D && x.image && x.image.close) x.image.close(); } m.material.dispose(); } }); cast.geometry.dispose(); cast.material.dispose(); quad.geometry.dispose(); keep.forEach((x) => x.dispose()); r.dispose(); if (!r.getContext().isContextLost()) r.forceContextLoss(); }
   };
   limit(); Object.assign(now, goal);
 

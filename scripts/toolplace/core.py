@@ -85,7 +85,7 @@ WORDS = {
     'available': ('Available', '可订购'),
     'by_xilume': ('By Xilume', '熙联迈官方'),
     'by_name': ('By {name}', '{name} 提供'),
-    'no_maker': ('Nobody yet', '还没有人做'),
+    'no_maker': ('Not built yet', '还没有人做'),
     'no_name': ('Provider not named', '提供方未署名'),
     'ask_price': ('Price on request', '询价'),
     'yes': ('Basalt supports it', 'Basalt 支持'),
@@ -94,33 +94,34 @@ WORDS = {
     'dev': ('In development', '开发中'),
     'same': ('Matches', '一致'),
     'differs': ('Different', '不一致'),
-    'unpublished': ('Not published', '未公布'),
+    'unpublished': ('No data', '未查到'),
     'ended': ('Earlier model', '旧款'),
     'none': ('—', '—'),
     'optional': ('Optional', '选填'),
     # 1.4 sentences used on more than one page
     'why_arm': ('Tools go on a base, and the base bolts to the flange of your arm. That is why the order starts with the arm.', '工具装在底座上，底座装在机械臂法兰上，所以先选机械臂'),
-    'no_pay': ('Nothing is paid now. Within one working day we send the price and the lead time to your email address. You pay only after you accept the quote.', '现在不付款。一个工作日内，我们把价格和交期发到你的邮箱，接受报价之后才付款'),
+    'no_pay': ('Nothing is paid now. You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot be ordered yet. You pay only after you accept the quote.', '现在不付款。一个工作日内收到回复：能报价的写明价格和交期，还不能订的也会说明。接受报价之后才付款'),
     'reply': ('We reply within one working day.', '我们在一个工作日内回复'),
-    'soon_note': ('Coming soon, so it cannot ship yet. Our reply says what we can quote today.', '即将推出，现在还不能发货。回复里会告诉你现在能不能报价'),
-    'planned_note': ('Planned. Nobody has built it yet. Put it in your order and we know that somebody needs it.', '规划中，还没有人做出来。下单时带上它，我们就知道有人需要它'),
+    'soon_note': ('Coming soon, so it cannot ship yet.', '即将推出，现在还不能发货'),
     'supports': (f'“Basalt supports it” means that the flange of the arm has the {ISO} pattern: four M6 holes on a 50 mm circle, which the seven-hole pattern also contains. Basalt then bolts straight on. Supply and bus come from the connector at the wrist where the arm has one, otherwise from a cable outside the arm.',
                  f'“Basalt 支持”的意思是：机械臂法兰上有 {ISO} 的孔位（50 mm 圆周上四个 M6，七孔法兰也包含这四个孔），Basalt 可以直接用螺钉装上。供电和总线优先用机械臂末端的接口，末端没有时从机械臂外部接电缆'),
-    'basalt_is': ('Basalt is the tool base that stays on the arm. Four M6 screws hold it on the flange, and it carries 24 V and CAN to every tool. To change a tool: press, twist 40°, lift.', 'Basalt 是留在机械臂上的工具底座：用四颗 M6 螺钉装在法兰上，给每把工具接通 24 V 和 CAN。换工具时按下，旋转 40°，抬起'),
+    'basalt_is': ('Basalt is the tool base that stays on the arm. Four M6 screws hold it on the flange, and it gives electric tools 24 V and CAN. To change a tool: press, twist 40°, lift.', 'Basalt 是留在机械臂上的工具底座：用四颗 M6 螺钉装在法兰上，给用电的工具接通 24 V 和 CAN。换工具时按下，旋转 40°，抬起'),
     'lumi_is': ('Lumi is a small base that plugs into Basalt. It clamps tools that need no electricity, such as a spatula or a brush.', 'Lumi 是插在 Basalt 上的小底座，用来夹住锅铲、刷子这类不用电的工具'),
-    'load': ('This is the tool alone. Basalt and the workpiece add to the load.', '只算工具本身，Basalt 和工件的重量要另外加上'),
+    'load': ('This is the tool alone. Basalt and the workpiece add to the load. Our reply gives the mass of Basalt.', '只算工具本身，Basalt 和工件的重量要另外加上。Basalt 的质量在回复里给出'),
     'diagram': ('Makers publish payload for a load close to the flange. For a long tool, check the load diagram in the manual of your arm.', '厂商公布的负载按重物靠近法兰计算，工具较长时请对照机械臂手册里的负载图'),
     'risk': ('The limits protect the tool and the work, not the people near it. Whoever sets up the robot does the risk assessment for the whole cell.', '这些限值保护的是工具和工件，不保护旁边的人。整个工位的风险评估由负责安装调试的人来做'),
-    'terms': ('ToolPlace takes 0% commission and has no listing fee. You keep all rights to your design, and you need no account.', 'ToolPlace 佣金 0%，没有上架费。设计的全部权利归你，也不用注册'),
+    'terms': ('ToolPlace takes 0% commission and has no listing fee. You keep all rights to your design. You need no account.', 'ToolPlace 佣金 0%，没有上架费。设计的全部权利归你。不用注册'),
     'community': ('The design and its figures come from the provider. Xilume has not run this tool on an arm.', '设计和数据由提供方给出，熙联迈没有在机械臂上运行过这把工具'),
     'picture': ('Every tool is shown on a sheet of A4 (210 × 297 mm), from the same viewpoint and at the same scale, so sizes can be compared by eye.', '每把工具都放在一张 A4 纸（210 × 297 mm）上，视角和比例都相同，大小可以直接比较'),
-    'sources': ('The figures are copied from the makers’ own public documents, and every row names its source. What a maker does not state is shown as “Not published”. A listing here does not mean that the maker endorses Xilume.', '数据抄自各厂商公开的资料，每一行都带来源。厂商没有写的显示“未公布”。列在这里不代表厂商认可熙联迈'),
+    'sources': ('The figures are copied from the makers’ own public documents, and every row names its source. For a few arms the flange comes from the mounting documents of a tool manufacturer; the row says so. “No data” means that we found no public figure. A listing here does not mean that the maker endorses Xilume.', '数据抄自各厂商公开的资料，每一行都带来源。少数机械臂的法兰数据来自工具厂家的安装资料，该行会注明。“未查到”表示我们没有查到公开数据。列在这里不代表厂商认可熙联迈'),
     'storage_off': ('This browser does not let the site save data, so the cart is not kept when you leave this page.', '这个浏览器不允许网站保存数据，离开这一页后购物车不会保留'),
+    # {mail}: the address as a link, written by toolplace.js
+    'storage_line': ('This browser does not let the site save data, so your arm and your tools are lost on the next page. Please email us the model of your arm and the tools you want: {mail}', '这个浏览器不允许网站保存数据，选好的机械臂和工具到下一页就没有了。请把机械臂型号和需要的工具发到 {mail}'),
     'other_tab': ('The order was changed in another tab. This page now shows the new state.', '订单在另一个标签页里改过，这里已经更新'),
     # 2.1 the shop bar
     'bar_label': ('ToolPlace shop', 'ToolPlace 商城导航'),
     'search_tools': ('Search tools', '搜索工具'),
-    'search_tools_hint': ('Search tools, for example “drive screws”', '搜索工具，例如 拧螺丝'),
+    'search_tools_hint': ('Search tools, for example “drive screws”', '搜索工具，例如“拧螺丝”'),
     'search_arms': ('Search robot arms', '搜索机械臂'),
     'search_arms_hint': ('Search by maker or model, for example UR5e', '搜索厂商或型号，例如 UR5e'),
     'clear_search': ('Clear the search', '清除搜索'),
@@ -136,6 +137,7 @@ WORDS = {
     'fewer_values': ('Fewer', '收起'),
     'chosen': ('Chosen', '已选'),
     'sort': ('Sort by', '排序'),
+    'view': ('View', '显示方式'),
     'filters': ('Filters', '筛选'),
     'show_more': ('Show more ({n} left)', '显示更多（还有 {n} 件）'),
     'all_shown': ('All {n} tools are shown.', '已显示全部 {n} 把工具'),
@@ -164,26 +166,31 @@ WORDS = {
 }
 
 # What toolplace.js says and writes. It reads these from the page, so a text is changed here and nowhere else.
-# {name} a tool, {arm} maker and model, {model}, {maker}, {flange}, {n}, {k}, {kg}, {mm}. A key that ends with _1 is the English form for one.
+# {name} a tool (in waited, need_arm, need_base, waited_line, gone and gone_all the words of XLOrder.waiting(): one name or several, with their quotation marks), {arm} maker and model, {model}, {maker}, {flange}, {n}, {k}, {kg}, {mm}. A key that ends with _1 is the English form for one.
 SAY = {
     # 2.4 messages in the live region
     'added': ('“{name}” is in your cart.', '“{name}”已加入购物车'),
     'added_first': ('“{name}” is in your cart. When you have all your tools, select “Go to order”.', '“{name}”已加入购物车。选完工具后点“去下单”'),
     'added_lumi': ('“{name}” is in your cart. A tool without electricity is clamped in Lumi, so one Lumi was added as well.', '“{name}”已加入购物车。不用电的工具要夹在 Lumi 上，所以同时加入了 1 个 Lumi'),
     'added_share': ('“{name}” is in your cart. It shares the Lumi with your other tools without electricity.', '“{name}”已加入购物车，和其他不用电的工具共用同一个 Lumi'),
-    'waited': ('Arm and base are chosen. “{name}”, which you picked earlier, is now in your cart.', '机械臂和底座已选好。你之前选的“{name}”已加入购物车'),
+    'waited': ('Arm and base are chosen. Your cart now holds {name}, which you picked earlier.', '机械臂和底座已选好。你之前选的{name}已加入购物车'),
     'qty': ('“{name}” × {n}', '“{name}” × {n}'),
     'qty_plain': ('{name} × {n}', '{name} × {n}'),
     'limit': ('The cart takes at most 99 of one tool. If you need more, tell us when you get our reply.', '每种工具最多 99 把。需要更多，请在收到回复后告诉我们'),
     'removed': ('“{name}” was removed.', '“{name}”已移除'),
+    'gone': ('{name} is no longer in the shop and was removed from your order.', '{name}已下架，已从订单移除'),
+    'gone_all': ('{name} are no longer in the shop and were removed from your order.', '{name}已下架，已从订单移除'),
     'removed_lumi': ('“{name}” was removed. No tool without electricity is left, so Lumi was removed as well.', '“{name}”已移除。购物车里没有不用电的工具了，Lumi 也一并移除'),
-    'need_arm': ('Choose your arm and the base first. “{name}” then goes into the cart.', '先选机械臂和底座，选好后“{name}”会放进购物车'),
-    'need_base': ('Choose the base first. “{name}” then goes into the cart.', '先选底座，选好后“{name}”会放进购物车'),
+    'need_arm': ('Choose your arm and the base first. After that, {name} will go into the cart.', '先选机械臂和底座，选好后{name}会放进购物车'),
+    'need_base': ('Choose the base first. After that, {name} will go into the cart.', '先选底座，选好后{name}会放进购物车'),
     'not_now': ('Basalt does not support the {arm} yet, so tools cannot go into the cart now.', 'Basalt 暂不支持 {arm}，现在不能把工具加入购物车'),
-    'arm_changed': ('The arm is now the {arm}. Base and tools are kept.', '机械臂已换成 {arm}，底座和工具保留'),
-    'arm_changed_no': ('The arm is now the {arm}. Basalt does not support it yet, so the base was taken out of the order. Your tools are kept.', '机械臂已换成 {arm}。Basalt 暂不支持它，底座已从订单里拿掉，工具保留'),
+    'arm_changed': ('The arm is now the {arm}.', '机械臂已换成 {arm}'),
+    'arm_changed_both': ('The arm is now the {arm}. Base and tools are kept.', '机械臂已换成 {arm}，底座和工具保留'),
+    'arm_changed_base': ('The arm is now the {arm}. The base is kept.', '机械臂已换成 {arm}，底座保留'),
+    'arm_changed_tools': ('The arm is now the {arm}. Your tools are kept. Please choose the base again.', '机械臂已换成 {arm}，工具保留，请重新选底座'),
+    'arm_changed_no': ('The arm is now the {arm}. Basalt does not support it yet, so the base was removed from the order.', '机械臂已换成 {arm}。Basalt 暂不支持它，底座已从订单移除'),
+    'arm_changed_no_tools': ('The arm is now the {arm}. Basalt does not support it yet, so the base was removed from the order. Your tools are kept.', '机械臂已换成 {arm}。Basalt 暂不支持它，底座已从订单移除，工具保留'),
     'mail_copied': (f'{MAIL} copied.', f'已复制 {MAIL}'),
-    'order_copied': ('The order is copied. Paste it into an email.', '订单已复制，可以粘贴到邮件里'),
     # 2.2 the step line
     'by_hand_model': ('{model} (entered by hand)', '{model}（自己填写）'),
     'pieces': ('{n}', '{n} 件'),
@@ -198,7 +205,7 @@ SAY = {
     'flange': ('Flange {flange}', '法兰 {flange}'),
     'by_hand': ('Entered by hand', '自己填写'),
     'flange_other': ('another pattern', '其他规格'),
-    'flange_none': ('Flange not published', '法兰未公布'),
+    'flange_none': ('Flange: no data', '法兰：未查到'),
     'each_arm': ('One for each arm', '每台机械臂一个'),
     'lumi_share': ('Tools without electricity share one Lumi. Raise the number if each tool is to have its own.', '不用电的工具共用一个 Lumi。想让每把工具各有一个，就把数量调大'),
     'qty_of': ('Quantity of {name}', '{name} 的数量'),
@@ -215,9 +222,9 @@ SAY = {
     'no_arm': ('No arm is chosen yet. Once arm and base are chosen, tools can go into the cart.', '还没有选机械臂。选好机械臂和底座，就可以把工具加入购物车'),
     'way': ('1 Robot arm → 2 Base → 3 Tools → 4 Order', '1 机械臂 → 2 底座 → 3 工具 → 4 下单'),
     'no_base': ('Choose the base next. After that, tools can go into the cart.', '下一步选底座。选好之后就可以把工具加入购物车'),
-    'unsupported': (f'Basalt does not support this arm yet. Its flange is {{flange}}, and Basalt uses {ISO}. Bases for other flanges are in development.', f'Basalt 暂不支持这款机械臂：法兰是 {{flange}}，Basalt 用 {ISO}。其他规格的底座在开发中'),
+    'unsupported': (f'Basalt does not support this arm yet. Flange of the arm: {{flange}}. Basalt uses {ISO}. Bases for other flanges are in development.', f'Basalt 暂不支持这款机械臂：法兰是 {{flange}}，Basalt 用 {ISO}。其他规格的底座在开发中'),
     'kept': ('The tools in your cart are kept. The order has to wait until there is a base.', '购物车里的工具会保留。订单要等有底座之后才能提交'),
-    'flange_ask': ('Flange to be confirmed: {maker} does not publish the flange. You can go on with base and tools, and we confirm it with you in our reply.', '法兰待确认：{maker} 没有公布法兰尺寸。可以继续选底座和工具，我们在回复里和你确认'),
+    'flange_ask': ('Flange to be confirmed: we found no complete public figures for it. You can go on with base and tools, and we confirm it with you in our reply.', '法兰待确认：没有查到完整的公开数据。可以继续选底座和工具，我们在回复里和你确认'),
     'flange_ask_own': ('Flange to be confirmed: you did not enter the flange. You can go on with base and tools, and we confirm it with you in our reply.', '法兰待确认：你没有填法兰。可以继续选底座和工具，我们在回复里和你确认'),
     'no_tools': ('No tools yet. Find the tool you need on the left and select “Add to cart”.', '还没有工具。在左边找到要用的工具，点“加入购物车”'),
     'no_tools_shop': ('No tools yet. Find the tool you need in the shop and select “Add to cart”.', '还没有工具。在商城里找到要用的工具，点“加入购物车”'),
@@ -225,14 +232,15 @@ SAY = {
     'first_tool': ('Added. Go on choosing, then select “Go to order”.', '已加入。继续选工具，选完后点“去下单”'),
     'lumi_added': ('“{name}” needs no electricity and is clamped in Lumi, so one Lumi was added.', '“{name}”不用电，要夹在 Lumi 上，所以加了 1 个 Lumi'),
     'lumi_zero': ('Your cart holds tools without electricity. They are clamped in Lumi and cannot go on Basalt without one.', '购物车里有不用电的工具，它们要夹在 Lumi 上，没有 Lumi 就装不到 Basalt 上'),
-    'waited_line': ('“{name}”, which you picked earlier, is now in your cart.', '你之前选的“{name}”已加入购物车'),
+    'waited_line': ('Your cart now holds {name}, which you picked earlier.', '你之前选的{name}已加入购物车'),
     'soon_line': ('Coming soon. It cannot ship yet.', '即将推出，现在还不能发货'),
     'planned_line': ('Planned. Nobody has built it yet.', '规划中，还没有人做出来'),
     # 9 and 9.1 the same cart on the order page
     'o_no_arm': ('The order has no arm yet. Choose your arm first, then the base and the tools.', '订单里还没有机械臂。先选机械臂，再选底座和工具'),
     'o_no_base': ('The {arm} is chosen. The base is still missing.', '已选 {arm}，还没有选底座'),
-    'o_unsupported': ('Basalt does not support the {arm} yet, so this order cannot be placed now. Change the arm, or leave your address and we tell you when there is a base.', 'Basalt 暂不支持 {arm}，这份订单现在不能提交。可以换一款机械臂，或者留下邮箱，有底座时我们通知你'),
-    'o_empty': ('The cart is empty. Start with your arm.', '购物车是空的。从选机械臂开始'),
+    'o_unsupported': ('Basalt does not support the {arm} yet, so this order cannot be placed now. Change the arm, or leave your email address, and we tell you when there is a base.', 'Basalt 暂不支持 {arm}，这份订单现在不能提交。可以换一款机械臂，或者留下邮箱，有底座时我们通知你'),
+    'o_empty_h': ('Your cart is empty', '购物车是空的'),
+    'o_empty': ('Choose your arm first, then the base and the tools.', '先选机械臂，再选底座和工具'),
     'o_alone': ('No tools. The order is for Basalt alone.', '没有工具，只订 Basalt'),
     'o_note': ('Items marked “Coming soon” or “Planned” cannot ship yet. Our reply says for each item what we can quote today.', '标着“即将推出”和“规划中”的还不能发货。回复里写明每一项现在能不能报价'),
     'o_flange_ask': ('Flange to be confirmed. We confirm it with you in our reply.', '法兰待确认，我们在回复里和你确认'),
@@ -242,8 +250,8 @@ SAY = {
 }
 # the words of WORDS that toolplace.js needs as well
 SHARED = ('add', 'cart', 'to_order', 'change', 'change_arm', 'remove', 'notify', 'pick_arm', 'pick_base', 'back_shop', 'step1', 'step2', 'step3', 'step4',
-          'soon', 'planned', 'available', 'ask_price', 'no', 'unpublished', 'storage_off', 'other_tab', 'step_done', 'step_now', 'step_shut',
-          'cart_label', 'cart_empty', 'close', 'total', 'clear_all', 'chosen', 'filters')
+          'soon', 'planned', 'available', 'ask_price', 'no', 'unpublished', 'storage_off', 'storage_line', 'other_tab', 'step_done', 'step_now', 'step_shut',
+          'cart_empty', 'close', 'total', 'clear_all', 'chosen', 'filters')
 
 
 # ---------------------------------------------------------------- one language at a time
@@ -263,7 +271,10 @@ class Lang:
     def say(self, key, **values):
         """A text of WORDS or SAY. values fill its {places}."""
         text = (WORDS.get(key) or SAY[key])[1 if self.zh else 0]
-        return text.format(**values) if values else text
+        if not values:
+            return text
+        text = text.format(**values)
+        return re.sub('([\u4e00-\u9fff）]) (?=[\u4e00-\u9fff（])', r'\1', text) if self.zh else text          # no space between two Chinese characters, as t() in toolplace.js
 
     def url(self, path=''):
         """The address of a ToolPlace page: t.url() the shop, t.url('arms/'), t.url('order/')."""
@@ -324,11 +335,6 @@ def webp_size(path):
         b = int.from_bytes(d[21:25], 'little')
         return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
     return int.from_bytes(d[26:28], 'little') & 0x3FFF, int.from_bytes(d[28:30], 'little') & 0x3FFF
-
-
-def img(name, width, height, alt='', extra=''):
-    """A picture from images/toolplace/, with its size so that nothing moves while it loads."""
-    return f'<img src="/images/toolplace/{name}.webp" width="{width}" height="{height}" alt="{escape(alt, quote=True)}"{extra} decoding="async">'
 
 
 # ---------------------------------------------------------------- the picture of a tool
@@ -427,7 +433,7 @@ def stepper(t, name, value=1, low=1, high=99, bind='', quoted=True, hidden=False
     mode = f' data-order="{bind}"' if bind else ' data-stepper'
     return (f'<span class="qty" role="group" aria-label="{escape(label, quote=True)}"{mode} data-min="{low}" data-max="{high}"{" hidden" if hidden else ""}>'
             f'<button type="button" data-less aria-label="{escape(t.say("less", name=name), quote=True)}"{" disabled" if value <= low else ""}>−</button>'
-            f'<output data-qty>{value}</output>'
+            f'<output data-qty aria-live="off">{value}</output>'          # the message of the page says the change, once
             f'<button type="button" data-more aria-label="{escape(t.say("more", name=name), quote=True)}"{" disabled" if value >= high else ""}>+</button></span>')
 
 
@@ -436,7 +442,7 @@ def buy(t, tool, large=False):
     toolplace.js runs every one on the page. Without JavaScript, and without an arm, the button leads to the arm library."""
     name = {k: escape(v, quote=True) for k, v in tool['name'].items()}
     return (f'<span class="buy{" buy--l" if large else ""}" data-buy="{tool["slug"]}" data-no="{tool["no"] or ""}" data-level="{tool["level"]}" data-status="{tool["status"]}" data-en="{name["en"]}" data-zh="{name["zh"]}">'
-            f'<a class="btn-buy{" btn--l" if large else ""}" data-add href="{t.url("arms/")}?tool={tool["slug"]}">{t.say("add")}</a>'
+            f'<a class="btn-buy{" btn--l" if large else ""}" data-add href="{t.url("arms/")}?tool={tool["slug"]}">{t.say("add")}<span class="visually-hidden">{t(f" “{name["en"]}”", f"“{name["zh"]}”")}</span></a>'
             + stepper(t, tool['name'][t.key], hidden=True, low=0).replace(' data-stepper', '', 1) + '</span>')
 
 
@@ -490,7 +496,7 @@ def cart(t, kind='panel', bar=False, label=''):
     go = button(t.say('pick_arm'), t.url('arms/'), size='l', full=not wide)
     return f'''<{tag} class="cart cart--{kind}" id="cart" data-cart="{kind}"{' data-cartbar' if bar else ''} aria-label="{escape(label or t.say('cart_label'), quote=True)}" tabindex="-1">
           <div class="cart__head"><h2>{t.say('cart')}</h2><span class="cart__n" data-cart-n></span><button type="button" class="cart__close" data-close aria-label="{t.say('close')}">×</button></div>
-          <div class="cart__body"><div class="cart__msg"><p>{t.say('o_empty' if wide else 'no_arm')}</p>{'' if wide else f'<p class="cart__way">{t.say("way")}</p>'}</div></div>
+          <div class="cart__body"><div class="cart__msg">{f'<h3>{t.say("o_empty_h")}</h3>' if wide else ''}<p>{t.say('o_empty' if wide else 'no_arm')}</p>{'' if wide else f'<p class="cart__way">{t.say("way")}</p>'}</div></div>
           <div class="cart__foot">{f'<div class="acts">{go}</div>' if wide else go}</div>
         </{tag}>'''
 
@@ -500,12 +506,12 @@ LINKS = (('arms', 'arms/', 'arms'), ('publish', 'publish/', 'list'), ('guide', '
 STEPS = ('arms/', 'base/', '', 'order/')
 # what the empty search field offers while it has the focus. Every one of them must find something
 OFTEN = (('drive screws', '拧螺丝'), ('glue', '涂胶'), ('cut food', '切食物'), ('iron fabric', '熨平布料'), ('light', '照明'), ('pick parts', '抓取零件'))
-OFTEN_ARMS = ('UR5e', 'Franka Research 3', 'xArm 6', 'JAKA Zu5', 'UR10e', 'Dobot CR5A', 'AUBO i5', 'Elite CS66')
+OFTEN_ARMS = (('UR5e', 'UR5e'), ('Franka Research 3', 'Franka Research 3'), ('xArm 6', 'xArm 6'), ('JAKA Zu5', '节卡 Zu5'), ('UR10e', 'UR10e'), ('Dobot CR5A', '越疆 CR5A'), ('AUBO i5', '遨博 i5'), ('Elite CS66', '艾利特 CS66'))
 
 
 def often(t, arms=False):
     """The words under the empty search field (toolplace.js opens and closes them). Without the script they stay hidden."""
-    words = OFTEN_ARMS if arms else [t.of({'en': en, 'zh': zh}) for en, zh in OFTEN]
+    words = [t.of({'en': en, 'zh': zh}) for en, zh in (OFTEN_ARMS if arms else OFTEN)]
     page_ = t.url('arms/' if arms else '')
     return (f'<div class="tpsearch__often" role="group" aria-label="{t.say("often")}" data-often hidden><span aria-hidden="true">{t.say("often")}</span>'
             + ''.join(f'<a href="{page_}?q={quote(word)}">{escape(word)}</a>' for word in words) + '</div>')
@@ -560,7 +566,7 @@ AHEAD = r'''<script type="speculationrules">{"prerender":[{"where":{"and":[{"hre
 #   tp-no    Basalt does not support the chosen arm: the buying controls stand without their gold
 #   tp-wait  the order holds something (or cannot be read): cart and steps are seen once toolplace.js has filled them
 EARLY = ('<script>(function(c){var o={},a;c.add("tpjs");try{o=JSON.parse(localStorage.getItem("xl-order"))||o}catch(e){c.add("tp-wait")}a=o.arm;'
-         'if(a)c.add("tp-arm");if(a&&a.basalt==="no")c.add("tp-no");if(a||o.want||(o.items||[]).length)c.add("tp-wait")})(document.documentElement.classList)</script>')
+         'if(a)c.add("tp-arm");if(a&&a.basalt==="no")c.add("tp-no");if(a||[].concat(o.want||[],o.items||[]).length)c.add("tp-wait")})(document.documentElement.classList)</script>')
 
 
 def script(src):
@@ -732,7 +738,7 @@ def filter_row(t, key, name, values, picked='', multi=False, more=False, help=''
     """One row of filters: its name, 全部, and the values with their counts. values: [(value, text, count)].
     more: the row keeps one line and gets 更多 / 收起. help: one small line that explains the row."""
     items = [('', t.say('all'))] + list(values)
-    fold = f'<button type="button" class="frow__more" data-fold aria-expanded="false" data-less="{t.say("fewer_values")}">{t.say("more_values")}</button>' if more else ''
+    fold = f'<button type="button" class="frow__more" id="m-{key}" data-fold aria-expanded="false" aria-labelledby="m-{key} f-{key}" data-less="{t.say("fewer_values")}">{t.say("more_values")}</button>' if more else ''
     return (f'<div class="frow{" frow--more" if more else ""}" data-filter="{key}"><span class="frow__k" id="f-{key}">{name}</span>'
             + group(key, items, picked, multi, cls='frow__v').replace(' role="group"', f' role="group" aria-labelledby="f-{key}"', 1)
             + fold + (f'<p class="frow__help">{help}</p>' if help else '') + '</div>')
@@ -755,7 +761,7 @@ def sortbar(t, title, sorts=(), views=(), sorted_by='', view='', h='h1', filters
     """The bar between filters and list: the name of the list (the one h1 of a list page), the number of results, the chosen filters, sort and view.
     sorts, views: [(value, text)] or [(value, text, None, label for screen readers)]. filters: the id of the filter block, for the phone's button 筛选."""
     right = (f'<span class="sorts"><span id="sort-k">{t.say("sort")}</span>{group("sort", sorts, sorted_by, cls="sorts__v").replace(" role=\"group\"", " role=\"group\" aria-labelledby=\"sort-k\"", 1)}</span>' if sorts else '') \
-        + (group('view', views, view, cls='views') if views else '')
+        + (group('view', views, view, label=t.say('view'), cls='views') if views else '')
     phone = f'<button type="button" class="filters__open" data-open="{filters}" data-filter-n>{t.say("filters")}</button>' if filters else ''
     return f'''<div class="sortbar">
           <div class="sortbar__l"><{h} class="sortbar__h">{title}</{h}><span class="sortbar__n" data-result role="status"></span>{picked(t)}</div>
@@ -835,21 +841,22 @@ def field(t, label, name, kind='text', value='', hint='', optional=False, requir
         box = f'<textarea id="{key}" name="{name}" rows="4"{rest}>{escape(value)}</textarea>'
     else:
         box = f'<input id="{key}" name="{name}" type="{kind}"{f" value=\"{escape(value, quote=True)}\"" if value else ""}{rest}>'
-    return (f'<div class="field{" field--unit" if unit else ""}"><label for="{key}">{label}{f"<small>{t.say("optional")}</small>" if optional else ""}</label>'
+    return (f'<div class="field{" field--unit" if unit else ""}"><label for="{key}">{label}{f" <small>{t.say("optional")}</small>" if optional else ""}</label>'
             + box + (f'<i>{unit}</i>' if unit else '') + (f'<p class="field__hint" id="{key}-hint">{hint}</p>' if hint else '')
             + f'<p class="field__error" id="{key}-err" role="alert"></p></div>')
 
 
 def number(t, label, name, unit='', value='', hint='', optional=False, required=False, attrs='', key=''):
-    """A field for one figure. It takes a decimal point or comma and shows the number pad on a phone."""
-    return field(t, label, name, 'text', value, hint, optional, required, '', unit, ('inputmode="decimal" autocomplete="off" maxlength="9" ' + attrs).strip(), key)
+    """A field for one figure. It takes a decimal point or comma and shows the number pad on a phone. It has no autocomplete="off": with it the
+    browser does not put the figure back when the visitor returns to a half filled form."""
+    return field(t, label, name, 'text', value, hint, optional, required, '', unit, ('inputmode="decimal" maxlength="9" ' + attrs).strip(), key)
 
 
 def select(t, label, name, options, value='', hint='', optional=False, required=False, attrs='', key=''):
     """A list to choose one value from. options: [(value, text)]; give ('', text) first when nothing is chosen yet."""
     key = key or name.replace('_', '-')
     opts = ''.join(f'<option value="{escape(str(v), quote=True)}"{" selected" if str(v) == str(value) else ""}>{text}</option>' for v, text in options)
-    return (f'<div class="field field--select"><label for="{key}">{label}{f"<small>{t.say("optional")}</small>" if optional else ""}</label>'
+    return (f'<div class="field field--select"><label for="{key}">{label}{f" <small>{t.say("optional")}</small>" if optional else ""}</label>'
             f'<select id="{key}" name="{name}"{" required" if required else ""}{f" aria-describedby=\"{key}-hint\"" if hint else ""}{" " + attrs if attrs else ""}>{opts}</select>'
             + (f'<p class="field__hint" id="{key}-hint">{hint}</p>' if hint else '') + '</div>')
 
@@ -861,7 +868,7 @@ def choices(t, legend, name, items, kind='radio', checked=(), hint='', optional=
     rows = ''.join(
         f'<label class="opt"><input type="{box}" name="{name}" value="{escape(str(v), quote=True)}"{" checked" if v in picked_ else ""}{" required" if required and box == "radio" and i == 0 else ""}>'
         f'<span>{text}{f"<small>{small[0]}</small>" if small else ""}</span></label>' for i, (v, text, *small) in enumerate(items))
-    return (f'<fieldset class="field field--opts"><legend>{legend}{f"<small>{t.say("optional")}</small>" if optional else ""}</legend>'
+    return (f'<fieldset class="field field--opts"><legend>{legend}{f" <small>{t.say("optional")}</small>" if optional else ""}</legend>'
             f'<div class="opts">{rows}</div>' + (f'<p class="field__hint">{hint}</p>' if hint else '') + '</fieldset>')
 
 

@@ -32,7 +32,7 @@ export function build(T, M) {
   /* what is printed on the shell */
   add(band(0.0339, 0.0600, 0.0840, print(1024, 512, (c, w, h) => {
     c.clearRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = 'bold 150px Arial'; c.fillText('HOT AIR', 60, 180);
-    c.font = '78px Arial'; c.fillText('24 V DC', 66, 300); c.fillRect(66, 348, 600, 9); c.font = 'bold 70px Arial'; c.fillText('I   100 °C', 66, 440); c.fillText('II   300 °C', 420, 440);
+    c.fillRect(66, 250, 600, 9); c.font = 'bold 92px Arial'; c.fillText('I', 70, 392); c.fillText('II', 300, 392); c.lineWidth = 12; c.strokeStyle = '#ffffff'; for (const [x, n] of [[130, 1], [390, 3]]) for (let k = 0; k < n; k++) { const u = x + k * 44; c.beginPath(); c.moveTo(u, 392); c.bezierCurveTo(u - 22, 366, u + 22, 350, u, 324); c.stroke(); }
   }, { clear: true, roughness: 0.4 }), -84, 78, 0.0339));
   /* front collar: heat guard with slots, warning label */
   add(part(lathe([[0.0180, 0.1290], [0.0284, 0.1290], [0.0292, 0.1298], [0.0292, 0.1335], [0.0286, 0.1342], [0.0280, 0.1480], [0.0274, 0.1500], [0.0252, 0.1520], [0.0205, 0.1524], [0.0200, 0.1516], [0.0180, 0.1500]], 80), black, { uv: 'round' }));
@@ -40,7 +40,7 @@ export function build(T, M) {
   add(band(0.0287, 0.1352, 0.1474, print(384, 256, (c, w, h) => {
     c.fillStyle = '#ffc400'; c.fillRect(0, 0, w, h); c.strokeStyle = '#111215'; c.lineWidth = 13; c.lineJoin = 'round'; c.beginPath(); c.moveTo(108, 40); c.lineTo(190, 206); c.lineTo(26, 206); c.closePath(); c.stroke();
     c.lineWidth = 9; for (const x of [84, 108, 132]) { c.beginPath(); c.moveTo(x, 186); c.bezierCurveTo(x - 16, 160, x + 16, 146, x, 118); c.stroke(); }
-    c.fillStyle = '#111215'; c.font = 'bold 74px Arial'; c.fillText('HOT', 208, 112); c.font = 'bold 48px Arial'; c.fillText('300 °C', 208, 184);
+    c.fillStyle = '#111215'; c.font = 'bold 80px Arial'; c.fillText('HOT', 204, 156);
   }), -84, 38, 0.0281));
   /* steel nozzle: seat, tube with its colours of heat, reducer pushed on and clamped */
   const heat = new THREE.MeshStandardMaterial({ roughness: 0.24, metalness: 0.95, side: THREE.DoubleSide, map: canvas(256, 512, (c, w, h) => { const q = c.createLinearGradient(0, h, 0, 0); for (const [t, k] of [[0, '#d8dbde'], [0.42, '#d6d4cd'], [0.6, '#d0bf92'], [0.74, '#b48d5c'], [0.85, '#86647e'], [0.94, '#566fa3'], [1, '#6c86ae']]) q.addColorStop(t, k); c.fillStyle = q; c.fillRect(0, 0, w, h); c.globalAlpha = 0.05; for (let i = 0; i < 90; i++) { c.fillStyle = i % 2 ? '#fff' : '#222'; c.fillRect(0, (i * 97) % h, w, 1 + i % 3); } }) });

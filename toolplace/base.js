@@ -1,15 +1,18 @@
 /* /toolplace/base/: the base for the chosen arm.
 
    compare(arm, W, zh) is the whole judgement of the page and has no page in it, so scripts/test-base.cjs runs it over every arm of the library:
-     arm   { own, lost, maker, zh, kg, kg_note, flange, pcd, holes, thread, v, a, v_note, bus, bus_note, basalt, tool_maker, chosen }
-           a row of /toolplace/base/arms/<nn>.json. A figure that is missing is not published; v: [] and bus: [] mean there is none.
+     arm   { own, lost, maker, zh, model, kg, kg_note, flange, pcd, holes, thread, v, a, v_note, supply_ask, bus, bus_note, bus_ask, basalt, tool_maker, chosen }
+           a row of /toolplace/base/arms/<nn>.json. For a figure that is missing we found no public one; v: [] and bus: [] mean there is none.
            own: typed in by hand, only flange and payload are known (typed() reads the pattern in the order). lost: from the library, but its data did not load.
            chosen: the flange was chosen on this page ("50-4", "50-7", "other")
      W     the sentences (SAID in scripts/toolplace/base.py), zh: whether they are Chinese
-     gives { flange, supply, bus, payload, cable }: for each row cell (what the arm has), small (lines under it), word (the result), mark (its square),
-           text (the sentence). cable: a cable from outside is needed for certain.
-   A note of the maker beside a figure can take a match back ("for our own hand only"). A program cannot judge the note, so the result is then
-   "to be confirmed" and the note stands in the sentence; beside every other result it stands under the figure. No note is ever left out. */
+     gives { flange, supply, bus, payload, cable, some, heavy }: for each row cell (what the arm has), small (lines under it), word (the result), mark (its square),
+           text (the sentence). cable: a cable from outside is needed for certain; some: for some tools, those that draw more than the wrist gives.
+           heavy: above W.heavy kg no arm of the library has the flange of Basalt and the flange of this one is not known: what the page says instead of
+           calling Basalt the base for it, else ''.
+   A note of the maker beside a figure can take a match back ("for our own hand only"). Which notes do is decided once, by doubts() in
+   scripts/toolplace/armdata.py, and stands in the data as bus_ask and supply_ask: the result is then "to be confirmed" and the note stands in the
+   sentence. Every other note stands under the figure. No note is ever left out. */
 (() => {
   'use strict';
   const HARD = '\u2011', DRAWERS = 128;
@@ -24,26 +27,29 @@
   const model1 = (name) => firm(name).replace(/\S+/g, (part) => (part.length < 18 ? part.replace(/-/g, HARD) : part));
   const plain = (text) => String(text).replace(/\u2011/g, '-').replace(/\u00a0/g, ' ');          /* for mail */
   const words = (value, zh) => (!value ? '' : typeof value === 'string' ? value : (zh ? value.zh : value.en) || '');
+  /* "The flange is 4 × M6 on ..." reads well only when the text begins with the pattern. Everything else is given in the maker's own words. */
+  const patterned = (arm) => { const said = words(arm.flange); return /^(ISO|DIN|\d+ × M)/.test(said) || (!!arm.pcd && /^\d/.test(said)); };
 
   const compare = (arm, W, zh) => {
     const say = (key, values) => fill(W[key], values), note = (value) => words(value, zh), join = (...parts) => parts.filter(Boolean).join(zh ? '。' : ' ');
     const maker = (zh && arm.zh) || arm.maker || '', row = (mark, word, text, cell, small) => ({ mark, word: W[word] || word, key: word, text, cell, small: (small || []).filter(Boolean).map(firm) });
-    const noted = (value) => say('noted', { note: note(value) }), under = (value) => (value ? note(value) : '');
+    const model = model1(arm.model || ''), noted = (value) => say('noted', { note: note(value) }), under = (value) => (value ? note(value) : '');
 
     const no = arm.basalt === 'no', confirm = no ? '' : W.confirm;          /* no order, no reply to promise */
 
     /* ---------- flange ---------- */
     const holes = firm(note(arm.flange)), source = arm.chosen ? W.f_yours : arm.tool_maker ? W.f_tool_maker : '';
+    const heavy = arm.basalt === 'ask' && !holes && W.heavy > 0 && arm.kg > W.heavy;
     let flange;
     if (arm.basalt === 'yes') {
       const more = arm.holes > 4 ? (arm.holes === 7 ? 'f_seven' : 'f_more') : 'f_same';
       flange = row('full', 'same', say(more, { flange: holes }), holes, [source]);
     } else if (arm.basalt === 'no') {
-      const kind = arm.flange && (arm.pcd || /^(ISO|\d+ × M)/.test(words(arm.flange))) ? 'f_other' : holes && !arm.chosen ? 'f_text' : 'f_other_own';
+      const kind = patterned(arm) ? 'f_other' : holes && !arm.chosen ? 'f_text' : 'f_other_own';
       flange = row('not', 'differs', say(kind, { flange: holes }), kind === 'f_other_own' ? W.other_pattern : holes, [source]);
-    } else if (arm.own) flange = row('half', 'ask', say('f_ask_own'), W.blank);
+    } else if (arm.own) flange = row('half', 'ask', say(heavy ? 'f_check_own' : 'f_ask_own'), W.blank);
     else if (holes) flange = row('half', 'ask', say('f_screws', { flange: holes }), holes, [source]);          /* a circle of 50 mm, and the maker does not say which screws */
-    else flange = row('half', 'unpublished', say('f_unpublished', { maker }), W.unpublished);
+    else flange = row('half', 'unpublished', say(heavy ? 'f_check' : 'f_unpublished', { model }), W.unpublished);
 
     /* ---------- supply at the wrist ---------- */
     const v = arm.v, a = arm.a, bus = arm.bus, wires = !!bus && bus.includes('wires');
@@ -51,30 +57,32 @@
     const unknown = () => row('half', 'ask', say(no ? 'row_no' : arm.own ? 'row_own' : 'row_lost'), '—');
     let supply;
     if (arm.own || arm.lost) supply = unknown();
-    else if (!v) supply = arm.v_note ? row('half', 'ask', join(noted(arm.v_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('s_unpublished', { maker }), confirm), W.unpublished);
-    else if (!v.length) supply = wires ? row('half', 'ask', say(no ? 's_wires_only' : 's_wires'), W.none, [under(arm.v_note)]) : row('not', 'cable', say('s_none'), W.none, [under(arm.v_note)]);
+    else if (!v) supply = arm.v_note ? row('half', 'ask', join(noted(arm.v_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('s_unpublished', { model }), confirm), W.unpublished);
+    else if (!v.length) supply = wires ? row('half', 'ask', say(no ? 's_wires_only' : 's_wires', { wires: W.wires_first }), W.none, [under(arm.v_note)]) : row('not', 'cable', say('s_none'), W.none, [under(arm.v_note)]);
     else if (!v.includes(24)) supply = row('not', 'cable', say('s_volts', { v: v.join(' / ') }), volts, [under(arm.v_note)]);
-    else if (!a) supply = arm.v_note ? row('half', 'ask', join(W.s_has_24.replace(/\.$/, zh ? '' : '.'), noted(arm.v_note), confirm), volts) : row('half', 'ask', join(say('s_amps', { maker }), confirm), volts);
-    else if (a < 3) supply = row('half', 'less', say('s_less', { a }), volts, [under(arm.v_note)]);
-    else supply = arm.v_note ? row('half', 'ask', join(say('s_has', { a }), noted(arm.v_note), confirm), volts) : row('full', 'same', say('s_same', { a }), volts);
+    else if (!a) supply = arm.v_note ? row('half', 'ask', join(W.s_has_24.replace(/\.$/, zh ? '' : '.'), noted(arm.v_note), confirm), volts) : row('half', 'ask', join(say('s_amps'), confirm), volts);
+    else if (a < 3) supply = row('half', 'less', join(say(arm.v_note ? 's_less_noted' : 's_less', { a }), no ? '' : W.s_which), volts, [under(arm.v_note)]);
+    else supply = arm.supply_ask ? row('half', 'ask', join(say('s_has', { a }), noted(arm.v_note), confirm), volts) : row('full', 'same', say('s_same', { a }), volts, [under(arm.v_note)]);
 
     /* ---------- bus at the wrist ---------- */
-    const called = (list) => list.map((name) => (W.buses && W.buses[name]) || name), low = (name) => name.replace(/^(Digital|User)\b/, (x) => x.toLowerCase());
+    const called = (list) => list.map((name) => (W.buses && W.buses[name]) || name), low = (name) => name.replace(/^(Digital|Free)\b/, (x) => x.toLowerCase());
     const chain = (list) => { const all = called(list).map(low); return all.length < 2 ? all.join('') : all.slice(0, -1).join(zh ? '、' : ', ') + W.and + all[all.length - 1]; };
     const taken = bus ? bus.filter((name) => name === 'CAN' || name === 'RS-485') : [], cell = bus && bus.length ? (bus.length === 1 && bus[0] === 'DIO' ? W.dio_only : called(bus).join(' · ').replace(/^./, (x) => x.toUpperCase())) : '';
     let line;
     if (arm.own || arm.lost) line = unknown();
-    else if (!bus) line = arm.bus_note ? row('half', 'ask', join(noted(arm.bus_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('b_unpublished', { maker }), confirm), W.unpublished);
-    else if (taken.length) line = arm.bus_note ? row('half', 'ask', join(say('b_has', { bus: chain(taken) }), noted(arm.bus_note), confirm), firm(cell)) : row('full', 'same', say('b_same', { bus: chain(taken) }), firm(cell));
-    else if (wires) line = row('half', 'ask', say(no ? 'b_wires_only' : 'b_wires'), firm(cell), [under(arm.bus_note)]);
+    else if (!bus) line = arm.bus_note ? row('half', 'ask', join(noted(arm.bus_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('b_unpublished', { model }), confirm), W.unpublished);
+    else if (taken.length) line = arm.bus_ask ? row('half', 'ask', join(say('b_has', { bus: chain(taken) }), noted(arm.bus_note), confirm), firm(cell)) : row('full', 'same', say('b_same', { bus: chain(taken) }), firm(cell), [under(arm.bus_note)]);
+    else if (wires) line = row('half', 'ask', say(no ? 'b_wires_only' : 'b_wires', { wires: v && !v.length ? W.wires : W.wires_first }), firm(cell), [under(arm.bus_note)]);          /* what free wires are is said once */
     else if (!bus.length) line = row('not', 'cable', say('b_none'), W.none, [under(arm.bus_note)]);
+    else if (bus.includes('other') && arm.bus_note) line = row('half', 'ask', join(say('b_has', { bus: chain(bus) }), noted(arm.bus_note), W.b_takes, confirm), firm(cell));          /* "Modbus RTU": the note does not say on which line */
     else line = row('not', 'cable', bus.length === 1 && bus[0] === 'DIO' ? say('b_dio') : say('b_other', { bus: chain(bus) }), firm(cell), [under(arm.bus_note)]);
 
     /* ---------- payload ---------- */
     const kg = arm.kg ? firm(`${arm.kg} kg`) : '';
-    const payload = kg ? row('', kg, say(arm.own ? 'p_own' : 'p_known', { maker }), kg, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : ''])
-      : arm.own ? row('none', 'blank', say('p_blank'), W.blank) : row('half', 'unpublished', say('p_unpublished', { maker }), W.unpublished, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : '']);
-    return { flange, supply, bus: line, payload, cable: supply.key === 'cable' || line.key === 'cable' };
+    const payload = kg ? row('', kg, join(say(arm.own ? 'p_own' : 'p_known', { maker }), no ? '' : W.p_mass), kg, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : ''])
+      : arm.own ? row('none', 'blank', say('p_blank'), W.blank) : row('half', 'unpublished', say('p_unpublished', { model }), W.unpublished, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : '']);
+    return { flange, supply, bus: line, payload, cable: supply.key === 'cable' || line.key === 'cable', some: supply.key === 'less' && !no,
+      heavy: heavy ? say(arm.own ? 'f_heavy_own' : 'f_heavy', { heavy: W.heavy }) : '' };
   };
 
   /* a hole pattern as a drawing, from its figures alone: the circle, the number and the size of the holes. reach: half the width of the
@@ -115,16 +123,23 @@
   let W = {};
   try { W = JSON.parse($('#base-words').textContent); } catch { return; }
   const say = (key, values) => fill(W[key], values), text = (sel, value) => { const el = $(sel); if (el) { el.textContent = value; el.hidden = !value; } };
-  const get = (id) => fetch(`/toolplace/base/arms/${drawer(id)}.json`).then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error('no file')))).then((all) => all[id] || null);
+  /* a line that hangs is a line that failed: after eight seconds the page says so */
+  const get = (id) => {
+    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 8000);
+    return fetch(`/toolplace/base/arms/${drawer(id)}.json`, { signal: stop.signal }).then((answer) => (answer.ok ? answer.json() : Promise.reject(new Error('no file')))).then((all) => all[id] || null).finally(() => clearTimeout(late));
+  };
 
   /* When the visitor chooses the flange of an arm of the library here, the order holds an arm entered by hand, so that our mail shows from whom
-     the flange comes. This note remembers which arm it was: name (the text in the order), id, chosen. Kept on this device like the order. */
-  const noteOf = (arm) => { try { const n = JSON.parse(localStorage.getItem(NOTE)); return arm && arm.own && n && n.name === arm.model && /^[a-z0-9-]+$/.test(n.id) ? n : null; } catch { return null; } };
+     the flange comes. This note remembers which arm it was: name (the text in the order), id, chosen. Kept on this device like the order.
+     It holds only as long as the order has the flange chosen here: the same arm entered by hand with another flange is another arm. */
+  const noteOf = (arm) => { try { const n = JSON.parse(localStorage.getItem(NOTE)); return arm && arm.own && n && n.name === arm.model && /^[a-z0-9-]+$/.test(n.id) && arm.flange === (n.chosen === 'other' ? 'other' : `${n.chosen}-M6`) ? n : null; } catch { return null; } };
   const keep = (value) => { try { if (value) localStorage.setItem(NOTE, JSON.stringify(value)); else localStorage.removeItem(NOTE); } catch { /* the choice stands in the order all the same */ } };
   const armOf = (id, r) => ({ id, maker: r.maker, zh: r.zh || '', model: r.model, kind: r.kind, axes: r.axes || null, kg: r.kg || null, mm: r.mm || null, flange: r.flange || '', basalt: r.basalt });
 
   let held = null;          /* { id, row } the data of the arm in view; row null: it did not load */
   let lumiSet = false;          /* the visitor touched the number of Lumi */
+  let missed = '';          /* the arm of the link in the address: 'unknown' (not in the library) or 'lost' (its data did not load). The page then shows no other arm in its place */
+  const NONE = $('[data-none-text]').textContent;
 
   /* a document on a file server says whose it is, not the name of the server */
   const STORE = /cloudfront|amazonaws|windows\.net|shopify|website-files|wsimg|inwink|thefastfile|tradew|\bcdn\d*\./;
@@ -138,11 +153,14 @@
 
   const render = () => {
     const o = order.get(), arm = o.arm;
-    if (!arm) {
-      show(['none', 'base']);
+    if (!arm || missed) {
+      show(missed === 'lost' ? ['none'] : ['none', 'base']);
+      text('[data-none-text]', missed ? $('[data-none-text]').dataset[missed] : NONE);
+      $('[data-retry]').hidden = missed !== 'lost';
       $$('[data-buybox], [data-summary], [data-ask], [data-compare]').forEach((el) => { el.hidden = true; });
       text('[data-waits]', ''); text('[data-fit]', '');
-      root.dataset.state = 'none';
+      root.dataset.state = missed || 'none';
+      root.classList.remove('is-loading');
       return;
     }
     const from = noteOf(arm), id = from ? from.id : arm.own ? '' : arm.id, ready = !id || (held && held.id === id), row = ready && held && id ? held.row : null;
@@ -158,8 +176,8 @@
     $$('[data-buybox]').forEach((el) => { el.hidden = false; });
     text('[data-arm-name]', model1(name));
     const facts = [!lib.kind && arm.own ? W.by_hand : '', W.kinds[lib.kind] ? (lib.axes ? say('type', { type: W.kinds[lib.kind], axes: lib.axes }) : W.kinds[lib.kind]) : '', a.kg ? say('payload', { kg: a.kg }) : '', lib.mm ? say('reach', { mm: lib.mm }) : '',
-      !lib.kind && arm.own && arm.flange ? say('flange', { flange: words(own.flange, zh) || W.other_pattern }) : '', lib.ended ? W.ended : ''];
-    $('[data-arm-line]').innerHTML = facts.filter(Boolean).map((x, i, all) => `<span class="nw">${TP.esc(x)}${i < all.length - 1 ? ' ·' : ''}</span>`).join(' ');
+      !lib.kind && arm.own && arm.flange ? (words(own.flange, zh) ? say('flange', { flange: words(own.flange, zh) }) : W.other_flange) : '', lib.ended ? W.ended : ''];
+    $('[data-arm-line]').innerHTML = facts.filter(Boolean).map((x) => `<span>${TP.esc(x)}</span>`).join(' ');
     text('[data-arm-note]', lib.mm_note ? `${say('reach', { mm: lib.mm })}${zh ? '：' : ': '}${firm(words(lib.mm_note, zh))}` : '');
     const hosts = new Set(), links = [lib.source, a.chosen ? '' : lib.source_flange, lib.source_wrist].filter(Boolean).map((x) => link(x, maker)).filter((x) => { const host = x.replace(/<[^>]*>/g, ''); return x && !hosts.has(host) && hosts.add(host); }), source = $('[data-arm-source]');
     source.hidden = !links.length;
@@ -168,11 +186,12 @@
     draw(lib, ok);
 
     /* Basalt, or why not */
-    const want = ok && !o.base && o.want;
-    text('[data-waits]', want ? say('waits', { name: (zh ? want.zh : want.en) || want.slug }) : '');
-    text('[data-best]', arm.basalt === 'ask' ? W.best_ask : W.best);
-    $('[data-fit]').innerHTML = `<span class="status status--full">${TP.esc(say('supports', { arm: model1(name) }))}</span>`;
-    $('[data-fit]').hidden = arm.basalt !== 'yes';          /* flange not known: the question below says how it goes on */
+    const names = ok ? order.waiting(zh ? 'zh' : 'en') : '', c = compare(a, W, zh);
+    text('[data-waits]', names ? say('waits', { names }) : '');
+    text('[data-best]', c.heavy ? W.best_heavy : arm.basalt === 'ask' ? W.best_ask : W.best);
+    $('[data-fit]').innerHTML = c.heavy ? TP.esc(c.heavy) : `<span class="status status--full">${TP.esc(say('supports', { arm: model1(name) }))}</span>`;
+    $('[data-fit]').hidden = arm.basalt !== 'yes' && !c.heavy;          /* flange not known: the question below says how it goes on */
+    $$('[data-row="base"] [data-ask-go]').forEach((el) => { el.hidden = !!c.heavy; });          /* "if not, go on" is no advice for it */
     $('[data-choose]').textContent = done ? W.go_on : W.go;
     $$('[data-ask]').forEach((el) => { el.hidden = !(arm.basalt === 'ask' || chosen); });
     const pressed = chosen === 'yes' ? arm.flange.replace(/-M6$/, '') : chosen;
@@ -183,16 +202,17 @@
     const pane = $('[data-compare]'), sum = $('[data-summary]');
     if (id && !ready) { root.classList.add('is-loading'); pane.hidden = true; sum.hidden = false; return; }
     root.classList.remove('is-loading');
-    const c = compare(a, W, zh);
     ['flange', 'supply', 'bus', 'payload'].forEach((key) => {
       const r = c[key];
       $(`[data-sum="${key}"]`).innerHTML = result(r);
       $(`[data-cell="${key}"]`).innerHTML = `<span class="bcmp__k">${TP.esc(model)}</span>${TP.esc(r.cell)}${r.small.map((x) => `<small>${TP.esc(x)}</small>`).join('')}`;
       $(`[data-result="${key}"]`).innerHTML = `${r.mark ? result(r) : ''}<p>${TP.esc(r.text)}</p>`;
     });
+    if (c.payload.key === 'blank') $('[data-result="payload"]').insertAdjacentHTML('beforeend', `<p><a class="tlink" href="${home}arms/#own">${TP.esc(W.p_enter)}</a></p>`);
     text('[data-cmp-head]', say('compare', { model: model1(model) }));
     text('[data-cmp-model]', model1(model));
     $('[data-need-cable]').hidden = !c.cable;
+    $('[data-need-some]').hidden = !c.some;
     $('[data-need]').hidden = !ok;
     sum.hidden = false;
     pane.hidden = false;
@@ -210,9 +230,9 @@
   };
 
   const refusal = (o, a, name, model) => {
-    const holes = firm(words(a.flange, zh)), known = !!holes && (a.pcd || /^(ISO|\d+ × M)/.test(words(a.flange))), label = a.pcd && a.holes && a.thread ? firm(`${a.pcd} mm · ${a.holes} × ${a.thread}`) : holes && holes.length < 60 ? holes : W.other_pattern;
+    const holes = firm(words(a.flange, zh)), known = !!holes && patterned(a), label = a.pcd && a.holes && a.thread ? firm(`${a.pcd} mm · ${a.holes} × ${a.thread}`) : holes && holes.length < 60 ? holes : W.other_pattern;
     const shaft = shaftOf(a), reach = Math.max(a.pcd || 0, 50) * 0.66;
-    text('[data-no-head]', say('no_head', { arm: model1(name) }));
+    text('[data-no-head]', say('no_head', { arm: model1(zh ? name : model) }));          /* the maker stands in the row above; the English sentence is long enough */
     text('[data-no-text]', say(known ? 'no_holes' : holes ? 'no_text' : 'no_own', { flange: holes }));
     text('[data-no-kept]', o.items.length ? W.kept : '');
     const pair = $$('.bpair [data-pattern]');
@@ -235,8 +255,10 @@
     render();
     if (!id || (held && held.id === id)) return Promise.resolve();
     return get(id).catch(() => null).then((row) => {
+      /* the arm may have been changed in another tab while the answer was on its way */
+      const now = order.get().arm, noted = noteOf(now);
+      if ((noted ? noted.id : now && !now.own ? now.id : '') !== id) return;
       held = { id, row };
-      const now = order.get().arm;
       /* the library may know more today than on the day the arm was chosen */
       if (row && now && !now.own && now.id === id) order.setArm(armOf(id, row));
       render();
@@ -244,15 +266,37 @@
   };
 
   /* ---------- what the visitor does ---------- */
+  /* the numbers set before Basalt is chosen stand only on this page. They are kept until the tab is closed, so that a way to another page and back,
+     to another arm for example, does not set them to 1 again */
+  const COUNT = 'xl-base-count', box = (bind) => $(`[data-buybox] .qty[data-order="${bind}"]`);
+  const recount = () => {
+    let n = null;
+    try { n = JSON.parse(sessionStorage.getItem(COUNT)); } catch { /* nothing is kept */ }
+    if (!n || order.get().base) return;
+    [['base', 1, n.base], ['lumi', 0, n.lumi]].forEach(([bind, low, value]) => {
+      if (!Number.isInteger(value) || value < low || value > 99) return;
+      $('[data-qty]', box(bind)).textContent = value;
+      $('[data-less]', box(bind)).disabled = value <= low;
+      $('[data-more]', box(bind)).disabled = value >= 99;
+    });
+    lumiSet = n.set === true;
+  };
+  recount();
   root.addEventListener('click', (event) => {
+    if (event.target.closest('[data-retry]')) return arrive();
     if (!event.target.closest('[data-choose]')) return;
     if (!order.get().base) {
       const number = (bind) => Number($(`.qty[data-order="${bind}"] [data-qty]`).textContent) || 0, lumi = number('lumi');
       if (!(lumiSet && lumi > 0 ? order.setBase(number('base'), lumi) : order.setBase(number('base')))) return;
+      try { sessionStorage.removeItem(COUNT); } catch { /* nothing was kept */ }
     }
     window.location.href = home;
   });
-  root.addEventListener('xl-qty', (event) => { if (event.target.dataset.order === 'lumi') lumiSet = true; });
+  root.addEventListener('xl-qty', (event) => {
+    if (event.target.dataset.order === 'lumi') lumiSet = true;
+    const number = (bind) => Number($('[data-qty]', box(bind)).textContent) || 0;
+    try { sessionStorage.setItem(COUNT, JSON.stringify({ base: number('base'), lumi: number('lumi'), set: lumiSet })); } catch { /* they hold on this page */ }
+  });
   root.addEventListener('xl-pick', (event) => {
     if (event.detail.name !== 'flange') return;
     const value = event.target.querySelector('[aria-pressed="true"]'), chosen = value ? value.dataset.value : '', arm = order.get().arm, from = noteOf(arm);
@@ -270,7 +314,7 @@
     const same = $$('[data-pick="flange"]').find((el) => el.offsetParent);
     if (same) { const b = $(`[data-value="${chosen}"]`, same); if (b) b.focus({ preventScroll: true }); }
   });
-  window.addEventListener('xl-order', () => { load(); });
+  window.addEventListener('xl-order', (event) => { if (event.detail && event.detail.why === 'arm') missed = ''; load(); });
   if (window.XLForm) { const form = $('[data-notify-form]'); window.XLForm(form, [window.XLForm.email(form.elements.email)]); }
 
   /* ---------- arriving ---------- */
@@ -283,12 +327,14 @@
   /* nothing is seen until the data of the arm is there, so nothing jumps; a slow network does not hold the page back for long */
   const reveal = () => root.classList.add('is-on');
   setTimeout(reveal, 1200);
-  if (asked) {
+  const arrive = () => {
+    missed = '';
     root.dataset.state = 'wait';
     show(['none']);
+    $('[data-retry]').hidden = true;
     text('[data-none-text]', $('[data-none-text]').dataset.wait);
-    (/^[a-z0-9-]{1,100}$/.test(asked) ? get(asked) : Promise.resolve(null)).then((row) => {
-      if (!row) { render(); show(['none', 'base']); text('[data-none-text]', root.querySelector('[data-none-text]').dataset.unknown); root.dataset.state = 'unknown'; reveal(); return; }
+    return (/^[a-z0-9-]{1,100}$/.test(asked) ? get(asked) : Promise.resolve(null)).then((row) => {
+      if (!row) { missed = 'unknown'; render(); reveal(); return; }
       held = { id: asked, row };
       const now = order.get().arm, from = noteOf(now);
       if (!from || from.id !== asked) order.setArm(armOf(asked, row));
@@ -298,8 +344,16 @@
       history.replaceState(history.state, '', location.pathname + (rest.size ? `?${rest}` : '') + location.hash);
       window.dispatchEvent(new Event('popstate'));          /* site.js writes the language links again */
       return load().then(reveal).then(toForm);
-    }).catch(() => { render(); if (!order.get().arm) text('[data-none-text]', root.querySelector('[data-none-text]').dataset.lost); });
-  } else if (!order.get().arm) {
+    }).catch(() => {
+      /* the arm of the order may be this one: then the page is there, without the rows. Any other arm would be the wrong one under this address */
+      const now = order.get().arm, from = noteOf(now);
+      if (now && (from ? from.id : now.id) === asked) held = { id: asked, row: null }; else missed = 'lost';
+      render();
+      reveal();
+    });
+  };
+  if (asked) arrive();
+  else if (!order.get().arm) {
     text('[data-none-text]', $('[data-none-text]').dataset.opening);
     show(['none']);
     root.dataset.state = 'none';

@@ -93,8 +93,8 @@ def item(slug, qty=1, **more_):
     return {'slug': slug, 'qty': qty, 'level': tool['level'], 'status': tool['status'], 'en': tool['name']['en'], 'zh': tool['name']['zh'], 'no': tool['no'], **more_}
 
 
-def order(arm=None, base=None, items=(), want=None):
-    return {'v': 1, 'arm': arm, 'base': base, 'items': list(items), 'want': want}
+def order(arm=None, base=None, items=(), want=()):
+    return {'v': 1, 'arm': arm, 'base': base, 'items': list(items), 'want': list(want)}
 
 
 def base(qty=1, lumi_=0, chosen=False):
@@ -226,10 +226,11 @@ def kit(t):
     ], 'kit__stack')
     panels = grid([
         cart_still(t, t('no arm', '没有机械臂'), order()),
-        cart_still(t, t('no arm, a tool waits', '没有机械臂，有一把工具在等'), order(want=item('screwdriver'))),
+        cart_still(t, t('no arm, a tool waits', '没有机械臂，有一把工具在等'), order(want=[item('screwdriver')])),
+        cart_still(t, t('no arm, several tools wait', '没有机械臂，有几把工具在等'), order(want=[item('screwdriver'), item('brush', 2), item('work-light')])),
         cart_still(t, t('no arm, tools kept', '没有机械臂，工具保留'), order(items=[item('screwdriver'), item('brush', 2)])),
         cart_still(t, t('arm, no base', '有机械臂，没有底座'), order(yes)),
-        cart_still(t, t('arm, no base, a tool waits', '有机械臂，没有底座，有工具在等'), order(yes, want=item('glue-gun'))),
+        cart_still(t, t('arm, no base, a tool waits', '有机械臂，没有底座，有工具在等'), order(yes, want=[item('glue-gun')])),
         cart_still(t, t('flange to be confirmed', '法兰待确认'), order(ask)),
         cart_still(t, t('entered by hand, flange not given, base chosen', '自己填写，没填法兰，已选底座'), order(ARMS['own_ask'], base())),
         cart_still(t, t('not supported', '暂不支持'), order(no)),
@@ -242,7 +243,7 @@ def kit(t):
         cart_still(t, t('tools share one Lumi', '几把工具共用一个 Lumi'), order(yes, base(1, 1), [item('screwdriver'), item('kitchen-turner'), item('brush', 2)])),
         cart_still(t, t('Lumi set to 0', 'Lumi 调成 0'), order(yes, base(1, 0, True), [item('brush')])),
         cart_still(t, t('Lumi alone', '只有 Lumi'), order(yes, base(1, 2, True))),
-        cart_still(t, t('the tool that waited is in', '之前等着的工具已加入'), order(yes, base(), [item('glue-gun')]), flags={'waited': t.of(BY_SLUG['glue-gun']['name'])}),
+        cart_still(t, t('the tool that waited is in', '之前等着的工具已加入'), order(yes, base(), [item('glue-gun')]), flags={'waited': '“' + t.of(BY_SLUG['glue-gun']['name']) + '”'}),
         cart_still(t, t('long names', '很长的名称'), order(ARMS['long'], base(), [long_])),
         cart_still(t, t('storage is off', '浏览器不让保存'), order(yes, base(), [item('work-light')]), flags={'nostore': True}),
         cart_still(t, t('many tools: the list scrolls inside', '工具很多：在面板里滚动'), order(yes, base(1, 1), many)),

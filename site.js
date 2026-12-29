@@ -34,6 +34,15 @@
     updateLanguageLinks();
     window.addEventListener("hashchange", updateLanguageLinks);
     window.addEventListener("popstate", updateLanguageLinks);
+    /* What somebody wrote into a form stays on its page, so the link asks first. The order keeps its one field in both languages, and a form
+       with data-asks asks by itself. */
+    const written = (field) => field.type !== "hidden" && !field.closest(".honey") && (field.tagName === "SELECT"
+      ? [...field.options].some((option) => option.selected !== option.defaultSelected) && field.selectedIndex > 0
+      : /^(checkbox|radio)$/.test(field.type) ? field.checked !== field.defaultChecked : "defaultValue" in field && field.value.trim() !== field.defaultValue.trim());
+    languageLinks.forEach((link) => link.addEventListener("click", (event) => {
+      const open = [...document.querySelectorAll('form[method="post"]:not([data-order-form], [data-asks])')].some((form) => [...form.elements].some(written));
+      if (open && !window.confirm(isSimplifiedChinese ? "填写的内容不会带到英文页面。仍然切换语言吗？" : "What you wrote in the form does not move to the Chinese page. Change the language anyway?")) event.preventDefault();
+    }));
 
     /* Small-screen menu. The control is a link to the footer, so it still leads to every page
        when this script does not run. */
@@ -94,7 +103,7 @@
    goes through tidy(), and what is not an order is an empty one.
      XLOrder.get()                a copy: { v, arm, base, items, want }
                                   want: the tools that wait for arm and base, a LIST of tools of the same shape as items, [] when none waits.
-                                  It was one tool or null. For whoever reads it:
+                                  For whoever reads it:
                                     does something wait?   order.want.length > 0   (an empty list is true in an if: never ask "if (order.want)")
                                     its name in words      XLOrder.waiting(lang), with the quotation marks: one “A”, two “A” and “B” / “A”和“B”,
                                                            more “A”, “B” and 2 more / “A”、“B”等 4 把工具, '' when none waits.
@@ -150,7 +159,7 @@
       const hole = typeof a.flange === "string" && PATTERN.test(a.flange) ? a.flange : one(a.flange, ["other"], "");
       return { own: true, model, flange: hole, kg: figure(a.kg, 5000), basalt: one(a.basalt, answers, hole ? (TAKES.test(hole) ? "yes" : "no") : "ask") };
     }
-    return code(a.id) ? { id: a.id, maker: words(a.maker), zh: words(a.zh), model, kind: words(a.kind), axes: figure(a.axes, 50), kg: figure(a.kg, 5000), mm: figure(a.mm, 20000),
+    return code(a.id) ? { id: a.id, maker: words(a.maker), zh: words(a.zh), model, kind: words(a.kind), axes: figure(a.axes, 50), kg: figure(a.kg, 10000), mm: figure(a.mm, 20000),
       flange: flange(a.flange), basalt: one(a.basalt, answers, "ask") } : null;
   };
   const toolOf = (value, qty) => {
@@ -184,7 +193,9 @@
   const save = (order, why) => {
     const text = JSON.stringify(tidy(order));
     if (text === JSON.stringify(load())) return;          /* nothing changed, nobody is told */
-    try { window.localStorage.setItem(KEY, text); held = null; } catch { held = text; }
+    const keep = () => { try { window.localStorage.setItem(KEY, text); held = null; return true; } catch { return false; } };
+    /* a full storage often takes the new order once the old one is gone, and an old order must not come back on the next page */
+    if (!keep()) { try { window.localStorage.removeItem(KEY); } catch { /* it takes nothing at all */ } if (!keep()) held = text; }
     tell(why);
   };
   const tell = (why) => { show(); window.dispatchEvent(new CustomEvent("xl-order", { detail: { why } })); };
@@ -253,11 +264,7 @@
   };
 
   window.XLOrder = {
-    get() {
-      const order = load(), first = order.want[0] || { slug: "", en: "", zh: "" };
-      ["slug", "en", "zh"].forEach((key) => Object.defineProperty(order.want, key, { value: first[key] }));          /* until every script reads the list */
-      return order;
-    },
+    get: load,
     setArm(value) {
       const arm = armOf(value);
       if (!arm && value !== null) return false;          /* an arm that was not found is undefined and must not empty the order */

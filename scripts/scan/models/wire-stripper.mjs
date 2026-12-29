@@ -46,13 +46,13 @@ export function build(_, M) {
   }
   /* bridge in front of the jaws: holds the outer ends of both pivots */
   put(front(outline(0.0660, 0.0190, 0.005, 0, 0.0800), y0 - 0.0028, y0, 0.0007, 8), lid);
-  g.add(sticker(0.0190, 0.0095, print(380, 190, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f2f3f1'; c.textAlign = 'center'; c.font = '700 80px Arial'; c.fillText('0.5-2.6', w / 2, 86); c.font = '600 62px Arial'; c.fillText('mm', w / 2, 158); }, { clear: true }), { pos: [0, y0 - 0.0029, 0.0800], rot: [PI / 2, 0, 0] }));
+  g.add(sticker(0.0190, 0.0095, print(380, 190, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f2f3f1'; c.textAlign = 'center'; c.font = '700 84px Arial'; c.fillText('WIRE', w / 2, 126); }, { clear: true }), { pos: [0, y0 - 0.0029, 0.0800], rot: [PI / 2, 0, 0] }));
   /* return spring across the two lower ends */
   const sp = []; for (let k = 0; k <= 11 * 14; k++) { const a = k / 14 * 2 * PI; sp.push(V3(-0.0125 + 0.025 * k / 154, -0.0156 + Math.cos(a) * 0.0017, 0.0655 + Math.sin(a) * 0.0017)); }
   put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(-0.0165, -0.0156, 0.0655), ...sp, V3(0.0165, -0.0156, 0.0655)]), 200, 0.00038, 6, false), motor);
 
-  /* sizes beside the notches */
-  g.add(sticker(0.0085, 0.0300, print(204, 720, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f1f2f0'; c.font = '700 74px Arial'; for (const [d, z] of SIZES) { const y = (0.1380 - z) / 0.03 * h; c.fillRect(0, y - 4, 26, 8); c.fillText(d.toFixed(1), 40, y + 26); } }, { clear: true }), { pos: [0.0011 + 0.0027 + 0.00425, -0.0136, 0.1230], rot: [PI / 2, 0, 0] }));
+  /* a mark beside each notch */
+  g.add(sticker(0.0085, 0.0300, print(204, 720, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f1f2f0'; for (const [d, z] of SIZES) { const y = (0.1380 - z) / 0.03 * h; c.fillRect(0, y - 5, 30 + d * 34, 10); } }, { clear: true }), { pos: [0.0011 + 0.0027 + 0.00425, -0.0136, 0.1230], rot: [PI / 2, 0, 0] }));
 
   /* gear motor out of the back, held by a printed strap */
   const back = (p, m, o = {}, seg = 40) => put(lathe(p, seg).rotateX(-PI / 2), m, { pos: [0, 0.0255, 0.0600], ...o });

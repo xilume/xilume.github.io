@@ -7,8 +7,8 @@ import json
 
 from . import designs
 from .core import CATEGORIES, MAIL, SITE, TOOLS, button, choices, crumbs, field, head, number, page, pane, select, wrap
-from .forms import chips, end_of_form, hidden, reply
-from .scan import drop_line, own_card
+from .forms import chips, end_of_form, hidden, privacy, reply
+from .scan import NAME_HINT, drop_line, own_card
 
 # value sent with the form (scripts/toolplace/designs.py reads how it begins), title, detail
 LICENCES = [
@@ -21,6 +21,7 @@ LICENCES = [
 HAZARDS = [(en.lower().replace(' ', '_'), en, zh) for en, zh in designs.HAZARDS.items()]          # one list for the form and for the person who lists the tool
 LEVELS = [('1 sensing', ('1 Sensing', '1 带传感器')), ('2 actuating', ('2 Powered', '2 带驱动'))]
 SAY = {
+    'figure': ('Enter a number, for example -100 or 1.5.', '请填写数字，例如 -100 或 1.5'),
     'planned': ('You are building a planned tool: {name}. If you have no design yet, send the form now, and we reply within one working day.', '你要做的是规划中的工具：{name}。还没有设计的话，也可以先发送表单，我们在一个工作日内回复'),
     'seat1': ('Sensing, on Basalt', '带传感器，装在 Basalt 上'), 'seat2': ('Powered, on Basalt', '带驱动，装在 Basalt 上'),
     'over': ('The card is {n} bytes and 512 fit in the tool. Send it as it is and we shorten it with you.', '工具卡有 {n} 字节，工具里能存 512 字节。可以先发送，我们一起缩短'),
@@ -30,10 +31,11 @@ SAY = {
     'link_use': ('Use {link}', '改用 {link}'),
     'twice': ('“{name}” is there already. Give this one another name: a robot tells them apart by their names.', '“{name}”已经有了。请换一个名称，机器人靠名称区分它们'),
     'none': ('Files by email', '文件通过邮件发送'),
-    'hint_link': ('A repository, a CAD page, a PDF or a product page that anyone can open.', '代码仓库、CAD 页面、PDF 或产品页，任何人都能打开即可'),
-    'hint_none': ('Send the form. Then reply to our email with the files.', '先发送表单，再回复我们的邮件并附上文件'),
+    'hint_link': ('A link to a repository, a CAD page, a PDF or a product page that opens without signing in.', '代码仓库、CAD 页面、PDF 或产品页的链接，不用登录就能打开'),
+    'hint_none': ('Send the form. Then reply to the confirmation email with the files.', '先发送表单，再回复确认邮件并附上文件'),
     'hint_planned': ('No design yet? Send this now. We reply within one working day.', '还没有设计？可以先发送，我们在一个工作日内回复'),
-    'pic': ('Your part on its tool module, on a sheet of A4', '你的部分装在工具模块上，放在 A4 纸上'),
+    'pic': ('Your part on its tool module, on a sheet of A4', '你做的部分装在工具模块上，放在 A4 纸上'),
+    'amp': ('This is more than Basalt gives. You can send the form, and we look at the supply with you.', '超过了 Basalt 能给的电流。可以先发送，我们一起看怎么供电'),
 }
 
 
@@ -68,7 +70,7 @@ def reader(t):
               <p class="files__name" data-file-name></p>
               <p class="files__blind" data-blind hidden>{t('This browser cannot draw 3D. The size is ready for the form.', '这个浏览器不能显示 3D，尺寸可以填进表单')}</p>
               <h3>{t('Which side meets the tool module?', '哪一面贴着工具模块？')}</h3>
-              <p>{t('The grey block at the bottom is the tool module. Your part stands on it.', '最下面的灰色圆盘是工具模块，你的部分立在它上面')}</p>
+              <p>{t('The grey disc at the bottom is the tool module. Your part stands on it.', '最下面的灰色圆盘是工具模块，你做的部分立在它上面')}</p>
               <div class="acts">{button(t('Turn it over', '翻面'), kind='line', attrs='data-over')}{button(t('Turn 90°', '旋转 90°'), kind='line', attrs='data-turn')}<span class="files__side" data-side data-text="{t('Side {n} of 6', '第 {n} / 6 面')}"></span></div>
               <details class="files__unit" data-unit>
                 <summary>{t('Wrong size? Change the unit', '尺寸不对？换一个单位')}</summary>
@@ -87,18 +89,19 @@ def reader(t):
 def needed(t):
     pick = [('', t('Choose one', '请选择'))] + [(c['key'], t.of(c)) for c in CATEGORIES]
     build = [('I can build it', t('I can build it', '我可以制作')), ('Any workshop may build it', t('Any workshop may build it', '任何加工厂都可以制作')), ('Ask me each time', t('Ask me each time', '每次先问我'))]
-    opt = f'<small>{t.say("optional")}</small>'
+    opt = f' <small>{t.say("optional")}</small>'
     return pane(f'''
         <h2 class="scan__h">{t('Your tool', '你的工具')}</h2>
         <p class="scan__brief" data-brief-strip hidden><span></span> <a class="tlink" href="{t.url('publish/files/')}">{t('Not this one', '不是这把')}</a></p>
         <div class="files__fields">
-          {field(t, t('What is the tool?', '这是什么工具？'), 'tool_what', required=True, placeholder=t('cable stripper', '剥线钳'), hint=t('What the tool is, in at most 60 characters. No robot arm, no brand and no promise.', '只写这是什么工具，最多 60 个字符。不写机械臂和品牌，也不写承诺'), attrs='maxlength="60"')}
+          {field(t, t('What is the tool?', '这是什么工具？'), 'tool_what', required=True, placeholder=t('cable stripper', '剥线钳'), hint=t(*NAME_HINT), attrs='maxlength="60"')}
           {select(t, t('Use', '用途'), 'category', pick, optional=True)}
           <div class="files__wide" data-link-field>{field(t, t('Link to the design', '设计的链接'), 'design_link', 'url', required=True, placeholder='https://', hint=t(*SAY['hint_link']), attrs='maxlength="300" autocapitalize="off" spellcheck="false"')}
             <p class="files__nolink" data-nolink hidden><button type="button" class="tlink" data-nolink-on>{t('My files are on my computer', '文件在我的电脑上')}</button><button type="button" class="tlink" data-nolink-off hidden>{t('I have a link', '我有链接')}</button></p></div>
           <div class="files__wide" data-licence>{choices(t, t('What may others do with it?', '别人可以怎么用它？'), 'licence', [(v, t(*a), t(*b)) for v, a, b in LICENCES], checked='Not decided', required=True)}</div>
           <fieldset class="field files__wide" data-build><legend>{t('When somebody orders this tool', '有人订这把工具时')}{opt}</legend>{chips('build', build)}
             <p class="field__hint" data-build-nc hidden>{t('Your licence asks for your permission first.', '你选的许可要求先征得你的同意')}</p></fieldset>
+          <div class="files__wide">{field(t, t('Your price for one tool, with currency', '你的单价和币种'), 'price_each', optional=True, hint=t('We use it to quote. It is not shown on the page.', '我们报价时用，不显示在页面上'), attrs='maxlength="40"')}</div>
           {field(t, t('Email', '邮箱'), 'email', 'email', required=True, placeholder='you@example.com', attrs='maxlength="254" autocomplete="email"')}
           {field(t, t('Name on the page', '页面上的署名'), 'name', optional=True, hint=t('Without a name the page says “Provider not named”.', '不填的话，页面上写“提供方未署名”'), attrs='maxlength="60" autocomplete="name"')}
         </div>''', 'scan__pane', 'section', f'aria-label="{t("Your tool", "你的工具")}"')
@@ -112,7 +115,7 @@ def details(t):
     # the name of a figure stands over its box where a narrow screen has no room for the head of the table
     cell = lambda text, box: f'<span class="files__cell"><b aria-hidden="true">{text}</b>{box}</span>'
     n_, u_ = t('Name', '名称'), t('Unit', '单位')
-    control = ''.join(f'''<div class="rowx" data-row>{cell(n_, f'<input id="control-{i}-name" name="control_{i}_name" aria-label="{c(i, "name", "名称")}" aria-describedby="control-{i}-name-err" maxlength="40">')}{cell(t('Type', '类型'), f'<select name="control_{i}_type" aria-label="{c(i, "type", "类型")}"><option value="">{t("Choose one", "请选择")}</option><option value="on/off">{t("On / off", "开 / 关")}</option><option value="level">{t("Value", "数值")}</option></select>')}{cell(u_, f'<input name="control_{i}_unit" aria-label="{c(i, "unit", "单位")}" maxlength="12">')}{cell(t('Min', '最小'), f'<input name="control_{i}_min" aria-label="{c(i, "minimum", "最小值")}" type="number" step="any">')}{cell(t('Max', '最大'), f'<input name="control_{i}_max" aria-label="{c(i, "maximum", "最大值")}" type="number" step="any">')}<p class="field__error files__twice" id="control-{i}-name-err" role="alert"></p></div>''' for i in range(1, 5))
+    control = ''.join(f'''<div class="rowx" data-row>{cell(n_, f'<input id="control-{i}-name" name="control_{i}_name" aria-label="{c(i, "name", "名称")}" aria-describedby="control-{i}-name-err" maxlength="40">')}{cell(t('Type', '类型'), f'<select name="control_{i}_type" aria-label="{c(i, "type", "类型")}"><option value="">{t("Choose one", "请选择")}</option><option value="on/off">{t("On / off", "开 / 关")}</option><option value="level">{t("Value", "数值")}</option></select>')}{cell(u_, f'<input name="control_{i}_unit" aria-label="{c(i, "unit", "单位")}" maxlength="12">')}{cell(t('Min', '最小'), f'<input name="control_{i}_min" aria-label="{c(i, "minimum", "最小值")}" type="text" maxlength="9">')}{cell(t('Max', '最大'), f'<input name="control_{i}_max" aria-label="{c(i, "maximum", "最大值")}" type="text" maxlength="9">')}<p class="field__error files__twice" id="control-{i}-name-err" role="alert"></p></div>''' for i in range(1, 5))
     reading = ''.join(f'''<div class="rowx rowx--2" data-row>{cell(n_, f'<input id="reading-{i}-name" name="reading_{i}_name" aria-label="{r(i, "name", "名称")}" aria-describedby="reading-{i}-name-err" maxlength="40">')}{cell(u_, f'<input name="reading_{i}_unit" aria-label="{r(i, "unit", "单位")}" maxlength="12">')}<p class="field__error files__twice" id="reading-{i}-name-err" role="alert"></p></div>''' for i in range(1, 5))
     hazards = '<div class="chips">' + ''.join(f'<label><input type="checkbox" name="hazard_{k}" value="yes" data-hazard="{en}"><span>{t(en, zh)}</span></label>' for k, en, zh in HAZARDS) + f'<label><input type="checkbox" name="hazard_none" value="yes" data-hazard-none><span>{t("None of these", "以上都没有")}</span></label></div>'
     text = lambda en, zh, key, card, example, most: field(t, t(en, zh), key, 'area', placeholder=example, attrs=f'maxlength="{most}" data-k="{card}"').replace('rows="4"', 'rows="2"')
@@ -120,17 +123,17 @@ def details(t):
     return f'''<details class="pane files__more" data-details>
           <summary><span>{t('Add the details a robot needs', '补充机器人需要的数据')}<small>{t('Optional. We ask for what is missing.', '选填，缺少的我们会再问你')}</small></span><span class="files__count" data-count-filled data-of="{t('{n} of 12 filled', '已填 {n} / 12')}"></span></summary>
           <div class="files__body">
-            <section>{head_('What the tool does', '工具说明', 'Write short sentences, in English if you can.', '请用短句，可以写中文，我们会译成英文')}
+            <section>{head_('Tool card', '工具卡', 'Write short sentences, in English if you can.', '请用短句，可以写中文，我们会译成英文')}
               {field(t, t('What it does, in one line', '一句话说明它做什么'), 'tool_does', placeholder=t('Removes the jacket from the end of a cable.', '剥掉电缆末端的外皮'), attrs='maxlength="140" data-k="does"')}
-              <div class="files__pair">{text('Use', '怎么用', 'card_use', 'use', t('Put the cable end in the slot. Set grip to on. Pull back 30 mm.', '把电缆末端放进槽里。夹紧设为开。向后拉 30 mm。'), 300)}{text('Avoid', '不能做什么', 'card_avoid', 'avoid', t('Do not use it on a live cable.', '不要用在带电的电缆上。'), 300)}{text('Done', '怎样算完成', 'card_done', 'done', t('The copper is bare.', '铜线露出来。'), 160)}{text('Fail', '出错时怎么办', 'card_fail', 'fail', t('The jacket slips: set grip to off and try again.', '外皮打滑：夹紧设为关，再试一次。'), 160)}</div>
+              <div class="files__pair">{text('How to use it', '怎么用', 'card_use', 'use', t('Put the cable end in the slot. Set grip to on. Pull back 30 mm.', '把电缆末端放进槽里。夹紧设为开。向后拉 30 mm。'), 300)}{text('What to avoid', '不能做什么', 'card_avoid', 'avoid', t('Do not use it on a live cable.', '不要用在带电的电缆上。'), 300)}{text('Done when', '怎样算完成', 'card_done', 'done', t('The copper is bare.', '铜线露出来。'), 160)}{text('If it fails', '出错时怎么办', 'card_fail', 'fail', t('The jacket slips: set grip to off and try again.', '外皮打滑：夹紧设为关，再试一次。'), 160)}</div>
               <p class="files__meter" data-meter><i></i><span data-text="{t('The robot reads these sentences from the tool: {n} of 512 bytes', '机器人从工具里读到这几句：{n} / 512 字节')}">{t('The robot reads these sentences from the tool: 0 of 512 bytes', '机器人从工具里读到这几句：0 / 512 字节')}</span></p>
               <p class="field__hint files__over" data-long hidden></p>
             </section>
             <section><fieldset class="field"><legend>{t('Level', '等级')}</legend>{chips('level', [(v, t(*x)) for v, x in LEVELS])}
               <p class="field__hint"><a class="tlink" href="{t.url('publish/scan/')}">{t('A tool without electricity is listed with a video instead.', '不用电的工具改用拍一圈的方式上架')}</a></p></fieldset></section>
-            <section>{head_('Body', '本体', 'Sizes are those of your part, without the tool module.', '尺寸指你的部分，不含工具模块')}
+            <section>{head_('Body', '本体', 'Sizes are those of your part, without the tool module.', '尺寸指你做的部分，不含工具模块')}
               <p class="files__filled" data-filled hidden>{t('The size comes from your file.', '尺寸来自你的文件')}</p>
-              <div class="files__three">{number(t, t('Width', '宽'), 'size_x_mm', 'mm')}{number(t, t('Depth', '深'), 'size_y_mm', 'mm')}{number(t, t('Length', '长'), 'size_z_mm', 'mm')}{number(t, t('Mass', '质量'), 'mass_kg', 'kg')}<div class="files__two">{number(t, t('Balance point, from the top of your part', '平衡点，距你的部分顶面'), 'com_z_mm', 'mm')}</div></div>
+              <div class="files__three">{number(t, t('Width', '宽'), 'size_x_mm', 'mm')}{number(t, t('Depth', '深'), 'size_y_mm', 'mm')}{number(t, t('Length', '长'), 'size_z_mm', 'mm')}{number(t, t('Mass', '质量'), 'mass_kg', 'kg')}<div class="files__two">{number(t, t('From the balance point to the top face, the one that meets the tool module', '平衡点到顶面的距离（顶面是朝工具模块的一面）'), 'com_z_mm', 'mm')}</div></div>
               <p class="field__hint">{t('Weigh the built tool and find its balance point. Leave both empty if it is not built yet.', '请用实物称质量、找平衡点，还没做出来可以留空')}</p>
             </section>
             <section>{head_('Working part', '工作部位', 'The part that touches the work.', '接触工件的部位')}
@@ -148,9 +151,10 @@ def details(t):
             <section>{head_('Power', '供电')}
               <div class="files__three">{number(t, t('Largest current at 24 V', '24 V 下的最大电流'), 'max_current_a', 'A')}</div>
               <p class="field__hint">{t(f'Basalt passes up to 3{chr(160)}A (72{chr(160)}W) to a tool.', 'Basalt 给工具最大 3 A（72 W）')}</p>
+              <p class="field__hint files__over" role="status" data-amp></p>
             </section>
             <section><fieldset class="field"><legend>{t('Main hazards', '主要危险')}</legend>{hazards}</fieldset></section>
-            <section>{field(t, t('Notes', '备注'), 'notes', 'area', attrs='maxlength="3000"')}
+            <section>{field(t, t('Notes', '备注'), 'notes', 'area', hint=t('Readings from the checks: largest torque (N·m), stall current, temperatures', '检查里的读数：最大扭矩（N·m）、堵转电流、温度'), attrs='maxlength="3000"')}
               <label class="files__check"><input type="checkbox" name="goal" value="Only the ToolIF description" data-goal><span>{t('Do not list it. I only want the ToolIF description.', '暂不上架，我只需要 ToolIF 描述')}</span></label>
               <button type="button" class="tlink files__save" data-save-json hidden>{t("Save the description (tool.json)", "保存描述文件（tool.json）")}</button></section>
           </div>
@@ -174,11 +178,11 @@ def files(t):
            (t('Taking it down', '下架'), t(f'Write to <a class="tlink" href="mailto:{MAIL}">{MAIL}</a> and we take the page, the description and the model down.', f'写信到 <a class="tlink" href="mailto:{MAIL}">{MAIL}</a>，我们撤下页面、描述和模型'))]
     end = pane(f'''
         <dl class="pv">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in own)}</dl>
-        <p>{t('The form carries only what you entered. We take the 3D file from your link, or from your reply to the automatic email.', '表单里只有你填的内容。3D 文件我们从你的链接里取，或者由你回复自动回复的邮件发来')}</p>
-        <p>{t('Sending allows Xilume to show your design on ToolPlace with its description and its model.', '发送即表示同意熙联迈在 ToolPlace 上展示你的设计及其描述和模型')} <a class="tlink" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
+        <p>{t('The form carries what you entered and, if you opened a 3D file, figures read from it. We download the 3D file from your link. Without a link, reply to our confirmation email and attach the file.', '表单里只有你填的内容，以及打开 3D 文件后读出的数字。3D 文件我们从你的链接下载；没有链接的话，收到我们的确认邮件后，直接回复并附上文件')}</p>
+        <p>{t('Sending allows Xilume to show your design on ToolPlace with its description and its model.', '发送即表示同意熙联迈在 ToolPlace 上展示你的设计及其描述和模型。')} <a class="tlink" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
         {end_of_form(t, t.say('send_design'),
-                     f'Your details are used to list the tool and to pass orders for it on to you. <a href="{policy}#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a>',
-                     f'你的信息用于上架这把工具，以及把相关的订单转给你。<a href="{policy}#data">你的数据怎么处理</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit 隐私政策</a>')}
+                     f'Your details are used to list the tool and to pass orders for it on to you. {privacy(t)}',
+                     f'你的信息用于上架这把工具，以及把相关的订单转给你。{privacy(t)}')}
         <div class="scan__next"><h2>{t('What happens next', '接下来')}</h2><ol class="usesteps">{''.join(f'<li><div><strong>{a}</strong><p>{b}</p></div></li>' for a, b in after)}</ol></div>''', 'scan__pane scan__end')
     form = f'''<form class="scan__form files__form" method="post" action="https://formsubmit.co/{MAIL}" data-tool-form
           data-texts="{escape(json.dumps({k: t(*v) for k, v in SAY.items()}, ensure_ascii=False), quote=True)}"
@@ -195,8 +199,8 @@ def files(t):
       </form>'''
     name = t('An electric tool', '用电的工具')
     body = wrap(head(t, t('Send your design', '发送设计'),
-                     t('Keep your files where they are. ToolPlace adds a product page, a description that robots can read, and orders from people who use robot arms.', '文件留在原处。ToolPlace 为你的工具加上商品页、机器人能读的描述，以及来自用机械臂的人的订单')
-                     + f'<br>{t("If you have not read the design guide yet, read it first. It has the interface, the physical limits and one complete example.", "还没有看过设计教程的话，请先看：接口、尺寸限制和一个完整的例子都在里面")} <a class="tlink" href="{t.url("design/")}">{t.say("guide")}</a>',
+                     t('Fill in the form and send us the link to your design or its files. We make a product page for it and write with you the description that robots read. When somebody orders the tool, we pass the order on to you.', '填好表单，把设计的链接或文件发给我们。我们为它做商品页，和你一起写机器人能读的描述。有人订这把工具时，我们把订单转给你')
+                     + "<br>" + t('If you have not read the {} yet, read it first. It has the interface, the physical limits and one complete example.', '还没有看过{}的话，请先看，里面有接口、尺寸限制和一个完整的例子').format(f'<a class="tlink" href="{t.url("design/")}">{t("design guide", "设计教程")}</a>'),
                      above=crumbs(t, [(t.say('list'), t.url('publish/')), (name, '')]))
                 + form)
     page(t, 'publish/files/', t('Send the design of an electric tool', '用电的工具：发送设计'),

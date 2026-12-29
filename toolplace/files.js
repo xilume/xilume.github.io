@@ -72,6 +72,12 @@ window.XLBring = (function () {
   function bytes(s) { return enc ? enc.encode(s).length : unescape(encodeURIComponent(s)).length; }
   function val(name) { var x = el[name]; return x && x.value != null ? String(x.value).trim() : ''; }
   function num(name) { var v = parseFloat(val(name).replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; }
+  /* a figure of a control: below zero too, with a decimal point or comma, "10,000" and what a Chinese keyboard writes. '' when it is none */
+  function figure(name) {
+    var v = val(name).normalize('NFKC').replace(/^[\u2212\u2013]/, '-');
+    v = /^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(v) ? v.replace(/,/g, '') : v.replace(',', '.');
+    return v !== '' && isFinite(v) ? v : '';
+  }
   function kilos() { return window.XLBring.grams(val('mass_kg'), 'kg') / 1000; }
   function own() { return shape && !shape.example ? shape : null; }
 
@@ -81,7 +87,7 @@ window.XLBring = (function () {
     KEYS.forEach(function (k) { var v = $('[data-k="' + k + '"]').value.trim(); if (v) t.card[k] = v; });
     for (i = 1; i <= 4; i++) {
       n = val('control_' + i + '_name');
-      if (n && lv >= 2) t.act.push({ name: n, type: val('control_' + i + '_type'), unit: val('control_' + i + '_unit'), min: val('control_' + i + '_min'), max: val('control_' + i + '_max') });
+      if (n && lv >= 2) t.act.push({ name: n, type: val('control_' + i + '_type'), unit: val('control_' + i + '_unit'), min: figure('control_' + i + '_min'), max: figure('control_' + i + '_max') });
       n = val('reading_' + i + '_name');
       if (n) t.obs.push({ name: n, unit: val('reading_' + i + '_unit') });
     }
@@ -120,7 +126,7 @@ window.XLBring = (function () {
     if (t.act.length) about.controls = t.act.map(function (a) {
       var c = { name: a.name };
       if (a.type) c.type = a.type;          /* the preset of a planned tool names a control and leaves its type to the maker */
-      if (a.type === 'level') { if (a.unit) c.unit = a.unit; if (a.min !== '') c.min = +a.min; if (a.max !== '') c.max = +a.max; c.off = a.min !== '' ? +a.min : 0; } else if (a.type) c.off = 'off';
+      if (a.type === 'level') { if (a.unit) c.unit = a.unit; if (a.min !== '') c.min = +a.min; if (a.max !== '') c.max = +a.max; c.off = Math.min(Math.max(c.min || 0, 0), a.max !== '' ? c.max : Infinity); }          /* off is zero, or what is nearest to it: -100 to 100 stops at 0 */ else if (a.type) c.off = 'off';
       return c;
     });
     if (t.obs.length) about.readings = t.obs.map(function (r) { var c = { name: r.name }; if (r.unit) c.unit = r.unit; return c; });
@@ -146,6 +152,7 @@ window.XLBring = (function () {
     meter.style.setProperty('--v', Math.min(100, total / 5.12) + '%'); meter.classList.toggle('is-over', total > 512);
     words.textContent = words.getAttribute('data-text').replace('{n}', total);
     over.hidden = total <= 512; if (total > 512) over.textContent = TEXT.over.replace('{n}', total);
+    var amp = $('[data-amp]'), much = num('max_current_a') > 3 ? TEXT.amp : ''; if (amp.textContent !== much) amp.textContent = much;
     var n = [t.card.does, t.card.use, t.card.avoid, t.card.done, t.card.fail, t.level, kilos(), s[0] && s[1] && s[2], num('com_z_mm'), val('working_part') || val('working_part_kind'), t.act.length, t.obs.length].filter(Boolean).length;
     var count = $('[data-count-filled]'); count.textContent = count.getAttribute('data-of').replace('{n}', n); count.classList.toggle('is-on', n > 0);
     $('[data-filled]').hidden = !(filled && own());
@@ -259,19 +266,21 @@ window.XLBring = (function () {
   form.addEventListener('input', update);
   form.addEventListener('change', function () { gate(); update(); });
   /* leaving with a half-written form: the browser asks first. What the page itself wrote does not count */
+  form.setAttribute('data-asks', '');          /* site.js then does not ask a second time at a language link */
   var typed = false; form.addEventListener('input', function (e) { if (e.isTrusted && e.target.name && e.target.name !== 'file_unit') typed = true; });
   window.addEventListener('beforeunload', function (e) { if (!leaving && typed) { e.preventDefault(); e.returnValue = ''; } });
+  var limits = $$('[name^="control_"]').filter(function (x) { return /_(min|max)$/.test(x.name); });
   window.XLForm(form, [
     { at: el.tool_what, problem: function () { return val('tool_what') ? '' : TEXT.name; } },
     { at: link, problem: function () { return link.disabled ? '' : address() || (link.required && !val('design_link') ? TEXT.link : ''); } },
     window.XLForm.email(el.email)
-  ].concat(names.map(function (x) { return { at: x, problem: function () { var text = twice(x); if (text) fold.open = true; return text; } }; })), function () {
+  ].concat(limits.map(function (x) { return { at: x, problem: function () { var bad = !x.disabled && x.value.trim() && figure(x.name) === ''; if (bad) fold.open = true; return bad ? TEXT.figure : ''; } }; }), names.map(function (x) { return { at: x, problem: function () { var text = twice(x); if (text) fold.open = true; return text; } }; })), function () {
     update(); leaving = true;
     try { sessionStorage.setItem('xl-sent-tool', 'files'); } catch (e) { /* without storage the next page shows both ways on */ }
     /* what was left empty stays out of the email, and so does the unit switch of the 3D file */
     $$('input, textarea, select').forEach(function (x) { if (x.name && !/^_/.test(x.name) && !x.disabled && (x.name === 'file_unit' || (x.type !== 'radio' && x.type !== 'checkbox' && !x.value))) { x.disabled = true; x.xlEmpty = true; } });
   });
-  /* back from the verification page, or a reload: the browser has put the answers back */
-  window.addEventListener('pageshow', function () { leaving = false; $$('input, textarea, select').forEach(function (x) { if (x.xlEmpty) x.disabled = x.xlEmpty = false; }); preset(); if (sync() && !brief) fold.open = true; });
+  /* back from the verification page, a reload, or no answer from it (forms.js): the browser has put the answers back */
+  form.addEventListener('xl-ready', function () { leaving = false; $$('input, textarea, select').forEach(function (x) { if (x.xlEmpty) x.disabled = x.xlEmpty = false; }); preset(); if (sync() && !brief) fold.open = true; });
   preset(); sync();
 })();

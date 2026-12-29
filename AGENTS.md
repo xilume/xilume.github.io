@@ -30,7 +30,7 @@
 
 ## 实施与验证
 
-共享导航、页头、页脚、favicon、分享图（`SHARE`）、预加载规则与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单在 `site.js`；页头的语言链接由同步脚本写进 HTML，`site.js` 只给它补上查询参数和锚点。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261222-shop`。先读脚本，再按获批任务运行和审查 diff。
+共享导航、页头、页脚、favicon、分享图（`SHARE`）、预加载规则与资源版本入口为 `scripts/sync-site-chrome.py`，动态菜单在 `site.js`；页头的语言链接由同步脚本写进 HTML，`site.js` 只给它补上查询参数和锚点。同步脚本已显式使用 UTF-8，并跳过 `_site/` 和原始交接目录；共享缓存资源改变时更新其 `VERSION` 并同步普通页面，当前值为 `20261229-shop`。先读脚本，再按获批任务运行和审查 diff。
 
 使用 Python 3.12+ 和 Node.js 24，在仓库根目录按影响运行：
 
@@ -81,7 +81,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 ## 每轮收尾
 
-订单（`/toolplace/order/`）、底座通知（`/toolplace/base/`）、发布工具（`/toolplace/publish/scan/`、`/toolplace/publish/files/`）与集成咨询（`/integration/`）表单遵守同一套 Contact 规则：固定发往 `contact@xilume.co`、原生 POST、验证码与自动回复、不用 AJAX，不得改成由脚本提交。验证完成后由 `_next` 回到本站 `noindex` 的“已发出”页面，页面不声称邮件已送达。每个表单都留一条后路：验证页面打不开时，访客可以复制填好的内容改用邮件发送（`site.js` 的 `data-copy-form`）。订单只问一个邮箱，不加别的必填项。扫描用的视频和发布页读取的模型文件不上传，文件名也不发送。
+订单（`/toolplace/order/`）、底座通知（`/toolplace/base/`）、发布工具（`/toolplace/publish/scan/`、`/toolplace/publish/files/`）与集成咨询（`/integration/`）表单遵守同一套 Contact 规则：固定发往 `contact@xilume.co`、原生 POST、验证码与自动回复、不用 AJAX，不得改成由脚本提交。验证完成后由 `_next` 回到本站 `noindex` 的“已发出”页面，页面不声称邮件已送达。每个表单都留一条后路：验证页面打不开时，访客可以复制填好的内容改用邮件发送（`site.js` 的 `data-copy-form`）。订单只问一个邮箱，不加别的必填项。扫描用的视频和发布页读取的模型文件不上传，文件名也不发送。发布表单里的“你的单价和币种”只给我们报价用，不进仓库，也不上页面。
 
 Contact 表单维护：中英文页面共用 `contact/contact.js` 和 `contact/contact.css`，收件人固定为公开业务邮箱 `contact@xilume.co`，不改为私人邮箱。用户于 2026-09-08 授权“一个工作日内回复”的承诺；邮箱与问题必填、姓名选填，保持低门槛，不无故增加必填公司、电话或采购规模。自 2026-09-25 起采用 FormSubmit 原生 POST、启用 reCAPTCHA 和 `_autoresponse`；供应商自动回复不支持 AJAX，不得恢复 AJAX 提交或关闭验证码；收件人激活、接口接受、实际收件和线上提交须分别记录。禁止仅凭 HTTP 200、字符串真假值或激活提示声称发送成功；失败保留内容，不自动重试，不记录访客输入或 URL 查询。维护细节与供应商限制见 `docs/WEBSITE_CONTACT.md`。
 

@@ -83,8 +83,8 @@ export function build(THREE, M) {
   /* small lamp for the picture of the ordinary camera */
   add(lathe([[0, 0], [2.6, 0], [2.6, 1], [2.1, 1.4], [0, 1.4]], 28), steel, [vx, -2.6, top + 0.6], null, head);
   add(new THREE.CircleGeometry(1.5, 20), std({ color: 0xf6d86a, roughness: 0.3 }), [vx, -2.6, top + 2.05], null, head, 0);
-  /* printed strip: the colours of the picture and the range */
-  const strip = picture(1024, 230, (c, w, h) => { c.fillStyle = '#121318'; c.fillRect(0, 0, w, h); const q = c.createLinearGradient(20, 0, w - 20, 0); ['#10062e', '#3a0a78', '#8a1190', '#d2384f', '#f27c1e', '#fcc62c', '#fff6cf'].forEach((k, i, a) => q.addColorStop(i / (a.length - 1), k)); c.fillStyle = q; c.fillRect(20, 112, w - 40, 104); c.fillStyle = '#f4f5f2'; c.font = '700 84px Arial'; c.fillText('−20', 20, 88); c.textAlign = 'right'; c.fillText('400 °C', w - 20, 88); });
+  /* printed strip: the colours of the picture, cold to warm */
+  const strip = picture(1024, 230, (c, w, h) => { c.fillStyle = '#121318'; c.fillRect(0, 0, w, h); const q = c.createLinearGradient(20, 0, w - 20, 0); ['#10062e', '#3a0a78', '#8a1190', '#d2384f', '#f27c1e', '#fcc62c', '#fff6cf'].forEach((k, i, a) => q.addColorStop(i / (a.length - 1), k)); c.fillStyle = q; c.fillRect(20, 24, w - 40, h - 48); });
   add(new THREE.PlaneGeometry(45, 10.1), std({ map: strip, roughness: 0.24 }), [0, -14.6, top + 0.88], null, head, 0);
 
   /* louvres on both sides behind the joint and on the back */

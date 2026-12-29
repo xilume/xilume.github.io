@@ -4,12 +4,13 @@
              { at: element that gets the focus, problem: function that returns the sentence to show, or '' when all is well,
                under: optional, the element after which the sentence is written when that is not the end of the field }
      before  runs after the last check, before the form leaves
+   The form hears the event xl-ready when it can be filled in and sent again: on every visit, after Back, and when FormSubmit has not answered for 15 seconds.
    Nothing is sent by a script. */
 window.XLForm = (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
   function XLForm(form, rules, before) {
-    var send = form.querySelector('[type="submit"]'), label = send.textContent;
+    var send = form.querySelector('[type="submit"]'), label = send.textContent, slow = 0;
     form.noValidate = true;
     /* a field made by core.field() has a place for the message, <id>-err, that stays */
     function own(el) { return document.getElementById(el.id + '-err'); }
@@ -32,9 +33,9 @@ window.XLForm = (function () {
       }
       line.textContent = text;
       el.setAttribute('aria-invalid', 'true');
-      /* move the page only when the field is not wholly in view below the bar */
-      var place = (under || field).getBoundingClientRect();
-      if (place.top < 80 || place.bottom > window.innerHeight) (under || field).scrollIntoView({ block: 'center' });
+      /* move the page only when the field is not wholly in view below the bar. What the message stands under may be hidden while it is there, so the message itself counts */
+      var target = under ? line : field, place = target.getBoundingClientRect();
+      if (place.top < 80 || place.bottom > window.innerHeight) target.scrollIntoView({ block: 'center' });
       el.focus({ preventScroll: true });
       field.addEventListener('input', function gone() { clear(el); field.removeEventListener('input', gone); });
     }
@@ -54,9 +55,11 @@ window.XLForm = (function () {
       }
       send.disabled = true;
       send.textContent = zh ? '正在发送' : 'Sending';
+      slow = setTimeout(ready, 15000);
     });
-    /* back from the verification page: the form is still filled in and can be sent again */
-    window.addEventListener('pageshow', function () { send.disabled = false; send.textContent = label; });
+    /* back from the verification page, or no page came and the visitor stopped it: the form is still filled in and can be sent again */
+    function ready() { clearTimeout(slow); send.disabled = false; send.textContent = label; form.dispatchEvent(new Event('xl-ready')); }
+    window.addEventListener('pageshow', ready);
   }
   /* the rule every form has */
   XLForm.email = function (el) {

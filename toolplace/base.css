@@ -10,12 +10,13 @@
 .basepage h3 { font-size: 15px; line-height: 22px; font-weight: 620; }
 .bsmall { font-size: 13px; line-height: 19px; color: var(--ink2); }
 .bsmall .tlink { overflow-wrap: anywhere; }
+.btext .bits > *::before { font: inherit; }
 .bwaits { margin: -4px 0 12px; }
 
 /* ---------- the stack: one line runs from the flange of the arm through every row ---------- */
 .brow { display: grid; grid-template-columns: 240px minmax(0, 1fr) 336px; padding: 0 20px; }
 .brow > :is(.btext, .bside) { padding: 18px 0 20px; border-top: 1px solid var(--line); }
-.brow > .btext { display: grid; align-content: start; gap: 6px; padding-left: 28px; padding-right: 0; }
+.brow > .btext { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding-left: 28px; padding-right: 0; }
 .brow > .bside { min-width: 0; padding-left: 28px; }
 .brow > .btext > p { max-width: 640px; }
 .brow--arm > *, .brow--none > * { border-top: 0 !important; }
@@ -68,7 +69,7 @@
 .bqty small { font-size: 13px; color: var(--ink2); }
 
 /* the result of the comparison in one line, the rows of it are below */
-.bsum { display: flex; align-items: end; justify-content: space-between; gap: 6px 24px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.bsum { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 24px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
 .bsum dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px 36px; margin: 0; }
 .bsum > a { flex: none; line-height: 22px; }
 #cmp-h { scroll-margin-top: 84px; }
@@ -139,12 +140,16 @@
 .bflanges strong { grid-area: 2 / 2; font-weight: 580; line-height: 21px; }
 .bflanges span { grid-area: 3 / 2; font-size: 13px; line-height: 19px; color: var(--ink2); }
 
+/* four times "To be confirmed" is wider than the text beside the buying column */
+@media (max-width: 1339px) {
+  .bsum dl:lang(en) { grid-template-columns: repeat(2, auto); }
+}
 @media (max-width: 1179px) {
   .brow { grid-template-columns: 200px minmax(0, 1fr) 320px; }
   .bpic { width: 168px; }
   .bfig { --way: 32px; }
   .brow--next .bghost { width: 168px; }
-  .bsum dl { grid-template-columns: repeat(2, auto); }
+  .bsum dl { grid-template-columns: repeat(2, auto); column-gap: 20px; }
 }
 @media (max-width: 939px) {
   .brow { grid-template-columns: 200px minmax(0, 1fr); }
@@ -186,7 +191,8 @@
   .brow--no > .bfig { display: none; }
   .brow--no > .btext, .brow--no > .bside { grid-column: 1; padding-left: 0; }
   [data-state="no"] .brow--arm .bfig::before { content: none; }
-  .bpair { grid-template-columns: repeat(2, minmax(0, 112px)); gap: 24px; margin-top: 6px; }
+  .bpair { grid-template-columns: repeat(2, minmax(0, 128px)); gap: 16px; margin-top: 6px; }
+  .bpair .bpat { width: 72px; margin: 0 auto; }
   .bpair figcaption { margin-top: 4px; }
   .bask__v { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .btile { grid-template-columns: 40px minmax(0, 1fr); align-items: center; justify-items: start; min-height: 56px; padding: 6px 8px; text-align: left; }
@@ -199,7 +205,8 @@
   .brow--base > .btext > .bask { margin-top: 6px; }
   .brow--base > .bfig { grid-row: 1 / span 9; }
   .brow--base > .bside { order: 1; grid-column: 2; padding-top: 6px; padding-bottom: 12px; }
-  .brow--base > .btext > .bsum { order: 2; margin-bottom: 16px; }
+  .brow--base > .btext > .bsum { order: 2; margin-bottom: 10px; }
+  .brow--base > .btext > .bonly { order: 3; margin-bottom: 16px; }
   .bbuy { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; }
   .bprice { font-size: 15px; line-height: 22px; }
   .bbuy > :not(.bprice, .bqty) { grid-column: 1 / -1; }
@@ -207,7 +214,6 @@
   .bqty > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bqty small { display: none; }
   .bpane { padding: 16px 16px 18px; }
-  .bsum { flex-wrap: wrap; }
   .bsum dl { flex: 1 0 100%; grid-template-columns: repeat(2, minmax(0, auto)); gap: 4px 16px; }
   .bsum > a { padding: 11px 0; margin: -4px 0 -10px; }
   .bsum .status { font-size: 13px; }
@@ -226,9 +232,11 @@
   .bflanges .bpat { width: 32px; }
   .bflanges strong { font-size: 13px; line-height: 19px; letter-spacing: -0.01em; }
 }
+@media (max-width: 385px) {
+  .bcmp tbody tr { grid-template-columns: minmax(0, 1fr); }          /* the name of a flange is wider than half of the table */
+}
 @media (max-width: 359px) {
   .brow--arm h2 small { padding: 0; visibility: hidden; }
-  .bcmp tbody tr { grid-template-columns: minmax(0, 1fr); }
   .bbuy { grid-template-columns: minmax(0, 1fr); }
   .bqty { justify-self: start; }
   .bsum dl { grid-template-columns: minmax(0, 1fr); }
@@ -237,4 +245,7 @@
 @media (forced-colors: active) {
   .btile, .bpic, .bfig .lumi { border: 1px solid ButtonText; }
   .btile[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+@media print {
+  .bbuy > [data-choose], .bask, .bchange, .bsum > a { display: none; }          /* what only a screen can do */
 }

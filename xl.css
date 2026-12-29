@@ -438,6 +438,9 @@ a.tile:hover { box-shadow: 0 0 0 1px var(--ink); }
 .footer-cols a { display: block; padding: 4px 0; color: inherit; text-decoration: none; }
 .footer-cols a:hover { color: var(--fog); }
 .footer-cols p { margin: 14px 0 0; max-width: 18em; font-size: 14px; color: var(--dim); text-wrap: balance; }
+.footer-cols a[href^="tel:"] { white-space: nowrap; }
+@media (pointer: coarse) { .footer-cols a, .site-nav a, .site-lang { padding-block: 10px; } }
+@media (max-width: 340px) { .footer-cols { column-gap: 12px !important; } }          /* the email address fits into half of a phone of 320 px */
 .footer-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; font-size: 13px; color: var(--dim); }
 .footer-end a { display: inline-block; margin: -12px 0 -12px 12px; padding: 12px 6px; color: inherit; text-decoration: none; }
 .footer-end a:hover { color: var(--fog); }
@@ -449,10 +452,15 @@ a.tile:hover { box-shadow: 0 0 0 1px var(--ink); }
 @media (max-width: 1040px) {
   .site-nav, .header-inner { gap: 16px; }
 }
-/* on a ToolPlace page wider than a phone "Request tools" keeps the number in the second line: the menu button does not repeat it */
-@media (min-width: 701px) {
-  body:has(.subnav [data-request]) .site-menu [data-count] { display: none; }
+/* English with the cart in it: one name more on the line, so everything stands closer until the header folds */
+@media (max-width: 1180px) {
+  .header-inner:has(.site-cart [data-count]:not([hidden])), .header-inner:has(.site-cart [data-count]:not([hidden])) .site-nav { gap: 16px; }
 }
+@media (max-width: 1060px) {
+  .header-inner:has(.site-cart [data-count]:not([hidden])), .header-inner:has(.site-cart [data-count]:not([hidden])) .site-nav { gap: 10px; }
+}
+/* the pages of ToolPlace show the number at the cart in their own bar: the menu button does not repeat it */
+body.tpbody .site-menu [data-count] { display: none; }
 /* below this the six names, the language and Contact no longer stand on one line, so the header folds into a menu */
 @media (max-width: 980px) {
   :root { --head-h: 64px; }
@@ -461,7 +469,7 @@ a.tile:hover { box-shadow: 0 0 0 1px var(--ink); }
   .site-menu {
     display: inline-flex;
     align-items: center;
-    height: 40px;
+    height: 44px;
     margin-left: auto;
     padding: 0 16px;
     border-radius: 999px;

@@ -1,5 +1,5 @@
-/* Ice cream scoop, 19 cm, moulded in one piece from raspberry pink nylon: a thick handle that fills the palm, a short neck,
-   and a wide bowl with a thin rim that is tipped forward, so that it cuts into the ice.
+/* Ice cream scoop, 21 cm, moulded in one piece from blue nylon: a slender flat handle with a hole to hang it up,
+   and a wide deep bowl with a thin rim that is tipped forward, so that it cuts into the ice.
    Frame: metres, origin at the end of the handle, +z towards the bowl, the bowl opens upwards (+y). It lies on the bowl and the end of the handle. */
 import { loft, noise, relief, settled, smooth, solid, step } from './hook.mjs';
 
@@ -13,17 +13,18 @@ const oval = (a, b, k, n) => Array.from({ length: n }, (_, i) => { const t = i /
 export function build(THREE, M) {
   const g = new THREE.Group(), N = 72;
   const nap = relief(THREE, 512, 512, (u, v) => 0.5 * noise(u * 300, v * 300, 3) + 0.5 * noise(u * 140, v * 140, 7), 0.35);
-  const berry = new THREE.MeshStandardMaterial({ color: 0xd12a6c, roughness: 0.6, normalMap: nap });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x1c57b5, roughness: 0.55, normalMap: nap }), dark = new THREE.MeshStandardMaterial({ color: 0x0f2f66, roughness: 0.7 });
   /* handle */
-  const wide = line(THREE, [[0, 12], [8, 14.4], [30, 15.6], [60, 14.2], [88, 13.2], [106, 11.6], [120, 10.2], [131, 10.4]]), high = line(THREE, [[0, 11], [8, 13], [30, 14], [60, 12.8], [88, 11.6], [106, 10], [120, 8.6], [131, 8.4]]);
-  const butt = (z) => (z < 10 ? Math.max(0.04, Math.sqrt(1 - ((10 - z) / 10) ** 2)) : 1), rows = []; for (let i = 0; i <= 10; i++) rows.push(10 * (1 - Math.cos(i / 10 * Math.PI / 2))); for (let z = 11.5; z <= 131; z += 1.5) rows.push(z);
-  const grip = (z) => 0.9 * Math.max(0, Math.cos((z - 58) / 12 * 2 * Math.PI)) ** 5 * step(26, 34, z) * step(92, 84, z);
-  g.add(solid(THREE, loft(THREE, rows.map((z) => oval((wide(z) - grip(z)) * butt(z), (high(z) - grip(z)) * butt(z), 2.4, N).map(([x, y]) => [x, y, z])), true), berry, 40));
-  /* bowl: 66 mm, 23 mm deep, wall 3.4 mm at the bottom and 2.8 mm at the rim */
-  const R = 33, D = 23, bowl = new THREE.Group(), out = [], inn = [];
+  const wide = line(THREE, [[0, 10.4], [10, 12.2], [34, 12.4], [70, 10.6], [104, 8.8], [126, 7.8], [142, 8.6], [150, 9.8]]), high = line(THREE, [[0, 5], [10, 5.6], [34, 5.8], [70, 5.6], [104, 5.4], [126, 5.6], [142, 6], [150, 6]]);
+  const butt = (z) => (z < 12 ? Math.max(0.04, Math.sqrt(1 - ((12 - z) / 12) ** 2)) : 1), rows = []; for (let i = 0; i <= 10; i++) rows.push(12 * (1 - Math.cos(i / 10 * Math.PI / 2))); for (let z = 13.5; z <= 150; z += 1.5) rows.push(z);
+  g.add(solid(THREE, loft(THREE, rows.map((z) => oval(wide(z) * butt(z), high(z) * Math.min(1, butt(z) * 1.25), 2.8, N).map(([x, y]) => [x, y, z])), true), blue, 40));
+  /* the eye to hang it up: a dark slot on both faces */
+  for (const s of [-1, 1]) { const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0004, 32), dark); eye.scale.z = 2; eye.position.set(0, s * 0.0057, 0.0185); g.add(eye); }
+  /* bowl: 68 mm, 27 mm deep, wall 3.4 mm at the bottom and 2.8 mm at the rim */
+  const R = 34, D = 27, bowl = new THREE.Group(), out = [], inn = [];
   for (let i = 0; i <= 30; i++) { const a = i / 30 * Math.PI / 2; out.push([R * Math.sin(a) ** 0.94, -D * Math.cos(a)]); inn.push([(R - 2.8) * Math.sin(a) ** 0.94, -(D - 3.4) * Math.cos(a)]); }
   const prof = [...out, [R - 0.4, 0.8], [R - 1.4, 1.2], [R - 2.4, 0.8], ...inn.reverse()], S = 96;
-  bowl.add(solid(THREE, loft(THREE, prof.map(([r, y]) => Array.from({ length: S }, (_, i) => { const t = i / S * 2 * Math.PI; return [Math.cos(t) * Math.max(r, 1e-3), y, Math.sin(t) * Math.max(r, 1e-3)]; }))), berry, 40));
-  bowl.position.set(0, 0.002, 0.160); bowl.rotation.x = 27 * Math.PI / 180; g.add(bowl);
-  return settled(THREE, g, 120);
+  bowl.add(solid(THREE, loft(THREE, prof.map(([r, y]) => Array.from({ length: S }, (_, i) => { const t = i / S * 2 * Math.PI; return [Math.cos(t) * Math.max(r, 1e-3), y, Math.sin(t) * Math.max(r, 1e-3)]; }))), blue, 40));
+  bowl.position.set(0, 0.004, 0.179); bowl.rotation.x = 24 * Math.PI / 180; g.add(bowl);
+  return settled(THREE, g, 130);
 }

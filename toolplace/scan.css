@@ -92,18 +92,23 @@ html:not(.tpjs) .scan__work { display: none; }
 .scan__no .acts { margin-top: 16px; }
 
 /* ---------- the model and the two clicks ---------- */
-.scan__done { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto auto 1fr; gap: 0 24px; }
+.scan__done { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto auto auto auto 1fr; gap: 0 24px; }
 .scan__done > * { grid-column: 2; }
 .scan__result { font-weight: 620; }
 .scan__model { position: relative; grid-column: 1; grid-row: 1 / span 5; height: 500px; border-radius: var(--rc); background: var(--ground); overflow: hidden; }
 .scan__model canvas:focus-visible { outline: 2px solid var(--blue); }
-/* by keyboard the place in the middle of the picture is marked: a small cross shows where that is */
-.scan__model:has(canvas:focus-visible)::after { content: ""; position: absolute; left: calc(50% - 10px); top: calc(50% - 10px); width: 21px; height: 21px; background: linear-gradient(var(--blue), var(--blue)) 50% 50% / 21px 1.5px no-repeat, linear-gradient(var(--blue), var(--blue)) 50% 50% / 1.5px 21px no-repeat; pointer-events: none; }
+/* by keyboard the place under this small cross is marked. It begins in the middle; Shift and the arrow keys move it (model-view.mjs) */
+.scan__model:has(canvas:focus-visible)::after { content: ""; position: absolute; left: calc(var(--cross-x, 50%) - 10px); top: calc(var(--cross-y, 50%) - 10px); width: 21px; height: 21px; background: linear-gradient(var(--blue), var(--blue)) 50% 50% / 21px 1.5px no-repeat, linear-gradient(var(--blue), var(--blue)) 50% 50% / 1.5px 21px no-repeat; pointer-events: none; }
 .scan__mark { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 .scan__mark i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
 .scan__mark b { position: absolute; left: 14px; top: -12px; padding: 0 8px; border-radius: 4px; background: #fff; font-size: 12px; line-height: 24px; font-weight: 560; white-space: nowrap; }
 .scan__mark.is-left b { left: auto; right: 14px; }
 .scan__mark.is-behind i { background: transparent; }
+/* lines on the model, at its upper edge: the tool stands in the middle and below */
+.scan__lines { position: absolute; z-index: 2; left: 8px; right: 8px; top: 8px; display: grid; justify-items: start; gap: 4px; pointer-events: none; }
+.scan__lines p { display: none; padding: 6px 10px; border-radius: 4px; background: #fff; font-size: 13px; line-height: 19px; text-wrap: pretty; }
+.scan__model:has(canvas:focus-visible) .scan__keys { display: block; }
+.scan__lines .scan__heard { font-weight: 560; }
 .scan__help { margin-top: 4px; font-size: 13px; line-height: 19px; color: var(--ink2); }
 .scan__clicks { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .scan__clicks h3 { font-size: 16px; line-height: 24px; font-weight: 640; }
@@ -121,6 +126,11 @@ html:not(.tpjs) .scan__work { display: none; }
 .scan__warn li { padding: 8px 10px; border-radius: var(--rc); background: var(--bg); }
 .scan__done .acts { align-self: start; align-content: start; margin-top: 12px; }
 .scan__size { margin-top: 12px; font-size: 13px; line-height: 19px; color: var(--ink2); }
+/* the size, and the height by the real tool: below the model and the clicks */
+.scan__measure { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 12px 24px; align-items: start; grid-row: 6; margin-top: 16px; }
+.scan__done > .scan__measure { grid-column: 1 / -1; }
+.scan__measure .scan__size { margin-top: 0; }
+.scan__measure p { text-wrap: pretty; }
 .scan__done > .field__error, .scan__clicks .field__error { font-size: 15px; }
 .scan__clicks .scan__said:has(+ .field__error) { display: none; }
 
@@ -149,6 +159,8 @@ html:not(.tpjs) .scan__work { display: none; }
   .scan__done { grid-template-columns: minmax(0, 1fr); }
   .scan__done > * { grid-column: 1; grid-row: auto; }
   .scan__model { margin-top: 10px; height: min(500px, 70vh); }
+  /* the lines about the clicks are below the model here: the answer to a tap stands on the model too */
+  .scan__lines .scan__heard:not(:empty) { display: block; }
 }
 @media (max-width: 1039px) {
   .phead .acts:has(.scan__jump) { display: flex; margin-top: 8px; }
@@ -189,6 +201,7 @@ html:not(.tpjs) .scan__work { display: none; }
   .scan__drop .scan__try { grid-column: 1; grid-row: auto; grid-template-columns: 56px minmax(0, 1fr); margin-top: 16px; }
   .scan__try img { width: 56px; height: 64px; }
   .scan__model { height: auto; aspect-ratio: 1; }
+  .scan__measure { grid-template-columns: minmax(0, 1fr); }
   .scan__fields { grid-template-columns: minmax(0, 1fr); }
   .scan__fields > .field.field { grid-column: 1; }
 }

@@ -3,16 +3,14 @@
      import { scan } from './scan/scan.mjs';
      const job = scan(file, { onProgress: ({ state, part }) => ... });      // file: a video File or Blob (or its address on this site), or a list of pictures
      const result = await job.done;                                         // job.cancel() stops it
-     if (result.ok) { result.glb, result.file, result.report, result.warnings } else { result.code, result.text }
+     if (result.ok) { result.glb, result.report, result.warnings } else { result.code, result.text }
 
    state is 'reading' (the film), 'sheet' (finding the sheet), 'shape' (building the shape) or 'colour' (colouring); part runs
-   from 0 to 1 within each. The film is read here, on the page; the model is built in a worker (scan-worker.mjs).
-   pick() and between() are for the two clicks on the finished model: where the gripper holds the tool, and where the tool works. */
-import { LIMITS, WORDS, WORDS_ZH } from './engine.mjs';
+   from 0 to 1 within each. The film is read here, on the page; the model is built in a worker (scan-worker.mjs). */
+import { LIMITS, WORDS } from './engine.mjs';
 import { luma, sharpness } from './image.mjs';
 
-export { LIMITS, WORDS, WORDS_ZH };                       /* WORDS[code]: the sentence in English; WORDS_ZH[code]: in Chinese */
-export const STATES = ['reading', 'sheet', 'shape', 'colour'];
+export { LIMITS, WORDS };                       /* WORDS[code]: the sentence in English. The page has its own words in both languages */
 
 const no = (code, extra = {}) => ({ ok: false, code, text: WORDS[code], report: null, warnings: [], ...extra });
 
@@ -37,7 +35,6 @@ export function scan(source, { onProgress = () => {}, name = 'scan' } = {}) {
         if (e.data.progress) return tell(e.data.progress.state, e.data.progress.part);
         const r = e.data.result;
         if (r.report) { r.report.seconds = { reading: Math.round(reading * 100) / 100, ...r.report.seconds, all: Math.round((performance.now() - t0) / 10) / 100 }; r.warnings = r.report.warnings; } else r.warnings = [];
-        if (r.ok) r.file = new File([r.glb], `${name}.glb`, { type: 'model/gltf-binary' });
         finish(r);
       };
       worker.postMessage({ frames, name }, frames.map((f) => f.data));
@@ -80,6 +77,7 @@ async function read(file, tell, stopped) {
   try {
     video.src = url;
     await wait('loadeddata', 20000);
+    if (video.duration === Infinity) { const known = wait('durationchange', 10000); video.currentTime = 1e10; await known; }      /* a film recorded in a browser does not say its length until its end has been looked for */
     const length = video.duration, vw = video.videoWidth, vh = video.videoHeight;
     if (!(length > 0) || !isFinite(length) || !vw || !vh) throw new Error('no-video');
     if (length < 4) throw new Error('few-pictures');

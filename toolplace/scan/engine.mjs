@@ -43,29 +43,6 @@ export const WORDS = {
   'failed': 'Something went wrong while building the model. Nothing was made.',
   'stopped': 'Stopped.'
 };
-/* the same sentences for the Chinese pages, by the same codes */
-export const WORDS_ZH = {
-  'few-pictures': '画面太少。请绕着工具慢慢拍一整圈，拍 15 到 30 秒',
-  'no-sheet': '没有找到 A4 纸。拍摄时纸的四条边要一直在画面里，桌面要比纸暗',
-  'sheet-hidden': '有一段时间纸没有完整出现在画面里，这些画面没有用上',
-  'sheet-not-flat': '纸的四条边和一张平放的 A4 纸对得不太准，尺寸可能差几毫米。纸放平了吗？',
-  'camera-error': '画面和一张平放的 A4 纸对不上。请确认用的是 A4 纸，纸是平的，拍摄中没有动过工具',
-  'part-circle': '没有拍满一整圈，没拍到的那一侧不够准',
-  'half-circle': '绕工具拍得不够多。请绕着它拍完整的一圈',
-  'camera-high': '手机一直举得比较高，平的和圆的顶面会偏高。请重拍，并在其中一段把手机放低',
-  'no-paper': '分不出哪里是纸。请用一张纯白的纸，光线要均匀',
-  'nothing-found': '纸上没有找到东西。请把工具放在纸的中间，工具不能和纸一个颜色',
-  'like-paper': '工具上有一大部分是白色、灰色或反光的，和纸以及纸上的影子分不开',
-  'pale-parts': '工具上有些部分是白色、灰色或反光的，和纸以及纸上的影子相近，这些部分可能缺失或偏厚',
-  'pieces': '扫出来的工具断成了几块。中间那一段太细，或者和纸太像，分辨不出来',
-  'parts-lost': '画面里看到的东西有一大部分没有进到模型里：细铁丝，或者和纸很像的部分',
-  'off-sheet': '工具伸出了纸的边缘，伸出去的部分不够准',
-  'too-large': '东西太大，超出了能测的范围（60 厘米）',
-  'no-video': '这个视频读不出来。请用手机拍的 MP4 或 MOV 文件',
-  'too-slow': '在这台电脑上花的时间太长，没有生成模型',
-  'failed': '生成模型时出了错，没有生成模型',
-  'stopped': '已停止'
-};
 
 const no = (code, report, extra = '') => ({ ok: false, code, text: WORDS[code] + extra, report });
 

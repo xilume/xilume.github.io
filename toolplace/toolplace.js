@@ -17,7 +17,7 @@
      [data-menu]      the small menu of a long page: marks the section one is reading, the first one at the top of the page
      .tpsearch        the search field of the bar: its ×, its short placeholder on a phone, the words of ?q=, the words the empty field offers
 
-   One global: XLToolPlace = { say, t, sync, open, close, openCart, chips, pick, counts, render, armName, flange, esc, nb }.
+   One global: XLToolPlace = { say, t, sync, open, close, openCart, chips, pick, counts, render, thumb, armName, esc, nb }.
    The texts stand in the page (<script id="tp-words">, written by core.page), so a text is changed in core.py and nowhere else.
    Storage, the network, XLOrder and XLArmDraw may each be missing: nothing here stops then.
    Three marks on <html> are set in the head of the page (core.EARLY), before the first paint, and kept here: tp-arm (an arm is chosen), tp-no
@@ -73,12 +73,14 @@
   /* ---------- the message after an action ---------- */
   const toast = $('.toast[data-say]');          /* hidden fields of the forms carry data-say as well */
   let sayTimer = 0, said = null, used = null;          /* used: where the control stood that was pressed last */
-  /* the message stands at the lower edge. Would it lie over the control that was just pressed, it stands under the bar of the shop */
+  /* the message stands at the lower edge. Would it lie over the control that was just pressed, or on a narrow screen over any buying control,
+     it stands under the bar of the shop. A buying control is also the choice of the base and a quantity */
   const aside = () => {
     toast.style.top = toast.style.bottom = '';
-    if (!used || toast.closest('dialog')) return;
-    const a = toast.getBoundingClientRect(), bar = $('.tpbar');
-    if (a.left < used.right && a.right > used.left && a.top - 8 < used.bottom && a.bottom + 8 > used.top) {
+    if (toast.closest('dialog')) return;
+    const a = toast.getBoundingClientRect(), bar = $('.tpbar'), spots = wide.matches ? [] : $$('.buy, [data-choose], [data-order]', main).filter((buy) => !buy.closest('.cartbar')).map((buy) => buy.getBoundingClientRect());
+    if (used) spots.push(used);
+    if (spots.some((b) => b.width && a.left < b.right && a.right > b.left && a.top - 8 < b.bottom && a.bottom + 8 > b.top)) {
       toast.style.top = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0) + 8 + 'px';
       toast.style.bottom = 'auto';
     }
@@ -158,6 +160,8 @@
     if (toast && d.contains(toast)) main.appendChild(toast);
     if (d === host && !host.open) restore();          /* not when it was opened again at once for something else */
     lock();
+    used = null;
+    if (toast && toast.classList.contains('is-on')) { aside(); window.requestAnimationFrame(aside); }          /* the message lies over the page again, and a filter may have moved the list */
   }, true);
   const openCart = () => {
     const el = $('[data-cart]');
@@ -169,7 +173,10 @@
       el.focus({ preventScroll: true });
       el.classList.add('is-hit');
       setTimeout(() => el.classList.remove('is-hit'), 900);
-    } else sheet(el, '', 'tpsheet--cart');
+    } else {
+      sheet(el, '', 'tpsheet--cart');
+      fit();
+    }
     return true;
   };
   const open = (target) => {
@@ -194,9 +201,18 @@
     if (asked || !window.fetch || !$('[data-cart]') || o.items.every((item) => numberOf(item.slug))) return;
     asked = true;          /* once per page, and only when a number is missing */
     window.fetch('/toolplace/catalog.json').then((answer) => (answer.ok ? answer.json() : null)).then((data) => {
-      ((data && data.tools) || []).forEach((tool) => { if (tool && tool.id && tool.no) numbers.set(String(tool.id), String(tool.no)); });
+      const sold = ((data && data.tools) || []).filter((tool) => tool && tool.id && tool.no);
+      sold.forEach((tool) => numbers.set(String(tool.id), String(tool.no)));
+      if (sold.length) leave(sold);
       sync();
     }).catch(() => { /* the cart shows the tools without their numbers */ });
+  };
+  /* a cart can be older than the shop: a tool that was taken down goes out of it, and a line says so. order.js does the same on the order page */
+  const leave = (sold) => {
+    const o = order(), gone = o.items.concat(o.want).filter((item) => !sold.some((tool) => tool.id === item.slug));
+    if (!gone.length) return;
+    gone.forEach((tool) => window.XLOrder.put(tool, 0));
+    say(t(gone.length > 1 ? 'gone_all' : 'gone', { name: window.XLOrder.waiting(zh ? 'zh' : 'en', gone) }));
   };
   let once = {};          /* lines the cart shows one time: { first: true } or { waited: name } */
   let fresh = '';          /* the tool that just arrived, or several: their rows in the cart light up once */
@@ -239,7 +255,7 @@
     const ready = !!(o.arm && o.base), had = new Map(o.items.map((item) => [item.slug, item.qty]));
     $$('[data-buy]').forEach((buy) => {
       const n = had.get(buy.dataset.buy) || 0, add = $('[data-add]', buy), qty = $('.qty', buy);
-      if (!add || !qty) return;
+      if (!add || !qty || buy.closest('.cartbar')) return;          /* the bar writes its own, and must still know where the focus was */
       add.hidden = n > 0;
       qty.hidden = !n;
       write($('[data-qty]', qty), n || 1);
@@ -329,11 +345,11 @@
     const out = (inner, foot) => ({ n: total, body: inner + (notes.length ? `<div class="cart__notes">${notes.map((x) => `<p>${x}</p>`).join('')}</div>` : ''),
       foot: list && foot.startsWith('<a class="btn') ? `<div class="acts">${foot}</div>` : foot });
     const kept = () => o.items.map((item) => toolRow(item, true)).join('');
-    if (!keeps || flags.nostore) notes.push(t('storage_off'));
+    if (flags.nostore || (!keeps && !list)) notes.push(t('storage_off'));          /* the order page says it in the line at its top */
 
     if (!arm) {
-      const text = list ? t(kinds ? 'o_no_arm' : 'o_empty') : want ? t('need_arm', { name: want }) : t('no_arm');
-      return out(`<div class="cart__msg"><p>${esc(text)}</p>${list ? '' : `<p class="cart__way">${t('way')}</p>`}</div>`
+      const waits = want && !(list && kinds), text = waits ? t('need_arm', { name: want }) : t(!list ? 'no_arm' : kinds ? 'o_no_arm' : 'o_empty');
+      return out(`<div class="cart__msg">${list && !kinds && !waits ? `<h3>${t('o_empty_h')}</h3>` : ''}<p>${esc(text)}</p>${list ? '' : `<p class="cart__way">${t('way')}</p>`}</div>`
         + (kinds ? `<div class="tree"><ol class="tree__list tree__list--loose">${kept()}</ol></div>` : ''), go(t('pick_arm'), 'arms/'));
     }
     const ok = arm.basalt !== 'no', based = ok && !!o.base;
@@ -347,7 +363,7 @@
         list ? go(t('change_arm'), 'arms/') + go(t('notify'), 'base/#notify', 'btn-line') : go(t('notify'), 'base/#notify') + go(t('change'), 'arms/', 'btn-line'));
     }
     if (!based) {
-      rows += sayRow('ti--base ti--ghost', t('step2'), list ? t('o_no_base', { arm: armName(arm) }) : want ? t('need_base', { name: want }) : t('no_base')) + kept();
+      rows += sayRow('ti--base ti--ghost', t('step2'), want && !(list && kinds) ? t('need_base', { name: want }) : list ? t('o_no_base', { arm: armName(arm) }) : t('no_base')) + kept();
       return out(`<div class="tree">${tree}<ol class="tree__list is-open">${rows}</ol></div>`, go(t('pick_base'), 'base/'));
     }
 
@@ -378,13 +394,26 @@
     return out(`<div class="tree">${tree}</div>`, `<p class="cart__sum"><span>${t('total')}</span><strong>${t('ask_price')}</strong></p>${go(t('to_order'), 'order/', 'btn-buy')}`
       + (kinds ? '' : `<p class="cart__fine">${t('basalt_alone')}</p>`) + `<p class="cart__fine">${t('fine')}</p>`);
   };
-  /* the panel is never taller than the room under it, so that its last line stays in view */
-  const fit = () => {
-    const el = $('[data-cart="panel"]');
-    if (!el) return;
-    const loose = !wide.matches || el.closest('dialog');
-    const room = loose ? '' : Math.max(220, Math.round(window.innerHeight - Math.max(el.getBoundingClientRect().top, 0) - 12)) + 'px';
-    if (el.style.maxHeight !== room) el.style.maxHeight = room;
+  /* The panel is never taller than the room under it, so that its last line stays in view. An order that is longer than the panel as it stands
+     at the top of the page (is-tight) shows the arm as one line that stays above the list: its drawing is there as a whole or not at all. That is
+     decided when the order or the window changes (anew) and never while the page scrolls, so nothing jumps. is-more: the list goes on below */
+  const panel = $('[data-cart="panel"]'), panelBody = panel && $('.cart__body', panel);
+  const goesOn = () => panel.classList.toggle('is-more', panelBody.scrollHeight - panelBody.scrollTop - panelBody.clientHeight > 4);
+  if (panelBody) panelBody.addEventListener('scroll', goesOn, { passive: true });
+  const fit = (anew) => {
+    if (!panelBody) return;
+    const loose = !wide.matches || !!panel.closest('dialog');
+    const room = (top) => (loose ? '' : Math.max(220, Math.round(window.innerHeight - Math.max(top, 0) - 12)) + 'px');
+    const set = (height) => { if (panel.style.maxHeight !== height) panel.style.maxHeight = height; };
+    if (anew) {
+      panel.classList.remove('is-tight');
+      if (!loose) {
+        set(room((panel.closest('.tpcols') || panel).getBoundingClientRect().top + window.scrollY));
+        panel.classList.toggle('is-tight', !!$('.tree__arm', panelBody) && panelBody.scrollHeight > panelBody.clientHeight + 1);
+      }
+    }
+    set(room(panel.getBoundingClientRect().top));
+    goesOn();
   };
   const fill = (el, out, live) => {
     const inner = $('.cart__body', el), foot = $('.cart__foot', el), head = $('[data-cart-n]', el);
@@ -407,12 +436,16 @@
     if (!el) return;
     const out = cartHtml(o, el.dataset.cart, Object.assign({ fresh }, once)), mark = [out.n, out.body, out.foot].join('\u0000');
     if (mark !== cartWas) {
+      const cols = el.closest('.tpcols');
       cartWas = mark;
+      if (cols) cols.style.minHeight = cols.offsetHeight + 'px';          /* while the cart is measured the page does not get shorter: it would move */
       fill(el, out, true);
-      const lit = $('.ti.is-new', el), inner = $('.cart__body', el);
+      fit(true);
+      if (cols) cols.style.minHeight = '';
+      const lit = $('.ti.is-new', el), inner = $('.cart__body', el), lid = el.classList.contains('is-tight') ? $('.tree__arm', el).offsetHeight : 0;
       if (lit && inner.scrollHeight > inner.clientHeight) {          /* the tool that arrived is shown, inside the cart only */
         const a = lit.getBoundingClientRect(), b = inner.getBoundingClientRect();
-        if (a.bottom > b.bottom) inner.scrollTop += a.bottom - b.bottom + 8; else if (a.top < b.top) inner.scrollTop -= b.top - a.top + 8;
+        if (a.bottom > b.bottom) inner.scrollTop += a.bottom - b.bottom + 8; else if (a.top < b.top + lid) inner.scrollTop -= b.top + lid - a.top + 8;
       }
     }
     fresh = '';
@@ -609,6 +642,7 @@
       return;
     }
     if ((hit = el.closest('[data-close]'))) return close(hit.closest('dialog'));
+    if (plain && (hit = el.closest('dialog.tpsheet a[href*="#"]')) && hit.pathname === window.location.pathname) return close(hit.closest('dialog'));          /* to a place on this page: the sheet lies over it */
     if ((hit = el.closest('[data-cart-link]'))) { if (plain && openCart()) event.preventDefault(); return; }
     if ((hit = el.closest('[data-cart-open]'))) return void openCart();
     if ((hit = el.closest('[data-open]'))) { if (open(hit.dataset.open)) event.preventDefault(); return; }
@@ -731,8 +765,11 @@
     sync();
   };
   [wide, phone].forEach((query) => query.addEventListener('change', onWidth));
-  let frame = 0;
-  const soon = () => { if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; fit(); folds(); mark(); }); };
+  let frame = 0, sized = false;
+  const soon = (event) => {
+    if (event && event.type === 'resize') sized = true;
+    if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; fit(sized); sized = false; folds(); mark(); });
+  };
   window.addEventListener('resize', soon);
   window.addEventListener('scroll', soon, { passive: true });
 
@@ -745,7 +782,7 @@
     fill(el, cartHtml(given, el.classList.contains('cart--order') ? 'order' : 'panel', flags || {}), false);
   };
 
-  window.XLToolPlace = { say: (text) => say(text), t, sync, open, close, openCart, chips, pick, counts, render, armName, flange, esc, nb };
+  window.XLToolPlace = { say: (text) => say(text), t, sync, open, close, openCart, chips, pick, counts, render, thumb, armName, esc, nb };
   sync();
   folds();
   mark();

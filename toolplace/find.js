@@ -102,8 +102,8 @@ window.XLFind = (function () {
       var most = Math.min(t.length, w.length) < 8 ? 1 : 2;
       if (w.length < 4 || (t.length + w.length === 8 && t.split('').sort().join() !== w.split('').sort().join()) ||          /* of four letters only two may be swapped */
          !(t[0] === w[0] || (t[0] === w[1] && t[1] === w[0]))) return;
-      var d = distance(t, w, most);
-      if (d <= most && (d < least || (d === least && Math.abs(w.length - t.length) < Math.abs(found.length - t.length)))) { found = w; least = d; }
+      var d = distance(t, w, most);          /* of two words that are equally near the longer one: a letter is lost more often than added */
+      if (d <= most && (d < least || (d === least && (Math.abs(w.length - t.length) - Math.abs(found.length - t.length) || found.length - w.length) < 0))) { found = w; least = d; }
     });
     return found;
   }
@@ -310,7 +310,8 @@ window.XLFind = (function () {
     function ask(m, want, joined) {
       var sure = true, rest = want.filter(function (t) { var is = isMaker(m, t); if (is === 1) sure = false; return !is; });
       var tries = [joined, want.join(' '), rest.join(' ')];
-      m.names.forEach(function (n) { if (n.length > 1 && joined.indexOf(n) === 0) tries.push(joined.slice(n.length)); });          /* "fanuccrx10" */
+      /* "fanuccrx10". A name of two letters counts only before a figure or one last letter ("ur5", "ure"): "ure5" is a slip for UR5e, not UR and "e5" */
+      m.names.forEach(function (n) { if (n.length > 1 && joined.indexOf(n) === 0 && (n.length > 2 || /^(\d|[a-z]$)/.test(joined.slice(2)))) tries.push(joined.slice(n.length)); });
       tries = tries.map(tight).filter(function (q, i, all) { return q && all.indexOf(q) === i; });
       return { tries: tries.map(function (q) { return [q, bare(q)]; }), rest: rest.map(function (t) { return [t, bare(t)]; }), all: rest.length ? 0 : sure ? 92 : 40, some: rest.length < want.length ? 25 : 20 };
     }
@@ -383,10 +384,26 @@ window.XLFind = (function () {
       tasks = null;
       return true;
     }
+    /* the letters and the number are right and only stand in another order: "ure5" is UR5e, "ure10" UR10e */
+    function reordered(t) {
+      function number(s) { return s.replace(/\D/g, ''); }
+      function letters(s) { return s.replace(/[\d.]/g, ''); }
+      var right = '', i, j, r;
+      if (!number(t) || letters(t).length < 2) return '';
+      for (i = 0; (r = list[i]); i++) {
+        for (j = 0; j < r.models.length; j++) {
+          if (r.models[j].indexOf(t) === 0) return '';          /* it is the name of an arm, or its beginning */
+          if (!right && number(r.models[j]) === number(t) && letters(r.models[j]) === letters(t)) right = r.said[j];
+        }
+      }
+      return right;
+    }
     /* names are mended, figures never: another number is another arm */
     function near(text) {
       learn();
       var changed = false, words = terms(text).map(tight).filter(Boolean).map(function (t) {
+        var model = reordered(t);
+        if (model) { changed = true; return model; }
         return t.replace(/[\u3400-\u9fff]+|\p{L}+/gu, function (w) {
           var han = HAN.test(w), right = '', there = (han ? Array.from(known.chars) : known.all).some(function (k) { return k.indexOf(w) === 0 || (han && w.indexOf(k) >= 0); });
           if (!there) right = han ? meantHan(w, known.chars, 2) : meant(w, known.letters[0]) || meant(w, known.letters[1]);

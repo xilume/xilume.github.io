@@ -219,7 +219,7 @@ export function build(T, M) {
   /* motor, 35 mm square, hung under its shelf */
   const sq = (s, c) => outline([[-s, -s + c], [-s + c, -s], [s - c, -s], [s, -s + c], [s, s - c], [s - c, s], [-s + c, s], [-s, s - c]].map((p) => [p[0] + X, p[1] - 0.0002, 0.0006]));
   add(part(solid(sq(0.0175, 0.0042), 0.0274, 0.0352, 0.0005), zinc), part(solid(sq(0.0171, 0.0052), 0.0350, 0.0480, 0.0002), plain(0x1d1f23, 0.55, 0.4)), part(solid(sq(0.0175, 0.0042), 0.0478, 0.0560, 0.0005), zinc));
-  add(sticker(0.024, 0.0104, print(384, 168, (c, w, h) => { c.fillStyle = '#e9ebee'; c.fillRect(0, 0, w, h); c.fillStyle = '#15171b'; c.font = 'bold 50px Arial'; c.fillText('STEP 1.8°', 22, 64); c.font = '38px Arial'; c.fillText('24 V   0.8 A', 22, 118); c.fillRect(22, 136, 250, 8); }), { pos: [X, -0.01745, 0.0415], look: [0, -1, 0], rot: [90, 0, 0] }));
+  add(sticker(0.024, 0.0104, print(384, 168, (c, w, h) => { c.fillStyle = '#e9ebee'; c.fillRect(0, 0, w, h); c.fillStyle = '#15171b'; c.font = 'bold 58px Arial'; c.fillText('MOTOR', 22, 84); c.fillRect(22, 112, 250, 8); }), { pos: [X, -0.01745, 0.0415], look: [0, -1, 0], rot: [90, 0, 0] }));
   add(part(solid(outline([[X - 0.0190, -0.0190, 0.004], [X + 0.0200, -0.0190, 0.004], [X + 0.0200, 0.0200, 0.001], [X - 0.0190, 0.0200, 0.001]]), 0.0561, 0.0622, 0.0007, [disc(0.0112, X, 0)], 14), orange));
   for (const x of [-0.013, 0.013]) for (const y of [-0.013, 0.013]) add(capScrew(0.003, zinc, [X + x, y, 0.0620]));
   add(part(lathe(can(0.0108, 0.056, 0.0598, 0.0006), 32), zinc, { pos: [X, 0, 0] }));
@@ -257,8 +257,6 @@ export function build(T, M) {
     c.clearRect(0, 0, w, h); c.fillStyle = '#0c0d10'; c.strokeStyle = '#0c0d10';
     const Y = (ml) => 6 + ml / 20 * (h - 12);
     for (let i = 0; i <= 20; i++) { const L = i % 5 === 0 ? 210 : 120; c.fillRect(120, Y(i) - 4, L, i % 5 ? 7 : 10); }
-    c.font = 'bold 84px Arial'; for (const v of [5, 10, 15]) c.fillText(String(v), 350, Y(v) + 30);
-    c.fillText('20', 350, h - 14); c.font = 'bold 60px Arial'; c.fillText('ml', 356, 74);
   }, { clear: true }), -84, 122));
   /* lock and needle */
   add(part(lathe([[0.0034, top + 0.0040], [0.0062, top + 0.0040], [0.0062, top + 0.0116], [0.0056, top + 0.0122], [0.0034, top + 0.0122]], 28), milky));

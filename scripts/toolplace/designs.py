@@ -246,12 +246,14 @@ def licence_key(said):
 # ---------------------------------------------------------------- what arrives in the mail
 # a mail of the form names the fields; answers that somebody copied from the page carry its labels
 FIELDS = {'tool_what': 'what', 'tool_does': 'does', 'category': 'category', 'mass_g': 'mass_g', 'mass_kg': 'mass', 'licence': 'licence', 'design_link': 'design', 'name': 'maker',
-          'build': 'build', 'level': 'level', 'brief': 'brief', 'goal': 'goal', 'card_does': 'does', 'card_use': 'use', 'card_avoid': 'avoid', 'card_done': 'done', 'card_fail': 'fail',
+          'build': 'build', 'price_each': 'price', 'real_height_mm': 'height', 'level': 'level', 'brief': 'brief', 'goal': 'goal', 'card_does': 'does', 'card_use': 'use', 'card_avoid': 'avoid', 'card_done': 'done', 'card_fail': 'fail',
           'hazards': 'hazards', 'hazard_none': 'hazard none', **{'hazard_' + en.lower().replace(' ', '_'): 'hazard ' + en for en in HAZARDS}}          # one box each on the page for files, one answer on the page for a scan
 LABELS = {'主要危险': 'hazards', 'main hazards': 'hazards', '名称': 'what', 'name': 'what', '这是什么工具': 'what', 'what is the tool': 'what', '用途': 'category', 'use': 'use', '一句话说明它做什么': 'does', 'what it does, in one line': 'does',
           '做什么': 'does', 'does': 'does', '质量（g）': 'mass_g', 'mass (g)': 'mass_g', '质量（kg）': 'mass', 'mass (kg)': 'mass', '质量': 'mass', 'mass': 'mass', '等级': 'level', 'level': 'level', '别人可以怎么用这个模型': 'licence', 'what may others do with the model': 'licence',
           '别人可以怎么用它': 'licence', 'what may others do with it': 'licence', '设计的链接': 'design', 'link to the design': 'design', '页面上的署名': 'maker', 'name on the page': 'maker',
-          '怎么用': 'use', '不能做什么': 'avoid', 'avoid': 'avoid', '怎样算完成': 'done', 'done': 'done', '出错时怎么办': 'fail', 'fail': 'fail', 'goal': 'goal'}
+          '怎么用': 'use', '不能做什么': 'avoid', 'avoid': 'avoid', '怎样算完成': 'done', 'done': 'done', '出错时怎么办': 'fail', 'fail': 'fail', 'goal': 'goal',
+          'how to use it': 'use', 'what to avoid': 'avoid', 'done when': 'done', 'if it fails': 'fail',          # the six lines of a card have these names since December 2026; the older ones above still arrive
+          'your price for one tool, with currency': 'price', '你的单价和币种': 'price', 'real height': 'height', '实际高度': 'height'}
 
 # a tag of HTML, with its attributes. Not every < in a mail begins one: the words of a maker may hold it too
 TAG = r'''</?[A-Za-z][A-Za-z0-9]*(?:\s+[A-Za-z:_-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))?)*\s*/?>|<![^<>]*>'''
@@ -365,8 +367,9 @@ def find_listing(text, categories=()):
     if 'hazards' not in data and (said.get('hazards') or ticked):
         data['hazards'] = hazards_of(said.get('hazards') or ', '.join([h for h in ticked if h != 'none'] or ticked))
     des = data.setdefault('description', {}) if isinstance(data.get('description', {}), dict) else data.update(description={}) or data['description']
-    if said.get('goal'):
-        data['goal'] = said['goal']
+    for key in ('goal', 'price', 'height'):          # price and height are remarks for the person who lists it: stored() does not keep them, and no page shows them
+        if said.get(key):
+            data[key] = said[key]
     scanned = data.get('mount') == 'Xilume Lumi' or 'mass_g' in said or licence_key(said.get('licence')) in ('by', 'shown') or 'ToolPlace tool, no electricity' in text
     weighed = said.get('mass_g') or said.get('mass')          # the copied answers say only "Mass: 85". The page for a scan asks for grams, the one for files for kilograms
     mass, exact = kilograms(weighed, 'g' if scanned else 'kg')
@@ -433,6 +436,10 @@ def listing(data, against=None):
     if build:
         tool['build'] = next((k for k, pattern in BUILDS.items() if pattern and re.search(pattern, build)), 'ask')
     tool['design'] = https(data.get('design'))
+    if data.get('price'):
+        notes.append(f'The maker asks "{words(str(data["price"]), 40, "the price")}" for one tool. This is for our quote. No page shows it.')
+    if data.get('height'):
+        notes.append(f'The maker measured the height: "{words(str(data["height"]), 12, "the height")}" mm. The size here and the saved model have it already. In a video that we work on ourselves, bring the model to it.')
     level = number(des.get('level'))
     if level in (0, 1, 2):
         tool['level'] = int(level)
@@ -625,7 +632,7 @@ def describe(tool, card):
     if tool.get('site'):
         des['working_part'] = {out: tool['site'][key] for key, out in (('name', 'name'), ('kind', 'kind'), ('at', 'at_m'), ('press', 'press_n')) if key in tool['site']}
     if tool['act']:
-        des['controls'] = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **{k: a[k] for k in ('unit', 'min', 'max') if k in a}, 'off': 'off' if a['kind'] == 'switch' else a.get('min', 0)} for a in tool['act']]
+        des['controls'] = [{'name': a['name'], 'type': 'on/off' if a['kind'] == 'switch' else 'level', **{k: a[k] for k in ('unit', 'min', 'max') if k in a}, 'off': 'off' if a['kind'] == 'switch' else min(max(a.get('min', 0), 0), a.get('max', float('inf')))} for a in tool['act']]
     if tool['obs']:
         des['readings'] = tool['obs']
     if 'amp' in tool:
@@ -695,11 +702,15 @@ def slug_of(text):
 
 def records(folder=FOLDER):
     """removed.json as it is: a line for every number that was given and is no longer in use. One without a slug was never on the site."""
-    try:
-        lines = json.loads((Path(folder) / 'removed.json').read_text(encoding='utf-8'))
-    except (OSError, ValueError):
+    file = Path(folder) / 'removed.json'
+    if not file.is_file():
         return []
-    return [r for r in lines if isinstance(r, dict)] if isinstance(lines, list) else []
+    try:
+        lines = json.loads(file.read_text(encoding='utf-8'))
+        assert isinstance(lines, list)
+    except (ValueError, AssertionError) as error:          # read as empty, a number would be given out a second time
+        raise SystemExit(f'{file} is damaged ({error or "it is no list"}). It holds the numbers that are never given again: put it right first.') from None
+    return [r for r in lines if isinstance(r, dict)]
 
 
 def removed(folder=FOLDER):
@@ -714,8 +725,8 @@ def next_no(folder=FOLDER):
     for file in Path(folder).glob('*/page.json'):
         try:
             given.append(str(json.loads(file.read_text(encoding='utf-8')).get('no')))
-        except (OSError, ValueError, AttributeError):
-            continue
+        except (OSError, ValueError, AttributeError) as error:
+            raise SystemExit(f'{file} is damaged ({error}). It holds an item number, and a number is given only once: put it right first.') from None
     return f'TP-{max([FIRST_NO - 1] + [int(no[3:]) for no in given if re.fullmatch(r"TP-[0-9]{4}", no)]) + 1}'
 
 

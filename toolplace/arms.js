@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   /* ---------- plain functions without a page: scripts/test-order.cjs runs them ---------- */
-  /* what a column is sorted by. 0 means "not published" and stands last in both directions; the first kind of arm, cobot, is no such 0 */
+  /* what a column is sorted by. 0 means "no figure" and stands last in both directions; the first kind of arm, cobot, is no such 0 */
   var ORDER = { kind: function (a) { return a.kind + 1; }, axes: function (a) { return a.axes; }, kg: function (a) { return a.kg; }, mm: function (a) { return a.mm; },
     mass: function (a) { return a.mass; }, rep: function (a) { return a.rep; }, ok: function (a) { return a.b === 'y' ? 1 : a.b === 'a' ? 2 : 3; } };
   function sorter(name, dir) { var key = ORDER[name]; return function (x, y) { var u = key(x), v = key(y); return !u || !v ? (u ? -1 : v ? 1 : 0) : dir * (u - v); }; }
@@ -19,7 +19,17 @@
   }
   /* a name as people search for it: Stäubli is also found by "staubli" */
   function simple(text) { return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
-  if (typeof module === 'object' && module.exports) { module.exports = { sorter: sorter, amount: amount, simple: simple }; return; }
+  /* the hole pattern a flange says in English words, as the key of the filter: 50-4-M6. '' when the words name none. table.<lang>.json has it as figures;
+     the words stand in for it until that file is here, and when it does not come */
+  function holes(text) {
+    var m = /9409-1-([\d.]+)-(\d+)-(M[\d.]+)/.exec(text);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = /(\d+) × (M[\d.]+)(?: at \d+°)? on an? ([\d.]+) mm circle/.exec(text);
+    return m ? m[3] + '-' + m[1] + '-' + m[2] : '';
+  }
+  /* no space between two Chinese words: 已选节卡 Zu7 */
+  function firm(text) { return text.replace(/([\u4e00-\u9fff）]) (?=[\u4e00-\u9fff（])/g, '$1'); }
+  if (typeof module === 'object' && module.exports) { module.exports = { sorter: sorter, amount: amount, simple: simple, holes: holes, firm: firm }; return; }
 
   var doc = document, root = doc.documentElement, cfg = doc.getElementById('arms-cfg'), table = doc.querySelector('[data-arms]'), me = doc.currentScript;
   if (!cfg || !table) return;
@@ -31,28 +41,36 @@
   var order = function () { try { return window.XLOrder ? window.XLOrder.get() : {}; } catch (e) { return {}; } };
 
   var W = $('[data-armw]'), V = $('[data-armv]'), tbody = table.tBodies[0], thead = table.tHead, page = table.closest('.armpage');
-  var field = doc.getElementById('tp-q'), result = $('[data-result]'), none = $('[data-armnone]'), end = $('.armend'), filtersEl = doc.getElementById('filters');
+  var field = doc.getElementById('tp-q'), result = $('[data-result]'), heading = doc.getElementById('arms-h'), stateEl = $('[data-armstate]'), none = $('[data-armnone]'), end = $('.armend'), filtersEl = doc.getElementById('filters');
   var library = !C.maker, FACETS = ['maker', 'kind', 'kg', 'mm', 'flange', 'base', 'sold'], sets = FACETS.map(function () { return new Set(); });
-  var A = [], byId = {}, makers = [], X = null, full = false, failed = false, index = null, shown = [], pics = {}, counts = null, measured = false;
+  var A = [], byId = {}, makers = [], X = null, full = false, failed = false, silent = false, index = null, shown = [], pics = {}, counts = null, measured = false;
   var view = root.dataset.armview === 'cards' ? 'cards' : 'table', sort = 'rel', dir = 1, picked = '', near = '', PAGE = C.first || 48, pageN = PAGE;
   /* the table shows its first 200 rows, so that the notes, the makers and the foot of the page stay within reach; one click shows all */
   var tableN = library && !(history.state && history.state.armAll) ? 200 : Infinity;
+  /* full: the whole list is here. failed: it did not come, the page has only its own rows. silent: the search did not come.
+     pending: what is asked for cannot be answered yet, so nothing is said about it */
+  var pending = false, said = result ? result.textContent : '', common = $$('[data-pick="flange"] button[data-value]').map(function (b) { return b.dataset.value; });
   var narrow = window.matchMedia('(max-width: 699px)'), composing = false, query = '';
 
   /* ---------- the arms: from the rows of the page, then from list.json ---------- */
   function bucket(v, edges) { if (!v) return ''; for (var i = 0; i < edges.length; i++) if (v <= edges[i]) return String(i); return String(edges.length); }
   function facets(a) {
-    var p = a.x && a.x[0] && X ? X.patterns[a.x[0] - 1] : '';
-    a.f = [a.slug, C.keys[a.kind], bucket(a.kg, C.kg), bucket(a.mm, C.mm), !a.fl ? 'none' : !X ? '?' : X.common.indexOf(p) >= 0 ? p : 'other', a.b, a.old ? 'old' : 'now'];
+    var p = !X ? holes(a.fl) : a.x && a.x[0] ? X.patterns[a.x[0] - 1] : '';
+    a.f = [a.slug, C.keys[a.kind], bucket(a.kg, C.kg), bucket(a.mm, C.mm), !a.fl ? 'none' : p && (X ? X.common : common).indexOf(p) >= 0 ? p : 'other', a.b, a.old ? 'old' : 'now'];
     a.sk = (a.mk + ' ' + a.model).toLowerCase();
     return a;
   }
   function harvest() {
     return Array.prototype.map.call(tbody.rows, function (tr, i) {
       var d = (tr.dataset.d || '').split(','), m = (tr.dataset.m || '|').split('|'), fl = $('.c-fl', tr), text = fl && !fl.classList.contains('nil') ? ($('.an', fl) || fl.firstChild).firstChild.nodeValue : '', whole = (tr.dataset.f || text).split('|');
-      return facets({ i: i, id: tr.id, mk: m[0], zh: m[1], slug: C.maker || '', model: $('strong', tr).firstChild.nodeValue, kind: +d[0] || 0, axes: +d[1] || 0, kg: +d[2] || 0, mm: +d[3] || 0,
+      return facets({ i: i, id: tr.id, mk: m[0], zh: m[1], slug: C.maker || slugOf(m[0]), model: $('strong', tr).firstChild.nodeValue, kind: +d[0] || 0, axes: +d[1] || 0, kg: +d[2] || 0, mm: +d[3] || 0,
         mass: +d[4] || 0, rep: +d[5] || 0, b: d[6] || 'a', old: d[7] ? 1 : 0, fl: whole[0], flZh: whole[1] || '', also: '', series: '', h: tr.outerHTML });
     });
+  }
+  /* the makers as the page itself names them, at its end: the filter works with them until list.json is here */
+  function slugOf(name) { var m = makers.filter(function (x) { return x[0] === name; })[0]; return m ? m[2] : ''; }
+  function ofPage() {
+    return $$('.armidx li a').map(function (a) { var b = $('b', a), zh = $('span', b); return [b.firstChild.nodeValue.trim(), zh ? zh.textContent : '', a.pathname.split('/').slice(-2)[0]]; });
   }
   function take(list) {
     A = list;
@@ -61,7 +79,7 @@
     index = null;
   }
   function useList(L) {
-    if (!L || !L.arms || !L.makers) { failed = true; return apply(); }
+    if (!L || !L.arms || !L.makers) return missing();
     makers = L.makers;
     take(L.arms.map(function (x, i) {
       var m = makers[x[1]] || ['', '', ''];
@@ -69,11 +87,28 @@
         fl: x[9] || '', flZh: x[10] || '', volt: x[11] === undefined ? '' : x[11], amp: x[12] || 0, bus: x[13] === undefined ? '' : x[13], mass: x[14] || 0, rep: x[15] || 0, old: x[16] ? 1 : 0, also: x[17] || '' });
     }));
     full = true;
+    failed = false;
     sets[0].forEach(function (slug) { if (!makers.some(function (m) { return m[2] === slug; })) sets[0].delete(slug); });
     makerList();
     apply();
     finder();
     fetch(C.more).then(function (r) { return r.ok ? r.json() : null; }).then(useMore).catch(function () {});
+    if (window.location.hash && window.scrollY < 40) seekTarget();          /* the arm of the address may be one of those that came now */
+  }
+  /* An answer that has not come after 15 seconds counts as none, so that the page can say what it has. If it comes later, it is taken all the same */
+  var asking = 0;
+  function fetchList() {
+    var mine = ++asking, late = setTimeout(miss, 15000);
+    function miss() { clearTimeout(late); if (mine === asking && !full) missing(); }
+    failed = false;
+    fetch(C.list).then(function (r) { return r.ok ? r.json() : null; }).then(function (L) { clearTimeout(late); if (!full) useList(L); }).catch(miss);
+  }
+  function missing() { failed = true; makerList(); apply(); }
+  function retry() {
+    if (!full) fetchList();
+    if (silent) { silent = false; finding = null; finder(); }
+    apply();
+    if (heading) heading.focus({ preventScroll: true });          /* the button goes when the list comes */
   }
   /* table.<lang>.json: the hole patterns and the notes. It counts only when it was written from the same arms as list.json */
   function useMore(M) {
@@ -91,6 +126,7 @@
     finding = doc.createElement('script');
     finding.src = me.src.replace(/arms\.js/, 'find.js');
     finding.onload = function () { if (field && field.value.trim()) apply(); else idle(build); };
+    finding.onerror = function () { silent = true; if (field && field.value.trim()) apply(); };
     doc.head.appendChild(finding);
   }
   function idle(run) { (window.requestIdleCallback || function (f) { return setTimeout(f, 200); })(run, { timeout: 1500 }); }
@@ -150,7 +186,10 @@
     headH = thead.getBoundingClientRect().height || headH;
     barsH = V.offsetHeight - V.clientHeight;
     V.classList.toggle('is-wide', V.scrollWidth > V.clientWidth + 1);
+    stop();
   }
+  /* the list is a stop of the Tab key only where the arrow keys do something in it: the table, when it is wider than its place */
+  function stop() { if (view === 'table' && V.classList.contains('is-wide')) V.tabIndex = 0; else V.removeAttribute('tabindex'); }
   /* until list.json is here the list is already as long as it will be, so that the browser can return to the place it left */
   function span() { return Math.min(tableN, library && !full && !failed ? Math.max(shown.length, C.total || 0) : shown.length); }
   function rows(a, b) {
@@ -211,8 +250,8 @@
     /* the table gets its whole length in one step. The browser must not take that for a shift and carry the page along with what stands under the list */
     root.style.overflowAnchor = view === 'table' ? 'none' : '';
     W.hidden = !n;
-    if (end) end.hidden = !n;
-    if (none) none.hidden = !!n;
+    if (end) end.hidden = !n && !pending;
+    if (none) none.hidden = !!n || pending;
     table.setAttribute('aria-rowcount', n + 1);
     if (view === 'table') {
       if (!measured && n) { rows(0, Math.min(n, 2)); measure(); measured = true; top = undefined; }
@@ -223,6 +262,7 @@
       if (top !== undefined && !soon) later = requestAnimationFrame(function () { place(); });
       return;
     }
+    stop();
     /* cards: the first ones at once, the rest of the page a moment later, so that a typed letter shows without waiting */
     W.style.height = '';
     rows(0, Math.min(upTo, narrow.matches ? 6 : 15));
@@ -232,7 +272,8 @@
   }
   /* an address with #id of an arm: the row may not be in the page yet */
   function seekTarget() {
-    var id = decodeURIComponent(window.location.hash.slice(1)), k = -1;
+    var id = '', k = -1;
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { /* a broken % in the address names no arm */ }
     target = byId[id] ? id : '';
     if (!target) return;
     shown.some(function (a, i) { return a.id === id && ((k = i), true); });
@@ -277,28 +318,35 @@
     else if (ORDER[sort]) out.sort(sorter(sort, dir));
     shown = out;
     pageN = PAGE;
-    var some = !!q || sets.some(function (s) { return s.size; }), n = out.length;
-    var head = n ? '' : !base.length ? fill(T.none_q, { q: q }) : q ? fill(base.length === 1 ? T.none_both_1 : T.none_both, { n: num(base.length), q: near || q }) : T.none_f;
-    if (result && (full || failed || !library)) {
-      result.textContent = !n ? head : near ? fill(T.near, { q: q, near: near }) : some ? (n === 1 ? T.found_1 : fill(T.found, { n: num(n) }))
+    var some = !!q || sets.some(function (s) { return s.size; }), n = out.length, part = library && failed, few = num(A.length);
+    pending = library && (some && !full && !failed || !!q && !index);
+    if (stateEl) {
+      var lost = part || silent && !!q;
+      $('p', stateEl).textContent = part ? fill(T.lost, { n: few }) : lost ? T.lost_find : pending ? T.loading : '';
+      $$('button, a', stateEl).forEach(function (el) { el.hidden = !lost; });
+      stateEl.hidden = !lost && !pending;
+    }
+    var head = n ? '' : part ? (q ? fill(T.part_q, { q: q, n: few }) : fill(T.part_f, { n: few })) : !base.length ? fill(T.none_q, { q: q }) : q ? fill(base.length === 1 ? T.none_both_1 : T.none_both, { n: num(base.length), q: near || q }) : T.none_f;
+    if (result) {
+      result.textContent = pending ? '' : library && !full && !some ? (failed ? fill(T.part, { n: few, total: num(C.total) }) : said) : !n ? head : near ? fill(T.near, { q: q, near: near }) : some ? (n === 1 ? T.found_1 : fill(T.found, { n: num(n) }))
         : library ? fill(T.count, { n: num(n), m: num(makers.length || $$('.armidx li').length) }) : n === 1 ? T.count_1 : fill(T.count_maker, { n: num(n) });
     }
     if (library) {
       counts = cnt;
-      if (full) FACETS.forEach(function (name, f) { if (X || name !== 'flange') $$('#filters [data-pick="' + name + '"]').forEach(function (g) { tally(g, cnt[f]); }); });
+      if (full) FACETS.forEach(function (name, f) { $$('#filters [data-pick="' + name + '"]').forEach(function (g) { tally(g, cnt[f]); }); });
       var dlg = doc.getElementById('makers');
       if (dlg && dlg.open) tally($('[data-makers]', dlg), cnt[0]);
       var chips = [];
       FACETS.forEach(function (name, f) { sets[f].forEach(function (v) { chips.push({ key: name, value: v, text: label(name, v) }); }); });
       if (TP.chips) TP.chips($('[data-picked]'), chips);
       if (TP.t) $$('[data-filter-n]').forEach(function (b) { b.textContent = chips.length ? TP.t('filters_n', { n: chips.length }) : TP.t('filters'); });
-      var done = fill(T.show, { n: num(n) });
+      var done = n === 1 ? T.show_1 : fill(T.show, { n: num(n) });
       if (filtersEl) filtersEl.dataset.done = done;
       $$('[data-armdone]').forEach(function (b) { b.textContent = done; });
       if (none && !n) {
         /* what was too much, the search or the filters, and only that is offered to be cleared */
         $('h2', none).textContent = head;
-        $('p', none).textContent = base.length ? T.none_f_line : T.none_q_line;
+        $('p', none).textContent = part ? T.part_line : base.length ? T.none_f_line : T.none_q_line;
         $('[data-clear-all]', none).textContent = base.length ? T.clear_all : T.clear_search;
       }
       address(q);
@@ -327,8 +375,10 @@
     if (next === null) return;
     try { history.replaceState(history.state, '', next); } catch (e) { /* a page opened from a file */ }
     next = null;
+    window.dispatchEvent(new Event('popstate'));          /* site.js writes the language links again: the other language shows the same search */
   }
   window.addEventListener('pagehide', written);
+  doc.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-language-link]')) written(); }, true);
   function sorted() {
     $$('th', thead).forEach(function (th) {
       var b = $('[data-sort]', th), on = b && (b.dataset.sort === sort || (sort === 'maker' && b.dataset.sort === 'name'));
@@ -354,7 +404,7 @@
   /* ---------- all makers: the dialog behind the first row of filters ---------- */
   function makerList() {
     var box = $('[data-makers]');
-    if (!box || box.firstChild) return;
+    if (!box || !makers.length || (box.firstChild && box.closest('dialog').open)) return;
     box.innerHTML = makers.map(function (m) {
       return '<button type="button" class="fval" data-value="' + m[2] + '" aria-pressed="false" data-find="' + esc(simple(m.join(' '))) + '">' + esc(m[0]) + (ZH && m[1] ? ' <span>' + esc(m[1]) + '</span>' : '') + ' <small></small></button>';
     }).join('');
@@ -395,14 +445,21 @@
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
 
   /* ---------- the arm of the order ---------- */
+  var coming = false;
   function lead() {
-    var o = order(), arm = o.arm, box = $('[data-armlead]'), line = $('[data-armlead-t]'), go = $('[data-armlead-go]'), was = picked;
+    var o = order(), arm = o.arm, box = $('[data-armlead]'), line = $('[data-armlead-t]'), go = $('[data-armlead-go]'), pics = $('[data-armlead-pics]'), was = picked;
     picked = arm && arm.id ? arm.id : '';
     if (box) {
       if (!box.dataset.text) box.dataset.text = line.textContent;
-      var want = o.want && (ZH ? o.want.zh : o.want.en);
-      line.textContent = arm && arm.model ? fill(T.chosen, { arm: TP.armName ? TP.armName(arm) : arm.model }) : want && TP.t ? TP.t('need_arm', { name: want }) : box.dataset.text;
+      var based = !!(arm && o.base), names = !arm && o.want && o.want.length ? window.XLOrder.waiting(ZH ? 'zh' : 'en') : '';
+      line.textContent = arm && arm.model ? firm(fill(based ? T.chosen_base : T.chosen, { arm: TP.armName ? TP.armName(arm) : arm.model })) : names && TP.t ? TP.t('need_arm', { name: names }) : box.dataset.text;
+      go.textContent = based ? T.back_shop : T.pick_base;
+      go.href = based ? C.shop : C.base;
       go.hidden = !(arm && arm.model);
+      pics.hidden = !(names && TP.thumb);
+      pics.innerHTML = pics.hidden ? '' : o.want.slice(-3).map(function (x) { return TP.thumb(x.slug); }).join('');
+      root.classList.toggle('arm-wait', !!names || (coming && !arm));          /* coming: the tool named in the address is being looked up */
+      box.classList.toggle('is-set', !!names || !coming);
     }
     return was !== picked;
   }
@@ -447,10 +504,40 @@
       try { if (window.XLOrder.setArm({ own: true, model: model, flange: hole, kg: kg }) !== false) window.location.href = C.base; } catch (x) { /* the order cannot be kept */ }
     });
     doc.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-open="own"]'), q = field && library ? field.value.trim() : '';
-      if (b && q && !own.elements.model.value) own.elements.model.value = q;
+      var b = e.target.closest && e.target.closest('[data-open="own"]'), q = field && library ? field.value.trim() : '', arm = order().arm;
+      if (!b || own.elements.model.value) return;
+      if (q) own.elements.model.value = q;
+      else if (arm && arm.own) {          /* the arm that was entered before, to complete or correct it */
+        own.elements.model.value = arm.model;
+        own.elements.kg.value = arm.kg || '';
+        own.elements.flange.value = arm.flange || '';
+        if (own.elements.flange.selectedIndex < 0) own.elements.flange.value = 'other';
+      }
     }, true);
   }
+
+  /* …/arms/#own opens the entry by hand: the base page leads here when a figure of it is missing */
+  function openOwn() {
+    var b = window.location.hash === '#own' && $('[data-open="own"]');
+    if (!b) return;
+    try { history.replaceState(history.state, '', window.location.pathname + window.location.search); } catch (e) { /* a page opened from a file */ }
+    b.click();
+  }
+
+  /* ---------- paper: the whole table, also when the page shows cards. The library holds its first 200 rows, a maker's page all of them ---------- */
+  var PAPER = 200;
+  function print() {
+    var n = library ? Math.min(shown.length, PAPER) : shown.length, line = $('[data-armprint]'), was = view;
+    if (line) line.textContent = n < shown.length ? fill(T.print_part, { n: num(n), total: num(shown.length) }) : '';
+    clearTimeout(filling);
+    root.dataset.armview = view = 'table';
+    W.style.height = '';
+    rows(0, n);
+    V.scrollTop = 0;
+    view = was;
+  }
+  window.addEventListener('beforeprint', print);
+  window.addEventListener('afterprint', function () { root.dataset.armview = view; measured = false; draw(); });
 
   /* ---------- what the visitor does ---------- */
   doc.addEventListener('xl-pick', function (e) {
@@ -487,7 +574,8 @@
     }
     if ((b = el.closest('[data-clear-all]')) && b.textContent === T.clear_search) { field.value = ''; field.dispatchEvent(new Event('input', { bubbles: true })); return field.focus(); }
     if (b) return void $('[data-picked]').dispatchEvent(new CustomEvent('xl-chip', { bubbles: true, detail: { all: true } }));
-    if (el.closest('[data-open="makers"]') && counts) { tally($('[data-makers]'), counts[0]); $('#mk-q').value = ''; seek(); return; }
+    if (el.closest('[data-open="makers"]') && counts) { if (!$('[data-makers]').firstChild) makerList(); tally($('[data-makers]'), counts[0]); $('#mk-q').value = ''; seek(); return; }
+    if (el.closest('[data-armretry]')) return retry();
     if ((b = el.closest('[data-more-list]'))) {
       var had = Math.min(shown.length, view === 'table' ? tableN : pageN);
       if (view === 'table') {
@@ -518,7 +606,12 @@
     field.addEventListener('compositionstart', function () { composing = true; });
     field.addEventListener('compositionend', function () { composing = false; typing(); });
     field.addEventListener('input', function (e) { if (!composing && !e.isComposing) typing(); });
-    field.form.addEventListener('submit', function (e) { e.preventDefault(); asked(); if (narrow.matches) field.blur(); });
+    field.form.addEventListener('submit', function (e) { 
+      e.preventDefault();
+      asked();
+      /* Enter leads to what was found: the head of the list says how many there are, and Tab goes on from there. It also closes the keyboard of a phone */
+      if (shown.length && heading && !pending) heading.focus({ preventScroll: true }); else if (narrow.matches) field.blur();
+    });
   } else if (field) {
     /* on a maker's page the field leads to the library, and so do the words it offers */
     var often = $('[data-often]', field.form);
@@ -533,28 +626,33 @@
 
   /* ---------- start: the address, the rows of the page, then the whole list ---------- */
   var P = new URLSearchParams(window.location.search), want = P.get('sort') || '', tool = P.get('tool');
+  /* "Add to cart" without an arm leads here with ?tool=: the tool joins those that wait in the order until arm and base are chosen */
+  coming = !!tool && /^[a-z0-9-]+$/.test(tool) && !!window.XLOrder && ![].concat(order().want || [], order().items || []).some(function (x) { return x.slug === tool; });
   if (library) {
     /* other pages write ?base=yes, the list and its buttons have y, n and a */
-    FACETS.forEach(function (name, f) { (P.get(name) || '').split(',').forEach(function (v) { if (name === 'base') v = v.charAt(0); if (v && (name === 'maker' ? /^[a-z0-9-]+$/.test(v) : $('#filters [data-pick="' + name + '"] button[data-value="' + v + '"]'))) sets[f].add(v); }); });
+    FACETS.forEach(function (name, f) { (P.get(name) || '').split(',').forEach(function (v) { if (name === 'base') v = v.charAt(0); if (v && (name === 'maker' ? /^[a-z0-9-]+$/.test(v) : /^[\w.-]+$/.test(v) && $('#filters [data-pick="' + name + '"] button[data-value="' + v + '"]'))) sets[f].add(v); }); });
     if (/^(maker|name|kind|axes|kg|mm|mass|rep|ok)(-desc)?$/.test(want)) { sort = want.replace('-desc', ''); dir = /-desc$/.test(want) ? -1 : 1; }
     press();
   }
   var views = $('[data-pick="view"]');
   if (views) $$('button', views).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.value === view ? 'true' : 'false'); });
+  if (library) makers = ofPage();
   take(harvest());
   lead();
   sorted();
   trim();
   apply();
   seekTarget();
-  window.addEventListener('hashchange', seekTarget);
+  window.addEventListener('hashchange', function () { seekTarget(); openOwn(); });
   if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { trim(); measured = false; draw(); });
-  if (library) fetch(C.list).then(function (r) { return r.ok ? r.json() : null; }).then(useList).catch(function () { failed = true; apply(); });
-  /* "Add to cart" without an arm leads here with ?tool=: the tool waits in the order until arm and base are chosen */
-  if (tool && /^[a-z0-9-]+$/.test(tool) && window.XLOrder && !order().want && !(order().items || []).some(function (x) { return x.slug === tool; })) {
+  if (library) fetchList();
+  if (window.location.hash === '#own') setTimeout(openOwn);          /* toolplace.js listens by then */
+  if (coming) {
     fetch(C.catalog).then(function (r) { return r.ok ? r.json() : null; }).then(function (cat) {
       var t = cat && (cat.tools || []).filter(function (x) { return x.id === tool; })[0];
-      if (t) { window.XLOrder.put({ slug: t.id, level: t.level, status: t.status, en: t.name.en, zh: t.name.zh }, 1); lead(); }
-    }).catch(function () {});
+      coming = false;
+      if (t) window.XLOrder.put({ slug: t.id, level: t.level, status: t.status, en: t.name.en, zh: t.name.zh }, 1);
+      lead();
+    }).catch(function () { coming = false; lead(); });
   }
 })();

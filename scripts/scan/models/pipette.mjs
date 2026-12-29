@@ -92,9 +92,9 @@ export function build(THREE, M) {
     ['0', '2', '5', '0'].forEach((d, i) => { const m = (y(131.6) + (i + 0.5) * (y(106.4) - y(131.6)) / 4); c.fillStyle = '#f5f6f4'; c.fillText(d, x, m + 4); if (i) { c.fillStyle = '#5a5e64'; c.fillRect(x - 4.2 * mm, m - (y(106.4) - y(131.6)) / 8 - 2, 8.4 * mm, 4); } });
     /* printed scale */
     c.fillStyle = '#1a1c20'; c.textAlign = 'left'; c.font = '700 40px Arial';
-    for (let i = 0; i <= 20; i++) { const q = y(140 + i * 1.55), l = i % 5 ? (2.6 * mm) : (4.6 * mm); c.fillRect(x - 4.6 * mm, q - 3, l, 6); if (i % 10 === 0) c.fillText(String(i * 50), x + 0.7 * mm, q + 2); }
-    /* range, on the back */
-    c.save(); c.translate(w * 0.25, y(118)); c.rotate(-PI / 2); c.textAlign = 'center'; c.fillStyle = '#f3f4f3'; c.font = '700 70px Arial'; c.fillText('100–1000 µL', 0, 0); c.restore();
+    for (let i = 0; i <= 20; i++) { const q = y(140 + i * 1.55), l = i % 5 ? (2.6 * mm) : (4.6 * mm); c.fillRect(x - 4.6 * mm, q - 3, l, 6); }
+    /* its name, on the back */
+    c.save(); c.translate(w * 0.25, y(118)); c.rotate(-PI / 2); c.textAlign = 'center'; c.fillStyle = '#f3f4f3'; c.font = '700 70px Arial'; c.fillText('PIPETTE', 0, 0); c.restore();
   });
   add(loft([[Z0, -1, 12.6, 15.2, 11], [105, -1, 13, 15.6, 11], [118, -0.8, 12.7, 14.6, 10.6], [134, -0.4, 11.5, 12.4, 10], [152, 0, 10.4, 10.6, 9.6], [168, 0, 9.4, 9.4, 9.2], [178.6, 0, 8.8, 8.8, 8.8], [Z1, 0, 7.8, 7.8, 7.8]], 5), std({ map: print, roughness: 0.3 }), null, null, into, 40);
   /* hook for the finger, on the side */

@@ -44,13 +44,13 @@
     var heavy = kind === 'industrial' || kind === 'palletizer', desk = kind === 'desktop';
     var a1 = R * (heavy ? 0.45 : 0.46), a2 = R * (heavy ? 0.42 : 0.40), a3 = R - a1 - a2;
     var hs = Math.max(R * (heavy ? 0.27 : desk ? 0.2 : 0.17), r * (heavy ? 4.2 : 3.3));
-    var p1 = rad(kind === 'palletizer' ? 70 : heavy ? 77 : 66), p2 = rad(kind === 'palletizer' ? -16 : heavy ? -9 : -22);
+    var p1 = rad(kind === 'palletizer' ? 70 : heavy ? 77 : desk ? 98 : 66), p2 = rad(kind === 'palletizer' ? -16 : heavy ? -9 : desk ? -30 : -22);
     var S = [0, hs], E = add(S, dir(p1), a1), W = add(E, dir(p2), a2), F = [W[0], W[1] - a3];
     var rl = desk ? r * 0.82 : r, rh = rl * (heavy ? 0.6 : 0.8);
 
     if (desk) {                                     /* a block on a desk */
-      parts.push({ t: 'rect', x: -r * 1.9, y: 0, w: r * 3.8, h: r * 1.5, rx: r * 0.25 });
-      parts.push({ t: 'rect', x: -r * 1.05, y: r * 1.5, w: r * 2.1, h: hs - r * 1.5, rx: 0 });
+      parts.push({ t: 'rect', x: -r * 2.6, y: 0, w: r * 5.2, h: r * 1.9, rx: r * 0.3 });
+      parts.push({ t: 'rect', x: -r * 1.05, y: r * 1.9, w: r * 2.1, h: hs - r * 1.9, rx: 0 });
     } else if (heavy) {                             /* a cast foot and a turret */
       var hf = hs * 0.36;
       parts.push({ t: 'poly', pts: [[-r * 2.5, 0], [r * 2.5, 0], [r * 1.7, hf], [-r * 1.7, hf]] });
@@ -93,7 +93,7 @@
     /* the tool flange: the one solid part, because everything in this shop goes on it */
     var fw = kind === 'palletizer' ? r * 1.7 : rh * 1.25, fh = Math.max(r * 0.34, R * 0.012);
     parts.push({ t: 'flange', x: F[0] - fw, y: F[1], w: fw * 2, h: fh });
-    return { parts: parts, floor: true, desk: desk, foot: r * (heavy ? 2.5 : desk ? 1.9 : 2.1), S: S, F: [F[0], F[1] - fh], R: R };
+    return { parts: parts, floor: true, desk: desk, foot: r * (heavy ? 2.5 : desk ? 2.6 : 2.1), S: S, F: [F[0], F[1] - fh], R: R };
   }
 
   function scara(arm) {

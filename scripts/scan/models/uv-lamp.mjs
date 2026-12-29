@@ -51,7 +51,7 @@ export function build(T, M) {
   add(sticker(0.0330, 0.0088, print(768, 205, (c, w, h) => {
     c.fillStyle = '#ffc400'; c.fillRect(0, 0, w, h); c.strokeStyle = '#111215'; c.fillStyle = '#111215'; c.lineWidth = 13; c.lineJoin = 'round'; c.beginPath(); c.moveTo(112, 26); c.lineTo(202, 178); c.lineTo(22, 178); c.closePath(); c.stroke();
     c.beginPath(); c.arc(112, 134, 15, 0, 7); c.fill(); c.lineWidth = 7; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; c.beginPath(); c.moveTo(112 + Math.cos(a) * 21, 134 + Math.sin(a) * 21); c.lineTo(112 + Math.cos(a) * 31, 134 + Math.sin(a) * 31); c.stroke(); }
-    c.font = 'bold 124px Arial'; c.fillText('UV', 236, 150); c.font = 'bold 66px Arial'; c.fillText('385 nm', 446, 92); c.font = '56px Arial'; c.fillText('24 V  1.5 A', 446, 162);
+    c.font = 'bold 100px Arial'; c.fillText('UV LAMP', 228, 142);
   }), { rot: [90, 0, 0], pos: [0, -W / 2 - 0.0001, (HF + H1) / 2 + 0.0001] }));
   /* two leads of the fan and the lamp cable, tied to a post */
   const mantle = plain(0x2a2c31, 0.55);

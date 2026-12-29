@@ -215,7 +215,7 @@ export function build(_, M) {
   /* scale of the opening along the front edge */
   g.add(sticker(0.080, 0.0052, print(1600, 104, (c, w, h) => {
     c.clearRect(0, 0, w, h); c.fillStyle = '#1a1c1f'; c.textAlign = 'center'; c.font = '600 46px Arial';
-    for (let k = -38; k <= 38; k++) { const x = w / 2 + k * 20, l = k % 10 ? k % 5 ? 26 : 38 : 52; c.fillRect(x - 2.5, 0, 5, l); if (k % 10 === 0) c.fillText(String(Math.abs(k) * 2), x, 100); }
+    for (let k = -38; k <= 38; k++) { const x = w / 2 + k * 20, l = k % 10 ? k % 5 ? 26 : 38 : 52; c.fillRect(x - 2.5, 0, 5, l); }
   }, { clear: true, roughness: 0.5 }), { pos: [0, -D - 0.0001, 0.0594], rot: [PI / 2, 0, 0] }));
 
   /* shafts, and the screw with its two threads */

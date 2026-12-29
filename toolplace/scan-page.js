@@ -10,7 +10,7 @@
   var zh = /^zh/i.test(d.documentElement.lang || ''), TEXT = read('texts'), WHY = read('why'), WARN = read('warnings'), PLANNED = read('planned'), TAPED = form.getAttribute('data-taped').split(' ');
   var el = form.elements, work = $('[data-work]'), stage = $('[data-model]'), clicked = $('[data-clicked]'), title = $('#open-h'), video = $('#video-link'), keep = $('#save-model'), keepHead = $('[data-keep-head]').textContent, keepText = $('[data-keep-text]').textContent;
   var calm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  var job = null, turn = 0, result = null, example = false, view = null, noView = false, spots = { grip: null, work: null }, brief = '', leaving = false, saved = '';
+  var job = null, turn = 0, result = null, example = false, view = null, noView = false, spots = { grip: null, work: null }, brief = '', leaving = false, typed = false, saved = '', savedAt = 0;
   function fill(text, values) { return text.replace(/ mm/g, '\u00a0mm').replace(/ × /g, '\u00a0×\u00a0').replace(/\{(\w+)\}/g, function (all, k) { return values[k] === undefined ? all : values[k]; }); }
   function val(name) { return String(el[name].value || '').trim(); }
   function grams() { return window.XLBring.grams(val('mass_g'), 'g'); }
@@ -51,7 +51,7 @@
     result = null; noView = false; example = false; saved = ''; spots.grip = spots.work = null; tell('');
     $$('[data-mark]').forEach(function (m) { m.hidden = true; });
     var old = $('[data-pic] canvas'); if (old) old.remove();
-    $('[data-pic]').classList.remove('has-pic');
+    $('[data-pic]').classList.remove('has-pic'); $('[data-done]').classList.remove('is-blind');
   }
   function isVideo(file) { return /^video\//.test(file.type) || (!file.type && /\.(mp4|mov|m4v|webm|mkv|avi|3gp|hevc)$/i.test(file.name || '')); }
   function complain(text) { var line = $('[data-odd]'); if (!line) { line = d.createElement('p'); line.className = 'field__error scan__odd'; line.setAttribute('data-odd', ''); line.setAttribute('role', 'alert'); work.before(line); } line.textContent = text; }
@@ -61,6 +61,7 @@
     var file = files && files[0];
     if (!file) return;
     if (!isVideo(file)) { complain(TEXT.video_only); return; }
+    if (own() && !kept() && !window.confirm(TEXT.replace)) return;
     run(file, false);
   }
   var BAR = { reading: [0, 35], sheet: [35, 45], shape: [45, 97], colour: [97, 100] }, ORDER = ['reading', 'sheet', 'shape', 'colour'];
@@ -88,7 +89,7 @@
       if (mine !== turn) return null;
       job = ready[1].scan(ready[0], { name: 'tool', onProgress: function (p) { if (mine === turn) progress(p); } });
       return job.done;
-    }, function () { return { ok: false, code: 'failed' }; }).then(function (r) {
+    }, function () { return { ok: false, code: 'not-loaded' }; }).then(function (r) {
       if (mine !== turn || !r) return;
       job = null;
       if (r.ok) made(r, mine); else refused(r);
@@ -101,14 +102,14 @@
     show('no');
     $('[data-no-why]').textContent = fill(WHY[r.code] || WHY.failed, { deg: report.around ? Math.round(report.around.degrees) : '' });
     $('[data-tape]').hidden = TAPED.indexOf(r.code) < 0;
-    $('[data-again-line]').hidden = TAPED.indexOf(r.code) >= 0 || r.code === 'too-large' || r.code === 'failed' || r.code === 'too-slow' || r.code === 'no-video';
+    $('[data-again-line]').hidden = TAPED.indexOf(r.code) >= 0 || ['too-large', 'failed', 'not-loaded', 'too-slow', 'no-video'].indexOf(r.code) >= 0;
     $('[data-no-h]').focus({ preventScroll: true });
   }
 
   /* ---------- the model ---------- */
   function sizes(r) { var s = r.report.size; return { w: Math.round(s.x), d: Math.round(s.z), h: Math.round(s.y) }; }
   function made(r, mine) {
-    result = r; show('done');
+    result = r; show('done'); unsay(title);
     var s = sizes(r), line = $('[data-result]');
     line.textContent = fill(example ? TEXT.done_example : TEXT.done, { w: s.w, d: s.d, h: s.h, n: r.report.frames.used });
     var list = $('[data-warn]');
@@ -120,7 +121,7 @@
     import('/toolplace/model-view.mjs').then(function (m) {
       return m.open(stage, {
         src: r.glb.buffer.slice(r.glb.byteOffset, r.glb.byteOffset + r.glb.byteLength), label: line.textContent,
-        help: zh ? '方向键转动，加号和减号缩放，回车标出画面正中的位置' : 'Arrow keys turn, plus and minus zoom, Enter marks the place in the middle of the picture',
+        help: zh ? '方向键转动，加号和减号缩放，Shift 加方向键移动十字，回车标出十字所在的位置' : 'Arrow keys turn, plus and minus zoom, Shift and arrow keys move the cross, Enter marks the place under it',
         onpick: function (point) { if (mine === turn) pick(point); }, onview: function () { if (mine === turn) place(); }, onlost: function () { if (mine === turn) { view = null; blind(); } }
       });
     }).then(function (v) {
@@ -155,9 +156,11 @@
     $$('[data-click]').forEach(function (li) { var n = +li.getAttribute('data-click'); li.className = n < now ? 'is-done' : n === now ? 'is-now' : ''; if (n === now) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
     $('[data-reset]').hidden = now === 1;
   }
-  function tell(text) { clicked.classList.toggle('is-heard', text === TEXT.click2); clicked.textContent = text; }
+  /* where the lines about the clicks stand below the model, a strip on the model says the same (scan.css) */
+  function tell(text) { clicked.classList.toggle('is-heard', text === TEXT.click2); clicked.textContent = $('[data-heard]').textContent = text; }
   function pick(point) {
     if (spots.grip && spots.work) return;
+    unsay($('[data-result]'));          /* the red line about the missing places would hide what this click is answered with */
     if (!point) { tell(TEXT.beside); return; }
     if (!spots.grip) { spots.grip = point; tell(TEXT.click2); }
     else {
@@ -176,25 +179,34 @@
       var s = view.spot(p);
       m.style.transform = 'translate(' + s.x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px)';
       m.classList.toggle('is-behind', s.hidden);
-      m.classList.toggle('is-left', s.x > stage.clientWidth - 110);
+      m.classList.toggle('is-left', s.x > stage.clientWidth - m.lastElementChild.offsetWidth - 20);
     });
   }
   $('[data-reset]').addEventListener('click', function () { spots.grip = spots.work = null; tell(''); step(); place(); update(); if (view) view.canvas.focus({ preventScroll: true }); });
   $$('[data-save]').forEach(function (b) { b.addEventListener('click', function () {
     if (!result) return;
-    var a = d.createElement('a'), url = URL.createObjectURL(new Blob([result.glb], { type: 'model/gltf-binary' })), name = val('tool_what').replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
-    a.href = url; a.download = (name || 'tool') + '.glb'; d.body.append(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
-    if (own()) { saved = a.download; unsay(keep); update(); if (b !== keep && window.XLToolPlace) window.XLToolPlace.say(fill(TEXT.saved, { file: saved })); }
+    var mine = turn, high = height(), part = tall();
+    (part === 1 ? Promise.resolve(result.glb) : import('/toolplace/scan/glb.mjs').then(function (m) { return m.squeeze(result.glb, part); })).then(function (glb) {
+      if (mine !== turn) return;
+      var a = d.createElement('a'), url = URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })), name = val('tool_what').replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
+      a.href = url; a.download = (name || 'tool') + '.glb'; d.body.append(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+      if (own()) { saved = a.download; savedAt = high; unsay(keep); update(); if (b !== keep && window.XLToolPlace) window.XLToolPlace.say(fill(TEXT.saved, { file: saved })); }
+    }).catch(function () { complain(WHY['not-loaded']); });
   }); });
 
   /* ---------- the card and the description ---------- */
   function own() { return result && !example ? result : null; }
+  /* A flat tool comes out too thick, so its maker may give the height. It then counts on the card, in the description and in the saved file. tall(): how much
+     of the measured height is left. kept(): the file that was saved has the height that stands in the field now */
+  function height() { var v = parseFloat(val('real_height_mm').replace(',', '.')); return own() && v > 0 && v <= 2 * result.report.size.y ? v : 0; }
+  function tall() { return height() ? height() / result.report.size.y : 1; }
+  function kept() { return saved && savedAt === height(); }
   function kilos(g) { return String(Math.round(g * 1000) / 1e6).replace(/^(\d+\.\d*?)0+$/, '$1') + '\u00a0kg'; }
   function update() {
     var s = result ? sizes(result) : null, g = grams(), shown = {
       name: val('tool_what') || (example ? form.getAttribute('data-example-name') : ''), does: val('tool_does'), mass: g ? kilos(g) : '',
-      size: s ? s.w + ' × ' + s.d + ' × ' + s.h + '\u00a0mm' : '', by: val('name') ? (zh ? val('name') + ' 提供' : 'By ' + val('name')) : ''
+      size: s ? s.w + ' × ' + s.d + ' × ' + (height() ? Math.max(1, Math.round(height())) : s.h) + '\u00a0mm' : '', by: val('name') ? (zh ? val('name') + ' 提供' : 'By ' + val('name')) : ''
     };
     $$('[data-pv]').forEach(function (x) {
       var key = x.getAttribute('data-pv'), text = shown[key] || x.getAttribute('data-none');
@@ -203,14 +215,14 @@
     });
     /* how the figure was understood stands under it: people write 1,250 and 1.250 for the same mass */
     var said = g ? fill(TEXT.read, { g: g, kg: Math.round(g * 1000) / 1e6 }) : weigh; if (scale.textContent !== said) scale.textContent = said;
-    $('[data-keep]').hidden = !own();
-    $('[data-keep-head]').textContent = saved ? TEXT.kept : keepHead;
-    $('[data-keep-text]').textContent = saved ? fill(TEXT.saved, { file: saved }) : keepText;
+    $('[data-keep]').hidden = $('[data-height]').hidden = !own();
+    $('[data-keep-head]').textContent = kept() ? TEXT.kept : keepHead;
+    $('[data-keep-text]').textContent = kept() ? fill(TEXT.saved, { file: saved }) : saved ? TEXT.again : keepText;
     el.tool_json.value = JSON.stringify(listing());
   }
   function listing() {
-    var said = function (text) { var o = {}; o[/[\u3400-\u9fff]/.test(text) ? 'zh' : 'en'] = text; return o; }, r = own(), g = grams();
-    var at = function (p) { return [p.x, p.y, p.z].map(function (v) { return Math.round(v * 1e4) / 1e4; }); }, box = function (p) { return p.map(function (v) { return Math.round(v * 10) / 1e4; }); };
+    var said = function (text) { var o = {}; o[/[\u3400-\u9fff]/.test(text) ? 'zh' : 'en'] = text; return o; }, r = own(), g = grams(), part = tall();
+    var at = function (p) { return [p.x, p.y * part, p.z].map(function (v) { return Math.round(v * 1e4) / 1e4; }); }, box = function (p) { return [p[0], p[1] * part, p[2]].map(function (v) { return Math.round(v * 10) / 1e4; }); };
     var o = { format: 'toolplace-listing/2' }, picked = $('input[name="licence"]:checked'), hurts = $('input[name="hazards"]:checked');
     if (val('tool_what')) o.name = said(val('tool_what'));
     if (val('tool_does')) o.does = said(val('tool_does'));
@@ -263,9 +275,12 @@
   var address = window.XLBring.link(video, TEXT);
   form.addEventListener('input', update);
   form.addEventListener('change', update);
+  /* what the page itself wrote does not count as typed */
+  form.addEventListener('input', function (e) { if (e.isTrusted && e.target.name) typed = true; });
   window.XLForm(form, [
     { at: title, under: title, problem: function () { return own() || val('video_link') ? '' : result ? TEXT.example : TEXT.model; } },
     { at: $('[data-result]'), under: clicked, problem: function () { return !own() || noView || (spots.grip && spots.work) ? '' : TEXT.clicks; } },
+    { at: el.real_height_mm, problem: function () { return !own() || !val('real_height_mm') || height() ? '' : fill(TEXT.tall, { h: sizes(result).h }); } },
     { at: el.tool_what, problem: function () { return val('tool_what') ? '' : TEXT.name; } },
     { at: el.category, problem: function () { return val('category') ? '' : TEXT.category; } },
     { at: el.tool_does, problem: function () { return val('tool_does') ? '' : TEXT.does; } },
@@ -273,14 +288,15 @@
     { at: video, problem: address },
     window.XLForm.email(el.email),
     /* the model lives only on this page, and we need it with the reply: nobody leaves without the file, unless a link to the video goes with the form */
-    { at: keep, under: $('[data-keep]'), problem: function () { return !own() || saved || val('video_link') ? '' : TEXT.save; } }
+    { at: keep, under: $('[data-keep]'), problem: function () { return !own() || kept() || val('video_link') ? '' : saved ? TEXT.again : TEXT.save; } }
   ], function () {
     update(); leaving = true;
-    try { sessionStorage.setItem('xl-sent-tool', 'scan'); } catch (e) { /* without storage the next page shows both ways on */ }
+    try { sessionStorage.setItem('xl-sent-tool', !own() && val('video_link') ? 'scan-link' : 'scan'); } catch (e) { /* without storage the next page shows both ways on */ }
     /* what was left empty stays out of the email */
     $$('input, textarea, select').forEach(function (x) { if (x.name && !/^_/.test(x.name) && x.type !== 'radio' && !x.value && !x.disabled) { x.disabled = true; x.xlEmpty = true; } });
   });
-  window.addEventListener('beforeunload', function (e) { if (!leaving && (job || own())) { e.preventDefault(); e.returnValue = ''; } });
-  window.addEventListener('pageshow', function () { leaving = false; $$('input, textarea, select').forEach(function (x) { if (x.xlEmpty) x.disabled = x.xlEmpty = false; }); preset(); update(); });
+  form.setAttribute('data-asks', '');          /* site.js then does not ask a second time at a language link */
+  window.addEventListener('beforeunload', function (e) { if (!leaving && (typed || job || own())) { e.preventDefault(); e.returnValue = ''; } });
+  form.addEventListener('xl-ready', function () { leaving = false; $$('input, textarea, select').forEach(function (x) { if (x.xlEmpty) x.disabled = x.xlEmpty = false; }); preset(); update(); });
   show('empty'); preset(); update();
 })();

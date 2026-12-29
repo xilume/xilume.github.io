@@ -133,7 +133,7 @@
       const thumb = src ? `<span class="pic"><img src="${src}" width="48" height="48" alt="" loading="lazy" decoding="async"></span>` : D.nopic;
       tr = make(`<tr id="${r.slug}" data-tool="${r.slug}">`
         + `<td class="c-pic"><a href="${href}" tabindex="-1" aria-hidden="true">${thumb}</a></td>`
-        + `<th scope="row" class="c-name"><a href="${href}">${esc(r.name)}</a><span class="shop__does">${esc(r.does)}</span><span class="shop__meta">${state}<b>${price}</b></span></th>`
+        + `<th scope="row" class="c-name"><span class="shop__nm"><a href="${href}">${esc(r.name)}</a>${r.no ? `<span class="code shop__no">${esc(r.no)}</span>` : ''}</span><span class="shop__does">${esc(r.does)}</span><span class="shop__meta">${state}<b>${price}</b></span></th>`
         + `<td class="c-no"><span class="code">${esc(r.no)}</span></td>`
         + `<td class="c-use">${D.cats[r.v.use] || ''}</td>`
         + `<td class="c-power">${D.levels[r.level] || ''}</td>`
@@ -160,7 +160,20 @@
      the layout of 48 cards is what a keystroke costs on a phone, the search itself takes about a millisecond. */
   const QUICK = window.innerWidth < 700 ? { cards: 6, list: 10 } : { cards: 12, list: 16 }, PAUSE = 120;
   let found = [], turn = 0;
-  const show = (how, typing) => {
+  /* After a search, a filter or a sort the visitor has to see what it gave. When the head of the list lies above the lower edge of the shop bar, the
+     page goes to it, at once. When it is in view, nothing moves. An open keyboard leaves half the screen of a phone: then the first tool has to stand
+     in what is left. toolplace/arms.js does the same for the library. must: the head of the list has to be in view, wherever it lies */
+  const headEl = $('.sortbar'), nameEl = $('.sortbar__h'), barEl = $('.tpbar');
+  const toHead = (must) => {
+    if (!headEl) return;
+    const eye = window.visualViewport, foot = eye ? eye.offsetTop + eye.height : window.innerHeight, keyboard = !!eye && eye.height * eye.scale < window.innerHeight - 120;
+    const bar = barEl ? barEl.offsetHeight : 0, head = headEl.getBoundingClientRect().top, top = resultsEl.getBoundingClientRect().top;
+    const first = emptyEl.hidden ? (S.view === 'list' ? rowsEl : cardsEl).children[0] : emptyHead, hit = first ? Math.min(first.offsetHeight, 200) : 0;
+    if (head >= bar - 1 && !(keyboard && top + hit > foot) && !(must && head + headEl.offsetHeight > foot)) return;
+    window.scrollTo(0, window.scrollY + (bar + top - head + hit > foot ? top : head - 4) - bar);          /* the line with the number, unless the first tool then has no room */
+  };
+  /* home: a visitor asked for another list, by typing, Enter, a filter, a chip, a sort or "clear". Never when the page opens, on Back, or for more of the same list */
+  const show = (how, typing, home) => {
     let hits = null, near = '', met = 0;          /* met: what the search alone finds */
     if (S.q) {
       hits = search(S.q);
@@ -230,9 +243,10 @@
     block.dataset.done = many('done', out.length);
     if (changed[0] || changed[1]) TP.sync();          /* the buying controls of what was just drawn show what the cart holds */
     if (how) write(how);
+    if (home) toHead();
   };
-  const clear = () => { KEYS.forEach((key) => { S[key] = ''; }); S.p = 1; controls(); show('push'); };          /* the filters; the search stays */
-  const seek = (q) => { S.q = q; S.p = 1; controls(); show('push'); };
+  const clear = () => { KEYS.forEach((key) => { S[key] = ''; }); S.p = 1; controls(); show('push', false, true); };          /* the filters; the search stays */
+  const seek = (q) => { S.q = q; S.p = 1; controls(); show('push', false, true); };
   const enter = (i) => { const next = (S.view === 'list' ? rowsEl : cardsEl).children[i], link = next && $('.pc__name a, .c-name a', next); if (link) link.focus({ preventScroll: true }); };          /* the button that was pressed is gone: the keyboard goes on with this tool */
 
   doc.addEventListener('xl-pick', (event) => {
@@ -244,7 +258,7 @@
     else if (group === viewG) S.view = value === 'list' ? 'list' : 'cards';
     else return;
     S.p = 1;
-    show('push');
+    show('push', false, group !== viewG);          /* cards or rows: the same tools, and the eye is on them already */
   });
   doc.addEventListener('xl-chip', (event) => {
     const d = event.detail || {};
@@ -253,7 +267,7 @@
     S[d.key] = '';
     S.p = 1;
     controls();
-    show('push');
+    show('push', false, true);
   });
   doc.addEventListener('click', (event) => {
     const el = event.target.closest ? event.target.closest('[data-more-list], [data-shop-clear], [data-word]') : null;
@@ -265,23 +279,33 @@
     show('replace');
     enter(had);
   });
+  let stepped = false;
   if (field && form) {
     const typed = () => {
       const q = field.value.trim().slice(0, 80);
       if (q === S.q) return;
+      const how = S.q || stepped ? 'replace' : 'push';          /* the first letter is a step one can go back from, everything typed after it changes that step */
+      stepped = true;
       S.q = q;
       S.p = 1;
-      show('replace', true);
+      show(how, true, true);
     };
     field.addEventListener('input', (event) => { if (!event.isComposing) typed(); });          /* not while 螺丝刀 is still luo'si'dao */
     field.addEventListener('compositionend', typed);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       typed();
+      if (S.q && found.length) {          /* the list was asked for: the keyboard goes on at its name, not in front of all the filters */
+        toHead(true);
+        if (nameEl) nameEl.focus({ preventScroll: true });
+      }
       if (window.matchMedia('(max-width: 699px)').matches) field.blur();          /* the keyboard of the phone gives the products their room back */
     });
+    /* while the field has the focus, the browser keeps the caret below the scroll padding of the page (toolplace.css). The field stands above it,
+       in the bar, so every letter would move the page */
+    ['focus', 'blur'].forEach((kind) => field.addEventListener(kind, () => { html.style.scrollPaddingTop = kind === 'focus' ? '0px' : ''; }));
   }
-  window.addEventListener('popstate', () => { S = read(); controls(); show(''); links(); });
+  window.addEventListener('popstate', () => { stepped = false; S = read(); controls(); show(''); links(); });
 
   /* ---------- the band: which arm, and what comes next ---------- */
   const cartEl = $('[data-cart]');
@@ -294,12 +318,20 @@
     c.toggle('shop-base', based);
     c.toggle('shop-nobase', !!arm && !no && !based);
     $$('.shop__next').forEach((el) => {
-      $$('[data-arm-name]', el).forEach((s) => { s.textContent = arm ? TP.armName(arm) : ''; s.classList.toggle('nw', s.textContent.length < 26); });          /* IRB 6700-150/3.20 stays on one line */
+      $$('[data-arm-name]', el).forEach((s) => {
+        const before = s.previousSibling;
+        if (zh && arm && before && before.nodeType === 3) before.data = before.data.trimEnd() + (/^[\u4e00-\u9fff]/.test(TP.armName(arm)) ? '' : ' ');          /* 已选节卡 Zu7, but 已选 UR5e */
+        s.textContent = arm ? TP.armName(arm) : ''; s.classList.toggle('nw', s.textContent.length < 26);          /* IRB 6700-150/3.20 stays on one line */
+      });
       el.classList.toggle('is-set', !!arm);
     });
     /* without an arm the catalogue has the whole width, and the cart of the bar opens over the page */
     const kind = arm ? 'panel' : 'sheet';
-    if (cartEl && cartEl.dataset.cart !== kind && !cartEl.closest('dialog')) { cartEl.dataset.cart = kind; TP.sync(); }
+    if (cartEl && cartEl.dataset.cart !== kind && !cartEl.closest('dialog')) {
+      cartEl.dataset.cart = kind;
+      TP.sync();
+      window.dispatchEvent(new Event('resize'));          /* the cart takes its place beside the list, or leaves it: both are measured again */
+    }
   };
   window.addEventListener('xl-order', band);
   doc.addEventListener('xl-sheet', (event) => { if (event.detail && !event.detail.open) band(); });
@@ -316,7 +348,12 @@
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-expanded', 'false');
-    input.setAttribute('aria-controls', 'shop-arms');
+    const live = doc.createElement('p');          /* how many arms there are, or that there is none, for a screen reader: when the typing pauses, not after every letter */
+    live.className = 'visually-hidden';
+    live.setAttribute('role', 'status');
+    ask.appendChild(live);
+    let telling = 0;
+    const tell = (text) => { window.clearTimeout(telling); telling = window.setTimeout(() => { if (live.textContent !== text) live.textContent = text; }, 500); };
     let arms = null, byId = new Map(), armIndex = null, asked = false, failed = false, picked = -1;
     const STATE = { y: ['full', W.yes], a: ['half', W.ask], n: ['not', W.no] };
     const load = () => {
@@ -332,13 +369,16 @@
           try {
             armIndex = Find.arms(arms.map((a) => ({
               key: a.id, model: a.model, makers: [a.maker, a.zh, a.maker === 'Universal Robots' ? 'UR' : ''].filter(Boolean), also: a.also.split('|').filter(Boolean),
-              words: (D.kinds[a.kind] || []).concat([a.series, a.kg && a.kg + ' kg', a.axes && a.axes + ' axes', a.axes && a.axes + '轴']).filter(Boolean).join('|'),
+              words: (D.kinds[a.kind] || []).concat([a.series, a.kg && a.kg + ' kg', a.mm && a.mm + ' mm', a.axes && a.axes + ' axes', a.axes && a.axes + '轴']).filter(Boolean).join('|'),
             })));
           } catch { failed = true; }
           draw();
+          soon(learn);
         });
       }).catch(() => { failed = true; draw(); });
     };
+    /* what the corrections of a misspelt model need is worked out in small parts while nothing else happens: otherwise the first typing error waits for it */
+    const learn = (left) => { if (armIndex && armIndex.learn && !armIndex.learn(left && left.timeRemaining ? Math.min(12, Math.max(3, left.timeRemaining())) : 6)) soon(learn); };
     /* 'Franka Research 3', not 'Franka Robotics Franka Research 3' */
     const named = (a) => (!zh && a.model.toLowerCase().startsWith(a.maker.split(' ')[0].toLowerCase()) ? a.model : TP.armName(a));
     const option = (i, id, name) => {
@@ -346,11 +386,17 @@
       return `<li role="option" id="shop-arm-${i}" data-id="${esc(id)}" aria-selected="false"><span><strong>${esc(name || (a ? named(a) : id))}</strong>${figures ? `<i>${nb(figures)}</i>` : ''}</span>`
         + (state ? `<span class="status status--${state[0]}">${state[1]}</span>` : '') + '</li>';
     };
-    const open = (on) => { drop.hidden = !on; input.setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) { picked = -1; input.removeAttribute('aria-activedescendant'); } };
+    const open = (on) => {
+      const list = on && $('[role="listbox"]', drop);          /* a sentence alone is not a list that has opened */
+      drop.hidden = !on;
+      input.setAttribute('aria-expanded', list ? 'true' : 'false');
+      if (list) input.setAttribute('aria-controls', 'shop-arms'); else input.removeAttribute('aria-controls');
+      if (!on) { picked = -1; input.removeAttribute('aria-activedescendant'); tell(''); }
+    };
     const draw = () => {
       if (doc.activeElement !== input) return;
       const q = input.value.trim().slice(0, 80), list = (items) => `<ul role="listbox" id="shop-arms" aria-label="${esc(W.ask_list)}">${items}</ul>`;
-      let hits = null, near = '', out = '';
+      let hits = null, near = '', out = '', heard = '';
       if (q && armIndex) {
         try { hits = armIndex.find(q); if (hits && !hits.length && (near = armIndex.near(q))) hits = armIndex.find(near) || []; } catch { hits = null; }
       }
@@ -360,13 +406,17 @@
         if (failed) return open(false);          /* Enter leads to the library, which searches itself */
         out = `<p class="shop__say">${W.ask_wait}</p>`;
       } else if (!hits.length) {
+        heard = say('ask_none', { q });
         out = `<p class="shop__say">${esc(say('ask_none', { q }))}</p><a class="shop__more" href="${library}?q=${encodeURIComponent(q)}">${W.arms}</a>`;          /* there the empty list offers to enter the arm by hand */
       } else {
+        heard = near ? say('n_near', { q, near }) : many('ask_n', hits.length);
         out = (near ? `<p class="shop__say">${esc(say('n_near', { q, near }))}</p>` : '') + list(hits.slice(0, 8).map((h, i) => option(i, h.key, '')).join(''))
           + (hits.length > 8 ? `<a class="shop__more" href="${library}?q=${encodeURIComponent(near || q)}">${say('ask_all', { n: figure(hits.length) })}</a>` : '');
       }
       drop.innerHTML = out;
+      input.removeAttribute('aria-activedescendant');
       open(true);
+      tell(heard);
     };
     const go = (id) => { if (id) window.location.href = base + encodeURIComponent(id); };
     const move = (by) => {
@@ -387,6 +437,8 @@
       else if (event.key === 'Enter' && picked >= 0 && !drop.hidden) { event.preventDefault(); go(($$('[role="option"]', drop)[picked] || {}).dataset.id); }
     });
     ask.addEventListener('focusout', (event) => { if (!ask.contains(event.relatedTarget)) open(false); });
+    const names = $('.shop__common ul', ask);          /* one line high: the keyboard scrolls it to the arms that did not fit, and it goes back afterwards */
+    if (names) names.addEventListener('focusout', (event) => { if (!names.contains(event.relatedTarget)) names.scrollTop = 0; });
     drop.addEventListener('mousedown', (event) => { if (!event.target.closest('a')) event.preventDefault(); });          /* the field keeps the focus until the click has arrived */
     drop.addEventListener('click', (event) => { const li = event.target.closest('[role="option"]'); if (li) go(li.dataset.id); });
     ask.addEventListener('submit', (event) => { if (!input.value.trim()) { event.preventDefault(); window.location.href = library; } });

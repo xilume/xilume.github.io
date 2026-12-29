@@ -31,7 +31,7 @@ export function build(_, M) {
     c.fillStyle = '#17191b'; c.beginPath(); c.roundRect(0, 0, w, h, 40); c.fill();
     c.strokeStyle = '#f5b500'; c.lineWidth = 7; c.beginPath(); c.roundRect(18, 18, w - 36, h - 36, 28); c.stroke();
     c.save(); c.translate(138, 200); c.strokeStyle = '#fff'; c.lineWidth = 17; c.beginPath(); for (let k = 0; k < 6; k++) c.lineTo(78 * Math.cos(k * PI / 3), 78 * Math.sin(k * PI / 3)); c.closePath(); c.stroke(); c.lineWidth = 11; c.beginPath(); c.arc(0, 0, 38, 0, 7); c.stroke(); c.restore();
-    c.fillStyle = '#fff'; c.font = '700 112px Arial'; c.fillText('24 V', 258, 188); c.font = '600 72px Arial'; c.fillStyle = '#f5b500'; c.fillText('1/2 in', 262, 300);
+    c.fillStyle = '#fff'; c.font = '700 112px Arial'; c.fillText('24 V', 258, 240);
   }, { clear: true, roughness: 0.4 });
   for (const s of [-1, 1]) {          /* bent to the housing */
     const l = new THREE.PlaneGeometry(0.0290, 0.0200, 16, 1).rotateX(PI / 2).translate(0, 0, 0.0850), q = l.attributes.position;
@@ -59,7 +59,6 @@ export function build(_, M) {
   put(plate(rim, s1 - 0.0001, s1 + 0.00025, 0.00005, 28, 1), plain(0xb9bcc0, 0.5, 0.55));
   put(lathe([[out - 0.0001, s0 + 0.0215], [out + 0.00025, s0 + 0.0217], [out + 0.00025, s0 + 0.0227], [out - 0.0001, s0 + 0.0229]], 56), plain(0xd8dadd, 0.3, 0.8));
   put(lathe(can(0.0022, 0, 0.0006, 0.0002, 1), 16).rotateX(PI / 2), dark, { pos: [0, -0.0144, s0 + 0.0065] });
-  for (const a of [-PI / 2, PI / 2]) g.add(wrapped(out + 0.0001, a, 0.0140, s0 + 0.0255, s0 + 0.0350, print(420, 285, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#e6e8ea'; c.font = '700 250px Arial'; c.textAlign = 'center'; c.fillText('24', w / 2, 232); }, { clear: true, roughness: 0.4, metalness: 0.4 })));
 
   /* what is left of the handle, on the left: rubber grip, saw cut, closing plate with the cable */
   const h = new THREE.Group(), add = (...a) => h.add(mesh(...a)); h.position.set(-0.0300, 0, 0.0830); h.rotation.set(0, -PI / 2, 0); g.add(h);      /* its +z leads away from the housing, its +x towards the socket */

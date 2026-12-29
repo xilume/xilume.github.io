@@ -291,7 +291,7 @@
     try { answer = window.XLOrder.add({ slug: buy.getAttribute('data-buy'), level: buy.getAttribute('data-level'), status: buy.getAttribute('data-status'), en: buy.getAttribute('data-en'), zh: buy.getAttribute('data-zh') }); } catch (err) { return; }
     if (answer === 'in') {
       /* the shop says what happened when it opens: the same place toolplace.js uses for a message that a new page cut short */
-      try { if (words) window.sessionStorage.setItem('tp-say', JSON.stringify([Date.now(), words.getAttribute('data-added').split('{name}').join(buy.getAttribute(zh ? 'data-zh' : 'data-en'))])); } catch (err) { /* then the cart alone shows it */ }
+      try { if (words && window.XLOrder.kept()) window.sessionStorage.setItem('tp-say', JSON.stringify([Date.now(), words.getAttribute('data-added').split('{name}').join(buy.getAttribute(zh ? 'data-zh' : 'data-en'))])); } catch (err) { /* then the cart alone shows it */ }
       e.preventDefault();
       window.location.href = shop + '#cart';
     } else if (answer === 'base' || answer === 'none') {          /* an arm is chosen: the base page says what comes next, or why there is no base yet */
@@ -308,7 +308,7 @@
   var MOST = 8;
   var base = form.getAttribute('data-armfind'), library = form.getAttribute('action');
   var me = (document.querySelector('script[src*="/home.js"]') || {}).src || '', ver = (me.match(/[?&]v=([\w.-]+)/) || [])[1];
-  var wanted = null, arms = null, index = null, lines = [], sel = -1, typing = false;
+  var wanted = null, arms = null, index = null, lines = [], sel = -1, typing = false, telling = 0;
   var say = document.createElement('p');
   say.className = 'visually-hidden';
   say.setAttribute('role', 'status');
@@ -347,10 +347,11 @@
         arms[a.id] = a;
         return {
           key: a.id, model: a.model, makers: [a.maker, a.makerZh, a.maker === 'Universal Robots' ? 'UR' : ''].filter(Boolean), also: String(r[at.also] || '').split('|').filter(Boolean),
-          words: [KINDS[kind], r[at.series], a.kg && a.kg + ' kg', r[at.axes] && r[at.axes] + ' axes', r[at.axes] && r[at.axes] + '轴'].filter(Boolean).join('|')
+          words: [KINDS[kind], r[at.series], a.kg && a.kg + ' kg', a.mm && a.mm + ' mm', r[at.axes] && r[at.axes] + ' axes', r[at.axes] && r[at.axes] + '轴'].filter(Boolean).join('|')
         };
       });
       index = window.XLFind.arms(rows);
+      later(learn);
       input.setAttribute('role', 'combobox');
       input.setAttribute('aria-autocomplete', 'list');
       input.setAttribute('aria-controls', list.id);
@@ -363,7 +364,15 @@
     return wanted;
   }
 
+  /* what the corrections of a misspelt model need is worked out in small parts while nothing else happens: otherwise the first typing error waits for it */
+  function later(work) { if (window.requestIdleCallback) window.requestIdleCallback(work, { timeout: 600 }); else setTimeout(work, 60); }
+  function learn(left) { if (index && index.learn && !index.learn(left && left.timeRemaining ? Math.min(12, Math.max(3, left.timeRemaining())) : 6)) later(learn); }
+
+  /* the number of arms, or that there is none, for a screen reader: when the typing pauses, not after every letter */
+  function tell(words) { clearTimeout(telling); telling = setTimeout(function () { if (say.textContent !== words) say.textContent = words; }, 500); }
+
   function shut() {
+    tell('');
     list.hidden = true;
     lines = [];
     sel = -1;
@@ -407,7 +416,7 @@
     mark();
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
-    say.textContent = !hits.length ? text('data-none', { q: q }) : near ? text('data-near', { q: q, near: near }) : '';
+    tell(!hits.length ? text('data-none', { q: q }) : near ? text('data-near', { q: q, near: near }) : text(hits.length === 1 ? 'data-found-1' : 'data-found', { n: hits.length }));
   }
 
   input.addEventListener('focus', function () { fetchAll(); draw(); });

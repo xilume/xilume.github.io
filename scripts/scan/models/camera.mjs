@@ -63,8 +63,8 @@ export function build(THREE, M) {
   for (let k = 0; k < 5; k++) add(box(44, 44, 2, 0.6), body, [0, 0, Z + 8.4 + k * 4.1], null, g, 0);
   add(box(44, 44, 24, 1.2, 3), body, [0, 0, Z + 40], null, g, 0);
   for (const x of [-18, 18]) for (const y of [-18, 18]) screw(2.1, [x, y, Z + 51.6], null, blackOx);
-  /* type plate on the front, printed figures only */
-  const label = picture(512, 256, (c, w, h) => { c.fillStyle = '#15171b'; c.fillRect(0, 0, w, h); c.fillStyle = '#eef1f4'; c.font = '700 92px Arial'; c.fillText('5.0 MP', 28, 104); c.font = '400 44px Arial'; c.fillText('2448 × 2048', 30, 168); c.fillText('24 V DC   C-mount', 30, 224); c.fillStyle = '#e8b23c'; c.fillRect(420, 40, 62, 62); });
+  /* plate on the front: what it is, and no figure, because nobody has built it */
+  const label = picture(512, 256, (c, w, h) => { c.fillStyle = '#15171b'; c.fillRect(0, 0, w, h); c.fillStyle = '#eef1f4'; c.font = '700 84px Arial'; c.fillText('CAMERA', 28, 108); c.fillStyle = '#e8b23c'; c.fillRect(420, 46, 62, 62); c.fillStyle = '#5d636b'; c.fillRect(30, 152, 452, 5); c.strokeStyle = '#eef1f4'; c.lineWidth = 7; c.beginPath(); c.arc(60, 204, 24, 0, 7); c.stroke(); c.beginPath(); c.arc(60, 204, 9, 0, 7); c.fillStyle = '#eef1f4'; c.fill(); });
   const tag = std({ map: label, roughness: 0.5 });
   add(new THREE.PlaneGeometry(34, 17), tag, [0, -22.06, Z + 40], [PI / 2, 0, 0], g, 0);
   add(new THREE.CylinderGeometry(1.2, 1.2, 0.5, 14), std({ color: 0x45d06a, roughness: 0.3 }), [22, -14, Z + 45], [0, 0, PI / 2]);
@@ -79,8 +79,8 @@ export function build(THREE, M) {
     const t = picture(2048, 64, (c, w, ht) => { c.fillStyle = '#17181b'; c.fillRect(0, 0, w, ht); c.fillStyle = '#f4f5f2'; c.font = '700 50px Arial'; c.textAlign = 'center'; for (let k = 0; k < 2; k++) text.forEach((q, i) => c.fillText(q, (k + (i + 0.5) / text.length) * w / 2, 50)); });
     add(new THREE.CylinderGeometry(r, r, h, 72, 1, true).rotateX(PI / 2), std({ map: t, roughness: 0.42, metalness: 0.3 }), [0, 0, z], null, g, 60);
   };
-  scale(17.26, L + 6.4, 4.4, ['16', '11', '8', '5.6', '4', '2.8', '2', '1.4']);
-  scale(19.26, L + 26.6, 4.6, ['∞', '1', '0.5', '0.3', '0.2', 'm']);
+  scale(17.26, L + 6.4, 4.4, ['|', '·', '|', '·', '|', '·', '|', '·']);
+  scale(19.26, L + 26.6, 4.6, ['∞', '·', '|', '·', '|', '·']);
   for (const a of [-1.15, 1.7]) { const s = new THREE.Group(); add(lathe([[0, 0], [1.5, 0], [1.5, 3], [2.4, 3.2], [2.4, 6.4], [2, 6.8], [0, 6.8]], 20), steel, null, null, s); s.position.set(Math.cos(a) * 17.6, Math.sin(a) * 17.6, L + 19.2); s.rotation.set(0, PI / 2, 0); s.rotation.order = 'ZYX'; s.rotation.z = a; g.add(s); }
   const eye = picture(256, 256, (c, w) => {          /* what one sees in a coated lens: dark, with rings of green and violet */
     const r = c.createRadialGradient(118, 112, 4, 128, 128, 126); r.addColorStop(0, '#0a0d16'); r.addColorStop(0.34, '#0b1020'); r.addColorStop(0.5, '#1d2c5c'); r.addColorStop(0.62, '#12283a'); r.addColorStop(0.8, '#3c2a66'); r.addColorStop(0.93, '#141826'); r.addColorStop(1, '#050608'); c.fillStyle = r; c.fillRect(0, 0, w, w);

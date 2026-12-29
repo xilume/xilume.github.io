@@ -4,9 +4,13 @@
 (() => {
   'use strict';
   const doc = document, order = window.XLOrder, zh = /^zh/i.test(doc.documentElement.lang);
-  const MARK = 'xl-sent';          /* set by forms.js when a form leaves, with the name of its page */
-  const mark = () => { try { return sessionStorage.getItem(MARK); } catch { return null; } };
-  const unmark = () => { try { sessionStorage.removeItem(MARK); } catch { /* nothing was kept */ } };
+  const MARK = 'xl-sent', TIME = 'xl-sent-at', MAIL = 'xl-order-email';          /* MARK is set by forms.js when a form leaves, with the name of its page; TIME by this file, when the order leaves */
+  const read = (key) => { try { return sessionStorage.getItem(key); } catch { return null; } };
+  const keep = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* not kept */ } };
+  const drop = (...keys) => { try { keys.forEach((key) => sessionStorage.removeItem(key)); } catch { /* nothing was kept */ } };
+  /* the mark counts for an hour: whoever goes back from the verification page, looks at the order and goes forward again has still sent it */
+  const mark = () => (Date.now() - Number((read(MARK) === 'order' && read(TIME)) || Date.now()) < 3600000 ? read(MARK) : null);
+  const unmark = () => drop(MARK, TIME);
 
   /* ---------- after sending ---------- */
   const sent = doc.querySelector('[data-sent]');
@@ -33,12 +37,23 @@
   /* the copied order is written here line by line; site.js only copies it */
   copy.removeAttribute('data-copy-form');
 
+  /* the cart may be older than the shop: what was taken down goes out of it, and every tool carries the name, the level and the status of today */
+  const refresh = () => {
+    const o = order.get(), gone = [];
+    o.items.concat(o.want).forEach((tool) => {
+      const [, level, status, en, chinese] = W.tools[tool.slug] || [];
+      if (!status) { gone.push(tool); order.put(tool, 0); }
+      else if (level !== tool.level || status !== tool.status || en !== tool.en || chinese !== tool.zh) order.put({ slug: tool.slug, level, status, en, zh: chinese }, tool.qty);
+    });
+    const line = doc.querySelector('[data-gone]');
+    if (gone.length && line) { line.textContent = fill(gone.length > 1 ? W.gone_all : W.gone, { name: order.waiting(zh ? 'zh' : 'en', gone) }); line.hidden = false; }
+  };
   const text = () => {
     const o = order.get(), said = order.text(zh ? 'zh' : 'en');
     return {
       arm: (o.arm && o.arm.own ? W.by_hand : '') + said.arm,
       base: said.base,
-      tools: o.items.map((tool) => fill(W.item, { name: (zh ? tool.zh : tool.en) || tool.slug, n: tool.qty, more: [W.numbers[tool.slug], W[tool.status]].filter(Boolean).join(W.comma) })).join('\n') || W.none
+      tools: o.items.map((tool) => fill(W.item, { name: (zh ? tool.zh : tool.en) || tool.slug, n: tool.qty, more: [(W.tools[tool.slug] || [])[0], W[tool.status]].filter(Boolean).join(W.comma) })).join('\n') || W.none
     };
   };
   const write = () => {
@@ -60,10 +75,16 @@
     write();
   };
   email.addEventListener('input', write);
+  /* the address is kept over a change of language and for nothing else: written when a language link is pressed, read once, deleted */
+  const typed = read(MAIL);
+  drop(MAIL);
+  if (typed && !email.value) email.value = typed;
+  doc.addEventListener('click', (event) => { if (event.target.closest && event.target.closest('[data-language-link]') && email.value.trim()) keep(MAIL, email.value.trim()); });
+  refresh();
   window.addEventListener('xl-order', show);
-  /* whoever stands on this page has not come back from the form service: the mark of an earlier try goes */
-  window.addEventListener('pageshow', unmark);
-  if (window.XLForm) window.XLForm(form, [window.XLForm.email(email)], write);
+  /* whoever opens this page anew starts another order: the mark of an earlier one goes. Not on the way back from the verification page */
+  window.addEventListener('pageshow', (event) => { const way = performance.getEntriesByType('navigation')[0]; if (!event.persisted && !(way && way.type === 'back_forward')) unmark(); });
+  if (window.XLForm) window.XLForm(form, [window.XLForm.email(email)], () => { write(); keep(TIME, Date.now()); });
   show();
   doc.querySelector('.orderpage').classList.add('is-on');
 })();

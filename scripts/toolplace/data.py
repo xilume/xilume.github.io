@@ -304,7 +304,7 @@ def write_data():
     for slug, (text, shape) in files.items():
         put(ROOT / 'toolplace' / slug / 'tool.json', text)
         put(ROOT / 'toolplace' / slug / 'shape.ply', shape)
-    index = {'format': 'toolplace-catalog/2', 'site': f'{SITE}/toolplace/', 'changed': max(t['changed'] for t in TOOLS),
+    index = {'format': 'toolplace-catalog/2', 'site': f'{SITE}/toolplace/', 'changed': max([t['changed'] for t in TOOLS] + [r['date'] for r in designs.removed()]),
              'categories': CATEGORIES, 'tools': [entry(t) for t in TOOLS]}
     put(ROOT / 'toolplace' / 'catalog.json', as_json(index))
     return {slug: (max(1, round(len(text) / 1024)), round(len(shape) / 1024)) for slug, (text, shape) in files.items()}

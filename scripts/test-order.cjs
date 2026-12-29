@@ -20,14 +20,18 @@ const same = (value, expected, message) => assert.deepEqual(plain(value), expect
 /* ==================== the order ==================== */
 
 // A browser profile: one storage, several tabs. As in a browser, a change is told to every tab but the one that made it.
-function browser({ stored = {}, refuse = '' } = {}) {
+// room: how many letters the storage takes, as one that other pages have filled.
+function browser({ stored = {}, refuse = '', room = Infinity } = {}) {
   const data = new Map(Object.entries(stored)), tabs = [];
   function tab({ lang = 'en', links = [] } = {}) {
     const window = new EventTarget(), document = new EventTarget(), told = [];
     const say = (key, newValue) => tabs.forEach(other => { if (other.window !== window) other.window.dispatchEvent(Object.assign(new Event('storage'), { key, newValue })); });
     const storage = {
       getItem(key) { if (refuse === 'read') throw new Error('refused'); return data.has(key) ? data.get(key) : null; },
-      setItem(key, value) { if (refuse) throw new Error('refused'); data.set(key, String(value)); say(key, value); },
+      setItem(key, value) {
+        if (refuse || [...data].reduce((sum, [name, text]) => sum + (name === key ? 0 : name.length + text.length), key.length + String(value).length + (data.get(key) || '').length) > room) throw new Error('refused');
+        data.set(key, String(value)); say(key, value);
+      },
       removeItem(key) { if (refuse) throw new Error('refused'); if (data.delete(key)) say(key, null); }
     };
     Object.defineProperty(window, 'localStorage', { get() { if (refuse === 'all') throw new Error('refused'); return refuse === 'missing' ? null : storage; } });
@@ -60,9 +64,9 @@ const FR5 = { id: 'fairino-fr5', maker: 'FAIRINO', zh: '法奥', model: 'FR5', k
 const UR20 = { ...UR5E, id: 'universal-robots-ur20', model: 'UR20', kg: 20, mm: 1750, flange: 'ISO 9409-1-80-6-M8', basalt: 'no' };
 const DRIVER = { slug: 'screwdriver', level: 2, status: 'soon', en: 'Screwdriver', zh: '电动螺丝刀' };
 const IRON = { slug: 'clothes-iron', level: 2, status: 'soon', en: 'Clothes iron', zh: '熨斗' };
-const TURNER = { slug: 'kitchen-turner', level: 0, status: 'planned', en: 'Kitchen turner', zh: '锅铲' };
+const TURNER = { slug: 'kitchen-turner', level: 0, status: 'planned', en: 'Spatula', zh: '锅铲' };
 const BRUSH = { slug: 'brush', level: 0, status: 'planned', en: 'Brush', zh: '刷子' };
-const EMPTY = { v: 1, arm: null, base: null, items: [], want: null };
+const EMPTY = { v: 1, arm: null, base: null, items: [], want: [] };
 const ready = (options, page) => { const b = browser(options), t = b.tab(page); assert.equal(t.order.setArm(UR5E), true); assert.equal(t.order.setBase(1), true); t.told.length = 0; return { ...t, browser: b }; };
 
 test('a new visitor has an empty order; loading a page writes nothing and says nothing', () => {
@@ -94,26 +98,50 @@ test('no tool before arm and base: it waits, and goes in when the base is chosen
   const { order } = browser().tab();
   assert.equal(order.put(DRIVER, 2), 'arm');
   assert.equal(order.count(), 0);
-  same(order.get().want, { ...DRIVER, qty: 2 });
+  same(order.get().want, [{ ...DRIVER, qty: 2 }]);
   assert.equal(order.setBase(1), false, 'no base without an arm');
   order.setArm(UR5E);
   assert.equal(order.count(), 0, 'the arm alone is not enough');
   assert.equal(order.add(DRIVER), 'base');
-  assert.equal(order.get().want.qty, 1, 'the last wish counts');
-  same(order.setBase(1), { ...DRIVER, qty: 1 }, 'the tool that went in is returned');
-  assert.equal(order.get().want, null);
+  same(order.get().want, [{ ...DRIVER, qty: 1 }], 'the last number counts, and the tool waits once');
+  same(order.setBase(1), [{ ...DRIVER, qty: 1 }], 'the tools that went in are returned');
+  same(order.get().want, []);
   assert.equal(order.count(), 1);
   assert.equal(order.setBase(2), true, 'nothing is waiting any more');
 });
 
-test('only the last wish waits; a wish can be withdrawn', () => {
-  const { order } = browser().tab();
-  order.put(IRON); order.put(DRIVER);
-  assert.equal(order.get().want.slug, 'screwdriver');
+test('every tool that was put in before arm and base waits, and all of them go in; a wish can be withdrawn', () => {
+  const b = browser(), { order } = b.tab(), slugs = list => plain(list).map(tool => [tool.slug, tool.qty]);
+  order.put(IRON); order.put(DRIVER, 2); order.put(BRUSH);
+  same(slugs(order.get().want), [['clothes-iron', 1], ['screwdriver', 2], ['brush', 1]]);
   assert.equal(order.put(IRON, 0), 'in');
-  assert.equal(order.get().want.slug, 'screwdriver', 'another tool does not touch it');
-  order.put(DRIVER, 0);
-  assert.equal(order.get().want, null);
+  same(slugs(b.tab().order.get().want), [['screwdriver', 2], ['brush', 1]], 'the others stay, also on the next page');
+  order.setArm(UR5E);
+  same(slugs(order.setBase(1)), [['screwdriver', 2], ['brush', 1]]);
+  same(slugs(order.get().items), [['screwdriver', 2], ['brush', 1]]);
+  same(order.get().base, { id: 'basalt', qty: 1, lumi: 1, lumiSet: false });
+  same(order.get().want, []);
+});
+
+test('an order of an earlier version kept one tool that waits, not a list', () => {
+  for (const [want, kept] of [[{ ...DRIVER, qty: 2 }, [{ ...DRIVER, qty: 2 }]], [null, []], [{ ...DRIVER, qty: 0 }, []], [[DRIVER, null, { ...BRUSH, qty: 3 }, DRIVER], [{ ...DRIVER, qty: 1 }, { ...BRUSH, qty: 3 }]]]) {
+    const { order } = browser({ stored: { 'xl-order': JSON.stringify({ v: 1, arm: null, base: null, items: [], want }) } }).tab();
+    same(order.get().want, kept);
+    order.setArm(UR5E); order.setBase(1);
+    same(order.get().items, kept);
+  }
+});
+
+test('the tools that wait, named in a sentence', () => {
+  const { order } = browser().tab(), said = () => [order.waiting('en'), order.waiting('zh-CN')];
+  same(said(), ['', '']);
+  order.put(DRIVER); same(said(), ['“Screwdriver”', '“电动螺丝刀”']);
+  order.put(TURNER); same(said(), ['“Screwdriver” and “Spatula”', '“电动螺丝刀”和“锅铲”']);
+  order.put(BRUSH); same(said(), ['“Screwdriver”, “Spatula” and 1 more', '“电动螺丝刀”、“锅铲”等 3 把工具']);
+  order.put(IRON); same(said(), ['“Screwdriver”, “Spatula” and 2 more', '“电动螺丝刀”、“锅铲”等 4 把工具']);
+  assert.equal(order.waiting(), order.waiting('en'));
+  assert.equal(order.waiting('en', [BRUSH]), '“Brush”', 'another list in the same words');
+  assert.equal(order.waiting('en', []), '');
 });
 
 test('put and add: quantities, order of the list, removing', () => {
@@ -182,16 +210,22 @@ test('Lumi follows the cart until the visitor sets it', () => {
   same(lumi(), [2, true]);
   order.add(TURNER); order.put(TURNER, 0);
   same(lumi(), [2, true], 'set by hand it stays');
-  order.setBase(1, 0); order.add(BRUSH);
-  same(lumi(), [0, true], 'none by hand stays none');
+  order.add(BRUSH); order.setBase(1, 0);
+  same(lumi(), [0, true]);
   order.setBase(4);
-  same([order.get().base.qty, ...lumi()], [4, 0, true]);
+  same([order.get().base.qty, ...lumi()], [4, 0, true], 'none by hand stays none');
+  order.add(TURNER); order.add(BRUSH); order.add(DRIVER);
+  same(lumi(), [0, true], 'also with more tools, while one of those it was meant for is in the cart');
+  order.put(TURNER, 0); order.put(BRUSH, 0);
+  same(lumi(), [0, true]);
+  order.add(TURNER);
+  same(lumi(), [1, false], 'all of them were taken out: the next tool that needs Lumi brings one');
 });
 
 test('Lumi comes along with a waiting tool of level 0', () => {
   const { order } = browser().tab();
   order.setArm(FR5); order.put(TURNER, 1);
-  assert.equal(order.setBase(1).slug, 'kitchen-turner');
+  same(order.setBase(1).map(tool => tool.slug), ['kitchen-turner']);
   same(order.get().base, { id: 'basalt', qty: 1, lumi: 1, lumiSet: false });
 });
 
@@ -206,7 +240,7 @@ test('another arm: tools stay, the base goes when the arm cannot take it', () =>
   assert.equal(order.stage(), 2);
   assert.equal(order.setBase(1), false);
   assert.equal(order.add(IRON), 'none');
-  assert.equal(order.get().want.slug, 'clothes-iron');
+  same(order.get().want.map(tool => tool.slug), ['clothes-iron']);
   assert.equal(order.put(DRIVER, 1), 'in', 'what is in the cart can become fewer while the order waits');
   assert.equal(order.put(DRIVER, 3), 'none', 'but not more');
   assert.equal(order.count(), 1);
@@ -214,7 +248,7 @@ test('another arm: tools stay, the base goes when the arm cannot take it', () =>
   order.add(IRON);
   order.setArm(UR5E);
   assert.equal(order.get().base, null, 'the base is chosen again');
-  assert.equal(order.setBase(1).slug, 'clothes-iron');
+  same(order.setBase(1).map(tool => tool.slug), ['clothes-iron']);
   order.setArm(null);
   same(order.get().base, null);
   assert.equal(order.count(), 1);
@@ -227,7 +261,7 @@ test('a waiting tool that is already in the cart becomes the wished number, not 
   order.setBase(0);
   assert.equal(order.stage(), 2);
   assert.equal(order.add(DRIVER), 'base');
-  assert.equal(order.setBase(1).qty, 3);
+  same(order.setBase(1).map(tool => tool.qty), [3]);
   assert.equal(order.get().items.length, 1);
 });
 
@@ -251,7 +285,7 @@ test('the hole pattern chosen by hand is kept, and orders of an earlier version 
   order.setArm({ own: true, model: 'Acme X5', flange: '80-6-M8', kg: 5 });
   same(b.tab({ lang: 'zh-CN' }).order.get().arm, { own: true, model: 'Acme X5', flange: '80-6-M8', kg: 5, basalt: 'no' }, 'the next page reads it');
   assert.equal(order.setBase(1), false, 'and it takes no base');
-  for (const [flange, basalt, en] of [['50-4-M6', 'yes', 'ISO 9409-1-50-4-M6'], ['other', 'no', 'another flange'], ['', 'ask', 'flange not known']]) {
+  for (const [flange, basalt, en] of [['50-4-M6', 'yes', 'ISO 9409-1-50-4-M6'], ['other', 'no', 'another flange'], ['', 'ask', 'flange not entered']]) {
     const arm = { own: true, model: 'Old arm', flange, kg: 3, basalt }, base = basalt === 'no' ? null : { id: 'basalt', qty: 2, lumi: 0, lumiSet: false };
     const old = browser({ stored: { 'xl-order': JSON.stringify({ v: 1, arm, base, items: [{ ...DRIVER, qty: 2 }], want: null }) } }).tab().order;
     same(old.get().arm, arm); same(old.get().base, base); assert.equal(old.count(), 2);
@@ -267,11 +301,12 @@ test('the hole pattern chosen by hand is kept, and orders of an earlier version 
     const { flange, pcd, holes, thread } = typed(value);
     assert.equal(`${pcd}-${holes}-${thread}`, value);
     for (const lang of ['en', 'zh']) assert.equal(order.text(lang).arm, `x${lang === 'en' ? ', ' : '，'}${flange[lang] || flange}`);
+    for (const lang of ['en', 'zh']) assert.equal(order.flange(order.get().arm, lang), flange[lang] || flange, 'the cart reads the same words');
   }
 });
 
 test('names with quotes, slashes and signs, read again in the other language', () => {
-  const b = browser(), english = b.tab(), names = ['CR7-7/0.98C', 'Gen3, 7 axes', '6" arm \\ "B"', "Han's <b>E10</b> & more", 'KR 10 R1100-2; "x"'];
+  const b = browser(), english = b.tab(), names = ['CR7-7/0.98C', 'Gen3 7 DoF', '6" arm \\ "B"', "Han's <b>E10</b> & more", 'KR 10 R1100-2; "x"'];
   for (const model of names) {
     english.order.setArm({ ...UR5E, model });
     const chinese = b.tab({ lang: 'zh-CN' });
@@ -325,7 +360,7 @@ test('whatever stands in storage, the page works', () => {
     same(order.text(), { arm: '', base: '', tools: '', line: '' });
     assert.equal(order.put(DRIVER, 1), 'arm');
     order.setArm(UR5E);
-    assert.equal(order.setBase(1).slug, 'screwdriver', 'and the order goes on from here');
+    same(order.setBase(1).map(tool => tool.slug), ['screwdriver'], 'and the order goes on from here');
   }
 });
 
@@ -334,7 +369,7 @@ test('what is right in a damaged order is kept, what is wrong is mended', () => 
     items: [{ ...TURNER, qty: 2 }, { ...TURNER, qty: 9 }, { slug: 'brush', qty: 'x' }, { ...DRIVER, qty: 0 }, { ...IRON, qty: 1, level: 9, status: 'sold out', en: 5 }], want: DRIVER };
   const { order } = browser({ stored: { 'xl-order': JSON.stringify(stored) } }).tab();
   same(order.get(), { v: 1, arm: { ...UR5E, basalt: 'ask' }, base: { id: 'basalt', qty: 99, lumi: 1, lumiSet: false },
-    items: [{ ...TURNER, qty: 2 }, { slug: 'brush', qty: 1, level: 2, status: 'planned', en: 'brush', zh: 'brush' }, { ...IRON, qty: 1, status: 'planned', en: '熨斗' }], want: null });
+    items: [{ ...TURNER, qty: 2 }, { slug: 'brush', qty: 1, level: 2, status: 'planned', en: 'brush', zh: 'brush' }, { ...IRON, qty: 1, status: 'planned', en: '熨斗' }], want: [] });
   for (const [arm, base] of [[UR20, { id: 'basalt', qty: 1 }], [null, { id: 'basalt', qty: 1 }], [UR5E, { id: 'granite', qty: 1 }], [UR5E, { id: 'basalt', qty: 0 }]]) {
     const page = browser({ stored: { 'xl-order': JSON.stringify({ v: 1, arm, base, items: [{ ...DRIVER, qty: 1 }] }) } }).tab();
     assert.equal(page.order.get().base, null, 'no base without an arm that takes it');
@@ -353,7 +388,8 @@ test('ten thousand random orders in storage: nothing throws, and reading is stab
       items: next(5) ? [odd(), thing(['slug', 'qty', 'level', 'en', 'zh']), { slug: 'a-' + next(3), qty: odd() }] : odd(), want: odd() };
     b.data.set('xl-order', JSON.stringify(value));
     const state = plain(order.get());
-    assert.ok(!state.base || (state.arm && state.arm.basalt !== 'no' && state.base.qty >= 1 && state.base.qty <= 99 && !state.want));
+    assert.ok(!state.base || (state.arm && state.arm.basalt !== 'no' && state.base.qty >= 1 && state.base.qty <= 99 && !state.want.length));
+    assert.ok(Array.isArray(state.want) && state.want.every(tool => tool.slug && tool.qty >= 1));
     assert.ok(state.items.every(item => item.slug && item.qty >= 1 && item.qty <= 99 && item.en && item.zh));
     assert.ok(order.stage() >= 1 && typeof order.text('zh').line === 'string');
     b.data.set('xl-order', JSON.stringify(state));
@@ -369,6 +405,7 @@ test('storage refused: the order holds within the page', () => {
     assert.equal(order.count(), 2, refuse);
     assert.equal(order.stage(), 4);
     assert.deepEqual(told, ['items', 'arm', 'base', 'items']);
+    assert.equal(order.kept(), false, 'the page can say so');
     order.sent(); order.clear();
     same(order.get(), EMPTY);
     assert.equal(b.data.size, 0);
@@ -381,6 +418,20 @@ test('full storage: the change counts and not the older order that is still stor
   assert.equal(order.get().arm.model, 'FR5');
   order.setArm(UR5E);
   assert.equal(order.get().arm.model, 'UR5e');
+  assert.equal(order.kept(), false);
+});
+
+test('almost full storage: the old order makes room for the new one; if that is not enough, no old order comes back', () => {
+  const old = JSON.stringify({ v: 1, arm: FR5, base: null, items: [], want: [] }), most = 'xl-order'.length + old.length;
+  const tight = browser({ room: most + 40, stored: { 'xl-order': old } }), one = tight.tab().order;
+  one.setArm(UR5E);
+  assert.equal(one.kept(), true);
+  assert.equal(tight.tab().order.get().arm.model, 'UR5e', 'the next page knows it');
+  const full = browser({ room: most, stored: { 'xl-order': old } }), two = full.tab().order;
+  two.setArm(FR5); two.put(DRIVER, 1);
+  assert.equal(two.get().want.length, 1);
+  assert.equal(two.kept(), false);
+  same(full.tab().order.get(), EMPTY);
 });
 
 test('two tabs share one order and neither overwrites the other', () => {
@@ -452,24 +503,90 @@ test('the count on every page, in words for a screen reader', () => {
 test('the order in plain words, in both languages', () => {
   const { order } = ready();
   order.put(DRIVER, 2); order.add(TURNER);
-  same(order.text('en'), { arm: 'Universal Robots UR5e, 5 kg, 850 mm, ISO 9409-1-50-4-M6', base: 'Basalt × 1, Lumi × 1', tools: 'Screwdriver × 2, Kitchen turner × 1',
-    line: 'Universal Robots UR5e, 5 kg, 850 mm, ISO 9409-1-50-4-M6; Basalt × 1, Lumi × 1; Screwdriver × 2, Kitchen turner × 1' });
+  same(order.text('en'), { arm: 'Universal Robots UR5e, 5 kg, 850 mm, ISO 9409-1-50-4-M6', base: 'Basalt × 1, Lumi × 1', tools: 'Screwdriver × 2, Spatula × 1',
+    line: 'Universal Robots UR5e, 5 kg, 850 mm, ISO 9409-1-50-4-M6; Basalt × 1, Lumi × 1; Screwdriver × 2, Spatula × 1' });
   same(order.text('zh-CN'), { arm: '优傲 UR5e，5 kg，850 mm，ISO 9409-1-50-4-M6', base: 'Basalt × 1，Lumi × 1', tools: '电动螺丝刀 × 2，锅铲 × 1',
     line: '优傲 UR5e，5 kg，850 mm，ISO 9409-1-50-4-M6；Basalt × 1，Lumi × 1；电动螺丝刀 × 2，锅铲 × 1' });
   same(order.text('zh'), plain(order.text('zh-CN')));
   same(order.text(), plain(order.text('en')), 'without a language it is that of the page');
   same(ready({}, { lang: 'zh-CN' }).order.text().arm, '优傲 UR5e，5 kg，850 mm，ISO 9409-1-50-4-M6');
   order.setArm(FR5);
-  assert.equal(order.text('en').arm, 'FAIRINO FR5, 5 kg, 922 mm, flange not published');
-  assert.equal(order.text('zh').arm, '法奥 FR5，5 kg，922 mm，法兰未公布');
+  assert.equal(order.text('en').arm, 'FAIRINO FR5, 5 kg, 922 mm, no data for the flange');
+  assert.equal(order.text('zh').arm, '法奥 FR5，5 kg，922 mm，法兰未查到');
   order.setArm({ ...UR5E, zh: null, kg: null, flange: { en: '6 × M3 on a 27 mm circle', zh: '27 mm 圆周上 6 × M3' } });
   assert.equal(order.text('en').arm, 'Universal Robots UR5e, 850 mm, 6 × M3 on a 27 mm circle');
   assert.equal(order.text('zh').arm, 'Universal Robots UR5e，850 mm，27 mm 圆周上 6 × M3');
   for (const [flange, en, zh] of [['50-4-M6', 'ISO 9409-1-50-4-M6', 'ISO 9409-1-50-4-M6'], ['80-6-M8', '6 × M8 on an 80 mm circle', '80 mm 圆周上 6 × M8'], ['50-7-M6', '7 × M6 on a 50 mm circle', '50 mm 圆周上 7 × M6'],
-    ['31.5-4-M5', '4 × M5 on a 31.5 mm circle', '31.5 mm 圆周上 4 × M5'], ['other', 'another flange', '其他法兰'], ['', 'flange not known', '法兰不清楚']]) {
+    ['31.5-4-M5', '4 × M5 on a 31.5 mm circle', '31.5 mm 圆周上 4 × M5'], ['other', 'another flange', '其他法兰'], ['', 'flange not entered', '法兰未填写']]) {
     order.setArm({ own: true, model: 'Old arm', flange, kg: 3 });
     assert.equal(order.text('en').arm, `Old arm, 3 kg, ${en}`);
     assert.equal(order.text('zh').arm, `Old arm，3 kg，${zh}`);
+  }
+});
+
+/* ==================== what the pages of the shop do with the order ==================== */
+
+// Rules that were broken once and that no test of the store can see. They are read in the files; a browser shows the rest.
+test('the shop: messages, focus, touch, print, and what is asked before a list is empty', () => {
+  const css = read('toolplace/toolplace.css'), js = read('toolplace/toolplace.js'), core = read('scripts/toolplace/core.py'), own = read('toolplace/order.js'), orderCss = read('toolplace/order.css');
+  const has = (text, part, why) => assert.ok(text.includes(part), `${why}: ${part}`);
+  has(css, 'dialog.tpsheet .toast { top: 16px; bottom: auto; }', 'a message over the open cart is a line, not a column');
+  has(css, 'html:has(.tpbar input:focus) { scroll-padding-top: 0; }', 'typing in the search field of the bar does not move the page');
+  assert.match(css, /html:has\(> \.has-cartbar\) \{ scroll-padding-bottom: \d+px; \}/, 'the focus is not behind the bar at the lower edge');
+  assert.match(css, /@media print \{[\s\S]*?print-color-adjust: exact/, 'the marks of the status are printed');
+  assert.match(orderCss, /\.cart--order \.ti__rm \{[^}]*position: relative; z-index: \d/, 'Remove on the order page takes the click of the mouse');
+  assert.equal((js + core).match(/<output data-qty(?! aria-live="off")/g), null, 'a number does not speak beside the message');
+  assert.doesNotMatch(js + core, /o\.want\s*(?:\?|\|\|(?!\[\]))|if \(o\.want\)/, 'an empty list is true: ask for its length');
+  has(js, "|| buy.closest('.cartbar')) return;", 'the bar of a tool page writes its own buying control, or the focus is lost');
+  has(own, "'[data-language-link]'", 'the email address is kept over a change of language');
+  assert.doesNotMatch(own, /addEventListener\('pageshow', unmark\)/, 'on the way back from the verification page the order stays sent');
+  assert.doesNotMatch(core, /inputmode="decimal" autocomplete="off"/, 'the browser puts a figure back when the visitor returns');
+  assert.doesNotMatch(core, /[^ ]<small>\{t\.say\("optional"\)\}/, 'a label and the word behind it are read as two words');
+  assert.match(core, /class="visually-hidden">\{t\(f" “/, 'a buying button names its tool');
+  assert.doesNotMatch(js, /patternWords|9409/, 'the words of a hole pattern stand in site.js alone');
+});
+
+// A cart can be older than the shop: a tool was taken down, has another name, or can be ordered now.
+test('the order page brings an old cart up to date and says what was taken out', () => {
+  const source = read('toolplace/order.js').match(/const refresh = \(\) => \{[\s\S]*?\n {2}\};/)[0], fill = (text, values) => text.replace('{name}', values.name);
+  const refresh = vm.runInNewContext(`(order, doc, W, zh, fill) => { ${source} refresh(); }`);
+  assert.match(read('toolplace/order.js'), /\n {2}refresh\(\);/, 'the order page calls it');
+  const W = { tools: { hook: ['TP-2001', 0, 'soon', 'Bag hook', '挂袋钩'] }, gone: '{name}: gone', gone_all: '{name}: all gone' };
+  const tool = (slug, status) => ({ slug, level: 2, status, en: `The ${slug}`, zh: `旧${slug}` });
+  for (const [lang, one, two] of [['en', '“The saw”: gone', '“The saw” and “The mill”: all gone'], ['zh-CN', '“旧saw”: gone', '“旧saw”和“旧mill”: all gone']]) {
+    for (const chosen of [true, false]) {          // with arm and base the tools are in the cart, without an arm they wait for one
+      const { order } = browser().tab({ lang }), line = { textContent: '', hidden: true }, run = () => refresh(order, { querySelector: () => line }, W, lang !== 'en', fill), list = () => order.get()[chosen ? 'items' : 'want'];
+      if (chosen) { order.setArm(UR5E); order.setBase(1); }
+      order.put(tool('hook', 'planned'), 3);
+      run();
+      assert.ok(line.hidden, 'nothing was taken out');
+      same(list(), [{ slug: 'hook', qty: 3, level: 0, status: 'soon', en: 'Bag hook', zh: '挂袋钩' }]);
+      order.put(tool('saw', 'available'), 1);
+      run();
+      assert.equal(line.textContent, one);
+      assert.equal(line.hidden, false);
+      order.put(tool('saw', 'available'), 1); order.put(tool('mill', 'available'), 2);
+      run();
+      assert.equal(line.textContent, two);
+      assert.equal(list().map(item => item.slug).join(), 'hook');
+    }
+  }
+  const catalogue = JSON.parse(read('scripts/toolplace/catalog.json')).tools;
+  for (const file of ['toolplace/order/index.html', 'zh-cn/toolplace/order/index.html']) {
+    const words = JSON.parse(read(file).match(/<script[^>]*id="order-words"[^>]*>([\s\S]*?)<\/script>/)[1]);
+    for (const { slug, no, level, status, name } of catalogue) same(words.tools[slug], [no, level, status, name.en, name.zh]);
+    for (const key of ['gone', 'gone_all']) assert.ok(words[key].includes('{name}'), key);
+  }
+});
+
+test('the words of the shop have every place that is filled, in both languages', () => {
+  for (const [file, lang] of [['toolplace/index.html', 'en'], ['zh-cn/toolplace/index.html', 'zh']]) {
+    const words = JSON.parse(read(file).match(/<script[^>]*id="tp-words"[^>]*>([\s\S]*?)<\/script>/)[1]);
+    for (const key of ['need_arm', 'need_base', 'waited', 'waited_line']) { assert.ok(words[key].includes('{name}'), key); assert.doesNotMatch(words[key], /[“”]/, `${key}: XLOrder.waiting() brings the quotation marks`); }
+    for (const key of ['arm_changed', 'arm_changed_both', 'arm_changed_base', 'arm_changed_tools', 'arm_changed_no', 'arm_changed_no_tools']) assert.ok(words[key].includes('{arm}'), key);
+    for (const key of ['arm_changed', 'arm_changed_no']) assert.doesNotMatch(words[key], /kept|保留/, `${key}: nothing is called kept that is not there`);
+    assert.ok(words.storage_line.includes('{mail}'));
+    assert.doesNotMatch(JSON.stringify(words), /[Nn]ot published|未公布/, lang);
   }
 });
 
@@ -499,7 +616,7 @@ const ARM_QUERIES = [
   ['crx10', 'CRX-10iA'], ['crx-10ia', 'CRX-10iA'], ['CRX 10iA', 'CRX-10iA'], ['fanuc crx10', 'CRX-10iA'], ['fanuccrx10ia', 'CRX-10iA'], ['发那科crx5', 'CRX-5iA'], ['发那科 crx-5ia', 'CRX-5iA'],
   ['节卡zu5', 'Zu5'], ['节卡 zu 5', 'Zu5'], ['jaka zu 7', 'Zu7'], ['zu 5', 'Zu5'], ['minicobo', 'MiniCobo'], ['mini cobo', 'MiniCobo'], ['越疆cr5', 'CR5'], ['dobot cr5a', 'CR5A'], ['dobot nova5', 'Nova 5'], ['magician e6', 'Magician E6'],
   ['遨博i5', 'i5'], ['aubo i 5', 'i5'], ['i5', 'i5'], ['斗山 m0609', 'M0609'], ['doosan a0509', 'A0509'], ['艾利特 ec66', 'EC66'], ['elite cs66', 'CS66'], ['CS-66', 'CS66'], ['rizon4', 'Rizon 4'], ['非夕 rizon 4', 'Rizon 4'],
-  ['fr3', 'FR3'], ['franka fr3', 'Franka Research 3'], ['franka', 'Franka Research 3'], ['franka research3', 'Franka Research 3'], ['弗兰卡', 'Franka Research 3'], ['gen3', 'Gen3, 7 axes'], ['kinova gen 3', 'Gen3, 7 axes'],
+  ['fr3', 'FR3'], ['franka fr3', 'Franka Research 3'], ['franka', 'Franka Research 3'], ['franka research3', 'Franka Research 3'], ['弗兰卡', 'Franka Research 3'], ['gen3', 'Gen3 7 DoF'], ['kinova gen 3', 'Gen3 7 DoF'],
   ['lbr iisy 3', 'LBR iisy 3 R760'], ['iisy 6', 'LBR iisy 6 R1300'], ['kuka iisy6', 'LBR iisy 6 R1300'], ['库卡 r1300', 'LBR iisy 6 R1300'], ['rm65', 'RM65-B'], ['睿尔曼rm65-b', 'RM65-B'], ['xmate er3', 'ER3'], ['er3', 'ER3'],
   ['珞石 cr7', 'CR7-7/0.98C'], ['CR7-7/0.98C', 'CR7-7/0.98C'], ['tm5-900', 'TM5-900'], ['tm5 900', 'TM5-900'], ['tm5900', 'TM5-900'], ['达明 tm5s', 'TM5S'], ['lite6', 'Lite 6'], ['xarm6', 'xArm 6'], ['x arm 7', 'xArm 7'], ['ufactory 850', '850'], ['众为创造850', '850'],
   ['gofa', 'CRB 15000-5/0.95'], ['crb 15000', 'CRB 15000-5/0.95'], ['abb crb15000-5', 'CRB 15000-5/0.95'], ['gofa 0.95', 'CRB 15000-5/0.95'], ['crb15000-5/0.95', 'CRB 15000-5/0.95'], ['piper', 'PiPER'], ['松灵', 'PiPER'],
@@ -576,7 +693,7 @@ test(`robot arms: ${DESCRIBED.reduce((sum, [, texts]) => sum + texts.split('|').
     }
   }
   /* a name with a figure in it is still a name, and one arm named with its payload is found alone */
-  for (const [text, first] of [['lexium cobot 5 kg', 'Lexium Cobot LXMRL05'], ['rebel 6 dof', 'ReBeL 6 DOF'], ['wam 7-dof', 'WAM 7-DOF'], ['gen3 7 axis', 'Gen3, 7 axes'], ['delta rl3-600-3kg', 'DELTA RL3-600-3kg'], ['ses-pro 550 mm 6dof', 'SES-PRO 550 mm 6DoF'], ['hornet 565 4-axis', 'Hornet 565 4-axis'], ['iiwa 14 kg', 'LBR iiwa 14 R820'], ['ur5e 5kg', 'UR5e'], ['UR5e 6轴', 'UR5e']])
+  for (const [text, first] of [['lexium cobot 5 kg', 'Lexium Cobot LXMRL05'], ['rebel 6 dof', 'ReBeL 6 DOF'], ['wam 7-dof', 'WAM 7-DOF'], ['gen3 7 axis', 'Gen3 7 DoF'], ['delta rl3-600-3kg', 'DELTA RL3-600-3kg'], ['ses-pro 550 mm 6dof', 'SES-PRO 550 mm 6DoF'], ['hornet 565 4-axis', 'Hornet 565 4-axis'], ['iiwa 14 kg', 'LBR iiwa 14 R820'], ['ur5e 5kg', 'UR5e'], ['UR5e 6轴', 'UR5e']])
     assert.deepEqual(keys(armIndex.find(text)), [letters(first)], text);
   for (const text of ['cobot 5.3 kg', 'ur5e 3kg']) assert.deepEqual(keys(armIndex.find(text)), [], `${text}: another figure is another arm`);
 });
@@ -587,6 +704,21 @@ test('robot arms: the arms many people own come first by name, also with a paylo
     const hits = armIndex.find(text);
     assert.ok(hits.length && Array.from(hits).filter(h => h.score >= hits[0].score - 1).some(h => h.key === a.key), `${text}: ${keys(hits).slice(0, 4)}`);
   }
+});
+
+test('robot arms: a word nobody knows beside a name that reads like another one (CR5 and RC 5) ends in an answer', () => {
+  const sorted = text => [...(keys(armIndex.find(text)) || [])].sort();
+  for (const name of ['CR5', 'CR3', 'CR10', 'SR4', 'RC5', 'RS4']) {
+    assert.ok(sorted(name).length, name);
+    for (const text of [`${name} 二手`, `二手 ${name}`, `${name}二手`]) assert.deepEqual(sorted(text), sorted(name), text);
+  }
+  assert.deepEqual(sorted('越疆CR5二手'), sorted('越疆 CR5'));
+});
+
+test('robot arms: a maker of two letters with the last letter of a series, "URe"', () => {
+  const series = armRows.filter(a => a.makers[0] === 'Universal Robots' && /^UR\d+e$/.test(a.model)).map(a => a.key).sort();
+  assert.ok(series.length > 3);
+  for (const text of ['URe', 'ur e', 'UR-e']) assert.deepEqual(series.filter(key => !keys(armIndex.find(text)).includes(key)), [], text);
 });
 
 test('robot arms: accents do not matter, in the search and in the list of makers', () => {
@@ -634,8 +766,8 @@ test('robot arms: nothing to search for, and small words', () => {
 });
 
 test('robot arms: spelling mistakes', () => {
-  for (const [text, right, first] of [['unversal robts', 'universal robots', null], ['universel robots ur5e', 'universal robots ur5e', 'UR5e'], ['fanuk crx10', 'fanuc crx10', 'CRX-10iA'], ['fnauc', 'fanuc', null], ['kinvoa gen3', 'kinova gen3', 'Gen3, 7 axes'],
-    ['frnaka', 'franka', 'Franka Research 3'], ['dosan m0609', 'doosan m0609', 'M0609'], ['ufactroy 850', 'ufactory 850', '850'], ['优奥 ur5e', '优傲 ur5e', 'UR5e'], ['艾力特ec66', '艾利特 ec66', 'EC66'], ['dobto cr5', 'dobot cr5', 'CR5'], ['minicbo', 'minicobo', 'MiniCobo'], ['jkaa zu5', 'jaka zu5', 'Zu5']]) {
+  for (const [text, right, first] of [['unversal robts', 'universal robots', null], ['universel robots ur5e', 'universal robots ur5e', 'UR5e'], ['fanuk crx10', 'fanuc crx10', 'CRX-10iA'], ['fnauc', 'fanuc', null], ['kinvoa gen3', 'kinova gen3', 'Gen3 7 DoF'],
+    ['frnaka', 'franka', 'Franka Research 3'], ['dosan m0609', 'doosan m0609', 'M0609'], ['ufactroy 850', 'ufactory 850', '850'], ['优奥 ur5e', '优傲 ur5e', 'UR5e'], ['艾力特ec66', '艾利特 ec66', 'EC66'], ['dobto cr5', 'dobot cr5', 'CR5'], ['minicbo', 'minicobo', 'MiniCobo'], ['jkaa zu5', 'jaka zu5', 'Zu5'], ['URE5', 'UR5e', 'UR5e'], ['ure10', 'UR10e', 'UR10e']]) {
     const now = keys(armIndex.find(text));
     if (now.length && first) { assert.equal(now[0], letters(first), text); continue; }          // the model alone was enough: nothing to correct
     assert.deepEqual(now, [], text);

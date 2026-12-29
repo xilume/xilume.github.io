@@ -4,7 +4,8 @@
    Numbers are written as plain floats, so that every program can open the file.
 
    writeGLB({ name, pos, normal, uv, tri, jpeg, extras }) -> Uint8Array       pos already in metres
-   readGLB(bytes) -> { json, pos, normal, uv, tri, image: { bytes, type } | null, extras } */
+   readGLB(bytes) -> { json, pos, normal, uv, tri, image: { bytes, type } | null, extras }
+   squeeze(bytes, part) -> Uint8Array      the same model with `part` of its height: a flat tool comes out of the outlines too thick, and its maker measured it */
 
 export function writeGLB({ name = 'scan', pos, normal, uv, tri, jpeg = null, extras = null }) {
   const parts = [], views = [], accessors = []; let at = 0;
@@ -37,6 +38,17 @@ export function writeGLB({ name = 'scan', pos, normal, uv, tri, jpeg = null, ext
   let o = 20 + text.length; d.setUint32(o, at, true); d.setUint32(o + 4, 0x004E4942, true); o += 8;
   for (const p of parts) { out.set(p, o); o += p.length; }
   return out;
+}
+
+export function squeeze(bytes, part) {
+  const m = readGLB(bytes), { pos, normal, extras } = m, size = extras && extras.toolplace && extras.toolplace.size_mm;
+  for (let i = 0; i < pos.length; i += 3) {
+    pos[i + 1] *= part;
+    const x = normal[i], y = normal[i + 1] / part, z = normal[i + 2], n = Math.hypot(x, y, z) || 1;
+    normal[i] = x / n; normal[i + 1] = y / n; normal[i + 2] = z / n;
+  }
+  if (size) { size[1] = Math.round(size[1] * part * 10) / 10; extras.toolplace.height = 'entered by the maker'; }
+  return writeGLB({ name: m.json.meshes[0].name, pos, normal, uv: m.uv, tri: m.tri, jpeg: m.image && m.image.bytes, extras });
 }
 
 export function readGLB(bytes) {

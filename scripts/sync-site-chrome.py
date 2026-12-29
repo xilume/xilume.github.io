@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20261222-shop'
+VERSION = '20261229-shop'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [
@@ -163,6 +163,8 @@ SHARE = {
     'toolif': ('share/toolif', *CARD), 'toolif/describe': ('share/toolif', *CARD),
     'integration': ('share/integration', 'Line drawing of a robot arm with Basalt on its flange.', '机械臂线稿，法兰上装着 Basalt'),
     'products': ('share/debug', *BOARD), 'documentation': ('share/debug', *BOARD), 'downloads': ('share/debug', *BOARD),
+    'documentation/dual-canfd': ('share/debug', *BOARD), 'documentation/interface-ics': ('share/debug', *BOARD), 'documentation/octant-xe826': ('share/debug', *BOARD),
+    'downloads/control-center': ('share/debug', *BOARD),
 }
 
 

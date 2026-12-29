@@ -6,9 +6,21 @@
 .armpage { --arm-row: 54px; --arm-head: 46px; }
 .armpage > .pane { margin-top: 12px; }
 .armlead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; min-height: 36px; margin: 2px 0 0; }
-.armlead p { min-width: 0; }
+.armlead p { flex: 0 1 auto; min-width: 0; }
+/* "Add to cart" without an arm leads here: a notice names the tools that wait and shows them. Its place is kept from the first paint on (the script in the head) */
+html.arm-wait .armlead { flex-wrap: nowrap; gap: 14px; min-height: 60px; margin: 2px 0 0; padding: 10px 16px; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line); }
+html.tpjs.arm-wait .armlead:not(.is-set) p { visibility: hidden; animation: tp-seen 0s 4s forwards; }
+.armlead__pics { display: flex; flex: none; gap: 6px; }
+.armlead__pics[hidden] { display: none; }
+.armlead__pics :is(img, svg) { display: block; width: 40px; height: 40px; border-radius: 4px; background: var(--bg); }
+.armlead__pics path { fill: #fff; stroke: var(--edge); }
 .armpage > .crumbs { margin: 4px 0 2px; }
-.armpane { overflow: clip; }
+.armpane { overflow: clip; }          /* on a phone one white pane; wider, only the table is (.armbox) */
+/* the full list is on its way, or it did not come */
+.armstate { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; min-height: 44px; padding: 7px 16px; border-bottom: 1px solid var(--line); }
+.armstate[hidden] { display: none; }
+.sortbar__h:focus { outline: none; }          /* it takes the focus from "Skip to the results" and from Enter in the search; it does nothing itself */
+.armprint { display: none; }
 .armno { padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 19px; color: var(--ink2); }
 
 /* the first row of filters keeps one line; all makers are in the dialog */
@@ -42,7 +54,7 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 .armlist .c-name em { display: none; font-style: normal; color: var(--ink2); }
 .armlist .c-pic { display: none; }
 .armlist .c-pic svg { display: block; }
-.armlist .c-src a { color: var(--blue); }
+.armlist .c-src a { display: inline-block; color: var(--blue); line-height: 24px; }
 .armlist .c-src a:hover { text-decoration: underline; }
 .armlist .c-src span { display: block; white-space: nowrap; }
 .armlist .c-src span a + a { margin-left: 8px; }
@@ -60,7 +72,7 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 .armtip[hidden] { display: none; }
 
 /* with the script every row has one height, so that the place of a row follows from its number */
-.tpjs[data-armview="table"] .armv { position: sticky; top: var(--bar-h); height: 100%; max-height: calc(100vh - var(--bar-h)); max-height: calc(100dvh - var(--bar-h)); overflow: auto hidden; overscroll-behavior-x: contain; }
+.tpjs[data-armview="table"] .armv { position: sticky; top: var(--bar-h); height: 100%; max-height: calc(100vh - var(--bar-h)); max-height: calc(100dvh - var(--bar-h)); overflow: auto hidden; overscroll-behavior-x: contain; scroll-padding-inline: 250px 100px; }          /* what gets the focus stops beside the fixed columns, not under them */
 .tpjs[data-armview="table"] .armlist { table-layout: fixed; min-width: 1326px; }
 .tpjs[data-armview="table"] .armlist :is(th, td) { height: var(--arm-row); padding-top: 0; padding-bottom: 0; overflow: hidden; white-space: nowrap; }
 .tpjs[data-armview="table"] .armlist thead th { position: sticky; top: 0; z-index: 2; height: var(--arm-head); }
@@ -68,7 +80,7 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 /* a long name takes a second line, a long flange or bus a third; what is longer is cut, and the whole text stands in the tip and in the cards */
 .tpjs[data-armview="table"] .armlist td > div, .tpjs[data-armview="table"] .armlist .c-name strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; }
 .tpjs[data-armview="table"] .armlist td > div { -webkit-line-clamp: 3; padding-top: 1px; line-height: 17px; }
-.tpjs[data-armview="table"] .armlist .c-name strong { font-size: 14px; line-height: 17px; text-wrap: balance; }
+.tpjs[data-armview="table"] .armlist .c-name strong { font-size: 14px; line-height: 17px; text-wrap: balance; overflow-wrap: anywhere; }
 .tpjs[data-armview="table"] .armlist .c-name span { line-height: 17px; }
 .tpjs[data-armview="table"] .armlist thead .c-name { z-index: 3; }
 .tpjs[data-armview="table"] .armlist tbody .c-pic { display: block; position: absolute; left: 14px; top: 4px; width: 56px; height: 44px; }
@@ -92,19 +104,19 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 [data-armview="table"] .c-ok { width: 110px; }
 [data-armview="table"] .c-src { width: 54px; }
 [data-armview="table"] .c-pick { width: 92px; }
-[data-armview="table"] .c-name:lang(en) { width: 232px; }
-[data-armview="table"] .c-kind:lang(en) { width: 86px; }
+[data-armview="table"] .c-name:lang(en) { width: 222px; }
+[data-armview="table"] .c-kind:lang(en) { width: 84px; }
 [data-armview="table"] .c-axes:lang(en) { width: 60px; }
-[data-armview="table"] .c-kg:lang(en) { width: 80px; }
+[data-armview="table"] .c-kg:lang(en) { width: 76px; }
 [data-armview="table"] .c-mm:lang(en) { width: 68px; }
 [data-armview="table"] .c-mass:lang(en) { width: 64px; }
-[data-armview="table"] .c-rep:lang(en) { width: 110px; }
-[data-armview="table"] .c-fl:lang(en) { width: 150px; }
+[data-armview="table"] .c-rep:lang(en) { width: 108px; }
+[data-armview="table"] .c-fl:lang(en) { width: 144px; }
 [data-armview="table"] .c-sup:lang(en) { width: 102px; }
 [data-armview="table"] .c-bus:lang(en) { width: 104px; }
 [data-armview="table"] .c-ok:lang(en) { width: 134px; }
 [data-armview="table"] .c-src:lang(en) { width: 58px; }
-[data-armview="table"] .c-pick:lang(en) { width: 92px; }
+[data-armview="table"] .c-pick:lang(en) { width: 102px; }
 /* a maker's page: the links to the maker's documents stand in the table itself, and the maker is the head of the page */
 [data-armview="table"] .armlist--full .c-name { width: 224px; }
 [data-armview="table"] .armlist--full .c-src { width: 80px; }
@@ -115,19 +127,21 @@ html:not(.tpjs) .armlist thead th button::after, html:not(.tpjs) .armlist thead 
 /* ---------- the cards ---------- */
 [data-armview="cards"] .armlist, [data-armview="cards"] .armlist tbody { display: block; }
 [data-armview="cards"] .armlist thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-armview="cards"] .armlist thead button { visibility: hidden; }          /* the cards are sorted in the line above them: no stop of the Tab key on what is not seen */
 [data-armview="cards"] .armlist tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 16px; }
 [data-armview="cards"] .armlist tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto; align-items: start; column-gap: 4px; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
-/* as in the shop: the cards stand on the ground of the page, and so does the line with name, number, sort and view */
+/* as in the shop: the line with name, number, sort and view stands on the ground of the page, and so do the cards; the table has a white sheet */
 @media (min-width: 700px) {
-  [data-armview="cards"] .armpane { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
-  [data-armview="cards"] .armpane > .sortbar { min-height: 44px; margin-bottom: 4px; padding: 2px 0; border: 0; }
-  [data-armview="cards"] .armpane > .sortbar .sortbar__h { font-size: 20px; line-height: 28px; }
+  .armpane.pane { border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  .armpane > .sortbar { min-height: 44px; margin-bottom: 4px; padding: 2px 0; border: 0; }
+  .armpane > .sortbar .sortbar__h { font-size: 20px; line-height: 28px; }
+  [data-armview="table"] .armbox { border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line); overflow: clip; }
   [data-armview="cards"] .armend { padding: 4px 0 8px; }
   [data-armview="cards"] .armnone { border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
 }
 [data-armview="cards"] .armlist tbody :is(th, td) { width: auto; padding: 0; border: 0; background: none; }
 [data-armview="cards"] .armlist .c-name { grid-column: 1 / -1; padding-bottom: 6px; }
-[data-armview="cards"] .armlist .c-pic { display: grid; place-items: end center; height: 128px; margin-bottom: 10px; }
+[data-armview="cards"] .armlist .c-pic { display: grid; place-items: end center; justify-content: center; height: 128px; margin-bottom: 10px; }
 [data-armview="cards"] .armlist .c-name strong { font-size: 16px; line-height: 22px; }
 [data-armview="cards"] .armlist .c-name em { display: block; }
 [data-armview="cards"] .armlist :is(.c-kind, .c-axes, .c-mass, .c-rep, .c-sup, .c-bus, .c-src), [data-armview="cards"] .armlist :is(.c-kg, .c-mm).nil { display: none; }
@@ -176,7 +190,7 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
 .armidx a small { margin-left: auto; font-size: 12px; color: var(--ink2); }
 
 /* ---------- the dialogs: all makers, an arm entered by hand ---------- */
-.armmk__f input { display: block; width: 100%; height: 40px; margin: 0 0 12px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font: inherit; -webkit-appearance: none; appearance: none; }
+.armmk__f input { display: block; width: 100%; height: 40px; margin: 0 0 12px; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font: inherit; font-size: var(--in); -webkit-appearance: none; appearance: none; }
 .armmk__f input:focus-visible { outline: none; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
 .armmk { columns: 3 220px; column-gap: 16px; min-height: 240px; }
 .armmk .fval { display: flex; width: 100%; height: 32px; line-height: 32px; break-inside: avoid; text-align: left; }
@@ -193,6 +207,8 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
 @media (max-width: 699px) {
   .armlead { margin-top: 0; padding: 4px 0; }
   .armlead p { text-wrap: pretty; }
+  html.arm-wait .armlead { align-items: flex-start; min-height: 86px; padding: 10px 12px; }
+  html.arm-wait .armlead:lang(zh) { min-height: 64px; }
   html.tp-arm .armlead { min-height: 101px; }          /* two lines and the button: arms.js writes them, and the list stands where it stays */
   .tpjs .armfm .frow__v { max-height: none; }
   .tpsheet .armfm .frow__more { display: block; }
@@ -215,16 +231,23 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   .tpjs[data-armview="table"] .armlist .c-pick { width: 84px; padding-right: 10px; padding-left: 6px; }
   .tpjs[data-armview="table"] .armlist .c-pick .btn-line { min-width: 0; padding: 0 6px; }
   .tpjs[data-armview="table"] .armlist { min-width: 1080px; }
+  .tpjs[data-armview="table"] .armv { scroll-padding-inline: 144px 92px; }
   /* cards on a phone are rows: the drawing at the left, the figures beside it */
   [data-armview="cards"] .armlist tbody { grid-template-columns: minmax(0, 1fr); gap: 0; }
   [data-armview="cards"] .armlist tr { position: relative; min-height: 116px; padding: 12px 12px 12px 124px; border-width: 0 0 1px; border-radius: 0; content-visibility: auto; contain-intrinsic-size: auto 150px; }
   [data-armview="cards"] .armlist .c-pic { position: absolute; left: 10px; top: 14px; width: 104px; height: 80px; margin: 0; }
   [data-armview="cards"] .armlist .c-name { padding-bottom: 2px; }
   [data-armview="cards"] .armlist .c-ok { padding-top: 6px; }
+  [data-armview="cards"] .armlist .c-ok .status { white-space: normal; line-height: 18px; }          /* beside the button on a narrow phone it takes two lines */
   [data-armview="cards"] .armlist .c-pick { padding-top: 6px; }
   [data-armview="cards"] .armlist .c-pick .btn-line { width: 80px; height: 44px; padding: 0; }
 }
+@media (max-width: 374px) {
+  .armpane .sortbar :is(.sorts__v, .views) .fval { padding: 0 5px; }
+  .armpane .sortbar .sorts { margin-left: -5px; }
+}
 @media (max-width: 359px) {
+  .armpane .sortbar .sorts { padding-right: 20px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }          /* there is more to the right */
   [data-armview="cards"] .armlist tr { padding-left: 100px; }
   [data-armview="cards"] .armlist .c-pic { left: 8px; width: 84px; height: 65px; }
   [data-armview="cards"] .armlist .c-pic svg { width: 100%; height: auto; }
@@ -236,6 +259,7 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   [data-armview="cards"] .armlist .c-pick { grid-column: 1 / -1; grid-row: auto; text-align: left; }
 }
 @media (pointer: coarse) {
+  .armlist thead button { margin-block: -14px; padding-block: 14px; }
   .armlist .c-pick .btn-line { height: 44px; }
   .armlist .c-src a { display: inline-block; line-height: 44px; }
   .armend__own :is(a, button) { display: inline-block; line-height: 44px; }
@@ -245,6 +269,32 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
 @media (forced-colors: active) {
   .armlist tr.is-picked .btn-line { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
+/* On paper the table is whole: every column but the drawing and the button, every row (arms.js writes them before the print), and the notes under their figures */
 @media print {
-  .armv { position: static !important; max-height: none !important; overflow: visible !important; }
+  @page { size: A4 landscape; margin: 10mm; }
+  html, .tp, .armpage { background: #fff !important; }
+  .armpage { max-width: none; padding: 0; }
+  .armpage > :is(.armlead, .armfilters, .armidx, .crumbs), .armstate, .armend, .armpane .sortbar__r, .armpane .picked, .armtip { display: none !important; }
+  .armpane.pane, [data-armview] .armpane .armbox { overflow: visible; border: 0; box-shadow: none; }
+  .armprint { display: block; padding: 0 0 6px; font-size: 8pt; line-height: 11pt; }
+  .armprint:empty { display: none; }
+  .armw { height: auto !important; }
+  .armv, .tpjs[data-armview="table"] .armv { position: static; height: auto; max-height: none; overflow: visible; }
+  .armlist, .tpjs[data-armview="table"] .armlist { width: 100%; min-width: 0; table-layout: auto; font-size: 7pt; line-height: 9pt; }
+  .armlist thead { display: table-header-group; }
+  .armlist thead button { display: contents; }          /* Chrome leaves a button out where it repeats the head */
+  .armlist tr { break-inside: avoid; }
+  .armlist :is(th, td), .tpjs[data-armview="table"] .armlist :is(thead, tbody) :is(th, td) { position: static !important; display: table-cell; width: auto; height: auto; padding: 2pt 4pt 2pt 0; overflow: visible; box-shadow: none !important; white-space: normal; }
+  .armlist :is(thead, tbody) :is(.c-pick, .c-src), .tpjs[data-armview="table"] .armlist :is(thead, tbody) :is(.c-pick, .c-src), .armlist .c-pic, .tpjs[data-armview="table"] .armlist tbody .c-pic { display: none; }
+  .armlist thead button::before, .armlist thead button::after { content: none !important; }
+  .tpjs[data-armview="table"] .armlist thead th:lang(zh) { white-space: nowrap; }
+  .armlist thead small, .armlist .c-kind small, .an small, .tpjs .an small { display: block; max-width: 34mm; margin: 0; font-size: 6pt; line-height: 7.5pt; white-space: normal; }
+  .armlist td.num small { margin-left: auto; }
+  .tpjs[data-armview="table"] .armlist .c-name strong, .armlist .c-name strong { display: block; font-size: 8pt; line-height: 10pt; }
+  .tpjs[data-armview="table"] .armlist .c-name span, .armlist .c-name span { overflow: visible; white-space: normal; line-height: 9pt; }
+  .tpjs[data-armview="table"] .armlist td > div { display: block; padding: 0; overflow: visible; line-height: 9pt; }
+  .armlist :is(thead, tbody) .c-name, .tpjs[data-armview="table"] .armlist :is(thead, tbody) .c-name { padding-left: 0; }
+  .armlist .c-fl > div { min-width: 31mm; }          /* ISO 9409-1-50-4-M6 stays on one line */
+  .armlist .an { text-decoration: none; }
+  .armlist .status { font-size: 7pt; line-height: 9pt; }
 }

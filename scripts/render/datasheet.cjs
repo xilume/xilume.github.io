@@ -290,7 +290,7 @@ function blocks(t, tool, pic, art) {
     out.push(`<section class="blk">${h2(t('Controls', '控制项'), t('What the robot sends', '机器人发送'))}${grid([
       { key: 'name', head: t('Name', '名称'), cls: 'name' }, { key: 'means', head: t('Meaning', '含义') }, { key: 'type', head: t('Type', '类型') }, { key: 'values', head: t('Values', '取值') },
       { key: 'unit', head: t('Unit', '单位'), cls: 'u' }, { key: 'off', head: t('Off value', '关闭值') }],
-    acts.map((a) => ({ name: mono(a.name), means: esc(means(a, SETS)), type: a.kind === 'switch' ? t('Switch', '开关量') : t('Level', '连续量'),
+    acts.map((a) => ({ name: mono(a.name), means: esc(means(a, SETS)), type: a.kind === 'switch' ? t('Switch', '开关量') : t('Value', '数值'),
       values: a.kind === 'switch' ? a.labels.map((l) => state(t, l)).join(t(' or ', ' 或 ')) : range(a), unit: a.unit && esc(a.unit), off: a.kind === 'switch' ? state(t, a.labels[0]) : String(a.min === undefined ? 0 : a.min) })))}</section>`);
   }
   if (obs.length) {

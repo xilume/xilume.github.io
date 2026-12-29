@@ -29,9 +29,8 @@ export function build(_, M) {
     for (let y = 0; y < Y(z0); y++) { pen.globalAlpha = rnd() * 0.10; pen.fillStyle = rnd() < 0.5 ? '#000' : '#7f9ae0'; pen.fillRect(0, y, X(360), 1); cut.globalAlpha = 0.18 * rnd(); cut.fillStyle = '#fff'; cut.fillRect(0, y, X(360), 1); }
     pen.globalAlpha = cut.globalAlpha = 1;
     for (const [zs, n, r, o] of [[[52, 55.4], 14, 1.15, 0], [[117.4], 10, 1.25, 9]]) zs.forEach((z, j) => { for (let i = 0; i < n; i++) for (const [c, f, k] of [[pen, '#c3cbe0', 1.22], [pen, '#04070f', 1], [cut, '#000', 1]]) { c.fillStyle = f; c.beginPath(); c.ellipse(X(o + (i + j / 2) * 360 / n), Y(z), r * S * k, r * S * k, 0, 0, TAU); c.fill(); } });
-    /* engraved through the anodising: the collet and the speed */
-    pen.fillStyle = '#dfe5f2'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.font = '700 46px Arial'; pen.fillText('ER11', X(285), Y(106.6));
-    pen.font = '700 25px Arial'; pen.fillText('max. 30 000 1/min', X(285), Y(102.4));
+    /* engraved through the anodising */
+    pen.fillStyle = '#dfe5f2'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.font = '700 40px Arial'; pen.fillText('ROTARY', X(285), Y(104.6));
     for (let i = 0; i < 50; i++) { pen.globalAlpha = 0.1 + rnd() * 0.25; pen.strokeStyle = '#cfd8ee'; pen.lineWidth = 0.7 + rnd(); const x = rnd() * X(360), y = rnd() * Y(z0), q = rnd() * 6.3, l = 5 + rnd() * 26; pen.beginPath(); pen.moveTo(x, y); pen.lineTo(x + Math.cos(q) * l, y + Math.sin(q) * l); pen.stroke(); }
     pen.globalAlpha = 1;
   }, 0.02, 1.6);

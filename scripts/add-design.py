@@ -155,7 +155,7 @@ def missing(data, tool, files, old):
     if held and 'mass' not in tool and D.number(data['description'].get('mass_kg')) is None:          # an odd mass has its own reason
         heard = D.clean(data.get('heard'), 60)
         ask(f'The maker writes "{heard}" for the mass, and that is not one number. Ask, then --mass 85g.' if heard else 'No mass is given. Ask, then --mass 85g.',
-            (f'质量写的是“{heard}”，读不出一个数' if heard else '没有写质量') + '。请用厨房秤称一下，告诉我们是多少克', (f'The mass is given as "{heard}", which is not one number.' if heard else 'The mass is missing.') + ' Please weigh the tool on a kitchen scale and tell us the grams.')
+            (f'质量写的是“{heard}”，读不出一个数' if heard else '没有写质量') + '。请用厨房秤称一下，告诉我们是多少克', (f'The mass is given as "{heard}", which is not one number.' if heard else 'The mass is missing.') + ' Please weigh the tool on kitchen scales and tell us the grams.')
     link = D.clean(data.get('design'), 200)
     if not held and not tool['design'] and (link or D.licence_key(tool['licence_said']) == 'own'):          # none at all is a way the form offers: the files come by email
         safe = link and D.https('https' + link[4:] if link.lower().startswith('http://') else 'https://' + link)
@@ -287,6 +287,20 @@ def settle(tool, made, sent_box, mailed, args, notes):
     tool['model'] = {**tool.get('model', {}), 'from': 'scan' if tool['level'] == 0 and made['scan'] else 'file'}
 
 
+def grown(tool, old, stayed, notes):
+    """Another 3D file of an electric tool, and nobody has said the two places again. A working part at the far end of the model before is at the far
+    end of this one; every other place is said out loud, because a robot takes it for true."""
+    before, now, at = old['bbox'][1][2], tool['bbox'][1][2], tool.get('site', {}).get('at')
+    if 'site' in stayed and at:
+        if abs(at[2] - before) > 0.001:
+            notes.append(f'The working part ({",".join(f"{v:g}" for v in at)}) is still the one of the file before. Ask the maker whether it is right for this file; if not, add --work x,y,z')
+        elif abs(now - before) > 0.0005:
+            tool['site']['at'] = [at[0], at[1], now]
+            notes.append(f'The working part was the far end of the model before, so it moved with it, from {before:g} to {now:g} m. If that is wrong: --work x,y,z')
+    if 'com' in stayed and tool.get('com'):
+        notes.append(f'The balance point ({tool["com"][2]:g} m from the mount face) is still the one of the file before. Ask the maker to measure it again.')
+
+
 # ---------------------------------------------------------------- page.json
 def options_of(args):
     how = next((k for k in ('stand', 'hang', 'lie') if getattr(args, k)), None)
@@ -368,8 +382,10 @@ def add(args, at):
     if args.work:
         tool['site'] = {**tool.get('site', {}), 'at': place(args.work, '--work')}
     named(tool, args)
+    stayed = ()
     if old:          # what is not said again stays as it was. Places and size belong to the model they were taken on
         fresh = files.keys() & {'model', 'video'}
+        stayed = [key for key, said in (('site', tool.get('site', {}).get('at')), ('com', tool.get('com'))) if not said]
         kept = {k: v for k, v in old.items() if not (fresh and k in ('bbox', 'grip', 'model')) and not (args.hazards and k == 'hazards')}
         if fresh and old.get('level') == 0:
             kept.pop('site', None)
@@ -431,6 +447,8 @@ def add(args, at):
             look = beside(tool) if args.dry_run and not args.no_pictures else []
             made = make(model, tool, slug, picture, args, tools, look)
             settle(tool, made, sent_box, 'mail' in files, args, notes)
+            if old and tool['level'] and old.get('bbox'):
+                grown(tool, old, stayed, notes)
             shutil.move(tools / 'shape.ply', folder / 'shape.ply')
             (tools / 'report.json').unlink()
         if old:

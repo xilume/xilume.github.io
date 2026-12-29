@@ -23,7 +23,7 @@ export function build(THREE, M) {
       c.save(); c.translate(w * at, y(52)); c.scale(k, s); c.rotate(-Math.PI / 2); c.textBaseline = 'middle'; c.textAlign = 'left';
       c.fillStyle = '#fff'; c.font = '800 7.6px "Arial Black", Arial, sans-serif'; c.fillText('MARKER', 0, -2.6); c.font = '600 3.5px Arial, sans-serif'; c.fillText('PERMANENT INK', 0.3, 4.2);
       c.fillStyle = 'rgb(232,36,40)'; c.beginPath(); c.moveTo(41, -6.4); c.lineTo(58, -6.4); c.lineTo(58, 0.4); c.lineTo(41, -3.9); c.closePath(); c.fill();
-      c.fillStyle = '#fff'; c.font = '700 4.1px Arial, sans-serif'; c.fillText('2\u20137 mm', 41, 4.1); c.restore();
+      c.restore();
       c.save(); c.translate(w * ((at + 0.25) % 1), y(54)); c.scale(k, s); c.rotate(-Math.PI / 2); c.fillStyle = 'rgba(255,255,255,0.75)'; c.font = '500 2.3px Arial, sans-serif'; c.fillText('Paper \u00b7 wood \u00b7 metal \u00b7 plastic', 0, -1.5); c.fillText('Close the cap after use', 0, 2); c.restore();
     }
   });

@@ -8,7 +8,7 @@ import math
 
 from .core import BY_SLUG, CATEGORIES, MAIL, SHEET, SITE, TOOLS, button, choices, crumbs, field, head, mark, number, page, pane, select, spec, wrap
 from .designs import HAZARDS
-from .forms import chips, end_of_form, hidden, reply
+from .forms import chips, end_of_form, hidden, privacy, reply
 
 MEDIA = '/images/toolplace/scan/'
 LICENCES = [('CC BY 4.0', ('Anyone may use it if they name the source', '任何人都可以使用，注明来源'), ('Licence CC\u00a0BY\u00a04.0', '许可 CC\u00a0BY\u00a04.0')),
@@ -33,7 +33,6 @@ SAY = {
     'click2': ('Click 2: the working part, where the tool touches the workpiece', '第 2 下：点工作部位，也就是工具接触工件的地方'),
     'stopped': ('Stopped. Start again, or use another video.', '已停止。可以重新开始，或者换一段视频'),
     'shown': ('The model cannot be shown on this device, but it is made and you can save it. Leave the two clicks out. We set both places and send them to you for a check.', '这台设备显示不了模型，但是模型已经生成，可以保存。两个位置可以不点，由我们标出来再发给你核对'),
-    'marks': ('Grip and working part, marked on the model', '模型上标出的夹持位置和工作部位'),
     'pic': ('Your tool on a sheet of A4', '你的工具，放在 A4 纸上'),
     'video_only': ('This is not a video. Choose the video file from your phone.', '这不是视频文件，请选择手机拍出的视频'),
     'name': ('Enter the name of the tool.', '请填写工具的名称'),
@@ -49,12 +48,17 @@ SAY = {
     'clicks': ('Mark the grip and the working part on the model first.', '请先在模型上点出夹持位置和工作部位'),
     'save': ('Save the model first. It is gone once you leave this page.', '请先保存模型，离开这个页面后模型就没有了'),
     'kept': ('The model is saved', '模型已保存'),
-    'saved': ('Saved as {file}. Attach it to your reply to the automatic email.', '已保存为 {file}，请在回复自动回复的邮件时附上'),
+    'saved': ('Saved as {file}. After sending you get a confirmation email. Attach this file to your reply.', '已保存为 {file}。提交后你会收到一封确认邮件，回复时附上这个文件'),
+    'again': ('The height has changed. Save the model once more.', '高度改过了，请再保存一次模型'),
+    'replace': ('The model is not saved yet. Use another video and drop this model?', '模型还没有保存。要换一段视频，放弃这个模型吗？'),
+    'tall': ('Enter the height in mm, with the tool as it lay on the sheet. The video gave {h} mm.', '请按毫米填写工具放在纸上时的高度，视频量出的是 {h} mm'),
     'example': ('This is the example. Open your own video, or enter a link to it.', '现在是示例。请打开你自己的视频，或者填上视频的链接'),
 }
+NAME_HINT = ('Say what the tool is, in at most 60 characters. Leave out robot arms, brand names and advertising.', '只写这是什么工具，最多 60 个字符。不要写机械臂型号、品牌和宣传语')          # files.py has it too
 TAPE = ('Put coloured matte tape on a steel, white or grey tool first. It looks too much like the paper.', '钢制、白色或灰色的工具和纸太像，先贴一层彩色哑光胶带再拍')
 WHY = {
-    'no-video': ('This file cannot be opened. Use the MP4 or MOV video as it comes from the phone.', '这个文件打不开。请换成手机直接拍出的 MP4 或 MOV 视频'),
+    'no-video': ('This browser cannot open this file. Try it in a current Chrome or Edge, or send us a link to the video.', '这个浏览器打不开这个文件。请换新版的 Chrome 或 Edge 再试，或者把视频的链接发给我们'),
+    'not-loaded': ('The page could not load what it needs. Check the connection and try again.', '页面没有加载完整，请检查网络后再试'),
     'few-pictures': ('The video is too short, which gives too few frames. Film for 20 to 40 seconds and go all the way round.', '视频太短，画面不够。请拍 20 到 40 秒，绕满一圈'),
     'no-sheet': ('No sheet of A4 was found in most of the frames. Use white A4 paper on a desk that is darker than the paper, and step back so that all four edges stay in view.', '大部分画面里没有找到完整的 A4 纸。请用白色 A4 纸，放在比纸颜色深的桌面上，站远一点，让四条边一直在画面里'),
     'camera-error': ('The sheet does not measure like a flat A4, or it moved while you filmed. Lay a real sheet of A4 flat, set the tool down firmly and film again.', '量出来的纸不像一张平整的 A4 纸，或者拍摄过程中动过。请换一张 A4 纸铺平，工具放稳，再拍一次'),
@@ -122,7 +126,7 @@ def how(t):
         <h2 class="scan__h" id="how-h">{t('How to film', '怎样拍')}</h2>
         <div class="scan__how">
           <div class="scan__film" data-film data-path="{path}">
-            <video src="{MEDIA}loop.mp4" poster="{MEDIA}loop.webp" width="360" height="640" muted loop playsinline controls preload="none" aria-label="{t(f'Example: a {seen.lower()} on a sheet of A4, filmed once around', f'示例：一把{seen}放在 A4 纸上，绕着拍一圈')}"></video>
+            <video src="{MEDIA}loop.mp4" poster="{MEDIA}loop.webp" width="264" height="468" muted loop playsinline controls preload="none" aria-label="{t(f'Example: a {seen.lower()} on a sheet of A4, filmed once around', f'示例：一把{seen}放在 A4 纸上，绕着拍一圈')}"></video>
             <button type="button" class="scan__pause" data-pause data-play="{t('Play', '播放')}" data-stop="{t('Pause', '暂停')}" hidden>{t('Play', '播放')}</button>
           </div>
           <div class="scan__draws">{drawings(t)}</div>
@@ -165,12 +169,12 @@ def work(t):
             <h3 tabindex="-1" data-no-h>{t('No model could be made from this video', '这段视频生成不了模型')}</h3>
             <p data-no-why></p>
             <p class="scan__do">{t('What you can do', '可以这样做')}</p>
-            <ol class="usesteps"><li data-tape><p>{t('Put coloured matte tape on the tool and film again', '在工具上贴一层彩色哑光胶带，再拍一次')}</p></li><li data-again-line><p>{t('Film again as shown above', '按上面的方法再拍一次')}</p></li><li><p>{t('Send a link to the video in the form below, and we work on it ourselves', '在下面的表单里填视频的链接，由我们来处理')}</p></li><li><p>{t('If you already have a 3D file (STL, OBJ, 3MF or GLB), send the form and attach the file to your reply to our email', '已经有 3D 文件（STL、OBJ、3MF 或 GLB）的话，先发送表单，再回复我们的邮件并附上文件')}</p></li></ol>
+            <ol class="usesteps"><li data-tape><p>{t('Put coloured matte tape on the tool and film again', '在工具上贴一层彩色哑光胶带，再拍一次')}</p></li><li data-again-line><p>{t('Film again as shown above', '按上面的方法再拍一次')}</p></li><li><p>{t('Send a link to the video in the form below, and we work on it ourselves', '在下面的表单里填视频的链接，由我们来处理')}</p></li><li><p>{t('If you already have a 3D file (STL, OBJ, 3MF or GLB), send the form and attach the file to your reply to the confirmation email', '已经有 3D 文件（STL、OBJ、3MF 或 GLB）的话，先发送表单，再回复确认邮件并附上文件')}</p></li></ol>
             <div class="acts">{button(again, attrs='data-choose')}{button(t('Send a link to the video instead', '改为发视频链接'), kind='line', attrs='data-link-instead')}</div>
           </div>
           <div class="scan__done" data-done hidden>
             <p class="scan__result" id="result" data-result tabindex="-1"></p>
-            <div class="scan__model" data-model><span class="scan__mark" data-mark="grip" hidden><i></i><b>{t('Grip', '夹持位置')}</b></span><span class="scan__mark" data-mark="work" hidden><i></i><b>{t('Working part', '工作部位')}</b></span></div>
+            <div class="scan__model" data-model><div class="scan__lines" aria-hidden="true"><p class="scan__heard" data-heard></p><p class="scan__keys">{t('Arrow keys turn, Shift and arrow keys move the cross, Enter marks', '方向键转动，Shift 加方向键移动十字，回车标记')}</p></div><span class="scan__mark" data-mark="grip" hidden><i></i><b>{t('Grip', '夹持位置')}</b></span><span class="scan__mark" data-mark="work" hidden><i></i><b>{t('Working part', '工作部位')}</b></span></div>
             <p class="scan__help">{t('Drag to turn. Scroll or pinch to zoom.', '拖动可以转动，滚轮或双指可以缩放')}</p>
             <div class="scan__clicks">
               <h3>{t('Two clicks on the model', '在模型上点两下')}</h3>
@@ -179,8 +183,11 @@ def work(t):
               <p class="scan__said" data-clicked role="alert"></p>
             </div>
             <ul class="scan__warn" data-warn hidden></ul>
+            <div class="scan__measure">
+              <p class="scan__size">{t('The size is measured against the sheet of A4. If it is far from the real tool, film again with the whole sheet in the picture all the time. A flat tool comes out too thick. Go by the real tool for its height.', '尺寸是按 A4 纸量出来的。和实物差得多的话，请重拍一次，让整张纸一直在画面里。平的工具会显得偏厚，高度以实物为准')}</p>
+              <div data-height hidden>{number(t, t('Real height', '实际高度'), 'real_height_mm', 'mm', optional=True, hint=t('Measured with the tool as it lay on the sheet. The card and the saved model take this height.', '按工具放在纸上的样子量。卡片和保存的模型会用这个高度'))}</div>
+            </div>
             <div class="acts">{button(t('Save the model (GLB)', '保存模型（GLB）'), attrs='data-save', kind='line')}{button(t('Set both again', '重新点'), kind='line', attrs='data-reset hidden')}{button(again, kind='line', attrs='data-choose')}</div>
-            <p class="scan__size">{t('The size is measured against the sheet of A4. If it is far from the real tool, film again with the whole sheet in the picture all the time.', '尺寸是按 A4 纸量出来的。和实物差得多的话，请重拍一次，让整张纸一直在画面里')}</p>
           </div>
           <input class="visually-hidden" type="file" accept="video/*,.mp4,.mov,.m4v,.webm" tabindex="-1" aria-hidden="true" data-file>
           <input class="visually-hidden" type="file" accept="video/*" capture="environment" tabindex="-1" aria-hidden="true" data-camera>
@@ -194,14 +201,14 @@ def questions(t):
         <h2 class="scan__h">{t('About the tool', '这把工具')}</h2>
         <p class="scan__brief" data-brief-strip hidden><span data-text="{t('You are building a planned tool: {name}.', '你要做的是规划中的工具：{name}')}"></span> <a class="tlink" href="{t.url('publish/scan/')}">{t('Not this one', '不是这把')}</a></p>
         <div class="scan__fields">
-          {field(t, t('Name', '名称'), 'tool_what', required=True, placeholder=t.of(BY_SLUG['kitchen-turner']['name']), hint=t('What the tool is, in at most 60 characters. No robot arm, no brand and no promise.', '只写这是什么工具，最多 60 个字符。不写机械臂和品牌，也不写承诺'), attrs='maxlength="60"')}
+          {field(t, t('Name', '名称'), 'tool_what', required=True, placeholder=t.of(BY_SLUG['kitchen-turner']['name']), hint=t(*NAME_HINT), attrs='maxlength="60"')}
           {select(t, t('Use', '用途'), 'category', pick, required=True)}
           {number(t, t('Mass', '质量'), 'mass_g', 'g', required=True, hint=t('Weigh it on kitchen scales.', '用厨房秤称一下'))}
           {field(t, t('What it does, in one line', '一句话说明它做什么'), 'tool_does', required=True, placeholder=t('Slides under food in a pan and turns it over.', '伸到锅里的食物下面，把它翻面'), attrs='maxlength="140"')}
-          <fieldset class="field scan__hazard"><legend>{t('Main hazards', '主要危险')}<small>{t.say('optional')}</small></legend>{chips('hazards', [(en, t(en, HAZARDS[en])) for en in ('Sharp edge',)] + [('None', t('None', '没有'))])}
+          <fieldset class="field scan__hazard"><legend>{t('Main hazards', '主要危险')} <small>{t.say('optional')}</small></legend>{chips('hazards', [(en, t(en, HAZARDS[en])) for en in ('Sharp edge',)] + [('None', t('None', '没有'))])}
             <p class="field__hint">{t('A robot will hold this tool. Say whether it has a blade or a sharp edge.', '机器人会拿着这把工具，请说明它有没有刀刃或锋利的边缘')}</p></fieldset>
           {choices(t, t('What may others do with the model?', '别人可以怎么用这个模型？'), 'licence', licences, checked='Not decided', required=True)}
-          {field(t, t('Link to the video', '视频的链接'), 'video_link', 'url', optional=True, placeholder='https://', hint=t('Fill this in if the browser could not make the model. A share link from a drive or an album that anyone can open.', '浏览器生成不了模型时填写。网盘或相册的分享链接，任何人都能打开即可'), attrs='maxlength="300" autocapitalize="off" spellcheck="false"')}
+          {field(t, t('Link to the video', '视频的链接'), 'video_link', 'url', optional=True, placeholder='https://', hint=t('Fill this in if the browser could not make the model. A share link from a drive or an album that opens without signing in.', '浏览器生成不了模型时填写。网盘或相册的分享链接，不用登录就能打开'), attrs='maxlength="300" autocapitalize="off" spellcheck="false"')}
           {field(t, t('Email', '邮箱'), 'email', 'email', required=True, placeholder='you@example.com', attrs='maxlength="254" autocomplete="email"')}
           {field(t, t('Name on the page', '页面上的署名'), 'name', optional=True, hint=t('Without a name the page says “Provider not named”.', '不填的话，页面上写“提供方未署名”'), attrs='maxlength="60" autocomplete="name"')}
         </div>''', 'scan__pane scan__ask', 'section', f'aria-label="{t("About the tool", "这把工具")}"')
@@ -231,20 +238,20 @@ def own_card(t, seat, wait):
 
 def scan(t):
     policy = t.url('policy/')
-    auto = reply(t, 'We have received your tool. We look at it and reply within one working day.\nThe model file was not sent with the form. Please reply to this email with the model file you saved (.glb) or with a link to your video.',
-                 '我们已收到你的工具，会先看一遍，并在一个工作日内回复。\n模型文件没有随表单发送。请回复本邮件，附上你保存的模型文件（.glb），或者视频的链接。')
+    auto = reply(t, 'We have received your tool. We look at it and reply within one working day.\nThe model file was not sent with the form. Please reply to this email with the model file you saved (.glb). If you gave the link to your video in the form, no file is needed.',
+                 '我们已收到你的工具，会先看一遍，并在一个工作日内回复。\n模型文件没有随表单发送。请回复本邮件，附上你保存的模型文件（.glb）。表单里已经填了视频的链接的话，不用再发文件。')
     planned = {x['slug']: {'name': t.of(x['name']), 'category': x['category'], 'does': t.of(x['does'])} for x in TOOLS if x['level'] == 0 and x['status'] == 'planned'}
     after = [t('We check the model and your entries and reply within one working day.', '我们核对模型和你填的内容，一个工作日内回复'),
              t('We send you the product page to look at.', '我们把商品页发给你看'),
              t('After you confirm, the tool is listed.', '你确认后，工具上架')]
     end = pane(f'''
         <p>{t('The form carries what you entered, the measured size and the two places. The video and the model file are not sent with it.', '表单里只有你填的内容、量出的尺寸和两个位置。视频和模型文件不随表单发送')}</p>
-        <p>{t('After sending you get an automatic reply. Reply to it with the saved model file (GLB) or a link to the video.', '发送之后你会收到一封自动回复。请回复那封邮件，附上保存的模型文件（GLB），或者视频的链接')}</p>
+        <p>{t('After sending you get a confirmation email. Reply to it with the saved model file (GLB). If you gave a link to the video, no file is needed.', '提交后你会收到一封确认邮件。请直接回复，附上保存的模型文件（GLB）。填了视频的链接就不用再发文件')}</p>
         <p>{t('Sending allows Xilume to show the page, the model and the description of this tool on ToolPlace.', '发送即表示同意熙联迈在 ToolPlace 上展示这把工具的页面、模型和描述。')} <a class="tlink" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
         <div class="scan__keep" data-keep hidden><div><strong data-keep-head>{t('Save the model before you send', '发送之前，先保存模型')}</strong><p data-keep-text>{t('Sending leads away from this page, and the model is not kept here. You attach the file to your reply.', '发送后会离开这个页面，模型不会留在这里。回信时要附上这个文件')}</p></div>{button(t('Save the model (GLB)', '保存模型（GLB）'), kind='line', size='l', attrs='data-save id="save-model"')}</div>
         {end_of_form(t, t.say('send_tool'),
-                     f'Your details are used to list the tool and to pass orders for it on to you. <a href="{policy}#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a>',
-                     f'你的信息用于上架这把工具，以及把相关的订单转给你。<a href="{policy}#data">你的数据怎么处理</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit 隐私政策</a>')}
+                     f'Your details are used to list the tool and to pass orders for it on to you. {privacy(t)}',
+                     f'你的信息用于上架这把工具，以及把相关的订单转给你。{privacy(t)}')}
         <div class="scan__next"><h2>{t('What happens next', '接下来')}</h2><ol class="usesteps">{''.join(f'<li><p>{x}</p></li>' for x in after)}</ol></div>''', 'scan__pane scan__end')
     say = {k: t(*v) for k, v in SAY.items()}
     form = f'''<form class="scan__form" method="post" action="https://formsubmit.co/{MAIL}" data-scan-form

@@ -31,14 +31,18 @@ body.tpbody, .tp {
   --bg: #f3f4f7; --ink2: #4b566c; --ink3: #5f6a80; --line: #dfe3ea; --edge: #8791a5; --blue: #0a56d8; --tint: #eef4ff;
   --gold: #eab65a; --gold-d: #dfa646; --ground: #e7ebee; --dash: #aab2c0; --r: 10px; --rc: 6px; --bar-h: 56px; --side: 320px;
   --fold: 35px;          /* one line of filter values: what a row that folds shows of them */
+  --in: 15px;          /* type in a field */
 }
+/* an iPhone enlarges the page when a field with smaller type is tapped */
+@media (pointer: coarse) { body.tpbody, .tp { --in: 16px; } }
 html:has(> .tpbody) { scroll-padding-top: 116px; }
+html:has(.tpbar input:focus) { scroll-padding-top: 0; }          /* the field stands in the bar itself: with the padding every letter typed moves the page up */
 html.tp-lock { overflow: hidden; }
 /* .tp holds the shop bar, the step line and <main>. The bar and the steps stand before <main>: "Skip to content" leads past them */
 .tp { display: block; color: var(--ink); font-size: 15px; line-height: 1.5; }
 :where(.tpbody) > .tp { min-height: 60vh; background: var(--bg); }
 /* the menu of the site covers the page on a small screen and site.js takes <main> out of reach; the bar and the steps go with it */
-html.menu-open :is(.tpbar, .tpsteps) { visibility: hidden; }
+html.menu-open :is(.tpbar, .tpsteps, .tpoff) { visibility: hidden; }
 .tp [hidden] { display: none !important; }
 .tp a { text-decoration: none; }
 .tp :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -48,6 +52,10 @@ html.menu-open :is(.tpbar, .tpsteps) { visibility: hidden; }
 .nw { white-space: nowrap; }
 .h1 { margin: 8px 0 12px; font-size: 28px; line-height: 1.2; font-weight: 650; font-stretch: 108%; letter-spacing: -0.01em; }
 :lang(zh) .h1 { font-weight: 600; letter-spacing: 0; }
+:lang(zh) .sortbar__h { font-weight: 600; }
+:where(.tp) :where(h1, h2, h3) { text-wrap: balance; }
+:where(.tp) :where(p, li, dd) { text-wrap: pretty; }          /* no last line with one lone sign */
+.ib { display: inline-block; }          /* the second half of a sentence: it goes to the next line as a whole */
 .tlink { color: var(--blue); }
 .tlink:hover { text-decoration: underline; }
 
@@ -123,9 +131,10 @@ html.tp-no .tp .btn-buy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .tpsearch { position: relative; display: flex; flex: 1 1 360px; min-width: 0; max-width: 620px; height: 40px; }
 .tpsearch__f { display: flex; flex: 1; min-width: 0; border: 1px solid var(--edge); border-right: 0; border-radius: var(--rc) 0 0 var(--rc); background: #fff; }
 .tpsearch__f:has(input:focus-visible) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-.tpsearch input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 0 0 12px; border: 0; border-radius: var(--rc) 0 0 var(--rc); background: none; color: var(--ink); font-size: 15px; -webkit-appearance: none; appearance: none; }
+.tpsearch input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0 0 0 12px; border: 0; border-radius: var(--rc) 0 0 var(--rc); background: none; color: var(--ink); font-size: var(--in); -webkit-appearance: none; appearance: none; }
 .tpsearch input:focus-visible { outline: none; }
-.tpsearch input::placeholder { color: var(--ink3); opacity: 1; }
+.tpsearch input::placeholder { color: var(--ink3); font-size: 15px; opacity: 1; }
+.tpsearch input:placeholder-shown { text-overflow: ellipsis; }
 .tpsearch input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .tpsearch__x { flex: none; width: 36px; padding: 0; border: 0; background: none; color: var(--ink2); font-size: 20px; line-height: 1; cursor: pointer; }
 .tpsearch__x:hover { color: var(--ink); }
@@ -134,6 +143,7 @@ html.tp-no .tp .btn-buy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .tpsearch__go:hover { background: #1c2742; }
 /* what the empty field offers */
 .tpsearch__often { position: absolute; z-index: 2; left: 0; right: 0; top: calc(100% + 6px); display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: var(--rc); background: #fff; box-shadow: 0 12px 32px rgba(11, 19, 38, 0.14); }
+.tpsearch__often { max-height: max(96px, calc(100vh - 190px)); max-height: max(96px, calc(100dvh - 190px)); overflow-y: auto; overscroll-behavior: contain; scroll-padding: 10px 0 34px; }          /* a page at 400 %: the box scrolls by itself */
 .tpsearch__often span { flex: 0 0 100%; font-size: 13px; line-height: 19px; color: var(--ink2); }
 .tpsearch__often a { padding: 0 10px; border-radius: 4px; background: var(--bg); font-size: 13px; line-height: 32px; white-space: nowrap; }
 .tpsearch__often a:hover { background: var(--tint); color: var(--blue); }
@@ -155,10 +165,11 @@ html.tp-no .tp .btn-buy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .tpsteps__i { display: flex; align-items: center; gap: 8px; height: 44px; color: var(--ink2); font-size: 13px; white-space: nowrap; }
 .tpsteps li + li .tpsteps__i { padding-left: 20px; border-left: 1px solid var(--line); }
 .tpsteps li:last-child .tpsteps__i { padding-left: 16px; }
+@media (min-width: 1040px) { .tpsteps li:not(:last-child) .tpsteps__i { padding-right: 12px; } }          /* a long name ends in front of the line */
 .tpsteps strong { font-weight: 580; }
 .tpsteps em { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; color: var(--ink2); }
 .tpsteps em i { font-style: normal; }
-.tpsteps b { position: relative; display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border: 1px solid #a3acbb; border-radius: 3px; font: 600 11px/1 var(--mono); font-stretch: 87.5%; color: var(--ink2); }
+.tpsteps b { position: relative; display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border: 1px solid #a3acbb; border-radius: 3px; font: 600 12px/1 var(--mono); font-stretch: 87.5%; color: var(--ink2); }
 .tpsteps .s-done .tpsteps__i, .tpsteps .s-now .tpsteps__i { color: var(--ink); }
 .tpsteps .s-now .tpsteps__i { box-shadow: inset 0 -2px 0 var(--blue); }
 .tpsteps .s-now b { background: var(--blue); border-color: var(--blue); color: #fff; }
@@ -168,6 +179,11 @@ html.tp-no .tp .btn-buy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .tpsteps .s-shut b { border-color: #c9cfd9; }
 .tpsteps a:hover strong { text-decoration: underline; }
 .tpsteps a:focus-visible { outline-offset: -2px; }
+
+/* the browser keeps nothing: one line under the steps, on every page of the order (toolplace.js writes it) */
+.tpoff { background: #fff; box-shadow: 0 1px 0 var(--line); }
+.tpoff span { display: block; max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 10px var(--gutter); text-wrap: pretty; }
+.tpoff a { white-space: nowrap; }
 
 /* ---------- the picture of a tool: always a square on the ground of the covers ---------- */
 .pic { display: block; aspect-ratio: 1; overflow: hidden; background: var(--ground); }
@@ -199,7 +215,7 @@ html.tp-no .tp .btn-buy:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .pc__name a:focus-visible { outline: none; }
 .pc:has(.pc__name a:focus-visible) { outline: 2px solid var(--blue); outline-offset: -2px; }
 .pc__does { font-size: 13px; line-height: 19px; color: var(--ink2); }
-.pc__seat { padding-top: 8px; font-size: 13px; line-height: 20px; }
+.pc__seat { padding-top: 8px; font-size: 13px; line-height: 20px; word-break: keep-all; text-wrap: balance; }          /* a narrow card breaks it behind the comma, not inside a Chinese word */
 .pc__figs { align-self: start; }
 .pc__figs > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; font-size: 13px; line-height: 20px; }
 .pc__figs dt { color: var(--ink2); }
@@ -235,6 +251,7 @@ html.tp-no .buy .qty button:hover { background: var(--bg); }
 .cart:focus-visible { outline-offset: 0; }
 .cart.is-hit { box-shadow: 0 0 0 2px var(--blue); }
 .cart--panel { max-height: calc(100vh - var(--bar-h) - 24px); max-height: calc(100dvh - var(--bar-h) - 24px); }
+.cart--panel.is-more .cart__body { scroll-padding-bottom: 28px; -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
 .cart[data-cart="sheet"] { display: none; }
 /* the page has an order to show (html.tp-wait, set before the first paint): cart and steps are seen once toolplace.js has filled them, so that
    nobody reads "no arm is chosen yet" first and nothing moves. Should the script fail, they are seen after four seconds */
@@ -285,6 +302,19 @@ html.tpjs.tp-wait :is(.cart, .tpsteps ol) { visibility: hidden; animation: tp-se
 .tree__arm--plain .tree__armtext { grid-area: 1 / 1; padding-top: 2px; }
 .tree__arm--plain .tree__lk { grid-area: 2 / 1; }
 .tree__arm--plain .tree__figs { padding-left: 0; }
+/* more in the cart than the panel can show: the arm is one line that stays above the list (toolplace.js, fit) */
+.cart.is-tight .cart__body { scroll-padding-top: 48px; }
+.cart.is-tight .tree { padding-top: 0; }
+.cart.is-tight .tree__arm { position: sticky; top: 0; z-index: 4; display: flex; align-items: baseline; gap: 10px; margin: 0 -16px; padding: 10px 16px 9px; background: #fff; box-shadow: 0 1px 0 var(--line); }
+.cart.is-tight .tree__arm::before { content: none; }
+.cart.is-tight .tree__list > .ti--note:first-child { padding-top: 7px; }
+.cart.is-tight :is(.tree__draw, .tree__figs) { display: none; }
+.cart.is-tight .tree__k { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cart.is-tight .tree__armtext { display: flex; flex: 1 1 auto; align-items: baseline; gap: 8px; padding: 0; }
+.cart.is-tight .tree__armtext > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cart.is-tight .tree__model { flex: 0 0 auto; max-width: 100%; }
+.cart.is-tight .tree__d { flex: 0 1 auto; min-width: 0; }
+.cart.is-tight .tree__lk { flex: none; margin: 0; }
 /* every row hangs on the line with a short branch; the tools without electricity hang on Lumi */
 .tree__list, .tree__sub, .ti { position: relative; }
 .tree__list > .ti::before, .tree__sub > .ti::before { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); }
@@ -316,6 +346,8 @@ a.ti__name:hover { color: var(--blue); text-decoration: underline; }
 .bits { display: flex; flex-wrap: wrap; margin-left: -11px; clip-path: inset(0 0 0 11px); }
 .bits > * { position: relative; padding-left: 11px; white-space: nowrap; }
 .bits > *::before { content: "\00b7"; position: absolute; left: 0; width: 11px; font: 400 13px/19px var(--sans); text-align: center; }
+/* the same within a sentence: both parts go to the next line together. The edge that is cut away leaves the room a finger needs above and below */
+.bits--in { display: inline-flex; max-width: calc(100% + 11px); vertical-align: top; clip-path: inset(-30px -8px -30px 11px); }
 .ti__acts { grid-area: 3 / 2; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; min-width: 0; margin-top: 5px; }
 .ti__acts:empty { display: none; }
 .ti__acts .qty { height: 32px; }
@@ -382,7 +414,7 @@ dialog.tpsheet .cart[data-cart] { display: flex; flex: 1 1 auto; min-height: 0; 
 .tpsheet .cart__head { align-items: center; padding: 6px 6px 6px 16px; }
 .tpsheet .cart__close { margin-left: 4px; }
 .tpsheet .cart__foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-.tpsheet .toast { top: 16px; bottom: auto; }
+dialog.tpsheet .toast { top: 16px; bottom: auto; }          /* stronger than every place at the lower edge: with a top and a bottom at once the message becomes a column */
 @media (prefers-reduced-motion: no-preference) {
   .tpsheet[open] { transition: transform 0.22s var(--ease), opacity 0.22s; }
   @starting-style { .tpsheet[open] { opacity: 0; transform: translateY(12px); } .tpsheet--cart[open] { opacity: 1; transform: translateX(100%); } }
@@ -494,7 +526,7 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
 .tp .field > label, .tp .field > legend { font-size: 13px; line-height: 19px; font-weight: 400; color: var(--ink2); }
 .tp .field > legend { margin-bottom: 4px; }
 .tp .field > label small, .tp .field > legend small { margin-left: 8px; font-size: 12px; color: var(--ink2); }
-.tp .field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]), .tp .field select, .tp .field textarea { min-height: 40px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--rc); font-size: 15px; line-height: 22px; }
+.tp .field input:not([type="radio"]):not([type="checkbox"]):not([type="range"]), .tp .field select, .tp .field textarea { min-height: 40px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--rc); font-size: var(--in); line-height: 22px; }
 .tp .field select { padding-right: 32px; cursor: pointer; }
 .tp .field textarea { min-height: 96px; }
 .tp .field input:focus-visible, .tp .field select:focus-visible, .tp .field textarea:focus-visible { outline: none; border-color: var(--blue); border-radius: var(--rc); box-shadow: inset 0 0 0 1px var(--blue); }
@@ -544,6 +576,8 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .cartbar__w { flex: none; white-space: pre; }          /* " · 3 tools", " · Not supported yet": never cut */
   .cartbar__open span { display: block; font-size: 13px; line-height: 18px; color: var(--blue); }
   .cartbar__next { flex: none; }
+  .cartbar__next.is-fresh { pointer-events: none; }
+  html:has(> .has-cartbar) { scroll-padding-bottom: 100px; }          /* what has the focus is never behind the bar */
   .has-cartbar .site-footer { padding-bottom: 96px; }
   .has-cartbar .toast { bottom: 76px; }
 }
@@ -560,12 +594,13 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .tpjs .tpbar__name { display: none; }          /* its place belongs to the search field, which needs the script */
   .tpsearch__go { padding: 0 12px; }
   .tpsearch__often a { padding: 0 12px; line-height: 44px; }
-  .tpbar__cart { padding: 0 10px; }
+  .tpbar__cart { height: 44px; padding: 0 10px; }
+  .tpsearch { height: 46px; }          /* the field inside its edge is 44 px high */
   /* a label that is too long for the screen takes a second line instead of leaving the page */
   .btn-buy, .btn-ink, .btn-line { height: auto; min-height: 44px; max-width: 100%; padding-top: 6px; padding-bottom: 6px; line-height: 1.25; text-align: center; white-space: normal; }
   .btn--l, .btn--xl { height: auto; min-height: 48px; }
-  .qty { height: 44px; }
-  .qty button { width: 40px; }
+  .qty { height: 46px; }          /* with its edge: − and + are 44 × 44 */
+  .qty button { width: 44px; }
   /* the four steps: number and name in one line, what was chosen in a second one.
      Each step is as wide as its name needs and they share the rest, so a name is never cut or pushed under its number.
      The model of the arm has no width of its own: it takes most of the rest and is cut with an ellipsis when it is long.
@@ -580,9 +615,6 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .tpsteps strong { overflow: hidden; text-overflow: ellipsis; }
   .tpsteps em { grid-column: 1 / -1; width: 0; min-width: 100%; font-size: 12px; line-height: 16px; }
   .tpsteps li:nth-child(2) em { width: auto; min-width: 0; }
-  .tpsteps b { width: 16px; height: 16px; font-size: 10px; }
-  .tpsteps .s-done b { font-size: 0; }
-  .tpsteps .s-done b::after { width: 8px; height: 4px; margin: -4px 0 0 -4px; }
   /* two cards in a row. The labels of mass and size go (screen readers keep them): the units say what a figure is */
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; margin-bottom: -10px; }
   .pc { margin-bottom: 10px; padding-bottom: 12px; }
@@ -600,7 +632,6 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .cards--row { grid-template-columns: none; grid-template-rows: repeat(8, auto); grid-auto-flow: column; grid-auto-columns: max(140px, (100vw - var(--gutter) - 64px) / 2); width: max-content; padding: 0 var(--gutter); }
   .cards--row > .pc { display: grid; grid-row: 1 / span 8; scroll-snap-align: start; }
   .cards--row .pc__price { font-size: 15px; letter-spacing: -.01em; }          /* "Price on request" on one line */
-  .cards--row .pc__seat { word-break: keep-all; text-wrap: balance; }          /* a narrow card breaks it behind the comma, not inside a Chinese word */
   /* filters behind one button that opens them as a sheet. tp-away: toolplace.js marks the pane whose part lies in the sheet */
   .tpjs .filters[data-sheet="phone"], .tpjs .pane:has(> .filters[data-sheet="phone"]:only-child), .tpjs .pane.tp-away:empty { display: none; }
   .tpjs .tpsheet .filters[data-sheet="phone"] { display: block; border: 0; }
@@ -644,8 +675,8 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .tpsheet, .tpsheet--cart { inset: auto 0 0 0; width: 100%; height: auto; max-height: 86dvh; margin: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -12px 40px rgba(11, 19, 38, 0.2); }
   .tpsheet__foot > * { flex: 1 1 auto; }
   .ti__acts { margin-top: 4px; }
-  .ti__acts .qty { height: 44px; }
-  .ti__acts .qty button { width: 40px; }
+  .ti__acts .qty { height: 46px; }
+  .ti__acts .qty button { width: 44px; }
   .ti__rm, .tree__lk { min-height: 44px; line-height: 44px; }
   .tree__lk { margin-top: -6px; }
   /* the order: the rows of the panel again, status and price move into the small line */
@@ -666,11 +697,10 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
     @starting-style { .tpsheet[open], .tpsheet--cart[open] { opacity: 1; transform: translateY(100%); } }
   }
 }
-/* phones of 360 px: the numbers of the steps are a little smaller, which leaves the room for what was chosen */
+/* phones of 360 px */
 @media (max-width: 374px) {
-  .tpsteps b { width: 14px; height: 14px; font-size: 9px; }
-  .tpsteps .s-done b { font-size: 0; }
-  .tpsteps .s-done b::after { width: 7px; height: 3.5px; margin: -3.5px 0 0 -3.5px; }
+  .sorts { margin-left: -5px; }
+  .sorts__v .fval, .views .fval { padding: 0 5px; }          /* the four ways to sort and the two views stand whole */
   .tpsteps li + li .tpsteps__i, .tpsteps li:last-child .tpsteps__i { padding-left: 6px; }
 }
 @media (max-width: 359px) {
@@ -700,17 +730,21 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   /* the name of a tool: its line stays where it is, the place for the finger reaches over the lines beside it, which hold no link.
      .pc__name lies over them without being the frame of the link that covers the picture */
   .pc__name { z-index: 1; }
+  .form__status + .note .bits--in > :first-child a::after { inset: -25px 0 0; }          /* xl.css: the first link takes its room above, the last one below */
   .pc__name a { display: block; margin-block: -10px; padding-block: 10px; }
   a.ti__name::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 46px; }          /* the picture beside the name as well */
   .ti__acts > * { position: relative; z-index: 3; }
   .btn-buy, .btn-ink, .btn-line { min-height: 44px; }
-  .qty, .ti__acts .qty { height: 44px; }
-  .qty button, .ti__acts .qty button { width: 40px; }
+  .qty, .ti__acts .qty { height: 46px; }
+  .qty button, .ti__acts .qty button { width: 44px; }
+  .tpsearch { height: 46px; }
+  .tpbar__cart { height: 44px; }
   .fval, .sorts__v .fval, .views .fval { height: 44px; line-height: 44px; }
   .frow__more { height: 44px; }
   .picked button { height: 44px; }
   .ti__rm, .tree__lk { min-height: 44px; line-height: 44px; }
   .tpsearch__often a { line-height: 44px; }
+  .tpbar__links a { padding-block: 11px; }
   .crumbs a { display: inline-block; line-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -721,11 +755,18 @@ html:not(.tpjs) .tp :is(.filters, .pane:has(> .filters:only-child), .sortbar__r,
   .status::before { forced-color-adjust: none; border-color: CanvasText; }
   .status--full::before { background: CanvasText; }
   .status--half::before { box-shadow: inset 4px 0 0 CanvasText; }
-  .btn-buy, .btn-ink, .btn-line, .qty, .tpbar__cart, .opt, .tp .chips span, .pane, .cart, .tpsheet, .toast, .pc { border: 1px solid ButtonText; }
+  .btn-buy, .btn-ink, .btn-line, .qty, .tpbar__cart, .tpsearch__go, .opt, .tp .chips span, .pane, .cart, .tpsheet, .toast, .pc { border: 1px solid ButtonText; }
   .fval[aria-pressed="true"], .sortbar :is(.sorts__v, .views) .fval[aria-pressed="true"], .opt:has(input:checked), .tp .chips input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .tpsteps .s-now .tpsteps__i { border-bottom: 2px solid Highlight; }
   .tmenu a[aria-current] { border-bottom: 2px solid CanvasText; }
+  /* the lines of the tree are grounds and edges of boxes without content */
+  .tree__arm::before, .ti::before, .ti__row::before, .ti__row::after, .ti__note::before { forced-color-adjust: none; background-color: CanvasText !important; border-color: CanvasText !important; }
 }
+/* on paper: what the page says, without the parts one can only press. Marks and lines are grounds and are printed as they are seen */
 @media print {
-  .tpbar, .cartbar, .toast { display: none !important; }
+  .tpbody > .site-header, .tpbody > .site-footer, .tpbody > .skip-link, .tpbar, .tpsteps, .tpoff, .cartbar, .toast, .buy, .tp [type="submit"], .ti__rm, .tree__lk, .qty button { display: none !important; }
+  .status, .tree { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .qty { border: 0; }
+  .ti { break-inside: avoid; }
+  .tpcols { display: block; }          /* a grid goes to the next sheet as a whole */
 }

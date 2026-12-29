@@ -908,11 +908,12 @@
 .net__sum i.is-on { animation: net-tag 2.4s var(--ease) both; }
 .net__text { margin-top: 14px; font-size: 16px; color: var(--ink-2); text-wrap: balance; }
 .net__text span { display: inline-block; }          /* where the line is too long, the second sentence starts the next one */
-.net.is-wait .net__lines path { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.net.is-run .net__lines path { stroke-dasharray: 1; animation: net-line 0.3s ease-out both; animation-delay: calc(var(--i) * 8ms); }
-.net__lines path.is-new { stroke-dasharray: 1; animation: net-line 0.3s ease-out both; }
+/* 3 and not 1: with lines that keep their width while the drawing is scaled, browsers measure a path longer than its pathLength */
+.net.is-wait .net__lines path { stroke-dasharray: 3; stroke-dashoffset: 3; }
+.net.is-run .net__lines path { stroke-dasharray: 3; animation: net-line 0.3s ease-out both; animation-delay: calc(var(--i) * 8ms); }
+.net__lines path.is-new { stroke-dasharray: 3; animation: net-line 0.3s ease-out both; }
 .net__plot image.is-new { animation: net-in 0.3s ease-out both; }
-@keyframes net-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes net-line { from { stroke-dashoffset: 3; } to { stroke-dashoffset: 0; } }
 @keyframes net-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes net-tag { 0% { opacity: 0; translate: 0 calc(10px - 50%); } 12%, 70% { opacity: 1; translate: 0 -50%; } 100% { opacity: 0; } }
 @media (max-width: 900px) {

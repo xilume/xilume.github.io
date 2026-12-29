@@ -52,7 +52,7 @@ def short_flange(text):
 
 
 def flange_key(r):
-    """The value of the flange filter: one of the common patterns, other, or none when the maker does not publish the flange."""
+    """The value of the flange filter: one of the common patterns, other, or none when we found no public figure for the flange."""
     key = pattern(r)
     return key if key in COMMON_PATTERNS else 'other' if r['flange'] else 'none'
 
@@ -90,12 +90,25 @@ def words(t):
         'found_1': t('1 robot arm found', '找到 1 款机械臂'),
         'near': t('Nothing found for “{q}”. These are the results for “{near}”.', '没有找到“{q}”，下面是“{near}”的结果'),
         'chosen': t('The {arm} is chosen. Go on to the base, or choose another arm below.', '已选 {arm}。可以直接去选底座，也可以在下面换一款'),
+        'chosen_base': t('The {arm} and Basalt are chosen. Go back to the shop, or choose another arm below.', '已选 {arm} 和 Basalt。可以回到商城，也可以在下面换一款'),
+        'pick_base': t.say('pick_base'), 'back_shop': t.say('back_shop'),
         'none_q': t('Nothing found for “{q}”', '没有找到“{q}”'),
         'none_q_line': t('Try another spelling, for example only the letters and digits of the model. If it is still not there, enter it by hand.', '换一种写法再搜，例如只输入型号里的数字和字母。还是没有，就自己填写'),
         'none_f': t('No robot arm matches these filters', '没有符合这些筛选条件的机械臂'),
         'none_f_line': t('Clear one of the filters, or all of them. If your arm is not in the library, enter it by hand.', '清除其中一项筛选，或者全部清除。库里没有你的机械臂，就自己填写'),
-        'none_both': t('{n} robot arms found for “{q}”, but none of them matches these filters', '“{q}”找到 {n} 款机械臂，都不符合这些筛选'),
-        'none_both_1': t('1 robot arm found for “{q}”, but it does not match these filters', '“{q}”找到 1 款机械臂，不符合这些筛选'),
+        'none_both': t('{n} robot arms found for “{q}”, but none of them matches these filters', '“{q}”有 {n} 款机械臂，但都不符合当前的筛选条件'),
+        'none_both_1': t('1 robot arm found for “{q}”, but it does not match these filters', '“{q}”有 1 款机械臂，但不符合当前的筛选条件'),
+        # the whole list comes after the page: while it is on its way and when it does not come, nothing is said about arms that were not searched
+        'loading': t('Loading the robot arms', '正在读取机械臂库'),
+        'lost': t('The full list did not load. This page can search only the {n} most common robot arms.', '完整的列表没有加载出来，现在只能搜索常见的 {n} 款机械臂'),
+        'lost_find': t('The search did not load.', '搜索功能没有加载出来'),
+        'retry': t('Try again', '重试'),
+        'part': t('{n} of {total} robot arms', '{total} 款中的 {n} 款'),
+        'part_q': t('“{q}” is not among the {n} most common robot arms', '常见的 {n} 款里没有“{q}”'),
+        'part_f': t('None of the {n} most common robot arms matches these filters', '常见的 {n} 款里没有符合这些筛选条件的机械臂'),
+        'part_line': t('Load the full list again, or look for the arm under its maker at the end of the page.', '可以重试，也可以在页面底部按厂商查找'),
+        'print_part': t('This print holds the first {n} of {total} robot arms. Narrow the list with the search or the filters, or download the whole table.', '这里打印的是 {total} 款中的前 {n} 款。可以先用搜索或筛选缩小范围，也可以下载整张表'),
+        'skip': t('Skip to the results', '跳到结果'),
         'clear_all': t.say('clear_all'), 'clear_search': t.say('clear_search'),
         'more': t.say('show_more_arms', n='{n}'), 'all': t('Show all {n} robot arms', '显示全部 {n} 款机械臂'),
         'own': t('Enter it by hand', '自己填写'),
@@ -124,6 +137,7 @@ def words(t):
         'makers_find': t('Search makers', '搜索厂商'),
         'makers_none': t('No maker of that name.', '没有这个名字的厂商'),
         'show': t('Show {n} robot arms', '查看 {n} 款机械臂'),
+        'show_1': t('Show 1 robot arm', '查看 1 款机械臂'),
         'by_maker': t('Browse by maker', '按厂商查看'),
         'by_maker_line': t('Every maker has a page with its complete table.', '每家厂商有一页，列出它的完整对照表'),
         'all_arms': t('All robot arms', '全部机械臂'),
@@ -139,12 +153,12 @@ def words(t):
         'kept_by': t('Some of these documents are kept by dealers or document sites.', '部分厂商资料由经销商或资料网站保存'),
         'files': t('Download the whole table', '下载整张表'),
         'mistake': t(f'If a figure is wrong, write to <a href="mailto:{MAIL}">{MAIL}</a> and include the address of the maker’s document.', f'发现数据有误，请写信到 <a href="mailto:{MAIL}">{MAIL}</a>，并附上厂商资料的地址'),
-        'sources_here': t('In this table “Source” leads to the row on the maker’s page, where the addresses of the documents stand.', '这张表里的“来源”会打开厂商页面上对应的一行，资料的地址写在那里'),
+        'sources_here': t('In this table “Source” leads to the row on the maker’s page, where the addresses of the documents are listed.', '这张表里的“来源”会打开厂商页面上对应的一行，资料的地址写在那里'),
     }
 
 
 HEADS = (('name', 'Model', '型号', ''), ('kind', 'Type', '类型', ''), ('axes', 'Axes', '轴数', ''), ('kg', 'Payload', '负载', 'kg'), ('mm', 'Reach', '臂展', 'mm'),
-         ('mass', 'Mass', '自重', 'kg'), ('rep', 'Repeatability', '重复精度', '± mm'), ('fl', 'Flange', '法兰', ('Bolt circle · threads', '孔圆直径 · 螺纹孔')), ('sup', 'Wrist supply', '末端供电', ''),
+         ('mass', 'Mass', '自重', 'kg'), ('rep', 'Repeatability', '重复精度', '± mm'), ('fl', 'Flange', '法兰', ('Bolt circle · threads', '分布圆直径 · 螺纹孔')), ('sup', 'Wrist supply', '末端供电', ''),
          ('bus', 'Wrist bus', '末端总线', ''), ('ok', 'Base', '底座', ''), ('src', 'Source', '来源', ''))
 SORTABLE = {'name', 'kind', 'axes', 'kg', 'mm', 'mass', 'rep', 'ok'}
 NUMS = {'axes', 'kg', 'mm', 'mass', 'rep'}
@@ -235,21 +249,22 @@ def table(t, w, rows, sources, total):
 
 def config(t, w, maker=''):
     """What arms.js reads from the page: addresses, the edges of the filters, and its texts in the language of the page."""
-    keys = ('count', 'count_maker', 'count_1', 'found', 'found_1', 'near', 'chosen', 'none_q', 'none_q_line', 'none_f', 'none_f_line', 'none_both', 'none_both_1', 'clear_all', 'clear_search', 'more', 'all', 'own_no_model', 'own_no_kg', 'unpublished', 'nothing', 'dio_only',
-            'pick', 'picked', 'ended', 'yes', 'no', 'ask', 'source', 'tool_maker', 'show', 'makers_none')
-    data = {'list': '/toolplace/arms/list.json', 'more': f'/toolplace/arms/table.{t.key}.json', 'catalog': '/toolplace/catalog.json', 'base': t.url('base/'), 'arms': t.url('arms/'),
+    keys = ('count', 'count_maker', 'count_1', 'found', 'found_1', 'near', 'chosen', 'chosen_base', 'pick_base', 'back_shop', 'loading', 'lost', 'lost_find', 'part', 'part_q', 'part_f', 'part_line', 'print_part', 'none_q', 'none_q_line', 'none_f', 'none_f_line', 'none_both', 'none_both_1', 'clear_all', 'clear_search', 'more', 'all', 'own_no_model', 'own_no_kg', 'unpublished', 'nothing', 'dio_only',
+            'pick', 'picked', 'ended', 'yes', 'no', 'ask', 'source', 'tool_maker', 'show', 'show_1')
+    data = {'list': '/toolplace/arms/list.json', 'more': f'/toolplace/arms/table.{t.key}.json', 'catalog': '/toolplace/catalog.json', 'base': t.url('base/'), 'arms': t.url('arms/'), 'shop': t.url(),
             'maker': maker, 'first': FIRST, 'total': len(ROWS), 'kg': KG, 'mm': MM, 'keys': KINDS, 'words': [f'{en}|{zh}' for en, zh in armdata.KINDS.values()], 'kinds': [KIND[k][1 if t.zh else 0] for k in KINDS], 'bus': {k: v[1 if t.zh else 0] for k, v in armdata.BUSES.items()},
             'comma': t(', ', '，'), 't': {k: w[k] for k in keys}}
     return '<script type="application/json" id="arms-cfg">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + '</script>'
 
 
-# the choice of the view is known before the first paint, so that a phone starts with the cards and nothing changes its place afterwards
+# the choice of the view is known before the first paint, so that a phone starts with the cards and nothing changes its place afterwards.
+# arm-wait: a tool waits for its arm (?tool= in the address, or kept in the order), and the notice above the list has its place from the start
 VIEW = '''
-  <script>(function(d){var v='';try{v=localStorage.getItem('xl-armview')}catch(e){}d.dataset.armview=v==='cards'||v==='table'?v:matchMedia('(max-width:699px)').matches?'cards':'table'})(document.documentElement)</script>'''
+  <script>(function(d){var v='',o={};try{v=localStorage.getItem('xl-armview');o=JSON.parse(localStorage.getItem('xl-order'))||o}catch(e){}if(!o.arm&&(/[?&]tool=[a-z0-9]/.test(location.search)||[].concat(o.want||[]).length))d.classList.add('arm-wait');d.dataset.armview=v==='cards'||v==='table'?v:matchMedia('(max-width:699px)').matches?'cards':'table'})(document.documentElement)</script>'''
 
 
 def lead(t, w):
-    return (f'<div class="armlead" data-armlead><p data-armlead-t>{w["lead"]}</p>'
+    return (f'<div class="armlead" data-armlead><span class="armlead__pics" data-armlead-pics hidden></span><p data-armlead-t>{w["lead"]}</p>'
             + button(t.say('pick_base'), t.url('base/'), size='s', attrs='data-armlead-go hidden') + '</div>')
 
 
@@ -270,6 +285,16 @@ def under(t, w, library):
     files = f'{w["files"]}{t(": ", "：")}<a href="/toolplace/arms/arms.json" download>JSON</a> · <a href="/toolplace/arms/arms.csv" download>CSV</a>'
     items = [f'{t.say("sources")}{t(" ", "。")}{w["kept_by"]}{t(" ", "。")}{w["checked"]}' + (f'{t(" ", "。")}{w["sources_here"]}' if library else ''), t.say('supports'), w['drawings'], f'{files}{t(". ", "。")}{w["mistake"]}']
     return notes(items)
+
+
+def results(bar):
+    """The head of the list can take the focus: "Skip to the results" leads to it, and so does Enter in the search."""
+    return bar.replace('<h1 class="sortbar__h">', '<h1 class="sortbar__h" id="arms-h" tabindex="-1">', 1)
+
+
+def state(w):
+    """The line between the head and the list: the full list is on its way, or it did not come. arms.js writes it."""
+    return f'<div class="armstate" data-armstate hidden><p role="status"></p><button type="button" class="btn-line btn--s" data-armretry hidden>{w["retry"]}</button><a class="tlink" href="#by-maker" hidden>{w["by_maker"]}</a></div>'
 
 
 def ending(t, w, left, total):
@@ -318,16 +343,16 @@ def library(t, w):
           f'<input id="mk-q" type="search" autocomplete="off" spellcheck="false" placeholder="{w["makers_find"]}"></div>'
           f'<div class="armmk" role="group" aria-label="{t.say("maker")}" data-pick="maker" data-multi data-makers></div><p class="armmk__none" data-makers-none hidden>{w["makers_none"]}</p>')
     body = wrap(
-        lead(t, w)
+        lead(t, w) + f'<a class="skip-link" href="#arms-h">{w["skip"]}</a>'
         + pane(filters(t, rows, w['filters'], done=w['show'].format(n=total)), 'armfilters')
-        + pane(bar + f'<noscript><p class="armno">{w["noscript"]}</p></noscript>' + table(t, w, ROWS[:FIRST], False, len(ROWS)) + ending(t, w, len(ROWS) - FIRST, len(ROWS)) + nothing(t, w), 'armpane')
+        + pane(results(bar) + '<div class="armbox">' + f'<noscript><p class="armno">{w["noscript"]}</p></noscript>' + state(w) + '<p class="armprint" data-armprint></p>' + table(t, w, ROWS[:FIRST], False, len(ROWS)) + ending(t, w, len(ROWS) - FIRST, len(ROWS)) + nothing(t, w) + '</div>', 'armpane')
         + under(t, w, True) + index(t, w)
         + own(t, w) + dialog(t, 'makers', w['makers_h'], mk, button(w['show'].format(n=total), attrs='data-close data-armdone'), wide=True)
         + config(t, w), 'armpage')
-    description = t(f'Search {total} robot arms: payload, reach, flange, wrist supply and bus, each from the maker’s own documents. Choose yours to see if Basalt supports it.',
+    description = t(f'Search {total} robot arms: payload, reach, flange, wrist supply and bus, each with its source. Choose yours to see if Basalt supports it.',
                     f'{total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线，每行带来源。搜索型号，选择你的机械臂，下一步看 Basalt 是否支持')
     page(t, 'arms/', w['title'], description, body, step=1, search='arms', current='arms', styles=('arms',), scripts=('/toolplace/arms.js',), share='arms', head=VIEW,
-         kind='CollectionPage')
+         trail=[(w['h1'], f'{SITE}{t.url("arms/")}')], kind='CollectionPage')
 
 
 def maker_page(t, w, name, zh, slug, rows):
@@ -344,15 +369,15 @@ def maker_page(t, w, name, zh, slug, rows):
     back = f'<p class="armend__own"><a class="tlink" href="{t.url("arms/")}">{w["all_arms"]}</a> · <button type="button" class="tlink" data-open="own">{w["own_link"]}</button></p>'
     body = wrap(
         crumbs(t, [(w['h1'], t.url('arms/')), (escape(both), '')]) + lead(t, w)
-        + pane(bar + f'<noscript><p class="armno">{w["noscript_maker"]}</p></noscript>' + table(t, w, rows, True, len(rows)) + f'<div class="armend">{back}</div>', 'armpane')
+        + pane(bar + '<div class="armbox">' + f'<noscript><p class="armno">{w["noscript_maker"]}</p></noscript>' + table(t, w, rows, True, len(rows)) + f'<div class="armend">{back}</div></div>', 'armpane')
         + under(t, w, False) + own(t, w) + config(t, w, slug), 'armpage')
     said = f'{count[0].upper() + count[1:]} by {name}: payload, reach, flange, wrist supply and bus'
     description = next(x for x in (
-        t(f'{said}, each from the maker’s own documents. Choose yours to see if Basalt supports it.', f'{both} {total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线，每行带来源。选择你的机械臂，下一步看 Basalt 是否支持'),
-        t(f'{said} from the maker’s documents. Choose yours to see if Basalt supports it.', f'{both} {total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线。选择你的机械臂，下一步看 Basalt 是否支持'),
-        t(f'{said}, each from the maker’s own documents.', f'{both} {total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线，每行带来源')) if wide(x) <= t(155, 80))
+        t(f'{said}, each with its source. Choose yours to see if Basalt supports it.', f'{both} {total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线，每行带来源。选择你的机械臂，下一步看 Basalt 是否支持'),
+        t(f'{said}. Choose yours to see if Basalt supports it.', f'{both} {total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线。选择你的机械臂，下一步看 Basalt 是否支持'),
+        t(f'{said}, each with its source.', f'{both} {total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线，每行带来源')) if wide(x) <= t(155, 80))
     page(t, f'arms/{slug}/', title, description, body, step=1, search='arms', current='arms', styles=('arms',), scripts=('/toolplace/arms.js',), share='arms', head=VIEW,
-         trail=[(w['h1'], f'{SITE}{t.url("arms/")}')], kind='CollectionPage')
+         trail=[(w['h1'], f'{SITE}{t.url("arms/")}'), (both, f'{SITE}{t.url(f"arms/{slug}/")}')], kind='CollectionPage')
 
 
 def extras(lang):

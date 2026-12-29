@@ -334,6 +334,20 @@ class Mail(unittest.TestCase):
                     self.assertNotIn('grip', self.found(mail.replace('\n', end))[0])
                     self.assertEqual(self.found((mail + pasted).replace('\n', end))[0], again)
 
+    def test_the_price_and_the_height_are_remarks_and_are_not_kept(self):
+        """Both are for the person who lists the tool: a note, and nothing in the public folder."""
+        for text in ('tool_what\tcable stripper\nprice_each\t45 EUR\nreal_height_mm\t12,5\nemail\tx@example.com\n', 'What is the tool: cable stripper\nYour price for one tool, with currency: 45 EUR\nReal height: 12,5\nEmail: x@example.com\n',
+                     '这是什么工具：剥线钳\n你的单价和币种：45 EUR\n实际高度：12,5\n邮箱：x@example.com\n'):
+            data, _ = D.find_listing(text)
+            tool, notes = D.listing(data)
+            self.assertEqual([sum(words in n for n in notes) for words in ('"45 EUR" for one tool', '"12,5" mm')], [1, 1], notes)
+            self.assertNotIn('45', json.dumps(D.stored(tool)))
+            self.assertNotIn('12,5', json.dumps(D.stored(tool)))
+
+    def test_the_lines_of_the_card_are_read_under_their_names_of_today(self):
+        for text in ('What is the tool: cable stripper\nHow to use it: Put it in.\nWhat to avoid: Live cables.\nDone when: It is bare.\nIf it fails: Try again.\n', 'What is the tool: cable stripper\nUse: Put it in.\nAvoid: Live cables.\nDone: It is bare.\nFail: Try again.\n'):
+            self.assertEqual(D.find_listing(text)[0]['description']['card'], {'use': 'Put it in.', 'avoid': 'Live cables.', 'done': 'It is bare.', 'fail': 'Try again.'})
+
     def test_a_mail_without_a_tool_or_with_a_damaged_one_is_refused(self):
         for text, words in (('Hello, are you open on Friday?', 'No tool was found'), (self.STRIPPER.replace('"mass_kg": 0.42,', '"mass_kg": 0.4\n=\n2 '), 'damaged')):
             with self.assertRaisesRegex(D.Refuse, words):
@@ -382,6 +396,12 @@ class Values(unittest.TestCase):
         for text, said in (('brake on/off', {'name': 'brake', 'type': 'on/off'}), ('brake 0 100 %', {'name': 'brake', 'type': 'level', 'min': 0, 'max': 100, 'unit': '%'}), ('jaw opening 0.5-12mm', {'name': 'jaw opening', 'type': 'level', 'min': 0.5, 'max': 12, 'unit': 'mm'}),
                            ('tilt -30 to 30 °', {'name': 'tilt', 'type': 'level', 'min': -30, 'max': 30, 'unit': '°'}), ('gear 1 3', {'name': 'gear', 'type': 'level', 'min': 1, 'max': 3}), ('转速 0 24000 rpm', {'name': '转速', 'type': 'level', 'min': 0, 'max': 24000, 'unit': 'rpm'}), ('brake', None), ('on/off', None), ('brake fast', None)):
             self.assertEqual(D.control_of(text), said, text)
+
+    def test_off_is_zero_where_a_control_goes_below_it(self):
+        """A spindle that turns both ways stops at 0. Its lowest value is full speed backwards."""
+        for low, high, off in ((-100, 100, 0), (0, 100, 0), (20, 100, 20), (-100, -10, -10)):
+            tool, _ = D.listing(sent(controls=[{'name': 'speed', 'type': 'level', 'unit': '%', 'min': low, 'max': high}]))
+            self.assertEqual(D.describe(tool, True)['controls'][0]['off'], off, (low, high))
 
     def test_what_the_form_fills_in_itself_is_understood(self):
         """The working part stands at the far end, and the form counts the whole length to it, also where the tool reaches behind its mount face."""
@@ -680,6 +700,26 @@ class Listing(Rooted):
         self.assertEqual(tool['description']['mass_kg'], 0.42)
         self.assertEqual({k: v for k, v in self.page(FULL).items() if k != 'picture'}, read(FIX / FULL / 'page.json'))
 
+    def test_a_longer_model_takes_its_working_part_along_and_other_places_are_asked_for(self):
+        """A robot goes to the working part of tool.json. On a part that grew it must not stay inside the new model."""
+        fixtures.install(self.root)
+        file = self.folder(FULL) / 'tool.json'
+        place = lambda: (lambda d: (d['working_part']['at_m'], d['bounds_m'][1][2], d['centre_of_mass_m']))(read(file)['description'])
+        (_, _, before), end, _ = place()
+        self.assertAlmostEqual(before, end, places=3)          # the example works with its far end
+        longer = as_stl([[tuple((x, y, z * 1.1) for x, y, z in corner) for corner in body] for body in BODIES])
+        said = self.done('--update', FULL, self.save(longer, 'part.stl'))
+        (_, _, after), end, _ = place()
+        self.assertEqual((round(after, 3), round(end, 3)), (0.143, 0.143))
+        self.assertIn('The working part was the far end of the model before', said)
+        self.assertIn('is still the one of the file before', said)          # the balance point: nobody can work it out
+        said = self.done('--update', FULL, self.save(longer, 'part.stl'), '--work', '0,0,0.1')
+        self.assertEqual(place()[0], [0, 0, 0.1])
+        self.assertNotIn('The working part', said)
+        said = self.done('--update', FULL, self.save(longer, 'part.stl'))
+        self.assertEqual(place()[0], [0, 0, 0.1])
+        self.assertIn('The working part (0,0,0.1) is still the one of the file before', said)
+
     def test_a_new_scan_keeps_the_mass_and_asks_for_the_two_places(self):
         fixtures.install(self.root)
         reasons, zh, en = self.refused('The two places on the model are missing', '--update', HELD, FIX / 'hook.glb')          # they belong to the model of before
@@ -779,6 +819,15 @@ class Numbers(Rooted):
         (folder / HELD / 'page.json').write_text(json.dumps(page), encoding='utf-8')
         (folder / 'removed.json').write_text(json.dumps([{'no': 'TP-2002', 'date': DAY}]), encoding='utf-8')
         self.assertIn('TP-2002 was given to a tool that was taken down', ' '.join(D.load(folder, self.root / 'images/toolplace/tools')[1]))
+
+    def test_a_damaged_list_of_removed_tools_stops_the_build(self):
+        folder = fixtures.install(self.root)
+        self.assertEqual(D.records(folder), [])
+        for text in ('[{"no": "TP-2004", }]', '<<<<<<< HEAD', '{"no": "TP-2004"}'):          # read as empty, TP-2004 would be given a second time
+            (folder / 'removed.json').write_text(text, encoding='utf-8')
+            with self.assertRaises(SystemExit) as stop:
+                D.next_no(folder)
+            self.assertIn('removed.json is damaged', str(stop.exception))
 
 
 # ---------------------------------------------------------------- a folder, and what the shop makes of it
@@ -1140,7 +1189,7 @@ class Site(unittest.TestCase):
 
     def test_the_forms_send_what_is_read_here(self):
         """The contract between the two pages and this folder: names of the fields, keys of the uses, words of the licences."""
-        for page, needed in (('scan', ('tool_what', 'category', 'tool_does', 'mass_g', 'licence', 'video_link', 'email', 'name', 'tool_json')), ('files', ('tool_what', 'category', 'licence', 'design_link', 'email', 'name', 'tool_json'))):
+        for page, needed in (('scan', ('tool_what', 'category', 'tool_does', 'mass_g', 'real_height_mm', 'licence', 'video_link', 'email', 'name', 'tool_json')), ('files', ('tool_what', 'category', 'licence', 'design_link', 'price_each', 'email', 'name', 'tool_json'))):
             for start in ('', 'zh-cn/'):
                 path = ROOT / f'{start}toolplace/publish/{page}/index.html'
                 if not path.is_file():
@@ -1150,6 +1199,11 @@ class Site(unittest.TestCase):
                     names = set(re.findall(r'<(?:input|textarea|select)\b[^>]*\bname="([^"]+)"', html))
                     self.assertLessEqual(set(needed), names)
                     self.assertRegex(html, r'<input\b(?=[^>]*\bname="tool_json")[^>]*\bdata-say="', 'without data-say the button "copy your answers" leaves out the size and the places')
+                    # an answer copied from the page is read by its label, so every label of these is known here
+                    for name, key in (('real_height_mm', 'height'),) if page == 'scan' else (('price_each', 'price'), ('card_use', 'use'), ('card_avoid', 'avoid'), ('card_done', 'done'), ('card_fail', 'fail')):
+                        label = re.search(rf'<label for="{name.replace("_", "-")}">([^<]+)', html).group(1).strip().lower()
+                        self.assertEqual((D.FIELDS.get(name), D.LABELS.get(label)), (key, key), label)
+                    self.assertNotIn('type="number"', html)          # it empties a figure with a decimal comma without a word
                     uses = re.search(r'<select\b[^>]*\bname="category".*?</select>', html, re.S)
                     said = [v for v in (re.findall(r'<option\b[^>]*\bvalue="([^"]*)"', uses.group(0)) if uses else re.findall(r'<input\b(?=[^>]*\bname="category")[^>]*\bvalue="([^"]*)"', html)) if v]
                     self.assertEqual(sorted(said), sorted(c['key'] for c in CATALOG['categories']))

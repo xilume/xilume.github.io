@@ -93,7 +93,7 @@ export function build(THREE, M) {
   put(plate(rect(17, 5, 2.4), 1.2, 0.4), std({ color: 0x37c55c, roughness: 0.25 }), [0, -5, 25.4], [-0.05, 0, 0]);
   for (let k = 0; k < 4; k++) put(new THREE.CylinderGeometry(1.1, 1.1, 0.2, 14).rotateX(PI / 2), black, [-6 + k * 4, 12, 25.35]);
   /* sides: rating plate with a code, three ribs, screws */
-  const code = picture(512, 288, (c, w, h) => { c.fillStyle = '#f7f7f3'; c.fillRect(0, 0, w, h); c.fillStyle = '#101114'; let x = 30; const bars = [3, 1, 2, 1, 1, 3, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 1, 2]; bars.forEach((b, i) => { if (!(i % 2)) c.fillRect(x, 26, b * 5.4, 150); x += b * 5.4; }); c.font = '700 50px Arial'; c.fillText('5 V  0.3 A  660 nm', 30, 244); });
+  const code = picture(512, 288, (c, w, h) => { c.fillStyle = '#f7f7f3'; c.fillRect(0, 0, w, h); c.fillStyle = '#101114'; let x = 30; const bars = [3, 1, 2, 1, 1, 3, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 2, 1, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 1, 2]; bars.forEach((b, i) => { if (!(i % 2)) c.fillRect(x, 26, b * 5.4, 150); x += b * 5.4; }); c.font = '700 62px Arial'; c.fillText('SCANNER', 30, 250); });
   for (const s of [-1, 1]) {
     const turn = Math.atan2(3, 22), q = new THREE.Group(); q.position.set(s * 33.1, -7, 1.5); q.rotation.set(0, 0, -s * -turn); gun.add(q);
     const m = add(new THREE.PlaneGeometry(31, 17.4), std({ map: code, roughness: 0.5 }), [s * 0.35, 0, 0], null, q, 0);

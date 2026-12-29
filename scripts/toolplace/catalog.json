@@ -67,7 +67,7 @@
       },
       "done": { "en": "The line of glue has no gaps.", "zh": "胶线连续，没有断口" },
       "fail": { "en": "No glue comes out: set feed to 0 and wait until ready is yes.", "zh": "不出胶：把出胶设为 0，等到就绪读数变为“是”" },
-      "revision": 2, "changed": "2026-12-22", "data": "c5dc0d12f36b",
+      "revision": 3, "changed": "2026-12-29", "data": "65ab34aa8b5a",
       "words": "glue|glue gun|hot glue|hot glue gun|hot melt|gluing|glue stick|adhesive|bond|bonding|stick|box|carton|packaging|parts|assembly|热熔胶枪|热熔胶|热胶枪|胶枪|胶|胶棒|涂胶|上胶|粘|粘接|粘合|粘贴|封箱|纸箱|包装|装配|组装"
     },
     {

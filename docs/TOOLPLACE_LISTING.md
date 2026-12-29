@@ -18,10 +18,10 @@
 
 ## 准备
 
-Python 3.12、Node.js 24 和 Chrome。画图还要两个包，装在仓库外，只装一次。第二行每开一个新的 PowerShell 窗口都要写：
+Python 3.12、Node.js 24 和 Chrome。画图和数据手册还要三个包，装在仓库外，只装一次。第二行每开一个新的 PowerShell 窗口都要写：
 
 ```powershell
-npm install --prefix D:\tools playwright-core sharp
+npm.cmd install --prefix D:\tools playwright-core sharp pdf-lib
 $env:NODE_PATH = 'D:\tools\node_modules'
 ```
 
@@ -72,7 +72,7 @@ python scripts/add-design.py D:\mail\stripper.eml D:\mail\part.stl --category cu
 | 尺寸和表单不一样 | 屏幕上写着加哪一个：单位不同加 `--unit cm`，文件对而表单填错加 `--measure` |
 | 单位是猜的 | 问清楚工具有多长，再加 `--unit mm`，或 `cm`、`m`、`in` |
 | 倒着或横着 | `--up z`，写文件里朝上的方向：`x`、`y`、`z`、`-x`、`-y`、`-z` |
-| 正面看不到，或者左右反了 | `--turn 90`，转动的角度；反了是 `--turn 180` |
+| 正面看不到，或者左右反了 | `--turn 90`，转动的角度，从文件原来的方向算起；反了是 `--turn 180`，屏幕上已经写着 turned 180 的用 `--turn 0` |
 | 应该躺着、立着、头朝下 | `--lie`、`--stand`、`--hang` |
 | 文件没有颜色，配得不好看 | `--colour orange,black`，或只改第三个零件 `--colour 3=steel` |
 | 拍出来的模型缺一块，或者边缘毛糙 | 不上架，见“只有视频，或者拍不出来” |
@@ -85,7 +85,7 @@ python scripts/add-design.py D:\mail\tool.json D:\mail\polisher.3mf --licence sh
 
 全部选项见 `python scripts/add-design.py --help`。图和资料都对了，去掉 `--dry-run` 再运行一次。命令给出下一个编号（从 TP-2001 开始，用过的不再用），把资料写进 `scripts/toolplace/designs/<slug>/`，把四个文件写进 `images/toolplace/tools/`。最后把存好的邮件改名为编号，例如 `D:\mail\TP-2001.eml`：以后有人订购，对方的邮箱只能在这里找到。
 
-**4. 补文字，生成，给对方看，发布。** 按屏幕上的清单补 `scripts/toolplace/designs/<slug>/page.json`。对方只写了一种语言，另一种由人来写，程序不翻译。中文句末不加句号。步骤里的控制项，中文写“把转速设为 40”，英文写机器人读到的名称：`Set speed to 40.`。卡片的英文超过 512 字节，由我们改短。然后，日期写当天：
+**4. 补文字，生成，给对方看，发布。** 按屏幕上的清单补 `scripts/toolplace/designs/<slug>/page.json`。对方只写了一种语言，另一种由人来写，程序不翻译。中文句末不加句号。步骤里的控制项，中文写“把转速设为 40”，英文写机器人读到的名称：`Set speed to 40.`。卡片的英文超过 512 字节，由我们改短。表单里有两个选填项，命令只在屏幕上提醒，不写进仓库，也不上页面：“你的单价和币种”报价时用；“实际高度”已经算进模型和尺寸。然后，日期写当天：
 
 ```sh
 node scripts/render/share.cjs cable-stripper
@@ -104,7 +104,14 @@ python -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 第一条画两张分享图，几把工具可以一起写。打开 `http://127.0.0.1:8000/toolplace/cable-stripper/` 和中文页，电脑和手机宽度都看：名称、署名、许可、链接、数字，拖动图片，转动 3D 模型。
 
-提交前看一遍改动的文件，里面不能有邮件和附件。推送到预览分支，只有它会生成预览站：`git push origin HEAD:codex/cloudflare-20261011`。把 `https://codex-cloudflare-20261011.xilume.pages.dev/zh-cn/toolplace/cable-stripper/`（英文去掉 `zh-cn/`）用“页面可以看了”发给对方。对方同意以后合并到 `main`，打开正式页面核对，发“页面已上线”，更新 `docs/WEBSITE_STATUS.md`。
+提交前看一遍改动的文件，里面不能有邮件和附件。推送到预览分支，只有它会生成预览站。预览分支有自己的提交，直接推送会被拒绝，也不强推；下面第二行把当前提交的内容放成预览分支上的一个新提交，不改动当前分支：
+
+```powershell
+git fetch origin
+git push origin "$(git commit-tree 'HEAD^{tree}' -p origin/codex/cloudflare-20261011 -p HEAD -m 'Preview: cable-stripper'):refs/heads/codex/cloudflare-20261011"
+```
+
+把 `https://codex-cloudflare-20261011.xilume.pages.dev/zh-cn/toolplace/cable-stripper/`（英文去掉 `zh-cn/`）用“页面可以看了”发给对方。对方同意以后合并到 `main`，打开正式页面核对，发“页面已上线”，更新 `docs/WEBSITE_STATUS.md`。
 
 ## 只有视频，或者拍不出来
 
@@ -122,7 +129,7 @@ python scripts/add-design.py --update cable-stripper --mass 390g             # �
 python scripts/add-design.py --remove cable-stripper                         # 下架
 ```
 
-`page.json` 里手写的文字保留，要改就直接改这个文件。之后都从第 4 步的命令继续。下架后编号不再使用，原地址只留一句“已下架”。有人指出一把工具不安全或是抄来的，一个工作日内回复，核实后下架。
+`page.json` 里手写的文字保留。要改就直接改这个文件，改完先运行 `python scripts/add-design.py --update cable-stripper`，公开数据里的版次和日期才会跟着变。换了 3D 文件，看屏幕上 Read this 一段：工作部位和平衡点可能要重新问。之后都从第 4 步的命令继续，下架的从 `python scripts/build-toolplace.py` 开始。下架后编号不再使用，原地址只留一句“已下架”。有人指出一把工具不安全或是抄来的，一个工作日内回复，核实后下架。
 
 所有图片都可以随时重拍，光、角度和比例不变，我们自己的工具也用这一条：`node scripts/scan/cover.cjs --out images/toolplace/tools images/toolplace/tools/cable-stripper.glb`
 

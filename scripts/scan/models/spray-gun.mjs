@@ -56,7 +56,7 @@ export function build(T, M) {
   cup.add(part(lathe([[0, 0.0915], [0.0340, 0.0915], [0.0348, 0.0921], [0.0348, 0.0982], [0.0340, 0.0992], [0.0304, 0.0996], [0.0296, 0.0986], [0.0170, 0.0986], [0.0164, 0.0992], [0, 0.0992]], 64), lid));
   for (let k = 0; k < 48; k++) cup.add(part(new THREE.BoxGeometry(0.0010, 0.0014, 0.0058), lid, { pos: [Math.cos(k * 0.1309) * 0.0348, Math.sin(k * 0.1309) * 0.0348, 0.0952], rot: [0, 0, k * 7.5] }));
   cup.add(part(lathe([[0, 0.0990], [0.0046, 0.0990], [0.0042, 0.1034], [0.0032, 0.1042], [0, 0.1042]], 24), plain(0xe7e8e6, 0.5), { pos: [0.0215, 0.0040, 0] }));
-  cup.add(band(0.0326, 0.0535, 0.0900, print(512, 448, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#101114'; for (let i = 0; i <= 10; i++) c.fillRect(150, h - 14 - i * 41, i % 2 ? 60 : 120, 7); c.font = 'bold 50px Arial'; c.fillText('100', 290, h - 14 - 8 * 41 + 20); c.fillText('75', 290, h - 14 - 6 * 41 + 20); c.fillText('50', 290, h - 14 - 4 * 41 + 20); c.fillText('25', 290, h - 14 - 2 * 41 + 20); c.fillText('ml', 290, 46); }, { clear: true }), 182, 86, 0.03272));
+  cup.add(band(0.0326, 0.0535, 0.0900, print(512, 448, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#101114'; for (let i = 0; i <= 10; i++) c.fillRect(150, h - 14 - i * 41, i % 2 ? 60 : 120, 7); }, { clear: true }), 182, 86, 0.03272));
   add(up(cup, Z));
   /* air: elbow in the handle stump, hose laid on the sheet, magnet leads */
   const blue = plain(0x1b78e0, 0.32), hx = -0.0112, hy = -0.0165, hz = 0.0915;

@@ -21,8 +21,14 @@ def chips(name, items, checked=None, required=False):
     return '<div class="chips">' + ''.join(f'<label><input type="radio" name="{name}" value="{escape(v, quote=True)}"{" checked" if v == checked else ""}{" required" if required and i == 0 else ""}><span>{text}</span></label>' for i, (v, text) in enumerate(items)) + '</div>'
 
 
-def end_of_form(t, button, note_en, note_zh, extra=''):
+def privacy(t):
+    """The two links below every form. Where a line is full, both go to the next one: no dot is left alone at its end."""
+    return (f'<span class="bits bits--in"><span><a href="{t.url("policy/")}#data">{t("What happens to your data", "你的数据怎么处理")}</a></span> '
+            f'<span><a href="https://formsubmit.co/privacy.pdf">{t("FormSubmit’s privacy policy", "FormSubmit 隐私政策")}</a></span></span>')
+
+
+def end_of_form(t, button, note_en, note_zh):
     return f'''<div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
-            <div class="send"><button class="btn btn--ink" type="submit">{button}</button>{extra}</div>
+            <div class="send"><button class="btn btn--ink" type="submit">{button}</button></div>
             <p class="form__status">{t('Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy your answers</button> and email them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.', '提交后会打开 FormSubmit 页面完成验证。<span>打不开时，<span>可以<button type="button" data-copy-form>复制填好的内容</button>，</span>发到 <a href="mailto:contact@xilume.co">contact@xilume.co</a></span>')}</p>
             <p class="note">{t(note_en, note_zh)}</p>'''

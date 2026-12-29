@@ -42,14 +42,15 @@ FIRST = ('cobot', 'desktop', 'dual', 'industrial', 'scara', 'palletizer', 'delta
 
 def basalt(row):
     """Does Basalt go onto this flange? Its hole pattern is ISO 9409-1-50-4-M6: four M6 on a 50 mm circle, 90 degrees apart.
-    The patterns with seven or eight M6 on the same circle hold these four holes. yes, no, or ask when the maker does not publish enough to know:
-    no flange at all, or a 50 mm circle without the number or the thread of its holes, and nothing in its text that rules M6 out."""
+    The patterns with seven or eight M6 on the same circle hold these four holes. yes, no, or ask when we found too little to know:
+    no flange at all, a 50 mm circle without the number or the thread of its holes and nothing in its text that rules M6 out, holes on a circle
+    that nobody could read, or a flange of the maker that is bought extra and has this pattern."""
     said = row.get('flange')
     said = said if isinstance(said, str) else (said or {}).get('en', '')
     circle, holes, thread = row.get('pcd_mm'), row.get('holes'), row.get('thread')
     if circle == 50 and thread == 'M6' and holes in (4, 7, 8) or re.search(r'\b(?:9409-1-A?)?50-[478]-M6\b', said):
         return 'yes'
-    if not said and not circle:
+    if not said and not circle or 'circle not known' in said or re.search(r'\boptional\b.*\b[478] × M6 on (?:a )?50 mm\b', said):
         return 'ask'
     if circle == 50 and not (holes and thread) and thread in (None, 'M6') and may_be_m6(said):
         return 'ask'
@@ -148,7 +149,7 @@ def load():
 
 def save(rows, checked):
     """One row per line: a change of one figure is a change of one line in the history."""
-    lines = ',\n'.join('    ' + json.dumps(tidy(r), ensure_ascii=False) for r in order(rows))
+    lines = ',\n'.join('    ' + json.dumps(tidy(r), ensure_ascii=False) for r in order(map(tidy, rows)))
     LIST.write_text('{\n  "_": "Robot arms. Fields and rules: scripts/toolplace/armdata.py. Add rows with scripts/import-arms.py.",\n'
                     f'  "checked": "{checked}",\n  "arms": [\n{lines}\n  ]\n}}\n', encoding='utf-8', newline='\n')
 

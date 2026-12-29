@@ -7,12 +7,13 @@
    makes it too high, and the reference of the interface says so.) The scan has to find the cameras, give back the block at its
    size as a closed model in a .glb, and say no, with the right reason, to films it cannot do. */
 import assert from 'node:assert/strict';
-import { reconstruct, LIMITS, WORDS, WORDS_ZH } from '../toolplace/scan/engine.mjs';
+import { readFileSync, statSync } from 'node:fs';
+import vm from 'node:vm';
+import { reconstruct, LIMITS, WORDS } from '../toolplace/scan/engine.mjs';
 import { locate } from '../toolplace/scan/track.mjs';
 import { luma } from '../toolplace/scan/image.mjs';
-import { readGLB, writeGLB } from '../toolplace/scan/glb.mjs';
+import { readGLB, squeeze, writeGLB } from '../toolplace/scan/glb.mjs';
 import { encodeJPEG } from '../toolplace/scan/jpeg.mjs';
-import { pick, between, STATES, WORDS_ZH as WORDS_OF_PAGE } from '../toolplace/scan/scan.mjs';
 
 const started = performance.now();
 let count = 0, failed = 0;
@@ -107,7 +108,6 @@ test('a block comes back at its size, as one closed model', () => {
   assert.ok(r.ok, `a model was made (${r.code}: ${r.text})`);
   made = r;
   assert.deepEqual(states, ['sheet', 'shape', 'colour'], 'the states come in order');
-  assert.ok(STATES.includes('reading') && states.every((s) => STATES.includes(s)));
   const rep = r.report;
   assert.equal(rep.frames.used, 48);
   assert.ok(rep.camera.error < 0.6, `camera error ${rep.camera.error} px`);
@@ -143,6 +143,18 @@ test('the .glb is in metres, stands on the sheet, is closed and within the limit
   assert.deepEqual(back.extras.toolplace.size_mm, [report.size.x, report.size.y, report.size.z]);
 });
 
+test('a height that the maker measured goes into the saved model, and nothing else changes', () => {
+  assert.ok(made, 'needs the model');
+  const was = readGLB(made.glb), now = readGLB(squeeze(made.glb, 0.5)); let high = 0;
+  assert.equal(now.pos.length, was.pos.length); assert.deepEqual([...now.tri], [...was.tri]); assert.equal(now.image.bytes.length, was.image.bytes.length);
+  for (let i = 0; i < was.pos.length; i += 3) {
+    high = Math.max(high, now.pos[i + 1]); near(now.pos[i], was.pos[i], 1e-7, 'x'); near(now.pos[i + 2], was.pos[i + 2], 1e-7, 'z'); near(now.pos[i + 1], was.pos[i + 1] / 2, 1e-7, 'half the height');
+    near(Math.hypot(now.normal[i], now.normal[i + 1], now.normal[i + 2]), 1, 1e-3, 'length of a normal');
+  }
+  near(high * 1000, made.report.size.y / 2, 0.06, 'height in the file'); near(now.json.accessors[0].max[1], high, 1e-6, 'the box in the file');
+  assert.equal(now.extras.toolplace.size_mm[1], Math.round(made.report.size.y * 5) / 10); assert.equal(now.extras.toolplace.size_mm[0], made.report.size.x);
+});
+
 test('the colours of the block are on the model, without the white of the paper', () => {
   assert.ok(made, 'needs the model');
   const { pos, uv, tri, image } = made.model; let red = 0, blue = 0, green = 0, pale = 0, all = 0;
@@ -158,17 +170,6 @@ test('the colours of the block are on the model, without the white of the paper'
   assert.ok(red > 0.2 * all && blue > 0.2 * all && green > 0.02 * all, `one slope red, one blue, the ends green: ${red}, ${blue}, ${green} of ${all}`);
   assert.ok(red + blue + green > 0.9 * all, `${red + blue + green} of ${all} triangles have one of the three colours`);
   assert.ok(pale < 0.03 * all, `${pale} of ${all} triangles on the sides are as pale as paper`);
-});
-test('two clicks: from where it is held to where it works', () => {
-  assert.ok(made, 'needs the model');
-  /* the sheet looks the same after half a turn, so the model may be either way round on it */
-  const one = pick(made.model, [0.01, 0.5, -0.005], [0, -1, 0]), other = pick(made.model, [-0.01, 0.5, 0.005], [0, -1, 0]);
-  assert.ok(one && other, 'a ray from above meets the block');
-  const top = one.point[1] > other.point[1] ? one : other;
-  near(top.point[1] * 1000, 24, 6, 'height of the top in mm');
-  assert.equal(pick(made.model, [0.14, 0.5, 0.1], [0, -1, 0]), null, 'a ray beside the block meets nothing');
-  const d = between([0, 0, 0], [0.03, 0.04, 0]);
-  assert.equal(d.distance, 50); assert.deepEqual(d.offset, [30, 40, 0]); assert.deepEqual(d.direction, [0.6, 0.8, 0]);
 });
 
 const refuses = (name, source, code) => test(name, () => {
@@ -194,11 +195,11 @@ test('says no to a white block on white paper', () => {
   console.log(`     white block: ${r.code}`);
 });
 
-test('every reason has plain words, in English and in Chinese', () => {
+test('every reason has plain words', () => {
   for (const [code, text] of Object.entries(WORDS)) { assert.ok(/^[a-z-]+$/.test(code)); assert.ok(text.length > 5 && /[.?]$/.test(text), code); }
-  assert.deepEqual(Object.keys(WORDS_ZH), Object.keys(WORDS), 'the same codes in both');
-  for (const [code, text] of Object.entries(WORDS_ZH)) assert.ok(text.length >= 3 && /[\u4e00-\u9fff]/.test(text) && !/。$/.test(text), code);
-  assert.equal(WORDS_OF_PAGE, WORDS_ZH, 'the page gets the same table');
+  const page = readFileSync(new URL('../scripts/toolplace/scan.py', import.meta.url), 'utf8'), why = page.slice(page.indexOf('\nWHY = {'), page.indexOf('\nWARN = {')), warn = page.slice(page.indexOf('\nWARN = {'));
+  for (const code of Object.keys(WORDS)) assert.ok(code === 'stopped' || (why + warn).includes(`'${code}':`), `the page has no words for ${code}`);
+  assert.ok(why.includes("'not-loaded':"), 'the page that could not load its program has its own words');
 });
 
 test('the .glb writer and reader agree, and the JPEG is well formed', () => {
@@ -213,6 +214,43 @@ test('the .glb writer and reader agree, and the JPEG is well formed', () => {
   const back = readGLB(writeGLB({ name: 'four', pos, normal, uv, tri, jpeg, extras: { a: 1 } }));
   assert.deepEqual([...back.pos], [...pos]); assert.deepEqual([...back.tri], [...tri]); assert.deepEqual([...back.uv], [...uv]);
   assert.equal(back.image.bytes.length, jpeg.length); assert.equal(back.extras.a, 1);
+});
+
+/* ---------- the form around it (toolplace/forms.js), with just enough of a page to run it ---------- */
+function formOf(rects) {
+  const made = [], timers = [], win = { innerHeight: 800, on: {}, addEventListener(k, f) { this.on[k] = f; } };
+  const el = (name) => ({ name, id: name, textContent: '', on: {}, attrs: {}, scrolled: 0, addEventListener(k, f) { this.on[k] = f; }, removeEventListener() {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, remove() { made.splice(made.indexOf(this), 1); },
+    focus() { win.focus = this; }, scrollIntoView() { this.scrolled++; }, getBoundingClientRect() { return rects[this.name] || rects.message; }, closest: () => field, after(x) { made.push(x); }, appendChild(x) { made.push(x); } });
+  const field = el('field'), send = el('send'), form = el('form'); send.textContent = 'Send'; form.elements = {}; form.heard = [];
+  form.querySelector = () => send; form.dispatchEvent = (e) => form.heard.push(e.type);
+  vm.runInNewContext(readFileSync(new URL('../toolplace/forms.js', import.meta.url), 'utf8'), { window: win, document: { documentElement: { lang: 'en' }, getElementById: (id) => made.find((x) => x.id === id) || null, createElement: () => el('message') }, Event: class { constructor(type) { this.type = type; } }, setTimeout: (f, ms) => timers.push([f, ms]), clearTimeout() {}, location: {}, sessionStorage: {} });
+  return { win, el, form, send, made, timers, submit() { let stopped = false; form.on.submit({ preventDefault() { stopped = true; } }); return stopped; } };
+}
+test('a message stands in view although the line it belongs to is hidden while it is there', () => {
+  const f = formOf({ field: { top: 100, bottom: 200 }, hidden: { top: 0, bottom: 0 }, message: { top: 1900, bottom: 1920 } }), at = f.el('result'), under = f.el('hidden');
+  f.win.XLForm(f.form, [{ at, under, problem: () => 'Mark both places first.' }]);
+  assert.equal(f.submit(), true, 'the form stays'); assert.equal(f.made[0].textContent, 'Mark both places first.'); assert.equal(f.made[0].scrolled, 1, 'the page goes to the message'); assert.equal(under.scrolled, 0); assert.equal(f.win.focus, at);
+});
+test('a form that gets no answer can be sent again', () => {
+  const f = formOf({}); f.win.XLForm(f.form, []);
+  assert.equal(f.submit(), false); assert.equal(f.send.disabled, true); assert.equal(f.send.textContent, 'Sending'); assert.equal(f.timers[0][1], 15000);
+  f.timers[0][0](); assert.equal(f.send.disabled, false); assert.equal(f.send.textContent, 'Send'); assert.deepEqual(f.form.heard, ['xl-ready'], 'the page puts back what it had switched off');
+});
+test('the scan page: what stands for one video does not stay for the next, and its film is small', () => {
+  const js = readFileSync(new URL('../toolplace/scan-page.js', import.meta.url), 'utf8'), forget = js.slice(js.indexOf('function forget()'), js.indexOf('function isVideo('));
+  assert.ok(forget.includes("remove('is-blind')"), 'a device that lost its 3D once gets another try with the next video');
+  for (const file of ['scan-page.js', 'files.js']) assert.ok(!/addEventListener\('pageshow'/.test(readFileSync(new URL('../toolplace/' + file, import.meta.url), 'utf8')), `${file} listens to xl-ready, which also comes when nobody answered`);
+  assert.ok(statSync(new URL('../images/toolplace/scan/loop.mp4', import.meta.url)).size < 200e3, 'it is shown 88 px wide on a phone');
+});
+test('the pages for makers: a comma, a rounded limit and the keyboard keep what they promise', () => {
+  const file = (name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8'), files = file('toolplace/files.js'), view = file('toolplace/model-view.mjs');
+  const figure = vm.runInNewContext('let v0; const val = () => v0;' + files.match(/^  function figure\(name\) \{[\s\S]*?^  \}/m)[0] + '\n(x) => { v0 = x; return figure(""); }');
+  assert.deepEqual(['0,5', '-0,5', '\u22125', '12.5', '0', '', 'abc', 'minus 100'].map(figure), ['0.5', '-0.5', '-5', '12.5', '0', '', '', '']);
+  assert.deepEqual(['10,000', '-1,250,000', '1,000.5', '0,500', '\uff0d\uff11\uff10\uff10', '\uff11\uff0e\uff15'].map(figure), ['10000', '-1250000', '1000.5', '0.500', '-100', '1.5'], 'thousands, and what a Chinese keyboard writes');
+  const mb = vm.runInNewContext(file('toolplace/drop.mjs').match(/const mb = (.*?);/)[1]);
+  assert.equal(mb(60.04e6), 60.1, 'a file over the limit never shows the figure of the limit'); assert.equal(mb(60e6), 60);
+  assert.ok(/e\.shiftKey && WAYS/.test(view) && /b\.width \* cross\[0\]/.test(view), 'Enter takes the place under the cross, and Shift with an arrow key moves the cross');
+  for (const start of ['', 'zh-cn/']) for (const need of ['data-heard', 'scan__keys', 'name="real_height_mm"']) assert.ok(file(start + 'toolplace/publish/scan/index.html').includes(need), start + need);
 });
 
 const secs = ((performance.now() - started) / 1000).toFixed(1);

@@ -118,7 +118,7 @@ window.XL_TOOLS = {
       fail: "No glue comes out: set feed to 0 and wait until ready is yes."
     },
     hazards: { en: "Hot tip and hot glue.", zh: "胶嘴和胶都很烫" },
-    residual: { en: "Both stay hot after heat is off. Can set fire to what it touches.", zh: "关闭加热后仍然烫，可能引燃接触到的东西" },
+    residual: { en: "Both stay hot after heat is off and can set fire to what they touch.", zh: "关闭加热后仍然烫，可能引燃接触到的东西" },
     mass: 0.38,
     com: [0, 0, 0.08],
     bbox: [[-0.03, -0.03, 0], [0.03, 0.03, 0.2]],

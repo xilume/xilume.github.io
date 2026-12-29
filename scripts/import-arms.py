@@ -26,7 +26,10 @@ parser.add_argument('--month')
 parser.add_argument('--replace', action='store_true')
 parser.add_argument('--dry', action='store_true')
 args = parser.parse_args()
-
+if args.replace and not args.files:
+    parser.error('--replace needs the files that are the whole list')
+if args.month and not re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])', args.month):
+    parser.error('--month is written 2026-12')
 
 
 def clean(note):
@@ -36,11 +39,13 @@ def clean(note):
 
 old = armdata.load()
 rows = {} if args.replace else {r['id']: r for r in old['arms']}
-before, came = set(rows), Counter()
+before, came = {r['id'] for r in old['arms']}, Counter()
 for file in args.files:
     data = json.loads(file.read_text(encoding='utf-8'))
     for row in data['rows'] if isinstance(data, dict) else data:
         row = {k: v for k, v in row.items() if k not in ('quote_flange', 'unsure')}
+        if not row.get('id'):
+            sys.exit(f'Nothing was written.\n  {file}: a row has no id: {str(row)[:120]}')
         for name in ('payload_note', 'reach_note', 'mass_note', 'supply_note', 'bus_note', 'flange'):
             if row.get(name):
                 row[name] = clean(row[name])

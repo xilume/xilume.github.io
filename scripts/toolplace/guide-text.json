@@ -229,7 +229,7 @@
   "s6.6 link": {"en": "write to us with your figures", "zh": "把你的数字写信告诉我们"},
   "s6.do.1": {"en": "Choose the converter, the driver and the fuse from the figures of step 4. The driver has to run at your motor voltage and needs a current limit and a soft start.", "zh": "按第 4 步的数字选降压板、驱动板和保险丝。驱动板要能在你的电机电压下工作，并且带限流和软启动"},
   "s6.do.2": {"en": "Before the motor is connected, set the converter to the voltage on the label (3.6 V in the example) and set the current limit from step 4 (6.6 A in the example).", "zh": "先不接电机，在桌上把降压板调到铭牌上的电压（例子是 3.6 V），并按第 4 步设好限流（例子是 6.6 A）"},
-  "s6.do.3": {"en": "Wire fuse, converter, driver and motor in this order, with the fuse in the red wire to the converter. Fit a pull-down resistor of 10 kΩ (advice) from the enable input of the driver to ground: without a command the motor stays off.", "zh": "按“保险丝 → 降压板 → 驱动板 → 电机”的顺序接线，保险丝串在进降压板的红线上。驱动板的使能端和地之间接一只 10 kΩ 的下拉电阻（建议），没有命令时电机不转"},
+  "s6.do.3": {"en": "Wire fuse, converter, driver and motor in this order, with the fuse in the red wire to the converter. Connect a pull-down resistor of 10 kΩ (advice) from the enable input of the driver to ground: without a command the motor stays off.", "zh": "按“保险丝 → 降压板 → 驱动板 → 电机”的顺序接线，保险丝串在进降压板的红线上。驱动板的使能端和地之间接一只 10 kΩ 的下拉电阻（建议），没有命令时电机不转"},
   "s6.do.4": {"en": "The tool module goes on last. How the driver is wired to it comes with the interface drawing. Until then, a switch takes the place of the command.", "zh": "最后装工具模块。它和驱动板之间怎么接，随接口图纸一起发给你。在那之前，用一个开关代替命令"},
   "fold.s6": {"en": "In detail: ratings, setting the converter, wiring and heat", "zh": "详细做法：选型、调降压板、接线和散热"},
   "s6.note": {"en": "Converter output, current limit, fuse rating.", "zh": "降压板的输出电压、限流值、保险丝的规格"},

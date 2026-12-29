@@ -22,8 +22,8 @@ ROWS = 96
 
 TEXT = {
     'title': ('ToolPlace: the shop for robot arm tools', 'ToolPlace 商城：机械臂末端工具'),
-    'description': ('End effectors for robot arms. Choose your arm, base and tools, and order with your email. Price and lead time in one working day. Nothing is paid now.',
-                    '机械臂末端工具（末端执行器）商城。先选机械臂，再选底座和工具，留下邮箱提交订单，一个工作日内收到价格和交期，现在不付款'),
+    'description': ('End effectors for robot arms. Choose arm, base and tools, and order with your email address. You get a reply within one working day. Nothing is paid now.',
+                    '机械臂末端工具（末端执行器）商城。先选机械臂，再选底座和工具，留下邮箱提交订单，一个工作日内收到回复，现在不付款'),
     'h1': ('Tools for robot arms', '机械臂末端工具'),
     # 3.1 the band above the products
     'ask': ('Which robot arm do you have?', '你用哪款机械臂？'),
@@ -32,12 +32,16 @@ TEXT = {
     'common': ('Common arms', '常见型号'),
     'browse': ('Browse all {n} robot arms', '浏览全部 {n} 款机械臂'),
     'ask_none': ('Nothing found for “{q}”. Filter the library, or enter the model and the flange by hand.', '没有找到“{q}”。到机械臂库里筛选，或者自己填写型号和法兰'),
+    'ask_n': ('{n} robot arms found', '找到 {n} 款机械臂'),
+    'ask_n_1': ('1 robot arm found', '找到 1 款机械臂'),
     'ask_all': ('See all {n} results', '查看全部 {n} 个结果'),
     'ask_list': ('Robot arms', '机械臂'),
     'ask_wait': ('Loading the robot arms', '正在读取机械臂库'),
-    'next_base': ('The {arm} is chosen. Choose the base next. After that, tools can go into the cart.', '已选 {arm}。下一步选底座，之后就能把工具加入购物车'),
-    'next_none': ('Basalt does not support the {arm} yet. You can look at the tools. The order has to wait until there is a base.', 'Basalt 暂不支持 {arm}。你可以先看工具，订单要等有底座之后才能提交'),
+    # shop.js puts the space before a name that begins with a Latin letter: 已选 UR5e, but 已选节卡 Zu7
+    'next_base': ('The {arm} is chosen. Choose the base next. After that, tools can go into the cart.', '已选{arm}。下一步选底座，之后就能把工具加入购物车'),
+    'next_none': ('Basalt does not support the {arm} yet. You can look at the tools. The order has to wait until there is a base.', 'Basalt 暂不支持{arm}。你可以先看工具，订单要等有底座之后才能提交'),
     # 3.2 filters, sort, result
+    'skip': ('Skip to the results', '跳到结果'),
     'filter_label': ('Filter the tools', '筛选工具'),
     'use': ('Use', '用途'),
     'power_help': ('A tool without electricity is clamped in Lumi. A sensing tool reports readings to the robot. A powered tool has a motor, a heater or pneumatics, and takes commands from the robot.',
@@ -72,21 +76,21 @@ TEXT = {
     'col_no': ('Item no.', '编号'),
     # 3.3 no result
     'empty_q': ('Nothing found for “{q}”', '没有找到“{q}”'),
-    'empty_f': ('No tool matches all of these filters', '没有工具同时符合这些筛选'),
-    'empty_both': ('{n} tools found for “{q}”, but none of them matches these filters', '“{q}”找到 {n} 把工具，都不符合这些筛选'),
-    'empty_both_1': ('1 tool found for “{q}”, but it does not match these filters', '“{q}”找到 1 把工具，不符合这些筛选'),
+    'empty_f': ('No tool matches all of these filters', '没有符合这些筛选条件的工具'),
+    'empty_both': ('{n} tools found for “{q}”, but none of them matches these filters', '“{q}”有 {n} 把工具，但都不符合当前的筛选条件'),
+    'empty_both_1': ('1 tool found for “{q}”, but it does not match these filters', '“{q}”有 1 把工具，但不符合当前的筛选条件'),
     'empty_1': ('Try other words, or one of the common searches.', '换一个说法再搜，或者试试常用搜索'),
     'empty_2': ('Perhaps nobody has built this tool yet. You can build it and list it on ToolPlace.', '这把工具可能还没有人做。你可以把它做出来，在 ToolPlace 上架'),
     # 3.4 under the products
     'note_planned': ('Tools marked “Planned” have not been built by anybody yet. They are listed to show which tools are meant to come. You are welcome to build one.',
                      '标着“规划中”的工具还没有人做出来。放在这里，是让你看到以后会有哪些工具，也欢迎你来做'),
-    'note_price': ('Items marked “Price on request” have no published price. After you place the order, you get the price and the lead time within one working day.',
-                   '标着“询价”的商品没有公开价格。提交订单后，一个工作日内你会收到价格和交期'),
+    'note_price': ('Items marked “Price on request” have no published price. You get a reply within one working day after you place the order. It gives the price and the lead time of what we can quote today and says what cannot be ordered yet.',
+                   '标着“询价”的商品没有公开价格。提交订单后，一个工作日内收到回复：能报价的写明价格和交期，还不能订的也会说明'),
     'makers': ('If you build tools, you can list them here. ToolPlace takes 0% commission and has no listing fee.', '做工具的人可以在这里上架。ToolPlace 佣金 0%，没有上架费'),
     'noscript': ('With JavaScript on you can search, filter and order. Every tool is listed below.', '启用 JavaScript 后可以搜索、筛选和下单。所有工具都列在下面'),
 }
 # what toolplace/shop.js says: these, and the words of the frame it cannot get from XLToolPlace.t()
-SCRIPT = ('why', 'ask_none', 'ask_all', 'ask_list', 'ask_wait', 'common', 'n_all', 'n_all_1', 'n_found', 'n_found_1', 'n_q', 'n_q_1', 'n_near', 'done', 'done_1',
+SCRIPT = ('why', 'ask_none', 'ask_n', 'ask_n_1', 'ask_all', 'ask_list', 'ask_wait', 'common', 'n_all', 'n_all_1', 'n_found', 'n_found_1', 'n_q', 'n_q_1', 'n_near', 'done', 'done_1',
           'empty_q', 'empty_f', 'empty_both', 'empty_both_1')
 FRAME = ('yes', 'ask', 'no', 'arms', 'all_shown', 'mass', 'size', 'ask_price', 'by_name', 'none', 'clear_all', 'clear_search')
 
@@ -260,6 +264,7 @@ def shop(t):
     if price_at:
         sorts.append(('price', say('price'), None, say('sort_price_sr')))
     head = sortbar(t, say('h1'), sorts=sorts, views=[('cards', say('view_cards')), ('list', say('view_list'))], sorted_by='', view='cards', filters='filters')
+    head = head.replace('<h1 class="sortbar__h">', '<h1 class="sortbar__h" tabindex="-1">', 1)          # after Enter in the search field the keyboard goes on here (shop.js)
     head = head.replace('data-result role="status"></span>', f'data-result role="status">{say("n_all_1" if len(TOOLS) == 1 else "n_all", n=len(TOOLS))}</span>', 1)
 
     # ---- the list: the first cards as HTML, the rows of the list view come from the script
@@ -285,11 +290,13 @@ def shop(t):
 
     main = f'''{band(t, arms)}
           <div class="shop__cat" id="find">
+            <a class="skip-link shop__skip" href="#results">{say("skip")}</a>
             {block}
             {quick}
             {head}
             {off}
-            <div class="shop__results" data-results>
+            <div class="shop__results" id="results" tabindex="-1" data-results>
+              <h2 class="visually-hidden">{t.say("step3")}</h2>
               {grid}
               {table}
               {nothing}

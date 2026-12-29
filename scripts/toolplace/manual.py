@@ -341,7 +341,7 @@ def arm_keys(t, r):
         ('flange', t('The flange, as text or in both languages', '法兰，一段文字，或中英文各一段'), dump(r['flange'])),
         ('pcd_mm, holes, thread', t('Diameter of the hole circle, number of holes, thread', '孔分布圆直径、孔数、螺纹'), f'{dump(r["pcd_mm"])}, {dump(r["holes"])}, {dump(r["thread"])}'),
         ('supply_v, supply_a', t('Voltages at the wrist and the largest current', '末端的电压和最大电流'), f'{dump(r["supply_v"])}, {dump(r["supply_a"])}'),
-        ('bus', t(f'Bus at the wrist. {code("DIO")} is digital I/O, {code("wires")} are user wires', f'末端总线。{code("DIO")} 是数字量 I/O，{code("wires")} 是用户线'), dump(r['bus'])),
+        ('bus', t(f'Bus at the wrist. {code("DIO")} is digital I/O, {code("wires")} are free wires through the arm that you may use yourself', f'末端总线。{code("DIO")} 是数字量 I/O，{code("wires")} 是用户线，也就是机械臂内留给用户接线的导线'), dump(r['bus'])),
         ('payload_note, reach_note, mass_note, supply_note, bus_note', t('A condition the maker states for the figure', '厂商对这个数字的附注'), dump(r['reach_note'])),
         ('sold', t(f'{code("current")}, or {code("ended")} for an earlier model', f'{code("current")} 现款，{code("ended")} 旧款'), r['sold']),
         ('basalt', t(f'{code("yes")} Basalt supports it, {code("no")} not supported yet, {code("ask")} to be confirmed', f'{code("yes")} Basalt 支持，{code("no")} 暂不支持，{code("ask")} 待确认'), r['basalt']),
@@ -452,9 +452,9 @@ def manual(t):
         ('publish', t('List your tool', '把你的工具上架'), t.say('terms'),
          table([t('Your tool', '你的工具'), t('What you do', '你要做的'), t('What reaches us', '我们收到的'), t('Start here', '从这里开始')], [
              [t('Without electricity', '不用电'), t('Put it on a sheet of A4 and film once around it with a phone. The page makes the model, and you mark the grip and the working part on it.', '放在 A4 纸上，用手机绕着拍一圈。网页生成模型，你在模型上点出夹持位置和工作部位'),
-              t('The form, and the model file or a link to the video in your reply to the automatic email', '表单，以及你回复确认邮件时附上的模型文件或视频链接'), to('publish/scan/', t('Film your tool', '去拍一圈'))],
+              t('The form, and the model file or a link to the video in your reply to the confirmation email', '表单，以及你回复确认邮件时附上的模型文件或视频链接'), to('publish/scan/', t('Film your tool', '去拍一圈'))],
              [t('Electric', '用电'), t('Follow the design guide to convert or design it.', '按设计教程改装或设计'),
-              t('The form, and the 3D file by link or in your reply to the automatic email', '表单，以及 3D 文件：放在链接里，或者回复确认邮件时附上'), f'{to("design/", t.say("guide"))}<br>{to("publish/files/", t.say("send_design"))}'],
+              t('The form, and the 3D file by link or in your reply to the confirmation email', '表单，以及 3D 文件：放在链接里，或者回复确认邮件时附上'), f'{to("design/", t.say("guide"))}<br>{to("publish/files/", t.say("send_design"))}'],
              [t('Made in quantity', '批量生产'), t('Write to us: product page or model, quantity, supply and power, and whether the housing can be changed. We design the interface for your tool.', '写信告诉我们：产品页面或型号、数量、供电和功率、外壳能不能改。我们为你的工具设计接口'),
               t(f'An email to {mail}', f'发到 {mail} 的邮件'), to('suppliers/', t.say('makers'))]], cls='mn-words mn-ways', label=t('Three ways to list a tool', '三种上架方式'))
          + f'<div class="mn-two"><div><h3>{t("Your video and your files", "你的视频和文件")}</h3><p class="mn-p">'
@@ -493,7 +493,7 @@ def manual(t):
         ('arms', t('Robot arms: arms.json and arms.csv', '机械臂：arms.json 和 arms.csv'),
          t(f'The format is {code("toolplace-arms/2")}. {code("checked")} at the top is the month of the last check, and {code("arms")} holds one entry for each arm. {code("null")} means that we found no public figure, and {code("[]")} means that the arm has none.', f'格式是 {code("toolplace-arms/2")}。文件开头的 {code("checked")} 是最近一次核对的月份，{code("arms")} 里每款机械臂一项。{code("null")} 表示没有查到公开数据，{code("[]")} 表示机械臂没有这一项'),
          arm_keys(t, arm)
-         + para(f'{code("arms.csv")} has the same columns without {code("also")}, in UTF-8 with the names in the first line. An empty cell means that we found no public figure, {code("none")} means that the arm has none, and several values are separated by {code("/")}. Texts are in English.', f'{code("arms.csv")} 的列相同，只少 {code("also")}。文件是 <span class="nw">UTF-8</span>，第一行是列名。空格子表示没有查到公开数据，{code("none")} 表示没有，几个值之间用 {code("/")} 隔开，文字只有英文')
+         + para(f'{code("arms.csv")} has the same columns, in UTF-8 with the names in the first line. Names in {code("also")} are separated by semicolons. An empty cell means that we found no public figure, {code("none")} means that the arm has none, and several values are separated by {code("/")}. Texts are in English.', f'{code("arms.csv")} 的列相同。文件是 <span class="nw">UTF-8</span>，第一行是列名，{code("also")} 里的几个名字用分号隔开。空格子表示没有查到公开数据，{code("none")} 表示没有，几个值之间用 {code("/")} 隔开，文字只有英文')
          + f'<p class="mn-p">{t.say("sources")}</p>')]
 
     groups = [(t('Use', '使用'), use), (t('Build and list', '做工具和上架'), make), (t('Data', '数据'), data)]

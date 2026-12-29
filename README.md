@@ -84,7 +84,7 @@ Daily upkeep is described in `docs/TOOLPLACE.md` (Chinese). A maker's design goe
 - Robot arms are in `scripts/toolplace/arms.json` and come in with `scripts/import-arms.py`. A value is copied from the maker's own document, with the address of that document; what the maker does not state stays `null`. Whether Basalt goes onto a flange is computed in `scripts/toolplace/armdata.py`, never typed.
 - Status words are fixed. "Supported", "not supported yet" and "to be confirmed" are said only about a base and an arm. A tool that has not run on an arm is never said to fit or to work with one; the pages show numbers instead.
 - The page for powered tools reads STL, OBJ and 3MF files in the browser (`toolplace/mesh.mjs`, `toolplace/mesh-worker.mjs`, `toolplace/drop.mjs`); the page for tools without electricity makes a model from a phone video (`toolplace/scan/`). Nothing is uploaded. `scripts/test-mesh.mjs` and `scripts/test-scan.mjs` check the two engines.
-- Every product picture shows the tool on the same sheet of A4 (`scripts/scan/cover.cjs`). Pictures of the manual and the guide are drawn by `scripts/render/render.cjs`, share pictures by `scripts/render/share.cjs`, data sheets by `scripts/render/datasheet.cjs`. All of them need Chrome, `playwright-core` and `sharp` in `NODE_PATH`; the site itself needs neither.
+- Every product picture shows the tool on the same sheet of A4 (`scripts/scan/cover.cjs`). Pictures of the manual and the guide are drawn by `scripts/render/render.cjs`, share pictures by `scripts/render/share.cjs`, data sheets by `scripts/render/datasheet.cjs`, the blank ToolIF form by `scripts/render/form.cjs`. All of them need Chrome, `playwright-core` and `sharp` in `NODE_PATH`; the site itself needs neither.
 
 ## Two layers of pages
 

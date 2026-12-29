@@ -23,6 +23,12 @@ html.shop-wait .shop :is(.shop__cat, .notes, .shop__makers) { visibility: hidden
 .shop__rest a { color: var(--blue); }
 .shop .sortbar { margin: 2px 0; }
 
+/* past the filters to the tools, for the keyboard: it shows itself over the corner of the filters when it has the focus */
+.shop__cat { position: relative; }
+.shop__skip, .shop__skip:focus { top: 8px; left: 8px; }
+.shop__skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
+.shop__results:focus-visible { outline-offset: 4px; border-radius: var(--r); }
+
 /* ---------- the band ---------- */
 .shop__band { margin-bottom: 10px; }
 html.shop-base .shop__band { display: none; }
@@ -32,7 +38,7 @@ html.shop-arm .shop__ask { display: none; }
 .shop__q { flex: none; font-size: 20px; line-height: 28px; font-weight: 650; }
 :lang(zh) .shop__q { font-weight: 600; }
 .shop__f { position: relative; flex: 1 1 160px; min-width: 140px; max-width: 460px; }
-.shop__f input { display: block; width: 100%; height: 40px; margin: 0; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font-size: 15px; -webkit-appearance: none; appearance: none; }
+.shop__f input { display: block; width: 100%; height: 40px; margin: 0; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font-size: var(--in); -webkit-appearance: none; appearance: none; }
 .shop__f input:focus-visible { outline: none; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
 .shop__f input::placeholder { color: var(--ink3); opacity: 1; }
 .shop__f input::-webkit-search-cancel-button { -webkit-appearance: none; }
@@ -113,6 +119,9 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
 .shop__t .c-pic .pic { border-radius: 4px; }
 .shop__t .c-name { width: 100%; max-width: 0; }          /* the name takes what the figures leave, and is cut with … before a figure wraps */
 .shop__t tbody .c-name > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop__t tbody .c-name > .shop__nm { display: flex; align-items: baseline; gap: 8px; }
+.shop__nm a { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.shop__t .shop__no { display: none; flex: none; }          /* the number follows the name where it has no column of its own */
 .shop__t .c-name a { font-size: 15px; line-height: 22px; font-weight: 620; }
 .shop__t .c-name a:hover, .shop__t tr:has(.c-pic a:hover) .c-name a { color: var(--blue); text-decoration: underline; }
 .shop__t .c-name a:focus-visible { outline-offset: -2px; }
@@ -123,10 +132,11 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
 .shop__t .buy { display: flex; width: 120px; margin-left: auto; }
 .shop__t .buy > *, .shop__t .buy .qty > * { flex: 1; }
 .shop__t .buy .btn-buy { padding: 0 8px; }
+.shop__t .buy .qty { min-width: 0; }          /* the quantity is as wide as the button it stands for */
 /* a column goes before the name gets narrower than about 220 px (widths of the English words) */
-@container (max-width: 1240px) { .shop__t .c-no { display: none; } }
+@container (max-width: 1240px) { .shop__t .c-no { display: none; } .shop__t .shop__no { display: inline; } }
 @container (max-width: 1160px) { .shop__t .c-use { display: none; } }
-@container (max-width: 1010px) { .shop__t .c-mm { display: none; } }
+@container (max-width: 1100px) { .shop__t .c-mm { display: none; } }          /* beside the cart the words need the room more: planned tools have no size yet */
 @container (max-width: 850px) { .shop__t .c-power { display: none; } }
 @container (max-width: 740px) {
   .shop__t .c-kg { display: none; }
@@ -135,7 +145,8 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
   .shop__t th, .shop__t td { padding: 8px 6px; }
   .shop__t .c-pic { width: 60px; padding-left: 12px; }
   .shop__t .c-name { width: auto; }
-  .shop__t tbody .c-name > a { white-space: normal; line-height: 20px; }
+  .shop__t tbody .c-name > .shop__nm { flex-wrap: wrap; gap: 0 8px; white-space: normal; }
+  .shop__nm a { line-height: 20px; }
   .shop__t tbody .c-name > .shop__does { white-space: normal; line-height: 18px; }
   .shop__t tbody .c-name > .shop__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 2px; white-space: nowrap; }
   .shop__meta b { font-weight: 620; }
@@ -216,7 +227,8 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
   .shop__word, .shop__f input { height: 44px; }
   .shop__all { padding-block: 11px; }          /* 44 px for a finger, the line stays as high as it is */
   .shop__all, .shop__all:lang(en) { margin-block: -11px; }
-  .shop__t tbody .c-name > a { position: relative; z-index: 1; margin-block: -11px; padding-block: 11px; }
+  .shop__t tbody .c-name > .shop__nm { position: relative; z-index: 1; overflow: visible; }
+  .shop__nm a::after { content: ""; position: absolute; inset: -11px 0; }
 }
 @media (forced-colors: active) {
   .shop__uses .fval { border: 1px solid ButtonText; }

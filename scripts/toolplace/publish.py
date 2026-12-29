@@ -33,15 +33,15 @@ def publish(t):
              t('Put it on a sheet of A4, film once around it with a phone, and it can be listed.', '放在 A4 纸上，用手机拍一圈，就能上架'),
              [arm, 'Basalt', 'Lumi', yours],
              [t('Put the tool on a sheet of A4 and film once around it', '把工具放在 A4 纸上，用手机绕着拍一圈'),
-              t('The page works out the model, and you mark where it is held and where it works', '网页算出模型，你点出夹持的位置和工作的位置'),
+              t('The page makes the model, and you mark where it is held and where it works', '网页生成模型，你在模型上点出夹持位置和工作部位'),
               t('Enter name and mass and send it to us', '填名称和质量，发给我们')],
              button(t('Film your tool', '去拍一圈'), t.url('publish/scan/'), size='l'), True),
         door(t, 'electric', 'guide/door-electric', t('An opened cordless screwdriver beside the finished tool made from it, standing on its tool module', '打开的充电螺丝刀，旁边立着用它改成的工具，底部是工具模块'),
-             t('An electric tool', '用电的工具'), t('Level 1 and 2', '1 级、2 级'),
-             t('Convert or design it to the design guide, then send us the files.', '按设计教程改装或设计，把文件发给我们'),
+             t('An electric tool', '用电的工具'), t('Levels 1 and 2', '1 级、2 级'),
+             t('Follow the design guide to convert or design it, then send us the files.', '按设计教程改装或设计，把文件发给我们'),
              [arm, 'Basalt', t('Tool module + your tool', '工具模块 + 你的工具')],
-             [t('Read the design guide: interface, size limits and supply', '读设计教程：接口、尺寸限制和供电'),
-              t('Convert or design your tool after the example of the screwdriver', '照着电动螺丝刀的例子改装或设计'),
+             [t('Read the design guide: interface, size limits and supply', '看设计教程：接口、尺寸限制和供电'),
+              t('Convert or design your tool, using the screwdriver as the example', '照着电动螺丝刀的例子改装或设计'),
               t('Send us the files', '把文件发给我们')],
              button(t('Read the design guide', '看设计教程'), t.url('design/'), size='l') + f'<a class="tlink" href="{t.url("publish/files/")}">{t("Already built: send the design", "已经做好了，发送设计")}</a>', True),
         door(t, 'makers', 'guide/door-maker', t('Eight identical nut runners standing in a row', '八把相同的电动扳手排成一排'),
@@ -57,7 +57,7 @@ def publish(t):
     seen = BY_SLUG[SEEN]
     parts = spec([
         (t('Picture', '商品图'), t('The tool on a sheet of A4 (210\u00a0×\u00a0297\u00a0mm), always from the same viewpoint. The sheet shows how large the tool is.', '工具放在一张 A4 纸（210\u00a0×\u00a0297\u00a0mm）上，视角都相同，对着纸就能看出工具有多大')),
-        (t('Number', '编号'), t('Each tool has its own. It finds the tool in the search and stands in the order.', '每把工具一个，搜索时能找到它，订单里也写着它')),
+        (t('Number', '编号'), t('Each tool has its own number. You can search for it, and it is shown in the order.', '每把工具一个，搜索时能找到它，订单里也写着它')),
         (t.say('provider'), t('Your name or that of your company. Xilume’s own tools say “By Xilume”.', '你的名字或者公司名。熙联迈自己的工具写“熙联迈官方”')),
         (t('Data', '数据'), t('Mass and size on the card, everything else on the page of the tool.', '卡片上有质量和尺寸，其余的写在工具页上')),
         (t('Price', '价格'), t('A tool without a price says “Price on request”.', '没有价格的工具写“询价”')),
@@ -65,8 +65,8 @@ def publish(t):
     same = f'''<section class="pub__same" aria-labelledby="same-h">
         <div class="pub__card">{card(t, seen, h='h3', anchor=False, tag='div')}</div>
         <div class="pane pub__text">
-          <h2 class="pub__h2" id="same-h">{t('Every tool gets the same picture and the same page', '每把工具的商品图和页面都一样')}</h2>
-          <p>{t('Every picture shows the tool on a sheet of A4, and every page has specifications, documents and how to use it. Xilume’s own tools are listed in the same way.', '商品图都是工具放在一张 A4 纸上，页面都有参数、文件和使用方法。熙联迈自己的工具也是这样上架的')}</p>
+          <h2 class="pub__h2" id="same-h">{t('Every picture and every page has the same format', '每把工具的商品图和页面格式相同')}</h2>
+          <p>{t('Every picture shows the tool on a sheet of A4. The page of a tool that has been built gives its specifications, its files and how to use it. Xilume’s own tools are listed in the same way.', '商品图里，工具都放在一张 A4 纸上。做出来的工具，页面上都有参数、文件和使用方法。熙联迈自己的工具也是这样上架的')}</p>
           {parts}
           <p>{t.say('terms')}</p>
           <p class="acts"><a class="tlink" href="{t.url('policy/')}">{t('ToolPlace rules', 'ToolPlace 规则')}</a><a class="tlink" href="{t.tool(seen)}">{t('See a listed tool', '看一把已上架的工具')}</a></p>

@@ -228,6 +228,20 @@ def catalogue_counts(root, files):
     return counts, errors
 
 
+def fetched(root, files):
+    """The data that scripts load while a visitor chooses an arm. No page names these files, so a missing one is seen by nobody else."""
+    errors = [f"{name}: missing, the library of robot arms loads it"
+              for name in ("toolplace/arms/list.json", "toolplace/arms/table.en.json", "toolplace/arms/table.zh.json") if name not in files]
+    script = root / "toolplace/base.js"
+    number = re.search(r"\bDRAWERS = (\d+)", script.read_text(encoding="utf-8")) if script.is_file() else None
+    if not number:
+        return errors + ["toolplace/base.js: DRAWERS, the number of files with the data of the arms, is not there"]
+    gone = [f"{n}.json" for n in range(int(number.group(1))) if f"toolplace/base/arms/{n}.json" not in files]
+    if gone:
+        errors.append(f"toolplace/base/arms/: {', '.join(gone[:5])}{' and more' if len(gone) > 5 else ''} missing, the page of the base loads the data of an arm from there")
+    return errors
+
+
 def json_nodes(value):
     """Include nested JSON-LD nodes, @graph entries and top-level arrays."""
     if isinstance(value, dict):
@@ -362,7 +376,7 @@ def check(root):
                 errors.extend(f"{name}: {error}" for error in product_snippet_errors(data))
     # Numbers of tools and arms are typed by hand on pages outside ToolPlace.
     counts, problems = catalogue_counts(root, files)
-    errors.extend(problems)
+    errors.extend(problems + fetched(root, files))
     for name, page in pages.items():
         for what, shown in page.counts:
             shown = shown.strip()

@@ -24,7 +24,7 @@ export function build(T, M) {
   mo.add(band(0.01392, 0.0755, 0.1035, print(512, 560, (c, W, H) => {
     c.save(); c.translate(0, H); c.rotate(-Math.PI / 2);                       /* the words run along the motor */
     c.fillStyle = '#eceef0'; c.fillRect(0, 0, H, W); c.fillStyle = '#c8171d'; c.fillRect(0, 0, H, 46);
-    c.fillStyle = '#14161a'; c.font = 'bold 96px Arial'; c.fillText('24 V DC', 34, 170); c.font = '62px Arial'; c.fillText('46 rpm   i = 139', 36, 264); c.fillText('6 N m', 36, 344);
+    c.fillStyle = '#14161a'; c.font = 'bold 96px Arial'; c.fillText('GEAR', 34, 190); c.fillText('MOTOR', 34, 300);
     for (let i = 0; i < 40; i++) c.fillRect(36 + i * 9, 392, [3, 6, 2, 5][(i * 7 + (i >> 2)) % 4], 70);
     c.restore();
   }), 152, 104));
@@ -66,9 +66,9 @@ export function build(T, M) {
     c.save(); c.translate(0, H); c.rotate(-Math.PI / 2);                       /* the words run along the cartridge */
     c.fillStyle = '#17324f'; c.fillRect(0, 0, 640, W); c.fillStyle = '#19a3c4'; c.fillRect(640, 0, 34, W);
     for (const y0 of [930, 162]) {
-      c.fillStyle = '#ffffff'; c.font = 'bold 124px Arial'; c.fillText('SEALANT', 40, y0 - 60); c.font = '56px Arial'; c.fillText('hybrid polymer', 44, y0 + 12); c.fillText('white', 44, y0 + 74);
-      c.fillStyle = '#17324f'; c.font = 'bold 84px Arial'; c.fillText('160 ml', 706, y0 - 66); c.font = '40px Arial'; c.fillText('+5 ... +35 °C', 710, y0 - 4); c.fillText('EXP 08 / 28', 710, y0 + 48);
-      for (let i = 0; i < 34; i++) c.fillRect(710 + i * 7, y0 + 70, [3, 5, 2, 4][(i * 7 + (i >> 2)) % 4], 58);
+      c.fillStyle = '#ffffff'; c.font = 'bold 124px Arial'; c.fillText('SEALANT', 40, y0 - 60); c.font = '56px Arial'; c.fillText('white', 44, y0 + 12);
+      c.fillStyle = '#17324f'; 
+      for (let i = 0; i < 34; i++) c.fillRect(710 + i * 7, y0 + 70, [3, 5, 2, 4][(i * 7 + (i >> 2)) % 4], 58), c.fillRect(710 + i * 7, y0 - 120, [3, 5, 2, 4][(i * 7 + (i >> 2)) % 4], 150);
     }
     c.restore();
   }, { roughness: 0.38 }), 90, 359.9, C + 0.00012, 72));

@@ -15,12 +15,12 @@ export function build(_, M) {
   const ribs = (a, z, r) => { if (r < 26 || z < 32 || z > 68) return 0; const f = Math.min(1, (z - 32) / 3, (68 - z) / 3), s = Math.cos(20 * a); return -2.7 * f * (0.5 - 0.5 * Math.tanh(s * 5)); };
   const zs = Array.from({ length: 15 }, (_, i) => [flare(30 + i * 2.86), 30 + i * 2.86]);
   part(g, turned([[0, 19.5], [29.4, 19.5, 0.8], ...zs, [39, 71, 1], [36.6, 73, 1], [0, 73]], 160, false, ribs), nylon, null, null, 30);
-  /* a smooth field across the ribs with the sense of rotation and the speed */
+  /* a smooth field across the ribs with the sense of rotation */
   const [lg, lm] = sticker(oblong(25, 13, 2), 26, (c) => {
     c.fillStyle = '#f7c81c'; c.fillRect(-20, -20, 40, 40); c.strokeStyle = c.fillStyle = '#16181b'; c.lineWidth = 0.35; c.strokeRect(-11.6, -5.6, 23.2, 11.2);
     c.lineWidth = 1.3; c.beginPath(); c.arc(-6.6, 0.2, 3.3, -0.35, Math.PI * 1.35, false); c.stroke();
     c.save(); c.translate(-6.6 + 3.3 * Math.cos(Math.PI * 1.35), 0.2 + 3.3 * Math.sin(Math.PI * 1.35)); c.rotate(Math.PI * 1.85); c.beginPath(); c.moveTo(2.5, 0); c.lineTo(-0.5, -1.9); c.lineTo(-0.5, 1.9); c.fill(); c.restore();
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 4.6px Arial'; c.fillText('2500', 4.6, -1.3); c.font = '700 2.7px Arial'; c.fillText('max. 1/min', 4.6, 2.9);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 3.1px Arial'; c.fillText('POLISH', 4.6, 0.3);
   });
   const lab = group(group(g, null, [0, 0, -84]), [0, 0, 38.5]), V = (x, y, z) => new THREE.Vector3(x, y, z);
   lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0)));            /* read with the pad up */
