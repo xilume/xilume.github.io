@@ -19,15 +19,23 @@
 .intg-said a:hover { text-decoration-color: currentColor; }
 .intg-said dl { display: none; }
 
-/* ---------- the drawing: a flange that is different stands apart from the base ---------- */
-.intg-rig.has-gap { --down: calc(9.7 * var(--k)); }
+/* ---------- the drawing: a flange that is different stands apart from the base, and an adapter plate has its place between them ---------- */
+.intg-rig:is(.has-gap, .has-plate) { --down: calc(9.7 * var(--k)); height: calc(94 * var(--k) + 12px + var(--down)); }
+.intg-rig.has-plate { --down: calc(14 * var(--k)); }
 .intg-rig__tag b { flex: none; max-width: 100%; overflow: hidden; font-weight: inherit; text-overflow: ellipsis; white-space: nowrap; }
 .intg-rig__tag--gap { --at: 50; --to: 95; opacity: 0; color: var(--alert); }
-.intg-rig.has-gap .intg-rig__tag--gap { opacity: 1; }
+.intg-rig:is(.has-gap, .has-plate) .intg-rig__tag--gap { opacity: 1; }
+.intg-rig.has-plate .intg-rig__tag--gap { --at: 49; --to: 80; color: inherit; }
 .intg-rig__own [data-rig-own] { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
-@media (max-width: 900px) {          /* the drawing is not shown: its figures stand under the field */
+@media (max-width: 1439px) {          /* maker and model together have no room beside the drawing: the field above holds both */
+  .intg-rig__maker { display: none; }
+  .intg-rig__tag--gap { --at: 55; }          /* below the longest list of figures */
+}
+@media (max-width: 1099px) {          /* the drawing has no room for its words: the figures stand under the field */
+  .intg-rig { display: none; }
   .intg-said dl { display: grid; margin-top: 12px; border-bottom: 1px solid var(--rule); }
+  .intg-said dl:empty { display: none; }
   .intg-said dl div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--rule); font-size: 14px; }
   .intg-said dt { color: var(--ink-2); }
   .intg-said a { display: inline-block; padding-block: 10px; margin-block: -10px; }

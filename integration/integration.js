@@ -13,8 +13,8 @@
   var el = function (tag, name, text) { var e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };
 
   /* ---------- the library ---------- */
-  var arms = null, index = null, asked = null, byName = new Map(), byId = new Map();
-  var plain = function (text) { return text.toLowerCase().replace(/\s+/g, ' ').trim(); };
+  var arms = null, index = null, asked = null, byName = new Map(), byModel = new Map(), byId = new Map();
+  var plain = function (text) { return text.toLowerCase().replace(/[\u2010\u2011]/g, '-').replace(/\s+/g, ' ').trim(); };
   function library() {
     if (!asked) asked = fetch('/toolplace/arms/list.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (list) {
       var at = {};
@@ -22,9 +22,10 @@
       arms = list.arms.map(function (row) {
         var get = function (name) { return row[at[name]]; }, maker = list.makers[get('maker')];
         var a = { id: get('id'), maker: maker[0], zh: maker[1] || '', model: get('model'), series: get('series') || '', kind: list.kinds[get('kind')] || '', axes: get('axes'), kg: get('kg'), mm: get('mm'),
-          basalt: { y: 'yes', n: 'no' }[get('basalt')] || 'ask', flange: get('flange') || '', flange_zh: get('flange_zh') || get('flange') || '', volt: get('volt'), ampere: get('ampere'), bus: get('bus'), also: String(get('also') || '').split('|').filter(Boolean) };
+          basalt: { y: 'yes', p: 'plate', n: 'no' }[get('basalt')] || 'ask', flange: get('flange') || '', flange_zh: get('flange_zh') || get('flange') || '', volt: get('volt'), ampere: get('ampere'), bus: get('bus'), also: String(get('also') || '').split('|').filter(Boolean) };
         byId.set(a.id, a);
         [a.maker + ' ' + a.model, a.zh + ' ' + a.model].forEach(function (n) { if (!byName.has(plain(n))) byName.set(plain(n), a); });
+        byModel.set(plain(a.model), byModel.has(plain(a.model)) ? null : a);          /* two makers with one model name: the visitor has to say which */
         return a;
       });
     }).catch(function () { arms = []; asked = null; });          /* without the library the field is an ordinary one; the next visit to it tries again */
@@ -67,16 +68,17 @@
     var key = a ? a.id || a.model + '|' + a.flange : text ? '?' + text : '', f = a && a.id ? facts(a) : {}, none = say('no data', '未查到');
     /* an arm typed in by hand carries the hole pattern it was entered with. XLOrder.flange() says it in words */
     data.value = a && a.own ? 'flange: ' + (XLOrder.flange(a, 'en') || (a.flange === 'other' ? 'another flange' : 'not entered')) + (a.kg ? '; payload: ' + a.kg + ' kg' : '') : a && a.id ? [a.id, 'flange: ' + (facts(a, true).flange || 'no data'), 'supply: ' + (facts(a, true).supply || 'no data'), 'bus: ' + (facts(a, true).bus || 'no data'),
-      a.kg && 'payload: ' + a.kg + ' kg', a.mm && 'reach: ' + a.mm + ' mm', 'Basalt: ' + { yes: 'supported', no: 'not supported', ask: 'to be confirmed' }[a.basalt]].filter(Boolean).join('; ') : '';
+      a.kg && 'payload: ' + a.kg + ' kg', a.mm && 'reach: ' + a.mm + ' mm', 'Basalt: ' + { yes: 'supported', plate: 'adapter plate first', no: 'not supported', ask: 'to be confirmed' }[a.basalt]].filter(Boolean).join('; ') : '';
     if (key === shown) return;
     shown = key;
     line.hidden = !key;
     sentence.textContent = '';
     list.textContent = '';
-    if (a && a.basalt === 'yes') {
-      sentence.append(say('Basalt supports this arm. ', 'Basalt 支持这款机械臂，'));
+    var plate = !!a && a.basalt === 'plate';
+    if (a && (a.basalt === 'yes' || plate)) {
+      sentence.append(plate ? say('This arm takes the B601\u00a0plate from Xilume first, then Basalt. The plate is coming soon and cannot ship yet. ', '这款机械臂要先装熙联迈的 B601\u00a0转接板，再装 Basalt。转接板即将推出，现在还不能发货。') : say('Basalt supports this arm. ', 'Basalt 支持这款机械臂，'));
       if (a.id) {
-        var link = el('a', '', say('Compare the two', '逐项对照'));
+        var link = el('a', '', plate ? say('Compare the arm with Basalt', '逐项对照') : say('Compare the two', '逐项对照'));
         link.href = (zh ? '/zh-cn' : '') + '/toolplace/base/?arm=' + encodeURIComponent(a.id);
         sentence.append(link);
       } else sentence.textContent = say('Basalt supports this flange.', 'Basalt 支持这种法兰');
@@ -89,8 +91,16 @@
       list.append(row);
     });
     /* the drawing */
-    rig.querySelector('[data-rig-name]').textContent = a ? a.id ? name(a) : a.model : say('Your arm', '你的机械臂');
+    var label = rig.querySelector('[data-rig-name]');
+    label.textContent = a ? a.model : say('Your arm', '你的机械臂');
+    if (a && a.id) label.prepend(el('span', 'intg-rig__maker', name(a).slice(0, -a.model.length)));
     rig.classList.toggle('has-gap', !!a && a.basalt === 'no');
+    rig.classList.toggle('has-plate', plate);
+    if (plate || a && a.basalt === 'no') {          /* a red word for the gap, or the name of the plate with a line to its place */
+      var tag = rig.querySelector('.intg-rig__tag--gap');
+      tag.textContent = plate ? say('B601 plate', 'B601 转接板') : say('Different flange', '法兰不同');
+      if (plate) tag.append(el('i'));
+    }
     [['flange', say('Flange: no data', '法兰未查到')], ['supply', say('Supply: no data', '供电未查到')], ['bus', say('Bus: no data', '总线未查到')]].forEach(function (pair) {
       var own = rig.querySelector('[data-rig-own="' + pair[0] + '"]'), text = a && a.id ? f[pair[0]] || pair[1] : '';
       text = firm(text && !zh ? text[0].toUpperCase() + text.slice(1) : text);
@@ -105,6 +115,7 @@
   function read(left) {
     var text = input.value.trim(), own = chosen && !chosen.id && chosen.model === text ? chosen : null;
     var a = own || (chosen && chosen.id && name(chosen) === text ? chosen : byName.get(plain(text)) || null);
+    if (!a && left && (a = byModel.get(plain(text)) || null)) input.value = name(a);          /* "UR5e" is enough: the field then shows the full name */
     chosen = a;
     tell(a, !a && left && arms && arms.length ? text : '');
   }

@@ -17,7 +17,7 @@
      [data-menu]      the small menu of a long page: marks the section one is reading, the first one at the top of the page
      .tpsearch        the search field of the bar: its ×, its short placeholder on a phone, the words of ?q=, the words the empty field offers
 
-   One global: XLToolPlace = { say, t, sync, open, close, openCart, chips, pick, counts, render, thumb, armName, esc, nb }.
+   One global: XLToolPlace = { say, t, sync, open, close, openCart, chips, pick, counts, render, thumb, armName, unbroken, esc, nb }.
    The texts stand in the page (<script id="tp-words">, written by core.page), so a text is changed in core.py and nowhere else.
    Storage, the network, XLOrder and XLArmDraw may each be missing: nothing here stops then.
    Three marks on <html> are set in the head of the page (core.EARLY), before the first paint, and kept here: tp-arm (an arm is chosen), tp-no
@@ -63,6 +63,8 @@
   const recall = (key) => { const value = peek(key); try { session.removeItem(key); } catch { /* nothing was kept */ } return value; };
 
   const nameOf = (tool) => (zh ? tool.zh : tool.en) || tool.slug;
+  /* a short part such as B601-DM does not break at its hyphen. A longer one may, so that the model keeps to its two lines */
+  const unbroken = (name) => String(name).replace(/\S+/g, (part) => (part.length < 10 ? part.replace(/-/g, '\u2011') : part));
   const armName = (arm) => (!arm ? '' : arm.own ? arm.model : `${(zh ? arm.zh || arm.maker : arm.maker) || ''} ${arm.model}`.trim());
   const armKey = (arm) => (!arm ? '' : arm.own ? 'own ' + arm.model : arm.id);
   const flange = (arm) => {
@@ -343,7 +345,7 @@
     const figs = [[arm.kg && t('payload', { kg: arm.kg }), arm.mm && t('reach', { mm: arm.mm })].filter(Boolean).join(' · '),
       holes ? t('flange', { flange: holes }) : arm.own ? '' : t('flange_none')].filter(Boolean);
     return `<div class="tree__arm${pic ? '' : ' tree__arm--plain'}${rail === 'line' ? '' : ' is-open'}">${pic ? `<span class="tree__draw">${pic}</span>` : ''}`
-      + `<div class="tree__armtext"><span class="tree__k">${t('step1')}</span><strong class="tree__model">${esc(arm.model)}</strong>${maker ? `<span class="tree__d">${esc(maker)}</span>` : ''}</div>`
+      + `<div class="tree__armtext"><span class="tree__k">${t('step1')}</span><strong class="tree__model">${esc(unbroken(arm.model))}</strong>${maker ? `<span class="tree__d">${esc(maker)}</span>` : ''}</div>`
       + `<a class="tree__lk" href="${home}arms/" data-k="arm">${t('change')}</a>`
       + (figs.length ? `<p class="tree__d tree__figs">${figs.map((x) => `<span>${esc(firm(x))}</span>`).join('')}</p>` : '') + '</div>';
   };
@@ -380,13 +382,17 @@
     }
 
     const electric = o.items.filter((item) => item.level > 0), plain = o.items.filter((item) => item.level === 0), lumi = o.base.lumi, lit = (item) => [].concat(flags.fresh || []).includes(item.slug);
+    const plate = arm.basalt === 'plate';          /* it goes on the flange before Basalt, one for each: the number is that of Basalt */
+    if (plate) rows += row('ti--base ti--plate', '', `<span class="ti__thumb ti__thumb--base ti__thumb--plate" aria-hidden="true"><span class="lumi">${t('plate_block')}</span></span>`,
+      `<strong class="ti__name">${t('plate_name')}</strong>`, bits([[t('soon'), 'ti__in'], [t('ask_price'), 'ti__in'], [t('plate_each')]]),
+      `<span class="ti__x">× ${o.base.qty}</span>`, status('soon'), t('ask_price'));
     rows += row('ti--base', '', `<span class="ti__thumb ti__thumb--base"><img data-base src="${BASALT}" alt="" width="48" height="44" decoding="async"></span>`,
       '<strong class="ti__name">Basalt</strong>', bits([[t('ask_price'), 'ti__in'], [t('each_arm')]]),
       stepper('Basalt', o.base.qty, 1, 'data-order="base"', 'base', false), '', t('ask_price'));
     rows += electric.map((item) => toolRow(item, false, lit(item))).join('');
     if (lumi || plain.length) {
       const why = !lumi ? t('lumi_zero') : list ? '' : plain.length === 1 && !o.base.lumiSet ? t('lumi_added', { name: nameOf(plain[0]) }) : plain.length > 1 ? t('lumi_share') : '';
-      rows += row(`ti--lumi${lumi ? '' : ' ti--ghost'}${plain.length ? ' ti--kids' : ''}`, '', '<span class="ti__thumb ti__thumb--lumi"><span class="lumi">Lumi</span></span>',
+      rows += row(`ti--lumi${lumi ? '' : ' ti--ghost'}${plain.length ? ' ti--kids' : ''}`, '', '<span class="ti__thumb ti__thumb--lumi" aria-hidden="true"><span class="lumi">Lumi</span></span>',
         '<strong class="ti__name">Lumi</strong>', bits([[t('soon'), 'ti__in'], [t('ask_price'), 'ti__in']]),
         stepper('Lumi', lumi, 0, 'data-order="lumi"', 'lumi', false), status('soon'), t('ask_price'),
         (why ? `<p class="ti__note${lumi ? '' : ' cart__warn'}">${esc(why)}</p>` : '')
@@ -396,11 +402,11 @@
     tree += `<ol class="tree__list">${rows}</ol>`;
 
     if (list) {
-      if (lumi > 0 || o.items.some((item) => item.status !== 'available')) notes.unshift(t('o_note'));
+      if (plate || lumi > 0 || o.items.some((item) => item.status !== 'available')) notes.unshift(t('o_note'));
       return out(`<div class="tree">${tree}</div>`, `<a class="tlink" href="${home}">${t('back_shop')}</a>`);
     }
     if (o.items.some((item) => item.status === 'planned')) notes.unshift(`<span class="status status--none">${t('planned_line')}</span>`);
-    if (lumi > 0 || o.items.some((item) => item.status === 'soon')) notes.unshift(`<span class="status status--half">${t('soon_line')}</span>`);
+    if (plate || lumi > 0 || o.items.some((item) => item.status === 'soon')) notes.unshift(`<span class="status status--half">${t('soon_cart')}</span>`);
     if (flags.waited && kinds) notes.unshift(esc(t('waited_line', { name: flags.waited })));
     else if (flags.first && kinds) notes.unshift(t('first_tool'));
     return out(`<div class="tree">${tree}</div>`, `<p class="cart__sum"><span>${t('total')}</span><strong>${t('ask_price')}</strong></p>${go(t('to_order'), 'order/', 'btn-buy')}`
@@ -825,7 +831,7 @@
     fill(el, cartHtml(given, el.classList.contains('cart--order') ? 'order' : 'panel', flags || {}), false);
   };
 
-  window.XLToolPlace = { say: (text) => say(text), t, sync, open, close, openCart, chips, pick, counts, render, thumb, armName, esc, nb };
+  window.XLToolPlace = { say: (text) => say(text), t, sync, open, close, openCart, chips, pick, counts, render, thumb, armName, unbroken, esc, nb };
   sync();
   folds();
   mark();

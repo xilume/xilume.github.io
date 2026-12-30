@@ -304,7 +304,7 @@
   var input = form && form.querySelector('input'), list = form && form.querySelector('[role="listbox"]');
   if (!input || !list || !window.fetch || !window.Promise) return;
   var KINDS = { cobot: 'Cobot|协作机械臂', industrial: 'Industrial robot|工业机器人', scara: 'SCARA', desktop: 'Desktop arm|桌面机械臂', dual: 'Dual-arm robot|双臂机器人', palletizer: 'Palletizer|码垛机器人', delta: 'Delta robot|并联机器人' };
-  var STATUS = { y: ['full', 'data-yes'], a: ['half', 'data-ask'], n: ['not', 'data-no'] };
+  var STATUS = { y: ['full', 'data-yes'], p: ['half', 'data-plate'], a: ['half', 'data-ask'], n: ['not', 'data-no'] };
   var MOST = 8;
   var base = form.getAttribute('data-armfind'), library = form.getAttribute('action');
   var me = (document.querySelector('script[src*="/home.js"]') || {}).src || '', ver = (me.match(/[?&]v=([\w.-]+)/) || [])[1];

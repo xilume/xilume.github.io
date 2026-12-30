@@ -679,9 +679,9 @@ def tool_page(t, tool):
                   '下面是已经确定的几项。质量、尺寸和限值，有提供方之后给出'), 'toolread__lead') if planned(tool) else ''
     line, row = similar(t, tool)
     names = [('params', t('Specifications', '参数')), ('use', t('How to use it', '怎么用')), ('robot', t('What the robot reads', '机器人读到的内容')), ('same', t('Other tools', '其他工具'))]
-    words = {'your': t('Your robot arm', '你的机械臂'), 'payload': t('{model} payload', '{model} 负载'), 'this': t('This tool', '这把工具'),
+    words = {'your': t('Your robot arm', '你的机械臂'), 'payload': t('Payload of the arm', '机械臂负载'), 'this': t('This tool', '这把工具'),
              'no_mass': t('Mass not given yet', '质量还没有给出'), 'no_payload': t('No data', '未查到'), 'not_entered': t('Not entered', '未填写'),
-             'load': t.say('load'), 'not_now': t('Basalt does not support the {arm} yet, so the tool cannot go into the cart now.', 'Basalt 暂不支持 {arm}，现在不能加入购物车'),
+             'load': t.say('load'), 'load_plate': t.say('load_plate'), 'not_now': t('Basalt does not support the {arm} yet, so the tool cannot go into the cart now.', 'Basalt 暂不支持 {arm}，现在不能加入购物车'),
              'not_more': t('Basalt does not support the {arm} yet. The tools in your cart are kept. Order them after you change the arm, or once there is a base.', 'Basalt 暂不支持 {arm}。购物车里的工具会保留，换一款机械臂或等到有底座时再下单'),
              'no_base': t.say('no_base'), 'pick_base': t.say('pick_base'), 'change': t.say('change'), 'change_arm': t.say('change_arm'),
              'arms': t.url('arms/'), 'base': t.url('base/'), 'notify': t.say('notify'),

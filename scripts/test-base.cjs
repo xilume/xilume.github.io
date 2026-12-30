@@ -34,8 +34,12 @@ test('every arm of the library, both languages', () => {
     for (const zh of [false, true]) {
       const r = compare(arm, WORDS[+zh], zh), name = `${row.id} ${zh ? 'zh' : 'en'}`, { flange, supply, bus, payload } = r;
       whole(r, zh, name);
-      assert.equal(flange.key, { yes: 'same', no: 'differs' }[row.basalt] || (row.flange ? 'ask' : 'unpublished'), name);          /* a circle of 50 mm without its screws is said, and asked about */
+      assert.equal(flange.key, { yes: 'same', plate: 'plate', no: 'differs' }[row.basalt] || (row.flange ? 'ask' : 'unpublished'), name);          /* a circle of 50 mm without its screws is said, and asked about */
       if (row.flange) assert.ok(plain(flange.cell).includes(plain(words(row.flange, zh))), name);
+      /* an adapter plate is named where the flange is compared, its place is said, and it counts as load. No other arm hears of one */
+      assert.equal(/B601 plate|B601 转接板/.test(plain(flange.text)), row.basalt === 'plate', name);
+      if (row.basalt === 'plate') assert.ok(plain(flange.text).includes(zh ? '装在转接板上' : 'bolts to the plate') && plain(payload.text).includes(plain(WORDS[+zh].p_plate)) && plain(payload.text).includes(plain(WORDS[+zh].p_mass)), name);
+      else assert.ok(!plain(payload.text).includes(plain(WORDS[+zh].p_plate)) && (!row.payload_kg || plain(payload.text).includes(plain(WORDS[+zh].p_adds))), name);
       /* a note beside a figure is never left out; it takes "matches" back when doubts() in armdata.py says that it limits the figure, and only then */
       for (const [part, note] of [[supply, row.supply_note], [bus, row.bus_note], [payload, row.payload_note]]) {
         if (note) assert.ok(plain([part.text, ...part.small].join('|')).includes(plain(words(note, zh))), `${name}: the note is lost: ${words(note, zh)}`);
@@ -90,6 +94,8 @@ test('an arm typed in by hand, and one whose data did not load', () => {
       assert.deepEqual([r.flange.key, plain(r.flange.cell)], [key, said]);
       assert.equal(pattern(typed(value)).split('p-hole').length - 1, Number(value.split('-')[1]), `${value}: the drawing`);
     }
+    /* the plate belongs to an arm of the library: the same holes typed in by hand get none */
+    assert.equal(compare({ own: true, basalt: 'no', ...typed('27-6-M3'), kg: 5 }, W, zh).flange.key, 'differs');
     for (const value of ['other', '', undefined, '80-6', '<i>']) assert.deepEqual(typed(value), {});
     whole(compare({ lost: true, maker: 'KUKA', zh: '库卡', basalt: 'yes', flange: 'ISO 9409-1-50-4-M6', kg: 5 }, W, zh), zh, 'lost');
   }

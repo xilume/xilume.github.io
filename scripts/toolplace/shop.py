@@ -83,6 +83,9 @@ TEXT = {
     'ask_arms': ('Search the robot arms for “{q}”', '在机械臂库里搜索“{q}”'),
     'is_base': ('Basalt is the base that tools go on.', 'Basalt 是安装工具的底座'),
     'see_base': ('Full specification of Basalt', 'Basalt 的完整规格'),
+    'is_plate': ('Some arms take an adapter plate first. When you choose such an arm and Basalt, the plate is added to the order automatically.',
+                 '有的机械臂要先装转接板。选好这样的机械臂和 Basalt，订单里会自动加上转接板'),
+    'see_plate': ('Arms that take an adapter plate', '要先装转接板的机械臂'),
     'empty_2': ('Perhaps nobody has listed this tool yet. You can build it and list it on ToolPlace.', '这把工具可能还没有人上架。你可以把它做出来，在 ToolPlace 上架'),
     # 3.4 under the products
     'note_planned': ('Tools marked “Planned” have no provider yet. They are listed to show which tools are meant to come. You are welcome to list one.',
@@ -94,8 +97,8 @@ TEXT = {
 }
 # what toolplace/shop.js says: these, and the words of the frame it cannot get from XLToolPlace.t()
 SCRIPT = ('why', 'ask_none', 'ask_n', 'ask_n_1', 'ask_all', 'ask_list', 'ask_wait', 'common', 'n_all', 'n_all_1', 'n_found', 'n_found_1', 'n_q', 'n_q_1', 'n_near', 'done', 'done_1',
-          'empty_q', 'empty_f', 'empty_both', 'empty_both_1', 'ask_arms', 'is_base', 'see_base')
-FRAME = ('yes', 'ask', 'no', 'arms', 'all_shown', 'mass', 'size', 'ask_price', 'by_name', 'none', 'clear_all', 'clear_search')
+          'empty_q', 'empty_f', 'empty_both', 'empty_both_1', 'ask_arms', 'is_base', 'see_base', 'is_plate', 'see_plate')
+FRAME = ('yes', 'plate', 'ask', 'no', 'arms', 'all_shown', 'mass', 'size', 'ask_price', 'by_name', 'none', 'clear_all', 'clear_search')
 
 # the values a filter of figures can cut at: the two that lie nearest to one third and two thirds of what the tools have
 MASS_AT = (0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 20, 50)

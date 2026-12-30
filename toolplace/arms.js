@@ -10,7 +10,7 @@
   /* ---------- plain functions without a page: scripts/test-order.cjs runs them ---------- */
   /* what a column is sorted by. 0 means "no figure" and stands last in both directions; the first kind of arm, cobot, is no such 0 */
   var ORDER = { kind: function (a) { return a.kind + 1; }, axes: function (a) { return a.axes; }, kg: function (a) { return a.kg; }, mm: function (a) { return a.mm; },
-    mass: function (a) { return a.mass; }, rep: function (a) { return a.rep; }, ok: function (a) { return a.b === 'y' ? 1 : a.b === 'a' ? 2 : 3; } };
+    mass: function (a) { return a.mass; }, rep: function (a) { return a.rep; }, ok: function (a) { return 'ypan'.indexOf(a.b) + 1; } };
   function sorter(name, dir) { var key = ORDER[name]; return function (x, y) { var u = key(x), v = key(y); return !u || !v ? (u ? -1 : v ? 1 : 0) : dir * (u - v); }; }
   /* a figure as people type it: "5", "12,5", "5 kg", "5公斤". null when the field is empty, NaN when it is no figure of this unit */
   function amount(text, units) {
@@ -157,7 +157,7 @@
   function rowHtml(a) {
     var x = a.x || [], note = function (k) { return x[k] && X ? X.notes[x[k] - 1] : ''; };
     var cell = function (key, v, n) { return v ? '<td class="c-' + key + ' num">' + noted(String(v), n) + '</td>' : '<td class="c-' + key + ' num nil">' + T.unpublished + '</td>'; };
-    var kind = C.kinds[a.kind], flange = shortFlange(ZH ? a.flZh || a.fl : a.fl), state = a.b === 'y' ? ['full', T.yes] : a.b === 'n' ? ['not', T.no] : ['half', T.ask];
+    var kind = C.kinds[a.kind], flange = shortFlange(ZH ? a.flZh || a.fl : a.fl), state = a.b === 'y' ? ['full', T.yes] : a.b === 'n' ? ['not', T.no] : ['half', a.b === 'p' ? T.plate : T.ask];
     var supply = a.volt === null ? [T.unpublished, ' nil'] : !a.volt ? [T.nothing, ''] : [String(a.volt).split('/').join(' / ') + '\u00a0V' + (a.amp ? C.comma + a.amp + '\u00a0A' : ''), ''];
     var bus = a.bus === null ? [T.unpublished, ' nil'] : !a.bus ? [T.nothing, ''] : [a.bus === 'DIO' ? T.dio_only : a.bus.split(' ').map(function (b) { return (C.bus[b] || b).replace(/ /g, '\u00a0'); }).join(' · '), ''];
     return '<tr id="' + a.id + '"><th scope="row" class="c-name"><i class="c-pic"></i><span>' + esc(ZH && a.zh ? a.zh + ' ' + a.mk : a.mk) + '</span><strong>' + esc(a.model) + '</strong>'
@@ -484,7 +484,7 @@
     if (!window.XLOrder || !a) return;
     try {
       window.XLOrder.setArm({ id: a.id, maker: a.mk, zh: a.zh, model: a.model, kind: C.keys[a.kind], axes: a.axes, kg: a.kg, mm: a.mm,
-        flange: a.flZh && a.flZh !== a.fl ? { en: a.fl, zh: a.flZh } : a.fl, basalt: a.b === 'y' ? 'yes' : a.b === 'n' ? 'no' : 'ask' });
+        flange: a.flZh && a.flZh !== a.fl ? { en: a.fl, zh: a.flZh } : a.fl, basalt: { y: 'yes', p: 'plate', n: 'no' }[a.b] || 'ask' });
     } catch (e) { /* the link leads on with ?arm= */ }
   }
   tbody.addEventListener('click', function (e) {
@@ -683,7 +683,7 @@
   /* "Add to cart" without an arm leads here with ?tool=: the tool joins those that wait in the order until arm and base are chosen */
   coming = !!tool && /^[a-z0-9-]+$/.test(tool) && !!window.XLOrder && ![].concat(order().want || [], order().items || []).some(function (x) { return x.slug === tool; });
   if (library) {
-    /* other pages write ?base=yes, the list and its buttons have y, n and a */
+    /* other pages write ?base=yes, the list and its buttons have y, p, n and a */
     FACETS.forEach(function (name, f) { (P.get(name) || '').split(',').forEach(function (v) { if (name === 'base') v = v.charAt(0); if (v && (name === 'maker' ? /^[a-z0-9-]+$/.test(v) : /^[\w.-]+$/.test(v) && $('#filters [data-pick="' + name + '"] button[data-value="' + v + '"]'))) sets[f].add(v); }); });
     if (/^(maker|name|kind|axes|kg|mm|mass|rep|ok)(-desc)?$/.test(want)) { sort = want.replace('-desc', ''); dir = /-desc$/.test(want) ? -1 : 1; }
     press();

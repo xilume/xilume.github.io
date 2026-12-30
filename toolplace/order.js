@@ -84,8 +84,8 @@
     form.closest('.tpcols').classList.toggle('is-alone', !ready);
     dock();
     if (!ready) return;
-    $('[data-sum-base]').textContent = [`Basalt × ${o.base.qty}`, o.base.lumi && `Lumi × ${o.base.lumi}`].filter(Boolean).join(W.comma);
-    const n = order.count(), base = $('[data-sum-base]').textContent;
+    const n = order.count(), base = order.text(zh ? 'zh' : 'en').base;
+    $('[data-sum-base]').textContent = base.split(W.comma).map((part) => part.replace(/ /g, '\u00a0')).join(W.comma);
     $('[data-sum-tools]').textContent = n ? W.pieces.replace('{n}', n) : W.none;
     const [first, second] = bar.querySelectorAll('i');          /* on a narrow phone only the number of the tools has room (order.css) */
     first.textContent = n ? base + W.comma : base;

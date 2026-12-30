@@ -15,6 +15,8 @@ from .core import (BY_SLUG, CATEGORIES, ISO, TOOLS, button, buy, card, cards, ca
 MAKER = {'maker': 'Example Robotics', 'zh': '示例机器人'}
 ARMS = {
     'yes': {'id': 'kit-ex-5', **MAKER, 'model': 'EX-5', 'kind': 'cobot', 'axes': 6, 'kg': 5, 'mm': 850, 'flange': 'ISO 9409-1-50-4-M6', 'basalt': 'yes'},
+    'plate': {'id': 'kit-ex-4', **MAKER, 'model': 'EX-4', 'kind': 'desktop', 'axes': 6, 'kg': 1.5, 'mm': 600,
+              'flange': {'en': '6 × M3 on a 27 mm circle', 'zh': '27 mm 圆周上 6 × M3'}, 'basalt': 'plate'},
     'ask': {'id': 'kit-ex-12', **MAKER, 'model': 'EX-12', 'kind': 'industrial', 'axes': 6, 'kg': 12, 'mm': 1300, 'flange': '', 'basalt': 'ask'},
     'no': {'id': 'kit-ex-mini', **MAKER, 'model': 'EX-3 Mini', 'kind': 'desktop', 'axes': 6, 'kg': 0.5, 'mm': 280,
            'flange': {'en': 'four M3 holes on a 20 mm circle', 'zh': '20 mm 圆周上四个 M3'}, 'basalt': 'no'},
@@ -133,7 +135,7 @@ def kit(t):
     named = {**BY_SLUG['uv-lamp'], 'by': {'name': 'Example Tools Workshop', 'url': None}, 'status': 'available',
              'name': {'en': 'UV curing lamp with a name that needs two lines', 'zh': '名字要占两行的 UV 固化灯（长名称）'}}
     unnamed = {**BY_SLUG['brush'], 'by': {'name': None, 'url': None}, 'status': 'available'}
-    yes, ask, no = ARMS['yes'], ARMS['ask'], ARMS['no']
+    yes, plate, ask, no = ARMS['yes'], ARMS['plate'], ARMS['ask'], ARMS['no']
     full = [item('screwdriver', 2), item('gripper'), item('camera'), item('kitchen-turner'), item('brush', 3)]
     many = [item(tool['slug']) for tool in TOOLS[:14]]
     long_ = {**item('uv-lamp'), 'en': named['name']['en'], 'zh': named['name']['zh']}
@@ -182,7 +184,7 @@ def kit(t):
                       cell('attrs=\'aria-disabled="true"\'', button(t.say('to_order'), kind='ink', size='l', attrs='aria-disabled="true"')),
                       cell('size="xl"', button(t.say('pick_basalt_go'), kind='ink', size='xl'))], 'kit__row')
     full_button = cell('full=True', button(t.say('to_order'), kind='buy', size='l', full=True))
-    marks = grid([cell(f'status(t, "{key}")', status(t, key)) for key in ('available', 'soon', 'planned', 'yes', 'ask', 'no')]
+    marks = grid([cell(f'status(t, "{key}")', status(t, key)) for key in ('available', 'soon', 'planned', 'yes', 'plate', 'ask', 'no')]
                  + [cell('mark("half", …)', mark('half', t.say('dev'))),
                     cell('mark("not", …)', mark('not', t.say('differs'))),
                     cell('seat()', f'<span class="pc__seat">{seat(t, screw)}</span>'),
@@ -241,6 +243,7 @@ def kit(t):
         cart_still(t, t('soon and planned, several of one', '即将推出和规划中，数量不止一把'), order(yes, base(2), [item('screwdriver', 2), item('gripper'), item('camera', 99)])),
         cart_still(t, t('a tool without electricity brings Lumi', '不用电的工具带来 Lumi'), order(yes, base(1, 1), [item('kitchen-turner')])),
         cart_still(t, t('tools share one Lumi', '几把工具共用一个 Lumi'), order(yes, base(1, 1), [item('screwdriver'), item('kitchen-turner'), item('brush', 2)])),
+        cart_still(t, t('an adapter plate under each Basalt', '每个 Basalt 配一块转接板'), order(plate, base(2, 1), [item('screwdriver'), item('brush')])),
         cart_still(t, t('Lumi set to 0', 'Lumi 调成 0'), order(yes, base(1, 0, True), [item('brush')])),
         cart_still(t, t('Lumi alone', '只有 Lumi'), order(yes, base(1, 2, True))),
         cart_still(t, t('the tool that waited is in', '之前等着的工具已加入'), order(yes, base(), [item('glue-gun')]), flags={'waited': '“' + t.of(BY_SLUG['glue-gun']['name']) + '”'}),
@@ -254,10 +257,11 @@ def kit(t):
         cart_still(t, t('order: no base', '下单页：没有底座'), order(yes), 'order'),
         cart_still(t, t('order: not supported', '下单页：暂不支持'), order(no, items=[item('work-light')]), 'order'),
         cart_still(t, t('order: Basalt alone', '下单页：只订 Basalt'), order(yes, base()), 'order'),
+        cart_still(t, t('order: an adapter plate, Lumi, tools', '下单页：有转接板、Lumi 和工具'), order(plate, base(2, 1), full), 'order'),
         cart_still(t, t('order: flange to be confirmed, Lumi, tools', '下单页：法兰待确认，有 Lumi 和工具'), order(ask, base(1, 1), full + [long_]), 'order'),
     ], 'kit__stack')
     sets = ''.join(button(text, kind='line', size='s', attrs=f'data-kit-set="{key}"') for key, text in (
-        ('clear', t('Empty order', '清空订单')), ('yes', 'EX-5'), ('ask', 'EX-12 · ' + t.say('ask')), ('no', 'EX-3 Mini · ' + t.say('no')),
+        ('clear', t('Empty order', '清空订单')), ('yes', 'EX-5'), ('plate', 'EX-4 · ' + t.say('plate')), ('ask', 'EX-12 · ' + t.say('ask')), ('no', 'EX-3 Mini · ' + t.say('no')),
         ('own', t.say('by_hand')), ('base', 'Basalt'), ('nobase', t('No base', '去掉底座')), ('open', t.say('open_cart'))))
 
     # ---------------- lists

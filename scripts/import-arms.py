@@ -69,6 +69,6 @@ bad += [f'maker written in more than one way: {sorted(map(str, names))}' for nam
 if bad:
     sys.exit('Nothing was written.\n  ' + '\n  '.join(bad[:80]) + (f'\n  ... and {len(bad) - 80} more' if len(bad) > 80 else ''))
 count = Counter(r['basalt'] for r in rows.values())
-print(f'{len(rows)} arms by {len({r["maker"] for r in rows.values()})} makers, {len(set(rows) - before)} new, {len(before - set(rows))} gone. Basalt: {count["yes"]} yes, {count["ask"]} to be confirmed, {count["no"]} no')
+print(f'{len(rows)} arms by {len({r["maker"] for r in rows.values()})} makers, {len(set(rows) - before)} new, {len(before - set(rows))} gone. Basalt: {count["yes"]} yes, {count["plate"]} with an adapter plate, {count["ask"]} to be confirmed, {count["no"]} no')
 if not args.dry:
     armdata.save(rows.values(), args.month or old['checked'])

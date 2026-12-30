@@ -175,9 +175,11 @@
   /* home: a visitor asked for another list, by typing, Enter, a filter, a chip, a sort or "clear". Never when the page opens, on Back, or for more of the same list */
   const show = (how, typing, home) => {
     let hits = null, near = '', met = 0;          /* met: what the search alone finds */
+    /* an order can hold an adapter plate, but it is not a tool, and the word plate alone finds other things */
+    const plate = /转接\s*(?:板|盘|法兰|件|$)|adapt[eo]r[\s-]*(?:plate|flange)|(?:plate|flange)[\s-]*adapt[eo]r|b601(?:[\s-]*(?:dm|rs))?[\s-]*(?:plate|adapt[eo]r)|(?:plate|adapt[eo]r) for .*b601/i.test(S.q);
     if (S.q) {
-      hits = search(S.q);
-      if (hits && !hits.length && (near = mend(S.q))) hits = search(near) || [];
+      hits = plate ? [] : search(S.q);
+      if (hits && !hits.length && !plate && (near = mend(S.q))) hits = search(near) || [];
     }
     const rank = hits ? new Map(hits.map((h, i) => [h.key, i])) : null;
     const on = KEYS.filter((key) => S[key]), n = {};
@@ -219,11 +221,11 @@
     listEl.hidden = !list || !out.length;
     emptyEl.hidden = out.length > 0;
     if (!out.length) {          /* what was too much, the search or the filters, and only that is offered to be cleared */
-      const base = !met && /basalt|底座/i.test(S.q);          /* the field of the shop is the largest one: some look for their arm or for the base in it */
+      const base = !met && !plate && /basalt|底座/i.test(S.q);          /* the field of the shop is the largest one: some look for their arm, for the base or for the plate in it */
       if (emptyHead) emptyHead.textContent = !met ? say('empty_q', { q: S.q }) : hits ? many('empty_both', met, { q: near || S.q }) : W.empty_f;
       if (emptyWords) emptyWords.hidden = met > 0;
-      if (emptyElse) emptyElse.innerHTML = met ? '' : base ? `${W.is_base}<br><a class="tlink" href="${zh ? '/zh-cn' : ''}/products/basalt/">${W.see_base}</a>` : `<a class="tlink" href="${D.home}arms/?q=${encodeURIComponent(S.q)}">${esc(say('ask_arms', { q: S.q }))}</a>`;
-      if (emptyBuild) emptyBuild.hidden = base || (!!hits && met > 0);          /* the tool is there, only the filters hide it */
+      if (emptyElse) emptyElse.innerHTML = met ? '' : plate ? `${W.is_plate}<br><a class="tlink" href="${D.home}arms/?base=plate">${W.see_plate}</a>` : base ? `${W.is_base}<br><a class="tlink" href="${zh ? '/zh-cn' : ''}/products/basalt/">${W.see_base}</a>` : `<a class="tlink" href="${D.home}arms/?q=${encodeURIComponent(S.q)}">${esc(say('ask_arms', { q: S.q }))}</a>`;
+      if (emptyBuild) emptyBuild.hidden = plate || base || (!!hits && met > 0);          /* the tool is there, only the filters hide it */
       if (emptyClear) emptyClear.textContent = met ? W.clear_all : W.clear_search;
     }
     if (moreEl) {
@@ -348,7 +350,7 @@
     let telling = 0;
     const tell = (text) => { window.clearTimeout(telling); telling = window.setTimeout(() => { if (live.textContent !== text) live.textContent = text; }, 500); };
     let arms = null, byId = new Map(), armIndex = null, asked = false, failed = false, picked = -1;
-    const STATE = { y: ['full', W.yes], a: ['half', W.ask], n: ['not', W.no] };
+    const STATE = { y: ['full', W.yes], p: ['half', W.plate], a: ['half', W.ask], n: ['not', W.no] };
     const load = () => {
       if (asked) return;
       asked = true;

@@ -1,5 +1,5 @@
-"""/toolplace/base/: step 2, the base for the chosen arm. From top to bottom: the arm, Basalt on it, Lumi in Basalt; then the comparison
-row by row, and the flanges no base serves yet. An arm Basalt does not go onto gets the reason, both hole patterns and one email field.
+"""/toolplace/base/: step 2, the base for the chosen arm. From top to bottom: the arm, the adapter plate if the arm needs one, Basalt on it, Lumi in
+Basalt; then the comparison row by row, and the flanges no base serves yet. An arm Basalt does not go onto gets the reason, both hole patterns and one email field.
 
 The page is the same for every arm. toolplace/base.js reads the arm from the order (or from ?arm=<id>), fetches its data and writes the
 sentences; what is compared with what stands there in one function, compare(), and the sentences stand here in SAID.
@@ -12,7 +12,7 @@ import json
 import re
 
 from . import armdata
-from .core import ISO, MAIL, ROOT, SITE, button, field, head, mark, note, page, pane, price, status, stepper, wrap
+from .core import ISO, MAIL, ROOT, SAY, SITE, button, field, head, mark, note, page, pane, price, status, stepper, wrap
 from .forms import hidden, privacy, reply
 from .order_sent import sent_page
 
@@ -34,6 +34,7 @@ SAID = {
     'supports': ('Basalt supports the {arm}.', 'Basalt 支持 {arm}'),
     'best': ('The base for this arm', '推荐的底座'),
     'best_ask': ('The base for this arm · flange to be confirmed', '推荐的底座 · 法兰待确认'),
+    'plate_fit': ('Adapter plate first, then Basalt', '先装转接板，再装 Basalt'),
     'best_heavy': ('The only base today · flange to be checked', '现在唯一的底座 · 法兰请先核对'),
     'waits': ('{names} will go into the cart once the base is chosen.', '选好底座后，{names}会加入购物车'),
     'go': ('Choose Basalt and go to the tools', '选择 Basalt，去选工具'),
@@ -54,6 +55,7 @@ SAID = {
     'same': ('Matches', '一致'),
     'differs': ('Different', '不一致'),
     'ask': ('To be confirmed', '待确认'),
+    'plate': ('Adapter plate first', '先装转接板'),
     'less': ('Less current', '电流较小'),
     'cable': ('Cable needed', '需要外接电缆'),
     'blank': ('Not entered', '未填写'),
@@ -66,6 +68,7 @@ SAID = {
     'f_same': ('The flange is {flange}. Basalt bolts straight on with four M6 screws.', '法兰是 {flange}，Basalt 用四颗 M6 螺钉直接装上'),
     'f_seven': ('The flange has seven M6 holes on a 50 mm circle. Four of them are the pattern Basalt uses.', '法兰是 50 mm 圆周上的 7 × M6，其中四个孔就是 Basalt 用的 4 × M6'),
     'f_more': ('The flange is {flange}. Four of these holes are the pattern Basalt uses.', '法兰是 {flange}，其中四个孔就是 Basalt 用的 4 × M6'),
+    'f_plate': (f'The flange is {{flange}}, and Basalt uses {ISO}. The B601 plate bolts to the flange, and Basalt bolts to the plate.', f'法兰是 {{flange}}，Basalt 用 {ISO}。先把 B601 转接板装在法兰上，再把 Basalt 装在转接板上'),
     'f_other': (f'The flange is {{flange}}. Basalt uses {ISO}, and the holes do not line up.', f'法兰是 {{flange}}，Basalt 用 {ISO}，孔位对不上'),
     'f_text': (f'Basalt needs four M6 holes on a 50 mm circle ({ISO}).', f'Basalt 要装在 50 mm 圆周的四个 M6 孔上（{ISO}）'),
     'f_other_own': (f'The flange has another pattern. Basalt uses {ISO}, and the holes do not line up.', f'法兰是其他规格，Basalt 用 {ISO}，孔位对不上'),
@@ -105,8 +108,10 @@ SAID = {
     'b_unpublished': ('We found no public figure for the bus at the wrist of the {model}.', '没有查到 {model} 末端总线的公开数据'),
     'dio_only': ('Digital I/O only', '只有数字量 I/O'),
     # payload
-    'p_known': ('This is the payload {maker} publishes. The page of each tool shows its mass beside this figure, where the mass is known. Basalt and the workpiece add to the load.', '这是 {maker} 公布的负载。已经给出质量的工具，商品页会把工具质量和这个负载并排显示。Basalt 和工件的质量要另外加上'),
-    'p_own': ('This is the payload you entered. The page of each tool shows its mass beside this figure, where the mass is known. Basalt and the workpiece add to the load.', '这是你填写的负载。已经给出质量的工具，商品页会把工具质量和这个负载并排显示。Basalt 和工件的质量要另外加上'),
+    'p_known': ('This is the payload {maker} publishes. The page of each tool shows its mass beside this figure, where the mass is known.', '这是 {maker} 公布的负载。已经给出质量的工具，商品页会把工具质量和这个负载并排显示'),
+    'p_own': ('This is the payload you entered. The page of each tool shows its mass beside this figure, where the mass is known.', '这是你填写的负载。已经给出质量的工具，商品页会把工具质量和这个负载并排显示'),
+    'p_adds': ('Basalt and the workpiece add to the load.', 'Basalt 和工件的质量要另外加上'),
+    'p_plate': ('The adapter plate, Basalt and the workpiece add to the load.', '转接板、Basalt 和工件的质量要另外加上'),
     'p_mass': ('Our reply gives the mass of Basalt.', 'Basalt 的质量在回复里给出'),
     'p_unpublished': ('We found no public figure for the payload of the {model}. Look it up in the manual of the arm and set it against the mass of the tools.', '没有查到 {model} 负载的公开数据。请在机械臂手册里查到它，再和工具的质量对照'),
     'p_blank': ('You did not enter the payload. With it, the page of each tool shows the mass of the tool beside the payload, where the mass is known.', '你没有填写负载。填上以后，已经给出质量的工具，商品页会把工具质量和负载并排显示'),
@@ -207,6 +212,9 @@ def base(t):
     words['buses'] = {key: value[1 if t.zh else 0] for key, value in armdata.BUSES.items()}
     words['buses']['other'] = t('another bus', '其他总线')
     words['heavy'] = heavy(rows)
+    words['on_flange'] = t.say('basalt_is')
+    words['on_plate'] = t.say('basalt_is').replace(t('hold it on the flange', '装在法兰上'), t('hold it on the adapter plate', '装在转接板上'))
+    assert words['on_plate'] != words['on_flange'], 'basalt_is has other words now: the sentence for an arm with an adapter plate has to follow it'
     words['unpublished'] = t.say('unpublished')          # and never "the maker does not publish it": we have not found a figure, that is all we know
     words = json.dumps(words, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     label = lambda pcd, holes, thread: f'{pcd:g}&nbsp;mm · {holes}&nbsp;×&nbsp;{thread}'
@@ -241,13 +249,25 @@ def base(t):
               <p class="bsmall" data-ask-go>{know}</p>
               <div class="bask__v" role="group" aria-labelledby="ask-h" data-pick="flange">{''.join(f'<button type="button" class="btile" data-value="{v}" aria-pressed="false">{draw(pcd, n, m) if pcd else draw(kind=v or "unsure")}<span>{text}</span></button>' for v, pcd, n, m, text in tiles)}</div>
             </div>'''
+    plate = f'''<section class="brow brow--plate" data-row="plate" hidden>
+          <div class="bfig" aria-hidden="true"><span class="lumi">{t(*SAY['plate_block'])}</span></div>
+          <div class="btext">
+            <h2><small>{t('Between the flange and Basalt', '装在法兰和 Basalt 之间')}</small><span>{t(*SAY['plate_name'])}</span>{status(t, 'soon')}</h2>
+            <p>{t('This flange and Basalt have different hole patterns, so an adapter plate from Xilume goes between them.', '这款机械臂的法兰孔位和 Basalt 不同，所以要加一块熙联迈的转接板')}</p>
+            <p class="bsmall">{t.say('soon_note')}</p>
+          </div>
+          <div class="bside bbuy" data-buybox hidden>
+            <p class="bprice">{t.say('ask_price')}</p>
+            <p class="bsmall">{t('One for each Basalt<span>. It is added to the order automatically.</span>', '每个 Basalt 配一块<span>，订单里会自动加上</span>')}</p>
+          </div>
+        </section>'''
     cells = ''.join(f'<div><dt>{name}</dt><dd data-sum="{key}"></dd></div>' for key, name in (('flange', t('Flange', '法兰')), ('supply', t('Supply', '供电')), ('bus', t('Bus', '总线')), ('payload', t('Payload', '负载'))))
     basalt = f'''<section class="brow brow--base" data-row="base">
           <div class="bfig bfig--base"><span class="bpic"><img src="/images/basalt/basalt-side-day-640.webp" width="640" height="580" alt="{t('The tool side of Basalt: ten spring contacts and three locking ramps', 'Basalt 的工具面：十个弹簧触点和三道锁紧斜面')}" decoding="async"><span>{t('Views', '外观')}</span></span></div>
           <div class="btext">
             <h2><small data-best>{t('The base on the arm', '机械臂上的底座')}</small><span>Basalt</span></h2>
             <p class="bfit" data-fit hidden></p>
-            <p>{t.say('basalt_is')}</p>
+            <p data-is>{t.say('basalt_is')}</p>
             <p class="bsmall bits bits--in"><span>Ø70 × 31.5&nbsp;mm</span> <span>{t('24&nbsp;V to the tool, up to 3&nbsp;A', '给工具 24&nbsp;V，最大 3&nbsp;A')}</span> <span>{t('10 spring contacts', '10&nbsp;个弹簧触点')}</span> <span><a class="tlink" href="{t.p}/products/basalt/">{t('Full specification of Basalt', 'Basalt 的完整规格')}</a></span></p>
             <p class="bsmall bonly">{t('Basalt is the only base today. <a class="tlink" href="#more-h">Bases for other flanges</a> are in development.', '现在只有 Basalt 一款底座，<a class="tlink" href="#more-h">其他规格的底座</a>在开发中')}</p>
             {question}
@@ -305,7 +325,7 @@ def base(t):
     compare = pane(f'''<h2 id="cmp-h" data-cmp-head></h2>
           {table}
           <div class="bneed" data-need><h3>{t('Besides Basalt you need', '除了 Basalt，还需要')}</h3>
-            <ul><li data-need-cable hidden>{t('The cable named above. Our reply says how it is connected.', '上面写明的电缆。接线方式写在我们的回复里')}</li><li data-need-some hidden>{t('For some tools: a 24&nbsp;V cable. Our reply says which of your tools need it.', '部分工具：一根 24&nbsp;V 电缆。你的工具里哪些需要，我们在回复里说明')}</li><li>{t('A program on the robot controller or a PC. It reads the description stored in the tool and sends commands in ToolIF, an open protocol. Our reply explains this part for your arm.', '机器人控制器或电脑上的一个程序。它读取存在工具里的描述，再用开放协议 ToolIF 发指令。你的机械臂这一步怎么做，我们在回复里说明')}{t(' ', '。')}<a class="tlink nw" href="{t.p}/toolif/">{t('How ToolIF works', 'ToolIF 怎样工作')}</a></li></ul></div>
+            <ul><li data-need-plate hidden>{t('The B601 plate, between the flange and Basalt. It is coming soon and cannot ship yet.', 'B601 转接板，装在法兰和 Basalt 之间。即将推出，现在还不能发货')}</li><li data-need-cable hidden>{t('The cable named above. Our reply says how it is connected.', '上面写明的电缆。接线方式写在我们的回复里')}</li><li data-need-some hidden>{t('For some tools: a 24&nbsp;V cable. Our reply says which of your tools need it.', '部分工具：一根 24&nbsp;V 电缆。你的工具里哪些需要，我们在回复里说明')}</li><li>{t('A program on the robot controller or a PC. It reads the description stored in the tool and sends commands in ToolIF, an open protocol. Our reply explains this part for your arm.', '机器人控制器或电脑上的一个程序。它读取存在工具里的描述，再用开放协议 ToolIF 发指令。你的机械臂这一步怎么做，我们在回复里说明')}{t(' ', '。')}<a class="tlink nw" href="{t.p}/toolif/">{t('How ToolIF works', 'ToolIF 怎样工作')}</a></li></ul></div>
           {note(t.say('diagram'))}
           {note(t.say('supports'), 'bmeans')}''', 'bpane', 'section', 'data-compare hidden aria-labelledby="cmp-h"')
 
@@ -317,7 +337,7 @@ def base(t):
     body = wrap(f'''<div data-base>
       {head(t, t('Choose the base', '选底座'))}
       <p class="bwaits" data-waits hidden></p>
-      {pane(chr(10).join((none, arm, basalt, no, lumi, after)), 'bstack')}
+      {pane(chr(10).join((none, arm, plate, basalt, no, lumi, after)), 'bstack')}
       {compare}
       {others}
       <script type="application/json" id="base-words">{words}</script>
