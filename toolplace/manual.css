@@ -24,6 +24,7 @@
 .mn-part > .mn-p a { white-space: nowrap; }
 .mn-part > .mn-p:first-of-type { margin-top: 16px; }
 .mn-p + .mn-p { margin-top: 6px; }
+.mn-p + .mn-acts { margin-top: 16px; }
 .mn-go { margin-top: 20px; }
 .mn-part code { font-family: var(--mono); font-size: 12px; font-stretch: 87.5%; letter-spacing: 0; }
 .mn-warn { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 16px 0; padding: 10px 0; border-block: 1px solid var(--line); }
@@ -147,6 +148,6 @@
   .tp, body.xl { background: #fff; color: #000; }
   .mn { display: block; }
   .mn-part { padding: 14px 0 18px; }
-  .mn-part :is(h2, h3), .mn-lead, .mn-warn:has(+ .mn-acts) { break-after: avoid; }
+  .mn-part :is(h2, h3), .mn-lead, .mn-warn:has(+ :is(.mn-acts, .mn-p)), .mn-p:has(+ .mn-acts) { break-after: avoid; }
   .leadcard, .mn-warn, .mn-acts > li, .mn-keys tr, .mn-files li, .mn-chain { break-inside: avoid; }
 }

@@ -344,7 +344,7 @@ def arm_keys(t, r):
         ('bus', t(f'Bus at the wrist. {code("DIO")} is digital I/O, {code("wires")} are free wires through the arm that you may use yourself', f'末端总线。{code("DIO")} 是数字量 I/O，{code("wires")} 是用户线，也就是机械臂内留给用户接线的导线'), dump(r['bus'])),
         ('payload_note, reach_note, mass_note, supply_note, bus_note', t('A condition the maker states for the figure', '厂商对这个数字的附注'), dump(r['reach_note'])),
         ('sold', t(f'{code("current")}, or {code("ended")} for an earlier model', f'{code("current")} 现行型号，{code("ended")} 旧型号'), r['sold']),
-        ('basalt', t(f'{code("yes")} Basalt supports it, {code("no")} not supported yet, {code("ask")} to be confirmed', f'{code("yes")} Basalt 支持，{code("no")} 暂不支持，{code("ask")} 待确认'), r['basalt']),
+        ('basalt', t(f'{code("yes")} Basalt supports it, {code("plate")} an adapter plate goes first, {code("no")} not supported yet, {code("ask")} to be confirmed', f'{code("yes")} Basalt 支持，{code("plate")} 先装转接板，{code("no")} 暂不支持，{code("ask")} 待确认'), r['basalt']),
         ('source, source_flange, source_wrist', t('Documents the figures were copied from', '数据摘自哪些资料'), r['source']),
         ('flange_from', t(f'{code("maker")} the maker of the arm, {code("tool-maker")} the mounting documents of a tool manufacturer', f'法兰数据来自谁：{code("maker")} 机械臂厂商，{code("tool-maker")} 一家工具厂家的安装资料'), dump(r['flange_from']).strip('"'))])
 
@@ -369,7 +369,7 @@ def manual(t):
     site = iron['spec']['site']
     low, high = site['press']
     counted = lambda key, n: f'<span data-catalog-count="{key}">{n:,}</span>'
-    library, held = counted('arms', len(arms)), counted('supported', sum(r['basalt'] == 'yes' for r in arms))
+    library, held, plated = counted('arms', len(arms)), counted('supported', sum(r['basalt'] == 'yes' for r in arms)), counted('plated', sum(r['basalt'] == 'plate' for r in arms))
 
     # ------------------------------------------------ use: id, title, lead, body
     use = [
@@ -380,7 +380,7 @@ def manual(t):
          numbered([
              (t.say('step1'), t(f'Find your model in the {to("arms/", "library")} and select “Choose”. If it is not there, enter model, flange and payload by hand.', f'在{to("arms/", "机械臂库")}里找到你的型号，点“选择”。库里没有的，可以自己填写型号、法兰和负载')),
              (t.say('step2'), t('The page compares Basalt with your arm row by row: flange, supply, bus and payload. Select “Choose Basalt and go to the tools”.', '页面把 Basalt 和你的机械臂逐项对照：法兰、供电、总线和负载。点“选择 Basalt，去选工具”')),
-             (t.say('step3'), t(f'Select “Add to cart” for each tool you need in the {to("", "shop")}. You can also order Basalt alone.', f'在{to("", "商城")}里找到要用的工具，点“加入购物车”。也可以只订 Basalt')),
+             (t.say('step3'), t(f'Select “Add to cart” for each tool you need in the {to("", "shop")}. You can also order without tools.', f'在{to("", "商城")}里找到要用的工具，点“加入购物车”。不选工具也可以下单')),
              (t.say('step4'), t('Check the list, enter your email address and select “Place order”.', '核对清单，填上邮箱，点“提交订单”'))], 'mn-cols')
          + para(f'The order holds the arm, the bases, the tools with their quantities, and your email address. {t.say("no_pay")}', f'订单里有机械臂、底座、工具和数量，以及你的邮箱。{t.say("no_pay")}')
          + para(f'Items marked “Coming soon” or “Planned” cannot ship yet. {to("policy/#labels", "What the labels mean")}', f'标着“即将推出”和“规划中”的还不能<span class="nw">发货。</span>{to("policy/#labels", "标签的含义")}')
@@ -388,17 +388,19 @@ def manual(t):
         ('differs', t('Which arms Basalt supports', 'Basalt 支持哪些机械臂'), t.say('supports'),
          table([t('Result', '结果'), t('The flange of the arm', '机械臂的法兰'), t('What you can do', '你可以做什么')], [
              [status(t, 'yes'), t(f'It has the {ISO} pattern.', f'有 {ISO} 的孔位'), t('Choose Basalt, then the tools.', '选择 Basalt，再选工具')],
+             [status(t, 'plate'), t('It has another hole pattern, and there is an adapter plate for this arm.', '孔位不同，这款机械臂有对应的转接板'), t('Choose Basalt, then the tools. The order adds one adapter plate for each Basalt. The plate is coming soon and cannot ship yet.', '选择 Basalt，再选工具。订单里每个 Basalt 自动配一块转接板。转接板即将推出，现在还不能发货')],
              [status(t, 'ask'), t('We found no public figure, or you are not sure.', '没有查到公开数据，或者你不确定'), t('Go on with the order. We confirm it with you in our reply.', '继续下单，我们在回复里和你确认')],
              [status(t, 'no'), t('It has another hole pattern.', '法兰的孔位不同'), t('Leave your email address, and we write to you when there is a base for it. Bases for other flanges are in development.', '留下邮箱，有底座时我们通知你。其他规格的底座在开发中')]], cls='mn-words', label=t('Basalt and the flange of the arm', 'Basalt 和机械臂法兰'))
-         + para(f'The library holds {library} robot arms today, and Basalt supports {held} of them.', f'机械臂库里现在有 {library} 款机械臂，Basalt 支持其中 {held} 款')
+         + para(f'The library holds {library} robot arms today, and Basalt supports {held} of them. Another {plated} need an adapter plate first.', f'机械臂库里现在有 {library} 款机械臂，Basalt 支持其中 {held} 款，另外 {plated} 款要先装转接板，再装 Basalt')
          + f'<h3>{t("When supply or bus differ", "供电或总线不一样时")}</h3>'
          + table([t('Item', '项目'), 'Basalt', t('If the wrist of the arm offers something else', '机械臂末端不一样时')], [
-             [t('Supply', '供电'), t('24 V DC, up to 3 A to the tool', '24 V 直流，给工具最大 3 A'), t('No 24 V, or less current than the tool draws: a 24 V cable from outside the arm goes to the side port of Basalt. Never connect this cable and the 24 V of the wrist at the same time.', '没有 24 V，或者电流小于工具需要的：从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口。这根电缆和末端的 24 V 绝不要同时接上')],
+             [t('Supply', '供电'), t('24 V DC, up to 3 A to the tool', '24 V 直流，给工具最大 3 A'), t('No 24 V, another voltage, or less current than the tool draws: a 24 V cable from outside the arm goes to the side port of Basalt. Never connect this cable and the 24 V of the wrist at the same time.', '没有 24 V、是别的电压，或者电流小于工具需要的：从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口。这根电缆和末端的 24 V 绝不要同时接上')],
              [t('Bus', '总线'), t(f'CAN or {RS}', f'CAN 或 {RS}'), t(f'Neither of the two: a CAN or {RS} line from outside the arm goes to the side port of Basalt.', f'两种都没有：从机械臂外部另接一路 CAN 或 {RS} 到 Basalt 的侧面接口')],
-             [t('Payload', '负载'), t('Adds to the load', '自身的质量计入负载'), t(f'Basalt, tool and workpiece count together. {t.say("diagram")}', f'Basalt、工具和工件的质量要加在一起。{t.say("diagram")}')]], cls='mn-words', label=t('Supply, bus and payload', '供电、总线和负载'))
+             [t('Payload', '负载'), t('Adds to the load', '自身的质量计入负载'), t(f'Basalt, tool and workpiece count together. An adapter plate counts as well. {t.say("diagram")}', f'Basalt、工具和工件的质量要加在一起，有转接板的也要算上。{t.say("diagram")}')]], cls='mn-words', label=t('Supply, bus and payload', '供电、总线和负载'))
          + acts_(button(t.say('pick_arm'), t.url('arms/')), button(t('Discuss a solution', '咨询方案'), f'{t.p}/integration/', 'line'))),
         ('mount', t('Mount it on the arm', '装到机械臂上'), '',
-         warn('Switch off the arm and any separate 24 V supply before you connect a cable.', '接线前先关掉机械臂和外接的 24 V 电源')
+         warn('Switch off the arm and any separate 24 V supply before you connect or disconnect a cable. Basalt runs on 24 V. Never connect another voltage, such as the 48 V at the wrist of some arms. Cover any open connector at the wrist. It can be live when the arm is on.', '接线或拔线之前，先关掉机械臂和外接的 24 V 电源。Basalt 用 24 V，绝不要接别的电压，例如有的机械臂末端的 48 V。末端空着的接头要盖好，机械臂通电时它可能带电')
+         + para('If your arm is marked “Adapter plate first”, bolt the adapter plate to the flange before step 1. Basalt then bolts to the plate instead of the flange.', '机械臂标着“先装转接板”的，先把转接板装在法兰上，再做第 1 步，把 Basalt 装在转接板上')
          + acts([bolt(t), plug(t)], [
              (t('Bolt', '拧上螺钉'), t(f'Fix Basalt to the flange with four M6 screws on a 50 mm circle. The pattern is {ISO}.', f'用四颗 M6 螺钉把 Basalt 固定在法兰上，孔位在 50 mm 圆周上。标准是 {ISO}')),
              (t('Connect', '接线'), t(f'Connect 24 V and one bus, CAN&nbsp;or&nbsp;{RS}, through the flange or a side port.', f'接上 24 V 和一路总线（CAN 或 {RS}），经法兰或侧面接口走线'))], cls=' mn-acts--2')),

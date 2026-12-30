@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20261229-shop6'
+VERSION = '20261230-shop7'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [
@@ -202,7 +202,7 @@ def catalogue_counts():
                 counts[status] = sum(row.get('status') == status for row in rows)
         else:
             counts['makers'] = len({row.get('maker') for row in rows})
-            for name, fits in (('supported', 'yes'), ('asked', 'ask'), ('unsupported', 'no')):
+            for name, fits in (('supported', 'yes'), ('plated', 'plate'), ('asked', 'ask'), ('unsupported', 'no')):
                 counts[name] = sum(row.get('basalt') == fits for row in rows)
             holes = [(row['pcd_mm'], row['holes'], row['thread']) for row in rows if row.get('pcd_mm') and row.get('holes') and row.get('thread')]
             counts.update(holes=len(holes), patterns=len(set(holes)))

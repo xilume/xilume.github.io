@@ -78,7 +78,7 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 ```
 
 - `id` 相同就替换旧的一行。改一个数值，也是从 `arms.json` 抄出那一行，改好再导入
-- “支持 / 暂不支持 / 待确认”不手写，由程序按法兰算：50 mm 圆周上四个 M6（七孔、八孔的样式包含这四个孔）是支持，别的孔位是暂不支持，没有查到法兰或螺钉公开数据的是待确认。六孔均布的样式不包含这四个孔。规则在 `scripts/toolplace/armdata.py` 的 `basalt()`；改了规则，再运行一次 `python scripts/import-arms.py`（不带文件），全部机械臂会按新规则重算
+- “支持 / 暂不支持 / 待确认”不手写，由程序按法兰算：50 mm 圆周上四个 M6（七孔、八孔的样式包含这四个孔）是支持，别的孔位是暂不支持，没有查到法兰或螺钉公开数据的是待确认。六孔均布的样式不包含这四个孔。“先装转接板”是例外：只给 `PLATES` 里点名的机械臂，见下面“给一款机械臂加转接板”。规则在 `scripts/toolplace/armdata.py` 的 `basalt()`；改了规则，再运行一次 `python scripts/import-arms.py`（不带文件），全部机械臂会按新规则重算
 - 选底座的页面把末端供电和总线标成“一致”还是“待确认”，由 `armdata.py` 的 `doubts()` 按备注决定。导入新的机械臂以后读一遍它们的备注；出现新的限制说法，在 `scripts/test-base.cjs` 里加一个例子
 - `bus` 里的 `wires` 是只有几根用户线、没有自己的供电和总线；`[]` 是明确没有；`null` 是没有查到公开数据，页面上写“未查到 / No data”。不写“厂商没有公布”：我们只知道自己没有查到
 - 并联机器人的 `reach_mm` 写工作范围的直径
@@ -99,11 +99,13 @@ python scripts/import-arms.py D:\work\new-arms.json --month 2027-01
 
 **多一款底座。** 要改的地方：`armdata.py` 的 `basalt()`（哪种法兰配哪款底座）、`base.py`、`site.js` 里的 `XLOrder.setBase`、`docs/WEBSITE_CONTEXT.md` 里关于底座的决定。改之前先问用户规格和名称。
 
+**给一款机械臂加转接板。** 先问用户：转接板有没有、装在哪款机械臂上、叫什么、能不能发货。同一块板多一款机械臂，在 `armdata.py` 的 `PLATES` 和 `site.js` 的 `PLATED` 里都加上它的 `id`（`site.js` 靠它改正访客以前存在浏览器里的订单），运行 `python scripts/import-arms.py`（不带文件），再生成页面；库里这款机械臂的法兰必须和这块板写明的孔位相同，否则仍然是“暂不支持”。多一块不同的板，要先让名字跟着机械臂走：现在 `site.js`、`core.py` 的 `SAY`、`base.py`、`integration/integration.js` 都直接写着“B601 转接板”，`scripts/test-toolplace.py` 会提醒。订单里不单独保存转接板，它由机械臂的 `basalt: "plate"` 得出，数量等于 Basalt 的数量。转接板可以发货以后，把 `base.py`、`toolplace.js`、`policy.py`、`manual.py`、`core.py`、`integration/integration.js`、中英文公司页（`about/index.html` 和 `zh-cn/about/index.html`）以及 `docs/TOOLPLACE_LISTING.md` 的中英文回信里“即将推出”“还不能发货”的说法一起改掉。
+
 **改了共用的脚本或样式。** 把 `scripts/sync-site-chrome.py` 的 `VERSION` 改成新值并同步，否则回访的浏览器会用旧文件。
 
 ## 写字的规矩
 
-- “支持 / 暂不支持 / 待确认”只说底座和机械臂。工具不写能装、适配、兼容，英文不写 fits、works with、compatible，只把工具质量和机械臂负载并排摆出来。
+- “支持 / 先装转接板 / 暂不支持 / 待确认”只说底座和机械臂。工具不写能装、适配、兼容，英文不写 fits、works with、compatible，只把工具质量和机械臂负载并排摆出来。
 - 熙联迈的工具和别人的工具用同样的页面、图片和字段，最多标“熙联迈官方”。
 - “开发中 / In development”只用在以后的底座上。
 - “开放 / open”只说 ToolIF 协议和描述格式。ToolPlace 上的文件叫“公开 / public”。

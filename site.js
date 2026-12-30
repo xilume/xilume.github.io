@@ -111,6 +111,9 @@
                                     is this tool among them?   order.want.some((tool) => tool.slug === slug)
                                     let one more wait      XLOrder.put(tool, 1); it joins the others, the same tool replaces itself, quantity 0 takes it out
      XLOrder.setArm(arm | null)   the base goes away without an arm, or when the arm cannot take it (basalt "no"); the tools stay.
+                                  basalt "plate": an adapter plate goes between the flange and Basalt, one for each Basalt. It follows from
+                                  the arm and is not kept in the order; text() names it. An order kept before 2026-12-30 says "no" for these
+                                  arms: reading it puts that right
                                   false when arm is not an arm; then nothing changes
      XLOrder.setBase(qty, lumi)   0 takes the base away. lumi only when the visitor sets it by hand; until then one Lumi comes along with
                                   a tool of level 0. false without an arm that takes the base. The tools that wait go in, and their list
@@ -152,6 +155,8 @@
   /* a flange without an ISO name comes in two languages */
   const flange = (value) => { const en = words(thing(value).en), zh = words(thing(value).zh); return en || zh ? { en: en || zh, zh: zh || en } : words(value); };
 
+  /* the arms with an adapter plate, by their id: PLATES in scripts/toolplace/armdata.py, compared by scripts/test-toolplace.py */
+  const PLATED = ["seeed-rebot-arm-b601-dm", "seeed-rebot-arm-b601-rs"];
   const armOf = (value) => {
     const a = thing(value), model = words(a.model), answers = ["yes", "no", "ask"];
     if (!model) return null;
@@ -160,7 +165,7 @@
       return { own: true, model, flange: hole, kg: figure(a.kg, 5000), basalt: one(a.basalt, answers, hole ? (TAKES.test(hole) ? "yes" : "no") : "ask") };
     }
     return code(a.id) ? { id: a.id, maker: words(a.maker), zh: words(a.zh), model, kind: words(a.kind), axes: figure(a.axes, 50), kg: figure(a.kg, 10000), mm: figure(a.mm, 20000),
-      flange: flange(a.flange), basalt: one(a.basalt, answers, "ask") } : null;
+      flange: flange(a.flange), basalt: PLATED.includes(a.id) ? "plate" : one(a.basalt, [...answers, "plate"], "ask") } : null;
   };
   const toolOf = (value, qty) => {
     const t = thing(value), slug = code(t.slug), en = words(t.en), zh = words(t.zh);
@@ -258,7 +263,7 @@
     const holes = !arm ? "" : holesOf(arm, lang) || (!arm.own ? say("no data for the flange", "法兰未查到") : arm.flange ? say("another flange", "其他法兰") : say("flange not entered", "法兰未填写"));
     const said = {
       arm: arm ? [`${say(arm.maker, arm.zh || arm.maker) || ""} ${arm.model}`.trim(), arm.kg && `${arm.kg} kg`, arm.mm && `${arm.mm} mm`, holes].filter(Boolean).join(comma) : "",
-      base: base ? [`Basalt × ${base.qty}`, base.lumi && `Lumi × ${base.lumi}`].filter(Boolean).join(comma) : "",
+      base: base ? [arm.basalt === "plate" && `${say("B601 plate", "B601 转接板")} × ${base.qty}`, `Basalt × ${base.qty}`, base.lumi && `Lumi × ${base.lumi}`].filter(Boolean).join(comma) : "",
       tools: items.map((tool) => `${say(tool.en, tool.zh)} × ${tool.qty}`).join(comma)
     };
     return { ...said, line: [said.arm, said.base, said.tools].filter(Boolean).join(chinese ? "；" : "; ") };
@@ -294,6 +299,11 @@
     clear() { save(null, "arm"); }
   };
 
+  /* The scripts in the head of the pages read the kept text itself, before this file runs. An answer that reading put right is kept as well */
+  try {
+    const was = JSON.parse(window.localStorage.getItem(KEY)).arm.basalt, now = load();
+    if (now.arm && now.arm.basalt !== was) window.localStorage.setItem(KEY, JSON.stringify(now));
+  } catch { /* nothing is kept, or it is not an order */ }
   ["xl-request", "xl-arm"].forEach((old) => { try { window.localStorage.removeItem(old); } catch { /* nothing was kept */ } });          /* names of an earlier version */
   show();
   window.addEventListener("storage", (event) => { if (event.key === KEY || event.key === null) { held = null; tell("other tab"); } });

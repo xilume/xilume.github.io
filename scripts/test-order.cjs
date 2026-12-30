@@ -41,8 +41,8 @@ function browser({ stored = {}, refuse = '', room = Infinity } = {}) {
     document.documentElement = { lang };
     document.querySelector = () => null;
     document.querySelectorAll = selector => selector === '[data-count]' ? badges : [];
-    vm.runInNewContext(site, { document, window, URL, CustomEvent }, { filename: 'site.js' });
     window.addEventListener('xl-order', event => told.push(event.detail.why));
+    vm.runInNewContext(site, { document, window, URL, CustomEvent }, { filename: 'site.js' });
     const page = { window, document, order: window.XLOrder, told, badges, fire: (name, more) => window.dispatchEvent(Object.assign(new Event(name), more)) };
     tabs.push(page);
     return page;
@@ -62,6 +62,7 @@ function badge({ words = '', menu = false, open = false, link = true, shop = fal
 const UR5E = { id: 'universal-robots-ur5e', maker: 'Universal Robots', zh: '优傲', model: 'UR5e', kind: 'cobot', axes: 6, kg: 5, mm: 850, flange: 'ISO 9409-1-50-4-M6', basalt: 'yes' };
 const FR5 = { id: 'fairino-fr5', maker: 'FAIRINO', zh: '法奥', model: 'FR5', kind: 'cobot', axes: 6, kg: 5, mm: 922, flange: '', basalt: 'ask' };
 const UR20 = { ...UR5E, id: 'universal-robots-ur20', model: 'UR20', kg: 20, mm: 1750, flange: 'ISO 9409-1-80-6-M8', basalt: 'no' };
+const B601 = { id: 'seeed-rebot-arm-b601-dm', maker: 'Seeed Studio', zh: '矽递科技', model: 'reBot Arm B601-DM', kind: 'desktop', axes: 6, kg: 1.5, mm: 607, flange: { en: '6 × M3 on a 27 mm circle', zh: '27 mm 圆周上 6 × M3' }, basalt: 'plate' };
 const DRIVER = { slug: 'screwdriver', level: 2, status: 'soon', en: 'Screwdriver', zh: '电动螺丝刀' };
 const IRON = { slug: 'clothes-iron', level: 2, status: 'soon', en: 'Clothes iron', zh: '熨斗' };
 const TURNER = { slug: 'kitchen-turner', level: 0, status: 'planned', en: 'Spatula', zh: '锅铲' };
@@ -263,6 +264,46 @@ test('a waiting tool that is already in the cart becomes the wished number, not 
   assert.equal(order.add(DRIVER), 'base');
   same(order.setBase(1).map(tool => tool.qty), [3]);
   assert.equal(order.get().items.length, 1);
+});
+
+test('an arm that takes an adapter plate goes all the way, with one plate for each Basalt', () => {
+  const b = browser(), { order } = b.tab();
+  order.add(TURNER);
+  assert.equal(order.setArm(B601), true);
+  assert.equal(order.get().arm.basalt, 'plate');
+  assert.equal(order.stage(), 2);
+  assert.equal(order.text('en').base, '', 'no plate without a base');
+  same(order.setBase(2).map(tool => tool.slug), ['kitchen-turner']);
+  assert.equal(order.put(DRIVER, 1), 'in');
+  assert.equal(order.stage(), 4);
+  assert.equal(order.text('zh').base, 'B601 转接板 × 2，Basalt × 2，Lumi × 1');
+  assert.equal(order.text('en').base, 'B601 plate × 2, Basalt × 2, Lumi × 1');
+  assert.equal(order.text('zh').line, '矽递科技 reBot Arm B601-DM，1.5 kg，607 mm，27 mm 圆周上 6 × M3；B601 转接板 × 2，Basalt × 2，Lumi × 1；锅铲 × 1，电动螺丝刀 × 1');
+  order.setBase(3);
+  assert.match(order.text('en').line, /B601 plate × 3, Basalt × 3/, 'the number follows Basalt');
+  same(Object.keys(order.get().base), ['id', 'qty', 'lumi', 'lumiSet'], 'it follows from the arm and is not kept');
+  assert.equal(b.tab().order.get().arm.basalt, 'plate', 'the next page reads it');
+  order.setArm(UR5E);
+  assert.equal(order.text('en').base, 'Basalt × 3, Lumi × 1', 'another arm needs none');
+  order.setArm({ own: true, model: 'My arm', flange: '27-6-M3', basalt: 'plate' });
+  assert.equal(order.get().arm.basalt, 'no', 'a plate belongs to an arm of the library, not to a hole pattern typed in by hand');
+});
+
+test('an order kept before the arm had an adapter plate is put right as soon as a page reads it', () => {
+  for (const id of [B601.id, 'seeed-rebot-arm-b601-rs']) for (const was of ['no', 'ask', undefined]) {
+    const b = browser({ stored: { 'xl-order': JSON.stringify({ v: 1, arm: { ...B601, id, basalt: was }, base: null, items: [], want: [{ ...DRIVER, qty: 2 }] }) } }), { order, told } = b.tab();
+    assert.equal(order.get().arm.basalt, 'plate', `${id}, ${was}`);
+    assert.equal(JSON.parse(b.data.get('xl-order')).arm.basalt, 'plate', 'and it is kept: the scripts in the head of the pages read the text itself');
+    assert.equal(order.add(TURNER), 'base', 'the tools go on from here');
+    same(order.setBase(1).map(tool => tool.slug), ['screwdriver', 'kitchen-turner']);
+    assert.equal(order.stage(), 4);
+    assert.deepEqual(told, ['items', 'base'], 'nobody is told while the page loads');
+  }
+  for (const arm of [UR20, UR5E, FR5]) {
+    const text = JSON.stringify({ arm, v: 1, base: null, items: [], want: [] }), b = browser({ stored: { 'xl-order': text } });
+    assert.equal(b.tab().order.get().arm.basalt, arm.basalt);
+    assert.equal(b.data.get('xl-order'), text, 'any other order stays as it is until something changes');
+  }
 });
 
 test('an arm typed in by hand', () => {
@@ -570,6 +611,44 @@ test('the shop: messages, focus, touch, print, and what is asked before a list i
   assert.doesNotMatch(js, /patternWords|9409/, 'the words of a hole pattern stand in site.js alone');
 });
 
+// The data say "plate" (list.json: p). Every page has to know the word, or a visitor reads "not supported" or misses the plate in the cart.
+test('the adapter plate stands where a visitor looks for it', () => {
+  const has = (file, part) => assert.ok(read(file).includes(part), `${file}: ${part}`);
+  has('toolplace/toolplace.js', "const plate = arm.basalt === 'plate';");
+  has('toolplace/toolplace.js', '<span class="ti__x">× ${o.base.qty}</span>');
+  has('toolplace/toolplace.js', "if (plate || lumi > 0 || o.items.some((item) => item.status !== 'available')) notes.unshift(t('o_note'));");
+  has('toolplace/base.js', "['arm', plate && 'plate', 'base', 'lumi', 'next']");
+  has('toolplace/base.js', "$('[data-need-plate]').hidden = !plate;");
+  has('toolplace/tool.js', "a.basalt === 'plate' ? words.load_plate : words.load");
+  has('toolplace/shop.js', "p: ['half', W.plate]");
+  has('home.js', "p: ['half', 'data-plate']");
+  for (const file of ['toolplace/arms.js', 'integration/integration.js']) has(file, "{ y: 'yes', p: 'plate', n: 'no' }");
+  has('toolplace/arms.js', "a.b === 'p' ? T.plate : T.ask");
+  has('index.html', 'data-plate="Adapter plate first"');
+  has('zh-cn/index.html', 'data-plate="先装转接板"');
+  /* the rows, marks and sentences a visitor would miss when one of them goes */
+  has('toolplace/toolplace.js', "if (plate) rows += row('ti--base ti--plate'");
+  has('toolplace/toolplace.js', "if (plate || lumi > 0 || o.items.some((item) => item.status === 'soon')) notes.unshift(");
+  has('toolplace/toolplace.js', 'esc(unbroken(arm.model))');
+  has('toolplace/tool.js', 'TP.unbroken(name)');
+  has('toolplace/base.js', "$('[data-is]').textContent = plate ? W.on_plate : W.on_flange;");
+  has('toolplace/base.js', "TP.esc(plate ? W.plate_fit : say('supports', ");
+  has('toolplace/base.js', "$('.bmeans').hidden = plate;");
+  has('toolplace/shop.js', 'hits = plate ? [] : search(S.q);');
+  has('toolplace/shop.js', 'plate ? `${W.is_plate}<br><a class="tlink" href="${D.home}arms/?base=plate">${W.see_plate}</a>`');
+  has('integration/integration.js', "if (a && (a.basalt === 'yes' || plate)) {");
+  has('integration/integration.js', "rig.classList.toggle('has-plate', plate);");
+  has('integration/integration.js', "plate: 'adapter plate first'");
+  /* B601-DM stays in one piece, and a longer part such as "(high-power" may still break */
+  const unbroken = new Function('name', 'return ' + read('toolplace/toolplace.js').match(/const unbroken = \(name\) => (.+);/)[1]);
+  assert.equal(unbroken('reBot Arm B601-DM'), 'reBot Arm B601\u2011DM');
+  assert.equal(unbroken('Alicia-D (high-power version)'), 'Alicia\u2011D (high-power version)');
+  /* the search field of the shop: the plate is no tool, and "plate" alone still finds the tools that have one */
+  const plate = new RegExp(read('toolplace/shop.js').match(/const plate = \/(.+)\/i\.test\(S\.q\);/)[1], 'i');
+  for (const text of ['转接板', 'B601 转接板', '转接', '法兰转接盘', 'adapter plate', 'Adaptor Plate', 'B601 plate', 'flange adapter', 'adapter-plate', 'adapter  plate', 'B601-plate', 'B601-DM plate', 'B601 adapter', 'plate for B601', '转接 板']) assert.ok(plate.test(text), text);
+  for (const text of ['', 'plate', 'adapter', '电磁铁', '法兰', 'B601', 'hot plate']) assert.ok(!plate.test(text), text);
+});
+
 // The one-line functions of toolplace.js that decide what is hidden, run with stand-ins for the page.
 test('the bar at the lower edge and the message beside the cart: when they are there and when not', () => {
   const js = read('toolplace/toolplace.js');
@@ -822,7 +901,7 @@ test('the library: what is not published stands last, and every kind of arm take
     assert.deepEqual(values.slice(0, known.length), known, `${name}: blanks last`);
     assert.deepEqual(known, known.slice().sort((a, b) => dir * (a - b)), name);
   }
-  for (const [dir, order] of [[1, 'yan'], [-1, 'nay']]) assert.equal([...new Set(arms.slice().sort(sorter('ok', dir)).map(a => a.b))].join(''), order);
+  for (const [dir, order] of [[1, 'ypan'], [-1, 'napy']]) assert.equal([...new Set(arms.slice().sort(sorter('ok', dir)).map(a => a.b))].join(''), order);
 });
 
 test('the entry by hand: a figure with or without its unit', () => {

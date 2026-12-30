@@ -261,6 +261,12 @@ html:not(.tpjs) .armend__own button { display: none; }          /* it opens a di
   .armpane .sortbar :is(.sorts__v, .views) .fval { padding: 0 5px; }
   .armpane .sortbar .sorts { margin-left: -5px; }
 }
+@media (min-width: 360px) and (max-width: 389px) {          /* payload and reach need two lines in English */
+  [data-armview="cards"]:lang(en) .armlist tr { grid-template-rows: auto auto auto minmax(0, 1fr) auto; contain-intrinsic-size: auto 164px; }
+  [data-armview="cards"]:lang(en) .armlist .c-kg, [data-armview="cards"]:lang(en) .armlist .c-kg + .c-mm { grid-column: 1 / -1; }
+  [data-armview="cards"]:lang(en) .armlist .c-kg:not(.nil) + .c-mm::before { content: "Reach "; }
+  [data-armview="cards"]:lang(en) .armlist :is(.c-ok, .c-pick) { grid-row: 5; }
+}
 @media (max-width: 359px) {
   .armpane .sortbar .sorts { padding-right: 20px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }          /* there is more to the right */
   [data-armview="cards"] .armlist tr { padding-left: 100px; }

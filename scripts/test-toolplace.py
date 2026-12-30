@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from site_files import published  # noqa: E402
 from toolplace import armdata, company, fixtures  # noqa: E402
-from toolplace.core import CATEGORY, SITE, TOOLS, WORDS, Lang, card, cards, mass, size  # noqa: E402
+from toolplace.core import CATEGORY, SAY, SITE, TOOLS, WORDS, Lang, card, cards, mass, size  # noqa: E402
 
 LANGS = ('', 'zh-cn/')
 PLACE = sorted([*(ROOT / 'toolplace').rglob('*.html'), *(ROOT / 'zh-cn' / 'toolplace').rglob('*.html')])
@@ -499,6 +499,27 @@ class Arms(Case):
                 faults.append(f'{row["id"]}: {row["basalt"]}, and the flange is "{said}"')
         self.none(faults)
 
+    def test_an_adapter_plate_is_decided_for_one_arm(self):
+        """"Adapter plate first" is a decision of Xilume about an arm it names, and holds only while the flange is the one the plate is made for.
+        An arm with the same holes that is not named stays "Not supported yet"."""
+        self.assertEqual(list(armdata.PLATES), ['b601'], 'the scripts of the pages know one plate by name: with a second one the name has to come with the arm')
+        plate = armdata.PLATES['b601']
+        circle, holes, thread = plate['flange']
+        iso = {'flange': 'ISO 9409-1-50-4-M6', 'pcd_mm': 50, 'holes': 4, 'thread': 'M6'}
+        for name in plate['arms']:
+            row = {'id': name, 'flange': f'{holes} × {thread} on a {circle} mm circle', 'pcd_mm': circle, 'holes': holes, 'thread': thread}
+            for change, want in (({}, 'plate'), ({'id': 'another-arm'}, 'no'), ({'id': None}, 'no'), ({'pcd_mm': 31.5}, 'no'), ({'holes': 4}, 'no'), ({'thread': 'M4'}, 'no'), (iso, 'yes'),
+                                 (dict.fromkeys(iso), 'ask')):
+                with self.subTest(arm=name, change=change):
+                    self.assertEqual(armdata.basalt({**row, **change}), want)
+        self.assertEqual({r['id'] for r in ARMS if r['basalt'] == 'plate'}, set(plate['arms']), 'the arms of armdata.PLATES, and no other')
+        kept = re.search(r'const PLATED = (\[[^\]]*\]);', (ROOT / 'site.js').read_text(encoding='utf-8'))
+        self.assertEqual(json.loads(kept[1]), list(plate['arms']), 'site.js puts older orders right for the same arms')
+        self.assertEqual(SAY['plate_name'], plate['name'])
+        en, zh = plate['name']
+        for script in ('site.js', 'integration/integration.js'):
+            self.assertRegex((ROOT / script).read_text(encoding='utf-8'), rf'''say\(["']{en}["'], ["']{zh}["']\)''', script)
+
     def test_a_figure_that_was_not_found_says_so(self):
         """In every column of the table: the words "No data", never a dash that a reader has to guess at."""
         for start, words in zip(LANGS, ('No data', '未查到')):
@@ -913,7 +934,7 @@ class Addresses(Case):
             parts = re.split(r'data-pick="(\w+)"', (ROOT / 'toolplace' / where / 'index.html').read_text(encoding='utf-8'))
             return {parts[i]: set(re.findall(r'<button[^>]*data-value="([^"]+)"', parts[i + 1])) for i in range(1, len(parts), 2)}
         arms, tools = {r['id'] for r in ARMS}, {t['slug'] for t in TOOLS}
-        shop, library = {**groups('.'), 'q': None}, {**groups('arms'), 'q': None, 'tool': tools, 'maker': {armdata.slug(r['maker']) for r in ARMS}, 'base': {'yes', 'no', 'ask', 'y', 'n', 'a'}}
+        shop, library = {**groups('.'), 'q': None}, {**groups('arms'), 'q': None, 'tool': tools, 'maker': {armdata.slug(r['maker']) for r in ARMS}, 'base': {'yes', 'plate', 'no', 'ask', 'y', 'p', 'n', 'a'}}
         known = {'': shop, 'arms/': library, 'base/': {'arm': arms, 'tool': tools}, 'publish/scan/': {'tool': tools}, 'publish/files/': {'tool': tools}, 'order/': {}}
         faults = set()
         for page in ROOT.rglob('*.html'):

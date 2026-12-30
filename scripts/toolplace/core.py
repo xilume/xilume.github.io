@@ -90,6 +90,7 @@ WORDS = {
     'no_name': ('Provider not named', '提供方未署名'),
     'ask_price': ('Price on request', '询价'),
     'yes': ('Basalt supports it', 'Basalt 支持'),
+    'plate': ('Adapter plate first', '先装转接板'),
     'no': ('Not supported yet', '暂不支持'),
     'ask': ('To be confirmed', '待确认'),
     'dev': ('In development', '开发中'),
@@ -104,11 +105,14 @@ WORDS = {
     'no_pay': ('Nothing is paid now. You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot ship yet. You pay only after you accept the quote.', '现在不付款。一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明。接受报价之后才付款'),
     'reply': ('We reply within one working day.', '我们在一个工作日内回复'),
     'soon_note': ('Coming soon, so it cannot ship yet.', '即将推出，现在还不能发货'),
-    'supports': (f'“Basalt supports it” means that the flange of the arm has the {ISO} pattern: four M6 holes on a 50 mm circle, which the seven-hole pattern also contains. Basalt then bolts straight on. Supply and bus come from the connector at the wrist where the arm has one, otherwise from a cable outside the arm.',
-                 f'“Basalt 支持”的意思是：机械臂法兰上有 {ISO} 的孔位（50 mm 圆周上四个 M6，七孔法兰也包含这四个孔），Basalt 可以直接用螺钉装上。供电和总线优先用机械臂末端的接口，末端没有时从机械臂外部接电缆'),
+    'supports': (f'“Basalt supports it” means that the flange of the arm has the {ISO} pattern: four M6 holes on a 50 mm circle, which the seven-hole pattern also contains. Basalt then bolts straight on. Supply and bus come from the wrist where it has 24 V and CAN or RS‑485. Whatever is missing there comes from a cable outside the arm.',
+                 f'“Basalt 支持”的意思是：机械臂法兰上有 {ISO} 的孔位（50 mm 圆周上四个 M6，七孔法兰也包含这四个孔），Basalt 可以直接用螺钉装上。末端有 24 V 和 CAN（或 RS‑485）时，供电和总线从末端接。缺哪一项，就从机械臂外部接电缆'),
+    'plates': ('“Adapter plate first” means that the flange of the arm has another hole pattern, and that Xilume has an adapter plate for this arm. The plate bolts to the flange, and Basalt bolts to the plate. The plate is coming soon and cannot ship yet.',
+               '“先装转接板”的意思是：机械臂法兰的孔位不同，中间要加一块熙联迈的转接板。转接板装在法兰上，Basalt 装在转接板上。转接板即将推出，现在还不能发货'),
     'basalt_is': ('Basalt is the tool base that stays on the arm. Four M6 screws hold it on the flange, and it gives electric tools 24 V and CAN. To change a tool: press, twist 40°, lift.', 'Basalt 是留在机械臂上的工具底座：用四颗 M6 螺钉装在法兰上，给用电的工具接通 24 V 和 CAN。换工具时按下，旋转 40°，抬起'),
     'lumi_is': ('Lumi is a small base that plugs into Basalt. It clamps tools that need no electricity, such as a spatula or a brush.', 'Lumi 是插在 Basalt 上的小底座，用来夹住锅铲、刷子这类不用电的工具'),
     'load': ('This is the tool alone. Basalt and the workpiece add to the load. Our reply gives the mass of Basalt.', '只算工具本身，Basalt 和工件的质量要另外加上。Basalt 的质量在回复里给出'),
+    'load_plate': ('This is the tool alone. The adapter plate, Basalt and the workpiece add to the load. Our reply gives the mass of Basalt.', '只算工具本身，转接板、Basalt 和工件的质量要另外加上。Basalt 的质量在回复里给出'),
     'diagram': ('Makers publish payload for a load close to the flange. For a long tool, check the load diagram in the manual of your arm.', '厂商公布的负载按重物靠近法兰计算，工具较长时请对照机械臂手册里的负载图'),
     'risk': ('The limits protect the tool and the work, not the people near it. Whoever sets up the robot does the risk assessment for the whole cell.', '这些限值保护的是工具和工件，不保护旁边的人。整个工位的风险评估由负责安装调试的人来做'),
     'terms': ('ToolPlace takes 0% commission and has no listing fee. You keep all rights to your design. You need no account.', 'ToolPlace 佣金 0%，没有上架费。设计的全部权利归你。不用注册'),
@@ -212,6 +216,9 @@ SAY = {
     'flange_other': ('another pattern', '其他规格'),
     'flange_none': ('Flange: no data', '法兰：未查到'),
     'each_arm': ('One for each arm', '每台机械臂一个'),
+    'plate_name': ('B601 plate', 'B601 转接板'),          # armdata.PLATES
+    'plate_block': ('Plate', '转接板'),
+    'plate_each': ('One for each Basalt', '每个 Basalt 配一块'),
     'lumi_share': ('Tools without electricity share one Lumi. Raise the number if each tool is to have its own.', '不用电的工具共用一个 Lumi。想让每把工具各有一个，就把数量调大'),
     'qty_of': ('Quantity of {name}', '{name} 的数量'),
     'remove_name': ('Remove “{name}”', '移除“{name}”'),
@@ -231,20 +238,21 @@ SAY = {
     'flange_ask_own': ('Flange to be confirmed: you did not enter the flange. You can go on with base and tools, and we confirm it with you in our reply.', '法兰待确认：你没有填法兰。可以继续选底座和工具，我们在回复里和你确认'),
     'no_tools': ('No tools yet. Find the tool you need on the left and select “Add to cart”.', '还没有工具。在左边找到要用的工具，点“加入购物车”'),
     'no_tools_shop': ('No tools yet. Find the tool you need in the shop and select “Add to cart”.', '还没有工具。在商城里找到要用的工具，点“加入购物车”'),
-    'basalt_alone': ('You can also order Basalt alone.', '也可以只订 Basalt'),
+    'basalt_alone': ('You can also order without tools.', '不选工具也可以下单'),
     'first_tool': ('Added. Go on choosing, then select “Go to order”.', '已加入。继续选工具，选完后点“去下单”'),
     'lumi_added': ('“{name}” needs no electricity and is clamped in Lumi, so one Lumi was added.', '“{name}”不用电，要夹在 Lumi 上，所以加了 1 个 Lumi'),
     'lumi_zero': ('Your cart holds tools without electricity. They are clamped in Lumi and cannot go on Basalt without one.', '购物车里有不用电的工具，它们要夹在 Lumi 上，没有 Lumi 就装不到 Basalt 上'),
     'waited_line': ('Your cart now holds {name}, which you picked earlier.', '你之前选的{name}已加入购物车'),
     'soon_line': ('Coming soon. It cannot ship yet.', '即将推出，现在还不能发货'),
-    'planned_line': ('Planned. It has no provider yet.', '规划中，还没有提供方'),
+    'soon_cart': ('Items marked “Coming soon” cannot ship yet.', '标着“即将推出”的还不能发货'),
+    'planned_line': ('Items marked “Planned” have no provider yet.', '标着“规划中”的还没有提供方'),
     # 9 and 9.1 the same cart on the order page
     'o_no_arm': ('The order has no arm yet. Choose your arm first, then the base and the tools.', '订单里还没有机械臂。先选机械臂，再选底座和工具'),
     'o_no_base': ('The {arm} is chosen. The base is still missing.', '已选 {arm}，还没有选底座'),
     'o_unsupported': ('Basalt does not support the {arm} yet, so this order cannot be placed now. Change the arm, or leave your email address, and we tell you when there is a base.', 'Basalt 暂不支持 {arm}，这份订单现在不能提交。可以换一款机械臂，或者留下邮箱，有底座时我们通知你'),
     'o_empty_h': ('Your cart is empty', '购物车是空的'),
     'o_empty': ('Choose your arm first, then the base and the tools.', '先选机械臂，再选底座和工具'),
-    'o_alone': ('No tools. The order is for Basalt alone.', '没有工具，只订 Basalt'),
+    'o_alone': ('No tools in this order.', '这份订单里没有工具'),
     'o_note': ('Items marked “Coming soon” or “Planned” cannot ship yet. Our reply says for each item what we can quote today.', '标着“即将推出”和“规划中”的还不能发货。回复里写明每一项现在能不能报价'),
     'o_flange_ask': ('Flange to be confirmed. We confirm it with you in our reply.', '法兰待确认，我们在回复里和你确认'),
     # 3.2 filters and chips
@@ -382,7 +390,7 @@ def lumi(large=False):
 
 
 # ---------------------------------------------------------------- status, price, buttons
-MARKS = {'available': 'full', 'soon': 'half', 'planned': 'none', 'yes': 'full', 'ask': 'half', 'no': 'not'}
+MARKS = {'available': 'full', 'soon': 'half', 'planned': 'none', 'yes': 'full', 'plate': 'half', 'ask': 'half', 'no': 'not'}
 
 
 def mark(kind, text):
@@ -392,7 +400,7 @@ def mark(kind, text):
 
 
 def status(t, key):
-    """The status of a tool (available, soon, planned) or of an arm for Basalt (yes, ask, no)."""
+    """The status of a tool (available, soon, planned) or of an arm for Basalt (yes, plate, ask, no)."""
     return mark(MARKS[key], t.say(key))
 
 

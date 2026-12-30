@@ -129,7 +129,7 @@ def words(t):
         'nothing': t('None', '没有'),
         'dio_only': t('Digital I/O only', '只有数字量 I/O'),
         'pick': t.say('pick'), 'picked': t.say('picked'), 'ended': t.say('ended'),
-        'yes': t.say('yes'), 'no': t.say('no'), 'ask': t.say('ask'),
+        'yes': t.say('yes'), 'plate': t.say('plate'), 'no': t.say('no'), 'ask': t.say('ask'),
         'source': t('Source', '来源'),
         'source_flange': t('Flange', '法兰'), 'source_wrist': t('Wrist', '末端'),
         'tool_maker': t('Flange from the mounting documents of a tool manufacturer', '法兰数据来自一家工具厂家的安装资料'),
@@ -252,7 +252,7 @@ def table(t, w, rows, sources, total):
 def config(t, w, maker=''):
     """What arms.js reads from the page: addresses, the edges of the filters, and its texts in the language of the page."""
     keys = ('count', 'count_maker', 'count_1', 'found', 'found_1', 'near', 'chosen', 'chosen_no', 'chosen_base', 'pick_base', 'back_shop', 'loading', 'lost', 'lost_find', 'part', 'part_q', 'part_f', 'part_line', 'print_part', 'none_q', 'none_q_line', 'none_f', 'none_f_line', 'none_both', 'none_both_1', 'clear_all', 'clear_search', 'more', 'own_no_model', 'own_no_kg', 'unpublished', 'nothing', 'dio_only',
-            'pick', 'picked', 'ended', 'yes', 'no', 'ask', 'source', 'tool_maker', 'show', 'show_1')
+            'pick', 'picked', 'ended', 'yes', 'plate', 'no', 'ask', 'source', 'tool_maker', 'show', 'show_1')
     data = {'list': '/toolplace/arms/list.json', 'more': f'/toolplace/arms/table.{t.key}.json', 'catalog': '/toolplace/catalog.json', 'base': t.url('base/'), 'arms': t.url('arms/'), 'shop': t.url(),
             'maker': maker, 'first': FIRST, 'total': len(ROWS), 'kg': KG, 'mm': MM, 'keys': KINDS, 'words': [f'{en}|{zh}' for en, zh in armdata.KINDS.values()], 'kinds': [KIND[k][1 if t.zh else 0] for k in KINDS], 'bus': {k: v[1 if t.zh else 0] for k, v in armdata.BUSES.items()},
             'comma': t(', ', '，'), 't': {k: w[k] for k in keys}}
@@ -282,10 +282,11 @@ def own(t, w):
     return dialog(t, 'own', w['own_h'], body, foot)
 
 
-def under(t, w, library):
-    """The small print under the list: where the figures come from and when they were checked, what "supported" means, the drawings, the files."""
+def under(t, w, rows, library=False):
+    """The small print under the list: where the figures come from and when they were checked, what "supported" means, what an adapter plate is where
+    an arm of the list needs one, the drawings, the files."""
     files = f'{w["files"]}{t(": ", "：")}<a href="/toolplace/arms/arms.json" download>JSON</a> · <a href="/toolplace/arms/arms.csv" download>CSV</a>'
-    items = [f'{t.say("sources")}{t(" ", "。")}{w["kept_by"]}{t(" ", "。")}{w["checked"]}' + (f'{t(" ", "。")}{w["sources_here"]}' if library else ''), t.say('supports'), w['drawings'], f'{files}{t(". ", "。")}{w["mistake"]}']
+    items = [f'{t.say("sources")}{t(" ", "。")}{w["kept_by"]}{t(" ", "。")}{w["checked"]}' + (f'{t(" ", "。")}{w["sources_here"]}' if library else ''), t.say('supports'), *([t.say('plates')] if any(r['basalt'] == 'plate' for r in rows) else []), w['drawings'], f'{files}{t(". ", "。")}{w["mistake"]}']
     return notes(items)
 
 
@@ -335,7 +336,7 @@ def library(t, w):
         filter_row(t, 'kg', t('Payload', '负载'), [(str(i), text, by_kg[i]) for i, text in span(KG, 'kg')], multi=True),
         filter_row(t, 'mm', t('Reach', '臂展'), [(str(i), text, by_mm[i]) for i, text in span(MM, 'mm')], multi=True),
         filter_row(t, 'flange', t('Flange', '法兰'), [(k, flange_text(k), by_flange[k]) for k in COMMON_PATTERNS] + [('other', w['other'], by_flange['other']), ('none', w['unpublished'], by_flange['none'])], multi=True, more=True),
-        filter_row(t, 'base', t.say('step2'), [(k[0], t.say(k), by_base[k]) for k in ('yes', 'no', 'ask')], multi=True),
+        filter_row(t, 'base', t.say('step2'), [(k[0], t.say(k), by_base[k]) for k in ('yes', 'plate', 'no', 'ask')], multi=True),
         filter_row(t, 'sold', t.say('status'), [('now', t('Current model', '现行型号'), len(ROWS) - ended), ('old', w['ended'], ended)], multi=True),
     ]
     total = n_(len(ROWS))
@@ -349,7 +350,7 @@ def library(t, w):
         lead(t, w) + f'<a class="skip-link" href="#arms-h">{w["skip"]}</a>'
         + pane(filters(t, rows, w['filters'], done=w['show'].format(n=total)), 'armfilters')
         + pane(results(bar) + '<div class="armbox">' + f'<noscript><p class="armno">{w["noscript"]}</p></noscript>' + state(w) + '<p class="armprint" data-armprint></p>' + table(t, w, ROWS[:FIRST], False, len(ROWS)) + ending(t, w, len(ROWS) - FIRST, len(ROWS)) + nothing(t, w) + '</div>', 'armpane')
-        + under(t, w, True) + index(t, w)
+        + under(t, w, ROWS, True) + index(t, w)
         + own(t, w) + dialog(t, 'makers', w['makers_h'], mk, button(w['show'].format(n=total), attrs='data-close data-armdone'), wide=True)
         + config(t, w), 'armpage')
     description = t(f'Search {total} robot arms: payload, reach, flange, wrist supply and bus, each with its source. Choose yours to see if Basalt supports it.',
@@ -373,7 +374,7 @@ def maker_page(t, w, name, zh, slug, rows):
     body = wrap(
         crumbs(t, [(w['h1'], t.url('arms/')), (escape(both), '')]) + lead(t, w)
         + pane(bar + '<div class="armbox">' + f'<noscript><p class="armno">{w["noscript_maker"]}</p></noscript>' + table(t, w, rows, True, len(rows)) + f'<div class="armend">{back}</div></div>', 'armpane')
-        + under(t, w, False) + own(t, w) + config(t, w, slug), 'armpage')
+        + under(t, w, rows) + own(t, w) + config(t, w, slug), 'armpage')
     said = f'{count[0].upper() + count[1:]} by {name}: payload, reach, flange, wrist supply and bus'
     description = next(x for x in (
         t(f'{said}, each with its source. Choose yours to see if Basalt supports it.', f'{both} {total} 款机械臂的公开数据：负载、臂展、法兰、末端供电和总线，每行带来源。选择你的机械臂，下一步看 Basalt 是否支持'),

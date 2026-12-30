@@ -44,7 +44,8 @@
     if (arm.basalt === 'yes') {
       const more = arm.holes > 4 ? (arm.holes === 7 ? 'f_seven' : 'f_more') : 'f_same';
       flange = row('full', 'same', say(more, { flange: holes }), holes, [source]);
-    } else if (arm.basalt === 'no') {
+    } else if (arm.basalt === 'plate') flange = row('half', 'plate', say('f_plate', { flange: holes }), holes, [source]);
+    else if (arm.basalt === 'no') {
       const kind = patterned(arm) ? 'f_other' : holes && !arm.chosen ? 'f_text' : 'f_other_own';
       flange = row('not', 'differs', say(kind, { flange: holes }), kind === 'f_other_own' ? W.other_pattern : holes, [source]);
     } else if (arm.own) flange = row('half', 'ask', say(heavy ? 'f_check_own' : 'f_ask_own'), W.blank);
@@ -79,7 +80,7 @@
 
     /* ---------- payload ---------- */
     const kg = arm.kg ? firm(`${arm.kg} kg`) : '';
-    const payload = kg ? row('', kg, join(say(arm.own ? 'p_own' : 'p_known', { maker }), no ? '' : W.p_mass), kg, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : ''])
+    const payload = kg ? row('', kg, join(say(arm.own ? 'p_own' : 'p_known', { maker }), arm.basalt === 'plate' ? W.p_plate : W.p_adds, no ? '' : W.p_mass), kg, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : ''])
       : arm.own ? row('none', 'blank', say('p_blank'), W.blank) : row('half', 'unpublished', say('p_unpublished', { model }), W.unpublished, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : '']);
     return { flange, supply, bus: line, payload, cable: supply.key === 'cable' || line.key === 'cable', some: supply.key === 'less' && !no,
       heavy: heavy ? say(arm.own ? 'f_heavy_own' : 'f_heavy', { heavy: W.heavy }) : '' };
@@ -159,6 +160,7 @@
       $('[data-retry]').hidden = missed !== 'lost';
       $$('[data-buybox], [data-summary], [data-ask], [data-compare]').forEach((el) => { el.hidden = true; });
       text('[data-waits]', ''); text('[data-fit]', '');
+      $('[data-is]').textContent = W.on_flange;
       root.dataset.state = missed || 'none';
       root.classList.remove('is-loading');
       return;
@@ -168,11 +170,11 @@
     const chosen = from ? from.chosen : arm.own && root.dataset.chosen === arm.model ? 'yes' : '';
     const own = arm.own ? typed(from && from.chosen === '50-7' ? '50-7-M6' : arm.flange) : {};          /* orders of an earlier version say 50-4-M6 for the seven holes as well */
     const a = { ...lib, ...(arm.own ? { flange: '', pcd: 0, holes: 0, tool_maker: 0, ...own, kg: arm.kg } : {}), own: arm.own && !row, lost: !!id && ready && !row, basalt: arm.basalt, chosen };
-    const maker = (zh && lib.zh) || lib.maker || '', name = lib.model ? `${maker} ${lib.model}`.trim() : TP.armName(arm), model = lib.model || arm.model, ok = arm.basalt !== 'no', done = ok && !!o.base;
+    const maker = (zh && lib.zh) || lib.maker || '', name = lib.model ? `${maker} ${lib.model}`.trim() : TP.armName(arm), model = lib.model || arm.model, ok = arm.basalt !== 'no', plate = arm.basalt === 'plate', done = ok && !!o.base;
 
     /* the arm */
     root.dataset.state = arm.basalt;
-    show(ok ? ['arm', 'base', 'lumi', 'next'] : ['arm', 'no']);
+    show(ok ? ['arm', plate && 'plate', 'base', 'lumi', 'next'] : ['arm', 'no']);
     $$('[data-buybox]').forEach((el) => { el.hidden = false; });
     text('[data-arm-name]', model1(name));
     const facts = [!lib.kind && arm.own ? W.by_hand : '', W.kinds[lib.kind] ? (lib.axes ? say('type', { type: W.kinds[lib.kind], axes: lib.axes }) : W.kinds[lib.kind]) : '', a.kg ? say('payload', { kg: a.kg }) : '', lib.mm ? say('reach', { mm: lib.mm }) : '',
@@ -189,8 +191,9 @@
     const names = ok ? order.waiting(zh ? 'zh' : 'en') : '', c = compare(a, W, zh);
     text('[data-waits]', names ? say('waits', { names }) : '');
     text('[data-best]', c.heavy ? W.best_heavy : arm.basalt === 'ask' ? W.best_ask : W.best);
-    $('[data-fit]').innerHTML = c.heavy ? TP.esc(c.heavy) : `<span class="status status--full">${TP.esc(say('supports', { arm: model1(name) }))}</span>`;
-    $('[data-fit]').hidden = arm.basalt !== 'yes' && !c.heavy;          /* flange not known: the question below says how it goes on */
+    $('[data-fit]').innerHTML = c.heavy ? TP.esc(c.heavy) : `<span class="status status--${plate ? 'half' : 'full'}">${TP.esc(plate ? W.plate_fit : say('supports', { arm: model1(name) }))}</span>`;
+    $('[data-is]').textContent = plate ? W.on_plate : W.on_flange;
+    $('[data-fit]').hidden = arm.basalt !== 'yes' && !plate && !c.heavy;          /* flange not known: the question below says how it goes on */
     $$('[data-row="base"] [data-ask-go]').forEach((el) => { el.hidden = !!c.heavy; });          /* "if not, go on" is no advice for it */
     $('[data-choose]').textContent = done ? W.go_on : W.go;
     $$('[data-ask]').forEach((el) => { el.hidden = !(arm.basalt === 'ask' || chosen); });
@@ -211,6 +214,8 @@
     if (c.payload.key === 'blank') $('[data-result="payload"]').insertAdjacentHTML('beforeend', `<p><a class="tlink" href="${home}arms/#own">${TP.esc(W.p_enter)}</a></p>`);
     text('[data-cmp-head]', say('compare', { model: model1(model) }));
     text('[data-cmp-model]', model1(model));
+    $('[data-need-plate]').hidden = !plate;
+    $('.bmeans').hidden = plate;          /* what "supports" means: this arm has another word */
     $('[data-need-cable]').hidden = !c.cable;
     $('[data-need-some]').hidden = !c.some;
     $('[data-need]').hidden = !ok;

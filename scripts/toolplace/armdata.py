@@ -27,7 +27,12 @@ KINDS = {'cobot': ('Cobot', '协作机械臂'), 'industrial': ('Industrial robot
 # What the wrist offers, with the words of the pages. wires: plain wires through the arm that a customer may use, no supply and no bus of their own.
 BUSES = {'RS-485': ('RS-485', 'RS-485'), 'CAN': ('CAN', 'CAN'), 'EtherCAT': ('EtherCAT', 'EtherCAT'), 'Ethernet': ('Ethernet', '以太网'), 'PROFINET': ('PROFINET', 'PROFINET'), 'PROFIBUS': ('PROFIBUS', 'PROFIBUS'),
          'IO-Link': ('IO-Link', 'IO-Link'), 'USB': ('USB', 'USB'), 'RS-232': ('RS-232', 'RS-232'), 'DIO': ('Digital I/O', '数字量 I/O'), 'wires': ('Free wires', '用户线'), 'other': ('Other', '其他')}
-FITS = {'yes': ('Basalt supports it', 'Basalt 支持'), 'ask': ('To be confirmed', '待确认'), 'no': ('Not supported yet', '暂不支持')}
+FITS = {'yes': ('Basalt supports it', 'Basalt 支持'), 'plate': ('Adapter plate first', '先装转接板'), 'ask': ('To be confirmed', '待确认'), 'no': ('Not supported yet', '暂不支持')}
+# The adapter plates of Xilume: a plate bolts to the flange, and Basalt bolts to the plate. Xilume decides for which arms there is one (docs/WEBSITE_CONTEXT.md,
+# 2026-12-30). It is never worked out from the hole pattern: another arm with the same holes gets the plate only when it is added here.
+# There is one plate today, so its name is written out in site.js, integration/integration.js, SAY in core.py and base.py (f_plate and the list of what else is
+# needed). site.js also knows the arms (PLATED), for orders that were kept before they had a plate. scripts/test-toolplace.py compares names and arms.
+PLATES = {'b601': {'name': ('B601 plate', 'B601 转接板'), 'flange': (27, 6, 'M3'), 'arms': ('seeed-rebot-arm-b601-dm', 'seeed-rebot-arm-b601-rs')}}
 
 # Arms that many people own, in the order in which the library and the finder show them before anybody searches: cobots first, then small and desktop
 # arms, then one or two of every other kind. This is a choice of ours, not a ranking by sales.
@@ -44,7 +49,8 @@ def basalt(row):
     """Does Basalt go onto this flange? Its hole pattern is ISO 9409-1-50-4-M6: four M6 on a 50 mm circle, 90 degrees apart.
     The patterns with seven or eight M6 on the same circle hold these four holes. yes, no, or ask when we found too little to know:
     no flange at all, a 50 mm circle without the number or the thread of its holes and nothing in its text that rules M6 out, holes on a circle
-    that nobody could read, or a flange of the maker that is bought extra and has this pattern."""
+    that nobody could read, or a flange of the maker that is bought extra and has this pattern. plate when the holes are others and there is an
+    adapter plate for this arm."""
     said = row.get('flange')
     said = said if isinstance(said, str) else (said or {}).get('en', '')
     circle, holes, thread = row.get('pcd_mm'), row.get('holes'), row.get('thread')
@@ -54,7 +60,12 @@ def basalt(row):
         return 'ask'
     if circle == 50 and not (holes and thread) and thread in (None, 'M6') and may_be_m6(said):
         return 'ask'
-    return 'no'
+    return 'plate' if plate(row) else 'no'
+
+
+def plate(row):
+    """The adapter plate for this arm, or None. The flange has to be the one the plate is made for: when the maker changes it, the arm is 'no' again."""
+    return next((p for p in PLATES.values() if row.get('id') in p['arms'] and (row.get('pcd_mm'), row.get('holes'), row.get('thread')) == p['flange']), None)
 
 
 def may_be_m6(said):
@@ -181,7 +192,7 @@ COLUMNS = ['id', 'maker', 'model', 'series', 'kind', 'axes', 'kg', 'mm', 'basalt
 
 def write_list(rows, checked, file):
     """list.json: every arm in a few bytes, for the finder on the pages and the library, in the order of ranked(). 0 or '' or missing at the end: no public figure found;
-    volt and bus: null no public figure found, '' none. kind is a place in kinds, maker a place in makers, basalt y, a (ask) or n."""
+    volt and bus: null no public figure found, '' none. kind is a place in kinds, maker a place in makers, basalt y, p (plate), a (ask) or n."""
     makers = sorted({(r['maker'], r['maker_zh'] or '') for r in rows}, key=lambda m: m[0].lower())
     place = {m[0]: i for i, m in enumerate(makers)}
     lines = []
@@ -200,7 +211,7 @@ def write_public(rows, checked, site='https://xilume.co'):
     write_list(rows, checked, folder / 'list.json')
     about = {'payload_kg': 'as published by the maker, for a load close to the flange', 'reach_mm': 'as published by the maker', 'flange': 'hole pattern of the tool flange',
              'supply_v': 'voltages at the wrist or tool connector; [] none, null no public figure found', 'bus': 'interfaces at the wrist; wires: free wires through the arm for the customer, DIO: digital signals; [] none, null no public figure found',
-             'basalt': 'yes: the flange takes Basalt (ISO 9409-1-50-4-M6). no: another hole pattern. ask: no public figure found for the flange or its screws',
+             'basalt': 'yes: the flange takes Basalt (ISO 9409-1-50-4-M6). plate: another hole pattern, an adapter plate goes between the flange and Basalt. no: another hole pattern. ask: no public figure found for the flange or its screws',
              'flange_from': 'tool-maker: the flange comes from the mounting list of a maker of end effectors', 'source': 'public document the figures were copied from'}
     lines = ',\n'.join(json.dumps(tidy(r), ensure_ascii=False, separators=(',', ':')) for r in rows)
     head = json.dumps({'format': 'toolplace-arms/2', 'site': f'{site}/toolplace/arms/', 'checked': checked, 'about': about}, ensure_ascii=False)

@@ -2,7 +2,8 @@
 
 flange wall     every hole pattern that a flange in the library has, drawn once, all to one scale, from the largest to the smallest, after their number.
                 The pattern of Basalt is gold. A flange without a complete pattern (circle, number and thread) is not drawn.
-base and arms   how many arms of the library Basalt supports, how many are to be confirmed, how many it does not support.
+base and arms   how many arms of the library Basalt supports, how many are to be confirmed, how many it does not support. The arms that take an
+                adapter plate first are so few that nobody would see their part of the bar: the sentence above it names their number.
 
 Each stands between two comments. Its numbers stand in elements with data-catalog-count, so scripts/check-site.py counts them again.
 In a copy of the repository that has no Company page nothing is written."""
