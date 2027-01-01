@@ -29,7 +29,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 # toolplace.data writes these files as soon as it is loaded, below. What is committed is read before that, or a file that is out of date would never be noticed
@@ -98,8 +98,8 @@ class Page(HTMLParser):
         for key in self.SAID:
             if a.get(key):
                 self.say(a[key])
-        if tag == 'input' and a.get('value') and a.get('name') in ('_subject', '_autoresponse'):          # what lands in the mailbox of the visitor
-            self.say(a['value'])
+        if tag == 'form' and (a.get('action') or '').startswith('mailto:'):          # the subject of the email that the visitor sends
+            self.say(unquote(a['action'].split('subject=')[1]))
         for key, value in a.items():
             if value and value[:1] in '[{' and value[-1:] in ']}' and key.startswith('data-'):          # texts for a script
                 self.strings(value)
@@ -792,24 +792,14 @@ class Forms(Case):
                 self.assertEqual(len(posts), 1)
                 form = posts[0]
                 fields = {a['name']: a for a in form['fields'] if a.get('name')}
-                self.assertEqual(form['action'], 'https://formsubmit.co/contact@xilume.co')
-                self.assertEqual(fields['_captcha']['value'], 'true')
-                self.assertEqual(fields['_template']['value'], 'table')
-                self.assertEqual(fields['language']['value'], 'zh-CN' if p.zh else 'en')
-                english = not p.zh or p.path.parent.name == 'contact'          # the owner gave one text for both contact pages
-                self.assertRegex(fields['_autoresponse']['value'], r'We have (?:received|noted) your' if english else '我们已(?:收到|记下)你')
-                self.assertTrue(fields['_subject']['value'])
-                self.assertIn('_honey', fields)
+                to = urlsplit(form['action'])
+                self.assertEqual((to.scheme, to.path), ('mailto', 'contact@xilume.co'))
+                self.assertRegex(unquote(to.query), r'^subject=.*[\u4e00-\u9fff]' if p.zh else r'^subject=[ -~]+$')
+                self.assertEqual(form['enctype'], 'text/plain', 'without the script the browser writes the fields into the email, one in a line')
+                self.assertEqual([name for name in fields if name.startswith('_')], [], 'a field for a form service')
                 self.assertIn('required', fields['email'])
                 self.assertEqual(fields['email']['type'], 'email')
-                self.assertEqual(fields['_url']['value'], f'{SITE}/{rel(p.path.parent)}/')
-                goal = fields['_next']['value']
-                self.assertTrue(goal.startswith(f'{SITE}/zh-cn/' if p.zh else f'{SITE}/') and goal.endswith('/sent/'), goal)
-                sent = ROOT / goal.removeprefix(SITE + '/') / 'index.html'
-                self.assertTrue(sent.is_file(), goal)
-                self.assertIn('noindex', next(pages([sent])).robots)
-                self.assertNotIn('enctype', form, 'no file is uploaded')
-                self.assertEqual([a for a in form['fields'] if a.get('type') == 'file' and a.get('name')], [], 'a file with a name would be sent')
+                self.assertEqual([a for a in form['fields'] if a.get('type') == 'file' and a.get('name')], [], 'the name of a file would be sent')
 
     def test_order_and_notice_ask_for_the_email_address_only(self):
         for start in LANGS:
@@ -817,19 +807,29 @@ class Forms(Case):
                 p = page(f'{start}toolplace/{where}')
                 form = next(f for f in p.forms if (f.get('method') or '').lower() == 'post')
                 with self.subTest(page=rel(p.path)):
-                    self.assertEqual([a.get('name') for a in form['fields'] if a.get('type') != 'hidden' and a.get('name') != '_honey'], ['email'])
+                    self.assertEqual([a.get('name') for a in form['fields'] if a.get('type') != 'hidden'], ['email'])
 
     def test_every_form_has_a_way_out(self):
-        """The verification step needs a service that some networks do not reach: each form lets the visitor copy the answers for an email."""
+        """Not everybody has a program for email: each form lets the visitor copy the answers. Its button stands in the line that XLMail (site.js) takes the text from."""
         for p in pages(ROOT / start / where / 'index.html' for start in LANGS for where in FORMS):
-            form = re.search(r'<form\b[^>]*formsubmit\.co.*?</form>', p.html, re.S).group(0)
+            form = re.search(r'<form\b[^>]*action="mailto:.*?</form>', p.html, re.S).group(0)
             with self.subTest(page=rel(p.path)):
-                self.assertIn('data-copy-form', form)
-                self.assertIn('href="mailto:contact@xilume.co"', form)
-                self.assertIn('https://formsubmit.co/privacy.pdf', form)
+                lines = re.findall(r'<p class="form__status">.*?</p>', form, re.S)
+                self.assertEqual(len(lines), 1)
+                self.assertEqual(lines[0].count('<button type="button" data-copy-form>'), 1)
+                self.assertIn('href="mailto:contact@xilume.co"', lines[0])
+                self.assertEqual(form.count('<p class="form__said" role="status" data-said></p>'), 1)
+                self.assertGreater(form.index('data-said'), form.index('type="submit"'), 'what is left to do stands below the button')
+
+    def test_no_page_speaks_of_a_form_service(self):
+        """A form goes out as an email of the visitor: nobody is led to a verification page or told to wait for an automatic reply."""
+        faults = []
+        for p in pages(ROOT / start / where / 'index.html' for start in LANGS for where in (*FORMS, 'toolplace/policy', 'toolplace/manual')):
+            faults += [f'{rel(p.path)}: {m.group(0)}' for m in re.finditer(r'(?i)formsubmit|recaptcha|verification step|confirmation email|完成验证|确认邮件', p.html)]
+        self.none(faults)
 
     def test_no_script_sends_anything(self):
-        self.none(in_code(SCRIPTS + [ROOT / 'contact/contact.js'], [r'XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.submit\(\)|requestSubmit|formsubmit\.co', r'fetch\(\s*[`"\'](?:https?:)?//', r'method:\s*[`"\'](?:post|put)']), 'a form is a plain POST, no script sends anything')
+        self.none(in_code(SCRIPTS + [ROOT / 'contact/contact.js'], [r'XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.submit\(\)|requestSubmit|formsubmit\.co', r'fetch\(\s*[`"\'](?:https?:)?//', r'method:\s*[`"\'](?:post|put)']), 'a form opens an email, no script sends anything')
 
     def test_no_function_shares_its_name_with_a_variable(self):
         """In one place a script may say "function x" and "var x": the variable wins, without a word, and the function is gone."""
@@ -946,15 +946,6 @@ class Shop(Case):
             text = p.text(without=('footer',))[0]
             self.assertIn('一个工作日内收到回复' if p.zh else 'a reply within one working day', text, rel(p.path))
             self.assertNotRegex(re.search(r'<aside class="pane toolbuy".*?</aside>', p.html, re.S).group(0), '能不能报价|Our reply says what we can quote', rel(p.path))          # one promise in the box, not two
-
-    def test_the_automatic_reply_names_what_comes_next(self):
-        """The page asks for an email address only: the answer to every item, country, invoice and the program on the side of the robot are named in the letter."""
-        for start in LANGS:
-            p = page(f'{start}toolplace/order')
-            letter = next(f['value'] for form in p.forms for f in form['fields'] if f.get('name') == '_autoresponse')
-            for words in ('收货的国家或地区和开票抬头', '由一个程序读取工具的描述', '我们会逐项回复') if p.zh else ('your country and the name for the invoice', 'a program reads the description', 'answers every item of your order'):
-                self.assertIn(words, letter, rel(p.path))
-            self.assertEqual(p.html.count('开票' if p.zh else 'the invoice'), 1, 'only the letter asks for it, not the page')
 
     def test_where_the_current_of_a_tool_comes_from_is_said(self):
         """A tool one can order without a current on its page: the reply gives it."""

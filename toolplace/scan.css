@@ -149,7 +149,7 @@ html:not(.tpjs) .scan__work { display: none; }
 .scan__keep .btn-line { flex: none; }
 .scan__keep + .field__error { margin-top: 10px; font-size: 15px; }
 .scan__end .send { margin-top: 18px; }
-.scan__end .form__status, .scan__end .note { margin-top: 10px; }
+.scan__end :is(.form__said, .form__status, .note) { margin-top: 10px; }
 .scan__end .note { max-width: none; }
 .scan__end :is(.note, .form__status) :is(a, button) { color: var(--blue); font-weight: inherit; }          /* as on the order page */
 .scan__next { margin-top: 20px; }

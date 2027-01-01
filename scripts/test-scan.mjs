@@ -218,23 +218,26 @@ test('the .glb writer and reader agree, and the JPEG is well formed', () => {
 
 /* ---------- the form around it (toolplace/forms.js), with just enough of a page to run it ---------- */
 function formOf(rects) {
-  const made = [], timers = [], win = { innerHeight: 800, on: {}, addEventListener(k, f) { this.on[k] = f; } };
+  const made = [], timers = [], mails = [], win = { innerHeight: 800, XLMail: (form) => mails.push(form), on: {}, addEventListener(k, f) { this.on[k] = f; } };
   const el = (name) => ({ name, id: name, textContent: '', on: {}, attrs: {}, scrolled: 0, addEventListener(k, f) { this.on[k] = f; }, removeEventListener() {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, remove() { made.splice(made.indexOf(this), 1); },
     focus() { win.focus = this; }, scrollIntoView() { this.scrolled++; }, getBoundingClientRect() { return rects[this.name] || rects.message; }, closest: () => field, after(x) { made.push(x); }, appendChild(x) { made.push(x); } });
-  const field = el('field'), send = el('send'), form = el('form'); send.textContent = 'Send'; form.elements = {}; form.heard = [];
-  form.querySelector = () => send; form.dispatchEvent = (e) => form.heard.push(e.type);
-  vm.runInNewContext(readFileSync(new URL('../toolplace/forms.js', import.meta.url), 'utf8'), { window: win, document: { documentElement: { lang: 'en' }, getElementById: (id) => made.find((x) => x.id === id) || null, createElement: () => el('message') }, Event: class { constructor(type) { this.type = type; } }, setTimeout: (f, ms) => timers.push([f, ms]), clearTimeout() {}, location: {}, sessionStorage: {} });
-  return { win, el, form, send, made, timers, submit() { let stopped = false; form.on.submit({ preventDefault() { stopped = true; } }); return stopped; } };
+  const field = el('field'), form = el('form'); form.elements = {}; form.heard = [];
+  form.dispatchEvent = (e) => form.heard.push(e.type);
+  vm.runInNewContext(readFileSync(new URL('../toolplace/forms.js', import.meta.url), 'utf8'), { window: win, document: { documentElement: { lang: 'en' }, getElementById: (id) => made.find((x) => x.id === id) || null, createElement: () => el('message') }, Event: class { constructor(type) { this.type = type; } }, setTimeout: (f, ms) => timers.push([f, ms]), clearTimeout() {} });
+  return { win, el, form, made, timers, mails, submit() { let stopped = false; form.on.submit({ preventDefault() { stopped = true; } }); return stopped; } };
 }
 test('a message stands in view although the line it belongs to is hidden while it is there', () => {
   const f = formOf({ field: { top: 100, bottom: 200 }, hidden: { top: 0, bottom: 0 }, message: { top: 1900, bottom: 1920 } }), at = f.el('result'), under = f.el('hidden');
   f.win.XLForm(f.form, [{ at, under, problem: () => 'Mark both places first.' }]);
-  assert.equal(f.submit(), true, 'the form stays'); assert.equal(f.made[0].textContent, 'Mark both places first.'); assert.equal(f.made[0].scrolled, 1, 'the page goes to the message'); assert.equal(under.scrolled, 0); assert.equal(f.win.focus, at);
+  assert.equal(f.submit(), true); assert.equal(f.mails.length, 0, 'the form stays'); assert.equal(f.made[0].textContent, 'Mark both places first.'); assert.equal(f.made[0].scrolled, 1, 'the page goes to the message'); assert.equal(under.scrolled, 0); assert.equal(f.win.focus, at);
 });
-test('a form that gets no answer can be sent again', () => {
-  const f = formOf({}); f.win.XLForm(f.form, []);
-  assert.equal(f.submit(), false); assert.equal(f.send.disabled, true); assert.equal(f.send.textContent, 'Sending'); assert.equal(f.timers[0][1], 15000);
-  f.timers[0][0](); assert.equal(f.send.disabled, false); assert.equal(f.send.textContent, 'Send'); assert.deepEqual(f.form.heard, ['xl-ready'], 'the page puts back what it had switched off');
+test('a form opens one email, and a second later it can open another', () => {
+  const f = formOf({}), order = []; f.form.dispatchEvent = (e) => order.push(e.type);
+  f.win.XLMail = (form, file) => order.push(file); f.win.XLForm(f.form, [], () => { order.push('before'); return 'clip.glb'; });
+  assert.equal(f.submit(), true, 'the page stays'); assert.equal(f.submit(), true, 'the second click of a double click');
+  assert.deepEqual(order, ['before', 'clip.glb'], 'one email, after the page has written what belongs into it, and the name of the file goes along'); assert.equal(f.timers[0][1], 1000);
+  f.timers[0][0](); assert.equal(order.pop(), 'xl-ready', 'the page puts back what it had switched off');
+  f.submit(); assert.equal(order.pop(), 'clip.glb');
 });
 test('two figures that belong together: whoever puts the other one right has answered the message as well', () => {
   const f = formOf({ field: { top: 100, bottom: 200 }, message: { top: 120, bottom: 140 } }), low = f.el('low'), high = f.el('high');
@@ -261,7 +264,7 @@ test('the scan page: whoever has a 3D file gets past a video that gave no model'
   assert.match(js, /function refused\(r\) \{[\s\S]*?example = false; unsay\(title\);/, 'the message about the missing model goes when the video is refused');
   assert.match(js, /\$\('\[data-height\]'\)\.hidden = el\.real_height_mm\.disabled = !own\(\);/, 'a height that was typed for an earlier model is not sent');
   const pages = ['', 'zh-cn/'].map((x) => readFileSync(new URL(`../${x}toolplace/publish/scan/index.html`, import.meta.url), 'utf8'));
-  for (const page of pages) assert.ok(/name="_autoresponse" value="[^"]*STL[^"]*(?:a link to the video|视频的链接)[^"]*"/.test(page), 'the automatic reply names that file and the link');
+  for (const page of pages) assert.ok(/attach your own 3D file or add a link to the video|附上你自己的 3D 文件，或者写上视频的链接/.test(page), 'the page names that file and the link');
 });
 test('the pages for makers: a comma, a rounded limit and the keyboard keep what they promise', () => {
   const file = (name) => readFileSync(new URL('../' + name, import.meta.url), 'utf8'), files = file('toolplace/files.js'), view = file('toolplace/model-view.mjs');

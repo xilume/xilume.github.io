@@ -316,12 +316,10 @@ window.XLBring = (function () {
     { at: link, problem: function () { return link.disabled ? '' : address() || (link.required && !val('design_link') ? TEXT.link : ''); } },
     window.XLForm.email(el.email)
   ].concat(measured, spans, limits.map(function (x) { return { at: x, problem: function () { var bad = !x.disabled && x.value.trim() && limit(x.name) === ''; if (bad) fold.open = true; return bad ? TEXT.figure : ''; } }; }), names.map(function (x) { return { at: x, problem: function () { var text = twice(x); if (text) fold.open = true; return text; } }; })), function () {
-    update(); leaving = true;
-    try { sessionStorage.setItem('xl-sent-tool', 'files'); } catch (e) { /* without storage the next page shows both ways on */ }
-    /* what was left empty stays out of the email, and so does the unit switch of the 3D file */
-    $$('input, textarea, select').forEach(function (x) { if (x.name && !/^_/.test(x.name) && !x.disabled && (x.name === 'file_unit' || (x.type !== 'radio' && x.type !== 'checkbox' && !x.value))) { x.disabled = true; x.xlEmpty = true; } });
+    update(); leaving = true;          /* some browsers take the address of an email for a page to go to, and would ask whether to leave this one */
+    return note.checked ? TEXT.file : '';
   });
-  /* back from the verification page, a reload, or no answer from it (forms.js): the browser has put the answers back */
-  form.addEventListener('xl-ready', function () { leaving = false; $$('input, textarea, select').forEach(function (x) { if (x.xlEmpty) x.disabled = x.xlEmpty = false; }); preset(); if (sync() && !brief) fold.open = true; });
+  /* a reload, Back, or the email is open (forms.js): the browser has put the answers back */
+  form.addEventListener('xl-ready', function () { leaving = false; preset(); if (sync() && !brief) fold.open = true; });
   preset(); sync();
 })();

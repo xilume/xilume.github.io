@@ -105,8 +105,11 @@ address: Cloudflare joins the values of two rules with a comma.
    checkout's unavailable-payment state, contact form, images and downloads.
    `/toolplace/screwdriver/SKILL.md` must answer with
    `content-type: text/plain; charset=utf-8` and open as text in the browser.
-   FormSubmit may require source activation for a new hostname; do not call a
-   form successful merely because the page or vendor endpoint returns HTTP 200.
+   Since 1 January 2027 every form opens an email that is ready to send (see the
+   first section of `docs/WEBSITE_CONTACT.md`): check the address, the subject and
+   the text of that email, and do not send it. If FormSubmit comes back, a new
+   hostname may need activation; do not call a form successful merely because the
+   page or vendor endpoint returns HTTP 200.
 4. Require HTTP 404 for `/README.md`, `/AGENTS.md`,
    `/docs/WEBSITE_CONTEXT.md`, `/scripts/sync-site-chrome.py`, `/.git/config` and
    an unknown nested route. Confirm they do not return the home page or source.

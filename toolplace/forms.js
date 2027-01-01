@@ -1,16 +1,16 @@
-/* What the ToolPlace forms and the integration form share. All of them are plain POST forms that work without this file.
+/* What the ToolPlace forms and the integration form share. Each of them goes out as an email that the visitor sends: XLMail in site.js.
    XLForm(form, rules, before)
      rules   checked from top to bottom when the visitor sends; the first problem stops the form, is written under its field and gets the focus.
              { at: element that gets the focus, problem: function that returns the sentence to show, or '' when all is well,
                under: optional, the element after which the sentence is written when that is not the end of the field }
-     before  runs after the last check, before the form leaves
-   The form hears the event xl-ready when it can be filled in and sent again: on every visit, after Back, and when FormSubmit has not answered for 15 seconds.
+     before  runs after the last check, before the email opens. It gives the name of a file that the visitor has to attach, or nothing
+   The form hears the event xl-ready when it can be filled in and sent again: on every visit, and a second after the email has opened.
    Nothing is sent by a script. */
 window.XLForm = (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
   function XLForm(form, rules, before) {
-    var send = form.querySelector('[type="submit"]'), label = send.textContent, slow = 0;
+    var opening = 0;
     form.noValidate = true;
     /* a field made by core.field() has a place for the message, <id>-err, that stays */
     function own(el) { return document.getElementById(el.id + '-err'); }
@@ -43,25 +43,17 @@ window.XLForm = (function () {
       heard.forEach(function (x) { x.addEventListener('input', gone); });
     }
     form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (opening) return;          /* a second click while the email opens */
       rules.forEach(function (r) { clear(r.at); });
       for (var i = 0; i < rules.length; i++) {
         var text = rules[i].problem();
-        if (text) { e.preventDefault(); show(rules[i].at, text, rules[i].under, rules[i].also); return; }
+        if (text) { show(rules[i].at, text, rules[i].under, rules[i].also); return; }
       }
-      if (before) before();
-      /* after the verification step the visitor comes back to the address this form stands on, also when that is a preview */
-      var next = form.elements._next;
-      if (next) {
-        next.value = location.origin + new URL(next.value).pathname;
-        /* a mark for that page: this browser sent a form. Without it the page only shows its text, for example when it is opened from the history */
-        try { sessionStorage.setItem('xl-sent', next.value.split('/').slice(-3)[0]); } catch (e) { /* private mode */ }
-      }
-      send.disabled = true;
-      send.textContent = zh ? '正在发送' : 'Sending';
-      slow = setTimeout(ready, 15000);
+      window.XLMail(form, before && before());
+      opening = setTimeout(ready, 1000);
     });
-    /* back from the verification page, or no page came and the visitor stopped it: the form is still filled in and can be sent again */
-    function ready() { clearTimeout(slow); send.disabled = false; send.textContent = label; form.dispatchEvent(new Event('xl-ready')); }
+    function ready() { clearTimeout(opening); opening = 0; form.dispatchEvent(new Event('xl-ready')); }
     window.addEventListener('pageshow', ready);
   }
   /* the rule every form has */

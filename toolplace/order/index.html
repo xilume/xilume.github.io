@@ -123,25 +123,18 @@
           <div class="cart__body"><div class="cart__msg"><h2>Your cart is empty</h2><p>Choose your arm first, then the base and the tools.</p></div></div>
           <div class="cart__foot"><div class="acts"><a class="btn-ink btn--l" href="/toolplace/arms/">Choose your arm</a></div></div>
         </section></div>
-        <div class="tpcols__side"><form class="pane oform" method="post" action="https://formsubmit.co/contact@xilume.co" data-order-form hidden>
-            <input type="hidden" name="_url" value="https://xilume.co/toolplace/order/">
-            <input type="hidden" name="_subject" value="ToolPlace order — English">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="language" value="en">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="Thank you for writing to Xilume&#10;&#10;Hello,&#10;We have received your order from ToolPlace. Nothing is charged now.&#10;You get a reply within one working day. It answers every item of your order and gives the price and the lead time of each item we can quote today.&#10;On the robot’s side, a program reads the description of the tool and sends the commands. Our reply explains it for your arm.&#10;If you have them at hand, reply with your country and the name for the invoice: the quote needs both.&#10;To change the order or to add details about your arm, reply to this email.&#10;&#10;Best regards,&#10;Xilume Team&#10;contact@xilume.co&#10;xilume.co">
-            <input type="hidden" name="_next" value="https://xilume.co/toolplace/order/sent/">
+        <div class="tpcols__side"><form class="pane oform" method="post" action="mailto:contact@xilume.co?subject=ToolPlace%20order" enctype="text/plain" data-order-form hidden>
             <input type="hidden" name="Robot arm" value="" data-say="Robot arm" data-o-arm>
             <input type="hidden" name="Base" value="" data-say="Base" data-o-base>
             <input type="hidden" name="Tools" value="" data-say="Tools" data-o-tools>
             <h2>Order</h2>
             <dl class="osum"><div><dt>Base</dt><dd data-sum-base></dd></div><div><dt>Tools</dt><dd data-sum-tools></dd></div><div><dt>Total</dt><dd><strong>Price on request</strong></dd></div></dl>
             <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@example.com" required aria-describedby="email-err" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254"><p class="field__error" id="email-err" role="alert"></p></div>
-            <div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             <button class="btn-buy btn--xl btn--full" type="submit">Place order</button>
+            <p class="form__said" role="status" data-said></p>
             <p class="oform__pay">Nothing is paid now. You get a reply within one working day. It goes through your order item by item and gives the price and the lead time of what we can quote today. You pay only after you accept the quote.</p>
-            <p class="form__status">Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy the order</button> and email it to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
-            <p class="note">Your address is used only to reply to this order. <span class="bits bits--in"><span><a href="/toolplace/policy/#data">What happens to your data</a></span> <span><a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a></span></span></p>
+            <p class="form__status">An email opens with your order in it. Press send there. If no email opens, <button type="button" data-copy-form>copy the order</button> and send it to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
+            <p class="note">Your address is used only to reply to this order. <span class="bits bits--in"><span><a href="/toolplace/policy/#data">What happens to your data</a></span></span></p>
           </form><noscript><div class="pane oform"><p>Ordering needs JavaScript. You can also email the model of your arm and the tools you want to <a class="tlink" href="mailto:contact@xilume.co">contact@xilume.co</a>.</p></div></noscript></div>
       </div>
       <section class="omore" aria-labelledby="more-h">

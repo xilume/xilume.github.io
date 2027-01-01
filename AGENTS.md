@@ -83,6 +83,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory _site
 
 ## 每轮收尾
 
+**表单现在打开一封写好的邮件（2027-01-01 起，过渡）。** `formsubmit.co` 的域名被停用，下面两段写的原生 POST、验证码、自动回复和“已发出”页面暂时用不上。在用户选定新的接收方式以前，照 `docs/WEBSITE_CONTACT.md` 第一节维护：收件人仍然固定是 `contact@xilume.co`，没有脚本把访客填的内容发给任何人，页面不说“已发出”，后路仍是“复制填好的内容”。不得自行换成别的表单服务：那会把访客的内容交给另一家公司，要用户先同意。
+
 订单（`/toolplace/order/`）、底座通知（`/toolplace/base/`）、发布工具（`/toolplace/publish/scan/`、`/toolplace/publish/files/`）与集成咨询（`/integration/`）表单遵守同一套 Contact 规则：固定发往 `contact@xilume.co`、原生 POST、验证码与自动回复、不用 AJAX，不得改成由脚本提交。验证完成后由 `_next` 回到本站 `noindex` 的“已发出”页面，页面不声称邮件已送达。每个表单都留一条后路：验证页面打不开时，访客可以复制填好的内容改用邮件发送（`site.js` 的 `data-copy-form`）。订单只问一个邮箱，不加别的必填项。扫描用的视频和发布页读取的模型文件不上传，文件名也不发送。发布表单里的“你的单价和币种”只给我们报价用，不进仓库，也不上页面。
 
 Contact 表单维护：中英文页面共用 `contact/contact.js` 和 `contact/contact.css`，收件人固定为公开业务邮箱 `contact@xilume.co`，不改为私人邮箱。用户于 2026-09-08 授权“一个工作日内回复”的承诺；邮箱与问题必填、姓名选填，保持低门槛，不无故增加必填公司、电话或采购规模。自 2026-09-25 起采用 FormSubmit 原生 POST、启用 reCAPTCHA 和 `_autoresponse`；供应商自动回复不支持 AJAX，不得恢复 AJAX 提交或关闭验证码；收件人激活、接口接受、实际收件和线上提交须分别记录。禁止仅凭 HTTP 200、字符串真假值或激活提示声称发送成功；失败保留内容，不自动重试，不记录访客输入或 URL 查询。维护细节与供应商限制见 `docs/WEBSITE_CONTACT.md`。

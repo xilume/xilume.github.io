@@ -188,22 +188,15 @@
             </div>
           </div>
           <div class="bside">
-            <form class="bnotify" id="notify" method="post" action="https://formsubmit.co/contact@xilume.co" data-notify-form>
-              <input type="hidden" name="_url" value="https://xilume.co/zh-cn/toolplace/base/">
-            <input type="hidden" name="_subject" value="ToolPlace base notice — 中文">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="language" value="zh-CN">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="感谢你联系熙联迈&#10;&#10;你好，&#10;我们已记下你的邮箱。适合 {arm}（法兰：{flange}）的底座可以订购时，我们会给你发一封邮件。&#10;&#10;熙联迈团队&#10;contact@xilume.co&#10;xilume.co">
-            <input type="hidden" name="_next" value="https://xilume.co/zh-cn/toolplace/base/sent/">
+            <form class="bnotify" id="notify" method="post" action="mailto:contact@xilume.co?subject=ToolPlace%EF%BC%9A%E6%9C%89%E5%BA%95%E5%BA%A7%E6%97%B6%E9%80%9A%E7%9F%A5%E6%88%91" enctype="text/plain" data-notify-form>
               <input type="hidden" name="Robot arm" value="" data-say="机械臂" data-f-arm>
               <input type="hidden" name="Flange" value="" data-say="法兰" data-f-flange>
               <div class="field"><label for="email">邮箱</label><input id="email" name="email" type="email" placeholder="you@example.com" required aria-describedby="email-hint email-err" autocomplete="email" inputmode="email" maxlength="254"><p class="field__error" id="email-err" role="alert"></p></div>
-              <div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
               <div class="acts bnotify__go"><button class="btn-ink btn--l" type="submit">有底座时通知我</button><a class="btn-line btn--l" href="/zh-cn/toolplace/arms/">更换机械臂</a></div>
+              <p class="form__said" role="status" data-said></p>
               <p class="note" id="email-hint">有适合这款机械臂的底座时，我们给这个邮箱发一封邮件。邮箱只用于这一件事</p>
-              <p class="form__status">提交后会打开 FormSubmit 页面完成验证。打不开时，可以<button type="button" data-copy-form>复制机械臂型号</button>，发到 <a class="nw" href="mailto:contact@xilume.co">contact@xilume.co</a></p>
-              <p class="note"><span class="bits bits--in"><span><a href="/zh-cn/toolplace/policy/#data">你的数据怎么处理</a></span> <span><a href="https://formsubmit.co/privacy.pdf">FormSubmit 隐私政策</a></span></span></p>
+              <p class="form__status">点击后会打开一封写好的邮件，<span>机械臂型号已经写在里面，</span>确认后发送即可。<span>没有打开时，<span>可以<button type="button" data-copy-form>复制机械臂型号</button>，</span>发到 <a href="mailto:contact@xilume.co">contact@xilume.co</a></span></p>
+              <p class="note"><span class="bits bits--in"><span><a href="/zh-cn/toolplace/policy/#data">你的数据怎么处理</a></span></span></p>
             </form>
           </div>
         </section>

@@ -8,7 +8,7 @@ import math
 
 from .core import BY_SLUG, CATEGORIES, MAIL, SHEET, SITE, TOOLS, button, choices, crumbs, field, head, mark, number, page, pane, select, spec, wrap
 from .designs import HAZARDS
-from .forms import chips, end_of_form, hidden, privacy, reply
+from .forms import chips, end_of_form, opens, privacy
 
 MEDIA = '/images/toolplace/scan/'
 LICENCES = [('CC BY 4.0', ('Anyone may use it if they name the source', '任何人都可以使用，注明来源'), ('Licence CC\u00a0BY\u00a04.0', '许可 CC\u00a0BY\u00a04.0')),
@@ -49,7 +49,8 @@ SAY = {
     'clicks': ('Mark the grip and the working part on the model first.', '请先在模型上点出夹持位置和工作部位'),
     'save': ('Save the model first. It is gone once you leave this page.', '请先保存模型，离开这个页面后模型就没有了'),
     'kept': ('The model is saved', '模型已保存'),
-    'saved': ('Saved as {file}. After sending you get a confirmation email. Attach this file to your reply.', '已保存为 {file}。提交后你会收到一封确认邮件，回复时附上这个文件'),
+    'saved': ('Saved as {file}. Attach this file to the email that the form opens.', '已保存为 {file}。发送时，把它附在打开的邮件里'),
+    'file': ('your 3D file', '你的 3D 文件'),
     'again': ('The height has changed. Save the model once more.', '高度改过了，请再保存一次模型'),
     'replace': ('The model is not saved yet. Use another video and drop this model?', '模型还没有保存。要换一段视频，放弃这个模型吗？'),
     'tall': ('Enter the height in mm, with the tool as it lay on the sheet. The video gave {h} mm.', '请按毫米填写工具放在纸上时的高度，视频量出的是 {h} mm'),
@@ -170,7 +171,7 @@ def work(t):
             <h3 tabindex="-1" data-no-h>{t('No model could be made from this video', '这段视频生成不了模型')}</h3>
             <p data-no-why></p>
             <p class="scan__do">{t('What you can do', '可以这样做')}</p>
-            <ol class="usesteps"><li data-tape><p>{t('Put coloured matte tape on the tool and film again', '在工具上贴一层彩色哑光胶带，再拍一次')}</p></li><li data-again-line><p>{t('Film again as shown above', '按上面的方法再拍一次')}</p></li><li><p>{t('Send a link to the video in the form below, and we work on it ourselves', '在下面的表单里填视频的链接，由我们来处理')}</p></li><li><p>{t('If you already have a 3D file (STL, OBJ, 3MF or GLB), send the form and attach the file to your reply to the confirmation email', '已经有 3D 文件（STL、OBJ、3MF 或 GLB）的话，先发送表单，再回复确认邮件并附上文件')}</p></li></ol>
+            <ol class="usesteps"><li data-tape><p>{t('Put coloured matte tape on the tool and film again', '在工具上贴一层彩色哑光胶带，再拍一次')}</p></li><li data-again-line><p>{t('Film again as shown above', '按上面的方法再拍一次')}</p></li><li><p>{t('Send a link to the video in the form below, and we work on it ourselves', '在下面的表单里填视频的链接，由我们来处理')}</p></li><li><p>{t('If you already have a 3D file (STL, OBJ, 3MF or GLB), attach it to the email that the form opens', '已经有 3D 文件（STL、OBJ、3MF 或 GLB）的话，把它附在表单打开的邮件里')}</p></li></ol>
             <div class="acts">{button(again, attrs='data-choose')}{button(t('Send a link to the video instead', '改为发视频链接'), kind='line', attrs='data-link-instead')}</div>
           </div>
           <div class="scan__done" data-done hidden>
@@ -239,35 +240,32 @@ def own_card(t, seat, wait):
 
 def scan(t):
     policy = t.url('policy/')
-    auto = reply(t, 'We have received your tool. We look at it and reply within one working day.\nThe model file was not sent with the form. Please reply to this email with the model file you saved (.glb). If the video gave no model, reply with your own 3D file (STL, OBJ, 3MF or GLB) or with a link to the video. If you gave the link in the form, no file is needed.',
-                 '我们已收到你的工具，会先看一遍，并在一个工作日内回复。\n模型文件没有随表单发送。请回复本邮件，附上你保存的模型文件（.glb）；视频没有生成模型的，附上你自己的 3D 文件（STL、OBJ、3MF 或 GLB），或者写上视频的链接。如果表单里已经填了视频链接，就不用再发文件。')
     planned = {x['slug']: {'name': t.of(x['name']), 'category': x['category'], 'does': t.of(x['does'])} for x in TOOLS if x['level'] == 0 and x['status'] == 'planned'}
     after = [t('We check the model and your entries and reply within one working day.', '我们核对模型和你填的内容，一个工作日内回复'),
              t('We send you the product page to look at.', '我们把商品页发给你看'),
              t('After you confirm, the tool is listed.', '你确认后，工具上架')]
     end = pane(f'''
-        <p>{t('The form carries what you entered, the measured size and the two places. The video and the model file are not sent with it.', '表单里只有你填的内容、量出的尺寸和两个位置。视频和模型文件不随表单发送')}</p>
-        <p>{t('After sending you get a confirmation email. Reply to it with the saved model file (GLB). If the video gave no model, reply with your own 3D file or with a link to the video. If you gave the link in the form, no file is needed.', '提交后你会收到一封确认邮件。请直接回复，附上保存的模型文件（GLB）；视频没有生成模型的，附上你自己的 3D 文件，或者写上视频的链接。表单里填了链接就不用再发文件')}</p>
+        <p>{t('The form opens an email with what you entered, the measured size and the two places. The video and the model file are not in it.', '表单会打开一封邮件，里面有你填的内容、量出的尺寸和两个位置，视频和模型文件不在里面')}</p>
+        <p>{t('Attach the saved model file (GLB) to that email. If the video gave no model, attach your own 3D file or add a link to the video. If you gave the link in the form, no file is needed.', '请把保存的模型文件（GLB）附在这封邮件里；视频没有生成模型的，附上你自己的 3D 文件，或者写上视频的链接。表单里填了链接就不用再发文件')}</p>
         <p>{t('Sending allows Xilume to show the page, the model and the description of this tool on ToolPlace.', '发送即表示同意熙联迈在 ToolPlace 上展示这把工具的页面、模型和描述。')} <a class="tlink" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
-        <div class="scan__keep" data-keep hidden><div><strong data-keep-head>{t('Save the model before you send', '发送之前，先保存模型')}</strong><p data-keep-text>{t('Sending leads away from this page, and the model is not kept here. You attach the file to your reply.', '发送后会离开这个页面，模型不会留在这里。回信时要附上这个文件')}</p></div>{button(t('Save the model (GLB)', '保存模型（GLB）'), kind='line', size='l', attrs='data-save id="save-model"')}</div>
+        <div class="scan__keep" data-keep hidden><div><strong data-keep-head>{t('Save the model before you send', '发送之前，先保存模型')}</strong><p data-keep-text>{t('You attach the file to the email. The model is not kept on this page.', '邮件里要附上这个文件。模型不会留在这个页面上')}</p></div>{button(t('Save the model (GLB)', '保存模型（GLB）'), kind='line', size='l', attrs='data-save id="save-model"')}</div>
         {end_of_form(t, t.say('send_tool'),
                      f'Your details are used to list the tool and to pass orders for it on to you. {privacy(t)}',
                      f'你的信息用于上架这把工具，以及把相关的订单转给你{privacy(t)}')}
         <div class="scan__next"><h2>{t('What happens next', '接下来')}</h2><ol class="usesteps">{''.join(f'<li><p>{x}</p></li>' for x in after)}</ol></div>''', 'scan__pane scan__end')
     say = {k: t(*v) for k, v in SAY.items()}
-    form = f'''<form class="scan__form" method="post" action="https://formsubmit.co/{MAIL}" data-scan-form
+    form = f'''<form class="scan__form" {opens(t('ToolPlace tool, no electricity', 'ToolPlace 不用电的工具'))} data-scan-form
           data-texts="{escape(json.dumps(say, ensure_ascii=False), quote=True)}"
           data-why="{escape(json.dumps({k: t(*v) for k, v in WHY.items()}, ensure_ascii=False), quote=True)}"
           data-warnings="{escape(json.dumps({k: t(*v) for k, v in WARN.items()}, ensure_ascii=False), quote=True)}"
           data-taped="{' '.join(TAPED)}" data-example="{MEDIA}example.mp4" data-example-name="{t('Example', '示例')}"
           data-planned="{escape(json.dumps(planned, ensure_ascii=False), quote=True)}">
-        {hidden(t, 'publish/scan/', 'ToolPlace tool, no electricity', auto, sent='publish/sent/')}
         <input type="hidden" name="brief" value="" data-brief>
-        <input type="hidden" name="tool_json" value="" data-say="tool_json" data-json>
         {work(t)}
         {questions(t)}
         {own_card(t, t.say('l0_lumi'), t('The picture appears here once the model is made.', '模型生成后，商品图会出现在这里'))}
         {end}
+        <input type="hidden" name="tool_json" value="" data-say="tool_json" data-json>
       </form>'''
     name = t('A tool without electricity', '不用电的工具')
     body = wrap(head(t, t('Film a tool without electricity', '不用电的工具：拍一圈上架'),

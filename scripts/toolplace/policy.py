@@ -5,7 +5,7 @@ from .core import MAIL, closing, crumbs, head, menu, page, pane, section, spec, 
 from .data import SITE, TOOLS
 from .manual import code, joined
 
-CHANGED = ('2026-12-31', '31 December 2026', '2026 年 12 月 31 日')          # the day the text below was last edited
+CHANGED = ('2027-01-01', '1 January 2027', '2027 年 1 月 1 日')          # the day the text below was last edited
 
 
 def policy(t):
@@ -66,9 +66,9 @@ def policy(t):
         ('data', t('Your data', '你的数据'), t('Your data', '你的数据'), li(
             t('This site does not use cookies. What you choose stays in your browser until you send a form.', '网站不使用 Cookie。你选的东西留在你的浏览器里，直到你发送表单'),
             t('Your browser keeps the arm, the base and the tools in your cart. Xilume does not see them before you place the order.', '购物车里的机械臂、底座和工具保存在你的浏览器里，提交订单之前熙联迈看不到'),
-            t('A video you open on the page for tools without electricity stays on your device, and so does a 3D file you open on the page for electric tools. Neither the file nor its name is sent.', '在“不用电的工具”页打开的视频、在“用电的工具”页打开的 3D 文件，都留在你的设备上。文件和文件名都不会发送'),
+            t('A video you open on the page for tools without electricity stays on your device, and so does a 3D file you open on the page for electric tools. We only get a file that you attach to the email yourself.', '在“不用电的工具”页打开的视频、在“用电的工具”页打开的 3D 文件，都留在你的设备上。只有你自己附在邮件里的文件，我们才会收到'),
             t('An order sends the arm, the bases, the tools with their quantities, and your email address. A form for a tool sends what you entered and the figures measured from your file.', '订单发送机械臂、底座、工具和数量，以及你的邮箱。上架工具的表单发送你填的内容，以及从文件里量出的数字'),
-            t(f'Forms go to {mail} through FormSubmit, which keeps them for 30 days. A Google reCAPTCHA check comes before they are sent. {"<a href=\"https://formsubmit.co/privacy.pdf\">FormSubmit’s privacy policy</a>"}', f'表单经 FormSubmit 发到 {mail}，FormSubmit 保留 30 天。发送前有一步 Google reCAPTCHA 验证。{"<a href=\"https://formsubmit.co/privacy.pdf\">FormSubmit 隐私政策</a>"}'),
+            t(f'A form opens an email to {mail} in your own email program. Nothing reaches us before you send it.', f'表单会在你自己的邮件程序里打开一封写给 {mail} 的邮件。你发送之前，我们什么也收不到'),
             t('We use your details to answer you. The address you leave to hear about a base is used for that one email and nothing else. The address of a provider is also used to pass on orders for the tool.', '你的信息用于回复你。为底座通知留下的邮箱，只用于那一封通知邮件。提供方的邮箱也用于把相关的订单转给他'),
             t('Your email address, the link to your video and the names of your files are never published.', '你的邮箱、视频链接和文件名不会公开'),
             t(f'To have your details deleted, write to {mail}.', f'想删除你的信息，写信到 {mail}'),

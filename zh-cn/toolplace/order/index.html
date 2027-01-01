@@ -123,25 +123,18 @@
           <div class="cart__body"><div class="cart__msg"><h2>购物车是空的</h2><p>先选机械臂，再选底座和工具</p></div></div>
           <div class="cart__foot"><div class="acts"><a class="btn-ink btn--l" href="/zh-cn/toolplace/arms/">选机械臂</a></div></div>
         </section></div>
-        <div class="tpcols__side"><form class="pane oform" method="post" action="https://formsubmit.co/contact@xilume.co" data-order-form hidden>
-            <input type="hidden" name="_url" value="https://xilume.co/zh-cn/toolplace/order/">
-            <input type="hidden" name="_subject" value="ToolPlace order — 中文">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="language" value="zh-CN">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="感谢你联系熙联迈&#10;&#10;你好，&#10;我们已收到你在 ToolPlace 提交的订单，现在不需要付款。&#10;一个工作日内，我们会逐项回复，能报价的写明价格和交期。&#10;在机器人这一侧，由一个程序读取工具的描述并发出指令。我们在回复里按你的机械臂说明怎么做。&#10;方便的话，回复这封邮件告诉我们收货的国家或地区和开票抬头，报价要用到。&#10;要修改订单或补充机械臂的资料，直接回复本邮件即可。&#10;&#10;熙联迈团队&#10;contact@xilume.co&#10;xilume.co">
-            <input type="hidden" name="_next" value="https://xilume.co/zh-cn/toolplace/order/sent/">
+        <div class="tpcols__side"><form class="pane oform" method="post" action="mailto:contact@xilume.co?subject=ToolPlace%20%E8%AE%A2%E5%8D%95" enctype="text/plain" data-order-form hidden>
             <input type="hidden" name="Robot arm" value="" data-say="机械臂" data-o-arm>
             <input type="hidden" name="Base" value="" data-say="底座" data-o-base>
             <input type="hidden" name="Tools" value="" data-say="工具" data-o-tools>
             <h2>下单</h2>
             <dl class="osum"><div><dt>底座</dt><dd data-sum-base></dd></div><div><dt>工具</dt><dd data-sum-tools></dd></div><div><dt>合计</dt><dd><strong>询价</strong></dd></div></dl>
             <div class="field"><label for="email">邮箱</label><input id="email" name="email" type="email" placeholder="you@example.com" required aria-describedby="email-err" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254"><p class="field__error" id="email-err" role="alert"></p></div>
-            <div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             <button class="btn-buy btn--xl btn--full" type="submit">提交订单</button>
+            <p class="form__said" role="status" data-said></p>
             <p class="oform__pay">现在不付款。一个工作日内收到逐项回复，能报价的写明价格和交期。接受报价之后才付款</p>
-            <p class="form__status">提交后会打开 FormSubmit 页面完成验证。打不开时，可以<button type="button" data-copy-form>复制订单</button>，发到 <a class="nw" href="mailto:contact@xilume.co">contact@xilume.co</a></p>
-            <p class="note">邮箱只用于回复这份订单<span class="bits bits--in"><span><a href="/zh-cn/toolplace/policy/#data">你的数据怎么处理</a></span> <span><a href="https://formsubmit.co/privacy.pdf">FormSubmit 隐私政策</a></span></span></p>
+            <p class="form__status">点击后会打开一封写好的邮件，<span>订单已经写在里面，</span>确认后发送即可。<span>没有打开时，<span>可以<button type="button" data-copy-form>复制订单</button>，</span>发到 <a href="mailto:contact@xilume.co">contact@xilume.co</a></span></p>
+            <p class="note">邮箱只用于回复这份订单<span class="bits bits--in"><span><a href="/zh-cn/toolplace/policy/#data">你的数据怎么处理</a></span></span></p>
           </form><noscript><div class="pane oform"><p>下单需要启用 JavaScript。也可以把机械臂型号和需要的工具直接发到 <a class="tlink" href="mailto:contact@xilume.co">contact@xilume.co</a></p></div></noscript></div>
       </div>
       <section class="omore" aria-labelledby="more-h">

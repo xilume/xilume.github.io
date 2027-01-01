@@ -94,14 +94,7 @@
     <div class="sheet">
       <section class="band" aria-label="Tool form">
         <div class="wrap builder">
-          <form class="form" method="post" action="https://formsubmit.co/contact@xilume.co" data-tool-form>
-            <input type="hidden" name="_url" value="https://xilume.co/toolif/describe/">
-            <input type="hidden" name="_next" value="https://xilume.co/contact/sent/">
-            <input type="hidden" name="_subject" value="ToolIF tool form — English">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="language" value="en">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="Thank you for sending your tool to Xilume&#10;&#10;Hello,&#10;We have received your tool form. We will write its ToolIF description and send it to this address.&#10;To add drawings, photos or a data sheet, simply reply to this email.&#10;&#10;Best regards,&#10;Xilume Team&#10;contact@xilume.co&#10;xilume.co">
+          <form class="form" method="post" action="mailto:contact@xilume.co?subject=ToolIF%20tool%20form" enctype="text/plain" data-tool-form>
             <p class="starter" data-starter hidden><button class="add" type="button" data-example>Fill with an example</button><button class="add" type="reset">Clear</button></p>
 
             <div class="group">
@@ -208,14 +201,14 @@
               </div>
               <div class="field"><label for="f-notes">Notes<small>Optional</small></label><textarea id="f-notes" name="notes" rows="3" maxlength="3000"></textarea></div>
               <textarea name="description" hidden aria-hidden="true" tabindex="-1" data-compiled></textarea>
-              <div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
               <div class="send">
                 <button class="btn btn--ink" type="submit">Send</button>
                 <button class="btn btn--line" type="button" data-save hidden>Save a copy</button>
                 <a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">Blank form, PDF</a>
               </div>
-              <p class="form__status">Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy your answers</button> and email them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
-              <p class="note">Used only to write your description. Sent via <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a>.</p>
+              <p class="form__said" role="status" data-said></p>
+              <p class="form__status">An email opens with your answers in it. Press send there. If no email opens, <button type="button" data-copy-form>copy your answers</button> and send them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
+              <p class="note">Used only to write your description.</p>
             </div>
           </form>
 

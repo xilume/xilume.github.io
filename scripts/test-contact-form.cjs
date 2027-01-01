@@ -1,6 +1,6 @@
 // Run with Node.js 24: node scripts/test-contact-form.cjs
-// Offline behavior tests: execute the full contact script with a minimal DOM and
-// network tripwires and native-submit events. These do not prove browser rendering or email delivery.
+// Offline behavior tests: execute the full contact script, and the part of site.js that writes the email, with a minimal DOM
+// and network tripwires. These do not prove browser rendering, and no email is opened or sent.
 'use strict';
 
 const assert = require('node:assert/strict');
@@ -10,6 +10,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'contact/contact.js'), 'utf8');
+const siteSource = fs.readFileSync(path.join(root, 'site.js'), 'utf8');
 const prefillSource = fs.readFileSync(path.join(root, 'shop/contact-prefill.js'), 'utf8');
 const catalog = require('../shop/catalog.js');
 const tests = [];
@@ -83,17 +84,6 @@ function page(language = 'en', fetchImplementation = async () => response({ succ
       if (/\schecked(?:\s|>|=)/.test(markup)) fields[field.name] = field;
     } else fields[field.name] = field;
   }
-  const labelMarkup = html.match(/<span\b[^>]*data-contact-submit-label[^>]*>([^<]*)<\/span>/);
-  assert.ok(labelMarkup, `${relative}: dedicated submit label exists`);
-  const label = new Element(labelMarkup[1]);
-  label.selector = '[data-contact-submit-label]';
-  const icon = new Element();
-  icon.selector = 'svg';
-  const button = new Element();
-  button.selector = '[data-contact-submit]';
-  button.children = [label, icon];
-  const status = new Element();
-  status.selector = '[data-contact-status]';
   assert.match(html, /data-contact-context hidden/, 'product context stays hidden without JavaScript');
   const context = new Element();
   context.selector = '[data-contact-context]';
@@ -106,12 +96,11 @@ function page(language = 'en', fetchImplementation = async () => response({ succ
   productLink.selector = '[data-contact-product-link]';
   productLink.href = '';
   context.children = [productName, intentName, productLink];
-  form.children = [button, status, context];
+  form.children = [context];
   const copyButton = new Element();
   copyButton.hidden = true;
   const copyStatus = new Element();
   form.elements = { namedItem(name) { return fields[name] ?? null; } };
-  form.querySelector = selector => selector === '[data-contact-submit-label]' ? button.querySelector(selector) : form.children.find(child => child.selector === selector) ?? null;
   form.reportValidity = () => Object.values(fields).every(field => field.checkValidity());
   form.resetCount = 0;
   form.reset = () => {
@@ -121,6 +110,7 @@ function page(language = 'en', fetchImplementation = async () => response({ succ
   form.submit = form.requestSubmit = () => { throw new Error('Automatic form submission'); };
   for (const [name, value] of Object.entries(features.initialFields || {})) fields[name].value = value;
   const requests = [];
+  const emails = [];
   const clipboardWrites = [];
   const timers = new Map();
   let nextTimer = 0;
@@ -137,6 +127,7 @@ function page(language = 'en', fetchImplementation = async () => response({ succ
       requests.push({ url, options });
       return fetchImplementation(url, options);
     },
+    XLMail: opened => emails.push(opened),
     setTimeout(callback, delay) { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; },
     clearTimeout(id) { timers.delete(id); }
   };
@@ -153,26 +144,21 @@ function page(language = 'en', fetchImplementation = async () => response({ succ
   // No host fetch or filesystem APIs are exposed to the tested script.
   vm.runInNewContext(source, { window, document, AbortController: window.AbortController, console: noLogging }, { filename: 'contact/contact.js' });
   vm.runInNewContext(prefillSource, { window, document, URL, console: noLogging }, { filename: 'shop/contact-prefill.js' });
-  const idleLabel = label.textContent;
   return {
-    form, fields, button, label, icon, status, requests, timers, idleLabel,
+    form, fields, requests, emails, timers,
     context, productName, intentName, productLink, copyButton, copyStatus, clipboardWrites,
     copyEmail() { return copyButton.emit('click'); },
     fill(values = {}) {
       const defaults = { email: 'visitor@example.com', name: 'Sample Visitor', message: 'What is the price for 10 units of Octant?' };
       for (const [name, value] of Object.entries({ ...defaults, ...values })) fields[name].value = value;
     },
-    submit() {
-      const event = { prevented: false, preventDefault() { this.prevented = true; } };
-      const settled = form.emit('submit', event);
-      return { event, settled };
-    },
-    expectRestored() {
-      assert.equal(button.disabled, false, 'submit button recovers');
-      assert.equal(form.getAttribute('aria-busy'), null, 'busy state is cleared');
-      assert.equal(label.textContent, idleLabel, 'button label recovers');
-      assert.equal(button.querySelector('svg'), icon, 'submit icon survives state changes');
-      assert.equal(timers.size, 0, 'request timeout is cleared');
+    // how many emails this click opened. The browser never sends the form itself
+    async submit(timeStamp = 5000) {
+      const event = { timeStamp, prevented: false, preventDefault() { this.prevented = true; } }, before = emails.length;
+      await form.emit('submit', event);
+      assert.equal(event.prevented, true, 'the page stays');
+      assert.equal(requests.length, 0, 'nothing is sent by a script');
+      return emails.length - before;
     },
     expectPreserved(values) {
       for (const [name, value] of Object.entries(values)) assert.equal(fields[name].value, value, `${name} remains available`);
@@ -182,72 +168,103 @@ function page(language = 'en', fetchImplementation = async () => response({ succ
 }
 
 function response(result, ok = true) { return { ok, json: async () => result }; }
+
+// The part of site.js that writes the email, with a form that has only what this part asks for
+function email({ language = 'en', agent = 'Mozilla/5.0 (Macintosh)', subject = 'Xilume website enquiry', answers, clipboard = true, file }) {
+  const start = siteSource.indexOf('(() => {', siteSource.indexOf('XLMail(form, file): a form of ours')), part = siteSource.slice(start, siteSource.indexOf('\n})();', start) + 6);
+  const words = text => ({ cloneNode: () => ({ textContent: text, querySelectorAll: () => [] }) });
+  const line = { textContent: '', scrollIntoView() {} }, copied = [], location = {}, form = { action: `mailto:contact@xilume.co?subject=${encodeURIComponent(subject)}` };
+  form.elements = Object.entries(answers).map(([name, value]) => ({ name, value, type: 'text', dataset: {}, labels: [words(name)], matches: () => false, closest: () => null }));
+  form.querySelector = selector => selector === '[data-said]' ? line : { form, dataset: { copyForm: '' } };
+  const box = { select() {}, remove() {} }, window = {};
+  const document = { documentElement: { lang: language }, activeElement: { focus() {} }, querySelectorAll: () => [], createElement: () => box, body: { appendChild: element => element },
+    execCommand: () => { if (clipboard) copied.push(box.value); return clipboard; } };
+  vm.runInNewContext(part, { window, document, location, URL, navigator: { userAgent: agent, clipboard: { async writeText(text) { copied.push(text); } } } }, { filename: 'site.js' });
+  window.XLMail(form, file);
+  const url = new URL(location.href);
+  return { href: location.href, to: url.pathname, subject: url.searchParams.get('subject'), body: url.searchParams.get('body'), said: line.textContent, copied };
+}
+const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+
+test('the email carries every answer, line by line, to our address', () => {
+  const mail = email({ answers: { 'Work email': 'visitor@example.com', 'Your question': 'Price for 10 & more?\n50 % now = yes, #1 + 2' } });
+  assert.deepEqual([mail.to, mail.subject], ['contact@xilume.co', 'Xilume website enquiry']);
+  assert.equal(mail.body, 'Work email: visitor@example.com\r\nYour question:\r\nPrice for 10 & more?\r\n50 % now = yes, #1 + 2');
+  assert.match(mail.href, /^mailto:contact@xilume\.co\?subject=Xilume%20website%20enquiry&body=[\w%.!~*'()-]+$/, 'no plus sign for a space: a mail program would show it');
+  assert.match(mail.said, /press send in the email that has opened/);
+  assert.deepEqual(mail.copied, [], 'the clipboard stays as it is');
+});
+
+test('a text that Windows does not hand to a mail program is copied, and the email asks for it', () => {
+  for (const [language, long, asks, said] of [['en', 'word '.repeat(500), /^\(Paste the copied text here/, /paste the copied text/], ['zh-CN', '中文'.repeat(120), /^（把复制好的内容粘贴在这里/, /把复制好的内容粘贴到打开的邮件里/]]) {
+    for (const clipboard of [true, false]) {
+      const mail = email({ language, agent: windows, subject: '熙联迈网站咨询', answers: { question: long }, clipboard });
+      assert.ok(mail.href.length < 2048, `${mail.href.length} characters`);
+      assert.match(mail.body, asks);
+      assert.match(mail.said, said);
+      assert.equal(mail.copied.length, 1, 'also where the old way of copying is refused');
+      assert.ok(mail.copied[0].startsWith('熙联迈网站咨询\n\nquestion') && mail.copied[0].includes(long.trim()), 'the whole text, with its subject');
+    }
+    assert.ok(email({ language, answers: { question: long } }).body.includes(long.trim()), 'another system takes it as it is');
+  }
+  const short = email({ language: 'zh-CN', agent: windows, answers: { 邮箱: 'visitor@example.com' } });
+  assert.equal(short.body, '邮箱：visitor@example.com');
+  assert.equal(short.said, '还差一步：在打开的邮件里点“发送”');
+});
+
+test('a file that belongs to the email is named, because no page can attach it', () => {
+  const said = (language, file, long) => email({ language, file, agent: windows, answers: { question: long ? 'word '.repeat(500) : 'word' } }).said;
+  assert.deepEqual([said('en'), said('en', 'clip.glb'), said('en', '', true), said('en', 'clip.glb', true)], [
+    'One step left: press send in the email that has opened.',
+    'One step left: attach clip.glb to the email that has opened, then press send.',
+    'One step left: paste the copied text into the email that has opened, then press send.',
+    'One step left: paste the copied text into the email that has opened, attach clip.glb, then press send.']);
+  assert.deepEqual([said('zh-CN', 'clip.glb'), said('zh-CN', '', true), said('zh-CN', 'clip.glb', true)], [
+    '还差一步：在打开的邮件里附上 clip.glb，再点“发送”',
+    '还差一步：把复制好的内容粘贴到打开的邮件里，再点“发送”',
+    '还差一步：把复制好的内容粘贴到打开的邮件里，附上 clip.glb，再点“发送”']);
+});
+
 for (const language of ['en', 'zh-CN']) {
-  test(`${language}: autoresponse uses native POST with reCAPTCHA and visitor email`, async () => {
+  test(`${language}: a click opens one email to our address`, async () => {
     const p = page(language);
+    assert.match(p.form.getAttribute('action'), /^mailto:contact@xilume\.co\?subject=[\w%-]+$/);
     assert.equal(p.form.getAttribute('method').toLowerCase(), 'post');
-    assert.equal(p.form.getAttribute('action'), 'https://formsubmit.co/contact@xilume.co');
-    assert.equal(p.fields._captcha.value, 'true');
-    assert.equal(p.fields.language.value, language);
-    assert.match(p.fields._autoresponse.value, /Thank you for contacting Xilume/);
-    assert.match(p.fields._autoresponse.value, /We have received your message and reply within one working day/);
+    assert.equal(p.form.getAttribute('enctype'), 'text/plain', 'without the script the browser writes one answer in a line');
     assert.equal(p.fields.email.required, true);
     assert.equal(p.fields.message.required, true);
     assert.equal(p.fields.name.required, false);
     p.fill({ name: '' });
-    const submission = p.submit();
-    await submission.settled;
-    assert.equal(submission.event.prevented, false, 'valid submission navigates natively');
-    assert.equal(p.requests.length, 0, 'AJAX would suppress the autoresponse');
-    assert.notEqual(p.status.dataset.state, 'success', 'navigation does not prove delivery');
+    assert.equal(await p.submit(0), 1, 'also in the first second');
+    assert.equal(p.emails[0], p.form);
+    assert.deepEqual([await p.submit(9000), await p.submit(9400), await p.submit(10100)], [1, 0, 1], 'the second click of a double click opens nothing');
     p.expectPreserved({ email: 'visitor@example.com', name: '' });
-    p.expectRestored();
   });
 
-  test(`${language}: invalid input blocks submission and recovers after editing`, async () => {
+  test(`${language}: invalid input opens no email and recovers after editing`, async () => {
     const p = page(language);
     for (const invalid of [{ email: '' }, { message: '' }, { email: '   ' }, { message: '   ' }, { email: 'not-an-email' }, { email: 'visitor@example.com,' }, { email: 'visitor@example..com' }, { email: '<visitor@example.com>' }]) {
       p.fill(invalid);
       await p.fields.email.emit('input');
       await p.fields.message.emit('input');
-      const submission = p.submit();
-      await submission.settled;
-      assert.equal(submission.event.prevented, true);
+      assert.equal(await p.submit(), 0, JSON.stringify(invalid));
       assert.equal(p.form.resetCount, 0);
     }
     p.fill({ email: ' visitor@example.com ', name: ' Sample Visitor ', message: ' A price question ' });
     await p.fields.email.emit('input');
     await p.fields.message.emit('input');
-    const submission = p.submit();
-    await submission.settled;
-    assert.equal(submission.event.prevented, false);
+    assert.equal(await p.submit(6000), 1);
     p.expectPreserved({ email: 'visitor@example.com', name: 'Sample Visitor', message: 'A price question' });
     // a space that nobody sees, as it comes with pasting
     p.fill({ email: '\u00a0visitor@example.com\u3000' });
-    const pasted = p.submit();
-    await pasted.settled;
-    assert.equal(pasted.event.prevented, false);
+    assert.equal(await p.submit(8000), 1);
     p.expectPreserved({ email: 'visitor@example.com' });
   });
 
-  test(`${language}: honeypot blocks native submission without claiming success`, async () => {
-    const p = page(language);
-    p.fill({ _honey: 'https://spam.example.invalid' });
-    const submission = p.submit();
-    await submission.settled;
-    assert.equal(submission.event.prevented, true);
-    assert.equal(p.status.dataset.state, 'error');
-    assert.equal(p.requests.length, 0);
-    p.expectPreserved({ email: 'visitor@example.com' });
-  });
-
-  test(`${language}: no fetch or AbortController required, fixed public source`, async () => {
+  test(`${language}: nothing of the address of the page gets into the form`, async () => {
     const p = page(language, undefined, { fetch: false, abort: false });
     p.fill();
-    const submission = p.submit();
-    await submission.settled;
-    assert.equal(submission.event.prevented, false);
-    assert.equal(p.fields._url.value, language === 'en' ? 'https://xilume.co/contact/' : 'https://xilume.co/zh-cn/contact/');
+    assert.equal(await p.submit(), 1);
     assert.doesNotMatch(JSON.stringify(Object.fromEntries(Object.entries(p.fields).map(([key, field]) => [key, field.value]))), /visitor-only|DO_NOT_FORWARD|private-fragment/);
   });
 

@@ -322,25 +322,53 @@
 }));
 
 /* <button class="copybtn" data-copy="text"> or data-copy-from="#id": copies the text and says so for two seconds.
-   data-copy-form on a button inside a form copies the answers as plain text, for a visitor whose network does not open the
-   verification page and who writes an email instead. Nothing is sent and nothing is kept. A hidden field takes part when it
-   carries data-say="its name". */
+   data-copy-form on a button inside a form copies the answers as plain text. Nothing is sent and nothing is kept. A hidden field
+   takes part when it carries data-say="its name".
+
+   XLMail(form, file): a form of ours goes out as an email that the visitor sends. Its action is our address with the subject,
+   mailto:contact@xilume.co?subject=... The script of the form checks the answers and calls this. An email opens in the visitor's
+   own program, with the text that the copy button under the form gives, and the line data-said says what is left to do. file: the
+   name of a file that belongs to it, because no page can attach one.
+   Windows hands no address of more than 2,048 characters to a program: a longer text is copied, and the email asks for it. */
 (() => {
   const chinese = document.documentElement.lang.toLowerCase().startsWith("zh");
-  const words = (node, without) => { const copy = node.cloneNode(true); copy.querySelectorAll(without).forEach((part) => part.remove()); return copy.textContent.replace(/\s+/g, " ").trim(); };
+  const words = (node, without = "small") => { const copy = node.cloneNode(true); copy.querySelectorAll(without).forEach((part) => part.remove()); return copy.textContent.replace(/\s+/g, " ").trim(); };
+  const subject = (form) => new URL(form.action).searchParams.get("subject");
   const answers = (form) => {
-    const lines = new Map(), colon = chinese ? "：" : ": ", subject = form.elements._subject;
+    const lines = new Map(), colon = chinese ? "：" : ": ";
     for (const field of form.elements) {
       if (!field.name || field.matches(":disabled") || field.name.startsWith("_") || field.closest("[hidden]") || (field.type === "hidden" && !field.dataset.say)) continue;
       const choice = field.type === "radio" || field.type === "checkbox", label = field.labels && field.labels[0];
-      const said = choice ? (field.checked ? (label ? words(label, "small") : field.value) : "") : field.value.trim();
+      let said = choice ? (field.checked ? (label ? words(label, "small") : field.value) : "") : field.tagName === "SELECT" && field.value ? words(field.selectedOptions[0]) : field.value.trim();
       if (!said) continue;
+      if (/\d$/.test(said) && field.matches(".field--unit > input")) said += " " + field.nextElementSibling.textContent;          // the page shows the unit inside the field
       const group = choice && (field.closest("fieldset") || field.closest("[role=group]"));          // its name is a legend, the element that labels it, or a label of its own
       const head = group ? group.querySelector("legend") || document.getElementById(group.getAttribute("aria-labelledby")) : choice ? null : label;
-      const name = field.dataset.say || (head && (words(head, "small, span") || words(head, "small"))) || (group && group.getAttribute("aria-label")) || field.name;
+      const name = field.dataset.say || (head && (words(head, "small, span") || words(head, "small"))) || ((group || field).getAttribute("aria-label") || "").replace(/[:：]\s*/, chinese ? "，" : ", ") || field.name;
       lines.set(name, lines.has(name) ? lines.get(name) + (chinese ? "，" : ", ") + said : said);
     }
-    return [subject ? subject.value : document.title, "", ...[...lines].map(([name, said]) => name.replace(/[?？:：]$/, "") + (said.includes("\n") ? colon.trim() + "\n" : colon) + said)].join("\n");
+    return [subject(form), "", ...[...lines].map(([name, said]) => name.replace(/[?？:：]$/, "") + (said.includes("\n") ? colon.trim() + "\n" : colon) + said)].join("\n");
+  };
+  const said = (button) => (button.form && "copyForm" in button.dataset ? answers(button.form) : button.dataset.copy);
+  /* the way without the clipboard of the browser. It works at once, and where that one is not allowed */
+  const put = (text) => {
+    const had = document.activeElement, box = document.body.appendChild(Object.assign(document.createElement("textarea"), { value: text, style: "position:fixed;left:-9999px;top:0" }));
+    box.select();
+    const done = document.execCommand("copy");
+    box.remove();
+    if (had) had.focus({ preventScroll: true });
+    return done;
+  };
+  window.XLMail = (form, file) => {
+    const line = form.querySelector("[data-said]"), text = said(form.querySelector(".form__status button"));
+    const mail = (body) => `${form.action}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+    const whole = mail(text.replace(subject(form), "").trim()), long = whole.length > (/Windows/.test(navigator.userAgent) ? 2000 : 16000);
+    if (long && !put(text) && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    line.textContent = chinese
+      ? `还差一步：${long ? "把复制好的内容粘贴到" : "在"}打开的邮件里${file ? `${long ? "，" : ""}附上 ${file}` : ""}${long || file ? "，再点" : "点"}“发送”`
+      : `One step left: ${[long && "paste the copied text into the email that has opened", file && `attach ${file}${long ? "" : " to the email that has opened"}`, long || file ? "then press send" : "press send in the email that has opened"].filter(Boolean).join(", ")}.`;
+    line.scrollIntoView({ block: "nearest" });
+    location.href = long ? mail(chinese ? "（把复制好的内容粘贴在这里，再发送）" : "(Paste the copied text here, then press send.)") : whole;
   };
   document.querySelectorAll("[data-copy], [data-copy-from], [data-copy-form]").forEach((button) => {
     const label = button.textContent;
@@ -348,13 +376,10 @@
     button.setAttribute("aria-live", "polite");
     button.addEventListener("click", async () => {
       const source = button.dataset.copyFrom && document.querySelector(button.dataset.copyFrom);
-      const text = source ? source.innerText : button.form && "copyForm" in button.dataset ? answers(button.form) : button.dataset.copy;
+      const text = source ? source.innerText : said(button);
       let done = true;
       try { await navigator.clipboard.writeText(text); } catch {
-        const box = document.body.appendChild(Object.assign(document.createElement("textarea"), { value: text, style: "position:fixed;left:-9999px;top:0" }));
-        box.select();
-        done = document.execCommand("copy");
-        box.remove();
+        done = put(text);
         if (!done && source) getSelection().selectAllChildren(source);
       }
       button.style.minWidth = button.getBoundingClientRect().width + "px";          // the shorter word must not move what stands beside the button

@@ -245,13 +245,9 @@
     pair[1].innerHTML = pattern({ pcd: 50, holes: 4, thread: 'M6' }, reach);
     text('[data-pair-arm]', model1(model));
     text('[data-pair-flange]', label);
-    const form = $('[data-notify-form]'), said = order.text(zh ? 'zh' : 'en').arm;
-    $('[data-f-arm]').value = said;
+    $('[data-f-arm]').value = order.text(zh ? 'zh' : 'en').arm;
     $('[data-f-flange]').value = plain(holes || W.other_pattern);
     text('#email-hint', /^ISO/.test(holes) ? say('once_flange', { flange: holes }) : say('once_arm', { arm: model1(name) }));
-    const letter = form.elements._autoresponse;
-    if (!letter.dataset.text) letter.dataset.text = letter.value;
-    letter.value = letter.dataset.text.replace(zh && /^[\u4e00-\u9fff]/.test(name) ? ' {arm}' : '{arm}', name).replace('{flange}', plain(holes || W.other_pattern));
   };
 
   /* ---------- the data of the arm ---------- */

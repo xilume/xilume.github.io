@@ -384,6 +384,9 @@ body.xl {
 .field--unit > :is(input, i) { grid-area: 2 / 1; }
 .field--unit > i { justify-self: end; align-self: center; margin-right: 15px; font-style: normal; font-size: 15px; line-height: 1.4; color: var(--ink-2); pointer-events: none; }
 .form__status { font-size: 14px; color: var(--ink-2); }
+/* under a Send button, once the email has opened: what is left to do. site.js, XLMail */
+.form__said { font-weight: 620; color: var(--ink); text-wrap: pretty; }
+.form__said:empty { position: absolute; }          /* it takes no room, and a screen reader knows the line before something is said there */
 /* the text button inside that line copies the answers for an email: site.js, data-copy-form */
 .form__status button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 520; text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; cursor: pointer; }
 .form__status button:hover { text-decoration-color: currentColor; }

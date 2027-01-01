@@ -1,10 +1,39 @@
 # 快捷联系表单维护
 
-日期：2026-12-28
+日期：2027-01-01
+
+## 2027-01-01 表单打开一封写好的邮件（过渡）
+
+**原因。** 域名 `formsubmit.co` 从 2026-12-30 14:39:30 UTC 起被注册局停用（状态 `client hold`，查不到地址），全站 14 个表单都打不开验证页面。服务商没有说明原因，也没有说什么时候恢复。这段时间里访客提交的内容没有到达服务商，找不回来。
+
+**现在怎么发。** 点了按钮，访客自己的邮件程序里打开一封写好的邮件：收件人、主题和正文都填好了，访客点“发送”。没有脚本把内容发给任何人，访客按下邮件程序里的“发送”以前，什么都没有离开他的电脑。按钮下面出现一行字，说明还差哪一步，要附文件的写出文件名。没有邮件程序的访客点旁边的“复制填好的内容”，用网页邮箱发到 `contact@xilume.co`。
+
+| 表单 | 英文主题 | 中文主题 |
+| --- | --- | --- |
+| `/contact/` | `Xilume website enquiry` | `熙联迈网站咨询` |
+| `/integration/` | `Basalt integration enquiry` | `Basalt 集成咨询` |
+| `/toolif/describe/` | `ToolIF tool form` | `ToolIF 工具表格` |
+| `/toolplace/order/` | `ToolPlace order` | `ToolPlace 订单` |
+| `/toolplace/base/` | `ToolPlace: tell me when there is a base` | `ToolPlace：有底座时通知我` |
+| `/toolplace/publish/scan/` | `ToolPlace tool, no electricity` | `ToolPlace 不用电的工具` |
+| `/toolplace/publish/files/` | `ToolPlace design` | `ToolPlace 工具设计` |
+
+- 每个表单的 `action` 是 `mailto:contact@xilume.co?subject=…`。六个手写页面直接写在页面里，ToolPlace 的由 `scripts/toolplace/forms.py` 的 `opens()` 生成
+- `site.js` 的 `XLMail(form, file)` 拼正文并打开邮件，`toolplace/forms.js` 和 `contact/contact.js` 调用它。正文和“复制填好的内容”是同一份：页面上看得见的名称、访客填的内容和单位
+- Windows 上的 Chrome 和 Firefox 打不开超过约 2,000 个字符的邮件地址。内容更长时，网页把它复制到剪贴板，打开的邮件里写着“把复制好的内容粘贴在这里，再发送”。别的系统上限是 16,000
+- 扫描页和用电工具页有文件要附的，按钮下面那一行写出文件名。`scripts/add-design.py` 能读表单邮件，也能读访客转发或者带签名的邮件
+- 一秒之内点两次按钮只打开一封邮件。网页不知道访客有没有真的发出去，所以不显示“已发出”，也不清空订单；`/contact/sent/`、`/toolplace/order/sent/`、`/toolplace/base/sent/`、`/toolplace/publish/sent/` 这几页还在，现在没有表单通到那里
+- 不再有验证码，也没有自动回信。自动回信的原文在提交 `aa0f4a2e` 里的各个表单中（隐藏字段 `_autoresponse`）；订单的那一封请客户写明送到哪个国家、发票抬头写什么。人工回信时照着写
+
+**怎样换回来。** 这次改动是单独一个提交，标题是“The forms open an email that is ready to send”。服务商恢复以后，用 `git revert` 撤回它，换一个新的 `VERSION`（`scripts/sync-site-chrome.py`），再重新生成页面，就回到下面写的做法。要换成自己域名上的接收程序，也从那里改起，不用动页面文字以外的东西。
+
+**没有试过的。** 没有在真的邮件程序里发出过一封，也没有在真手机上试过。试的是 Chrome 里打开的地址、主题和正文，中英文、电脑和手机的宽度都试过。
+
+下面各节写的是 FormSubmit 的做法，从 2026-12-30 起不再适用，恢复时用得上。
 
 ## 2026-12-22 新表单与“已发出”页面
 
-全站现在有这些表单，规则相同：固定发往 `contact@xilume.co`、原生 POST 到 FormSubmit、`_captcha=true`、`_autoresponse` 开启、不用 AJAX、不自动重试、失败时保留访客写的内容。
+全站有这些表单，规则相同：固定发往 `contact@xilume.co`、原生 POST 到 FormSubmit、`_captcha=true`、`_autoresponse` 开启、不用 AJAX、不自动重试、失败时保留访客写的内容。
 
 | 页面 | 用途 | 脚本 | 验证完成后回到 |
 | --- | --- | --- | --- |

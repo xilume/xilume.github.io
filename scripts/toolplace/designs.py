@@ -251,7 +251,7 @@ FIELDS = {'tool_what': 'what', 'tool_does': 'does', 'category': 'category', 'mas
 LABELS = {'主要危险': 'hazards', 'main hazards': 'hazards', '名称': 'what', 'name': 'what', '这是什么工具': 'what', 'what is the tool': 'what', '用途': 'category', 'use': 'use', '一句话说明它做什么': 'does', 'what it does, in one line': 'does',
           '做什么': 'does', 'does': 'does', '质量（g）': 'mass_g', 'mass (g)': 'mass_g', '质量（kg）': 'mass', 'mass (kg)': 'mass', '质量': 'mass', 'mass': 'mass', '等级': 'level', 'level': 'level', '别人可以怎么用这个模型': 'licence', 'what may others do with the model': 'licence',
           '别人可以怎么用它': 'licence', 'what may others do with it': 'licence', '设计的链接': 'design', 'link to the design': 'design', '页面上的署名': 'maker', 'name on the page': 'maker',
-          '怎么用': 'use', '不要做什么': 'avoid', '不能做什么': 'avoid', 'avoid': 'avoid', '怎样算完成': 'done', 'done': 'done', '出错时怎么办': 'fail', 'fail': 'fail', 'goal': 'goal',
+          '怎么用': 'use', '不要做什么': 'avoid', '不能做什么': 'avoid', 'avoid': 'avoid', '怎样算完成': 'done', 'done': 'done', '出错时怎么办': 'fail', 'fail': 'fail', 'goal': 'goal', 'listing': 'goal', '上架': 'goal',
           'how to use it': 'use', 'what to avoid': 'avoid', 'done when': 'done', 'if it fails': 'fail',          # the six lines of a card have these names since December 2026; the older ones above still arrive
           'your price for one tool, with currency': 'price', '你的单价和币种': 'price', 'real height': 'height', '实际高度': 'height'}
 
@@ -345,7 +345,7 @@ def find_listing(text, categories=()):
         seen = []
         for found in re.finditer(r'\{\s*(?="format")', source):
             try:
-                data, _ = decoder.raw_decode(source, found.start())
+                data, _ = decoder.raw_decode(re.sub(r' ?\r?\n', ' ', source[found.start():]))          # the page writes it in one line: a mail program has broken it
             except ValueError:
                 continue
             if str(data.get('format')).startswith('toolplace-listing/'):
@@ -370,8 +370,8 @@ def find_listing(text, categories=()):
     for key in ('goal', 'price', 'height'):          # price and height are remarks for the person who lists it: stored() does not keep them, and no page shows them
         if said.get(key):
             data[key] = said[key]
-    scanned = data.get('mount') == 'Xilume Lumi' or 'mass_g' in said or licence_key(said.get('licence')) in ('by', 'shown') or 'ToolPlace tool, no electricity' in text
-    weighed = said.get('mass_g') or said.get('mass')          # the copied answers say only "Mass: 85". The page for a scan asks for grams, the one for files for kilograms
+    scanned = data.get('mount') == 'Xilume Lumi' or 'mass_g' in said or licence_key(said.get('licence')) in ('by', 'shown') or re.search('ToolPlace (?:tool, no electricity|不用电的工具)', text)
+    weighed = said.get('mass_g') or said.get('mass')          # an email of before 2027 may say only "Mass: 85". The page for a scan asks for grams, the one for files for kilograms
     mass, exact = kilograms(weighed, 'g' if scanned else 'kg')
     put = number(des.get('mass_kg'))
     if weighed and (not exact and not put or put and mass and abs(mass - put) > max(0.0001, 0.02 * mass)):          # "1,200" grams, which the page took for 1.2: what was typed counts

@@ -94,14 +94,7 @@
     <div class="sheet">
       <section class="band" aria-label="工具表格">
         <div class="wrap builder">
-          <form class="form" method="post" action="https://formsubmit.co/contact@xilume.co" data-tool-form>
-            <input type="hidden" name="_url" value="https://xilume.co/zh-cn/toolif/describe/">
-            <input type="hidden" name="_next" value="https://xilume.co/zh-cn/contact/sent/">
-            <input type="hidden" name="_subject" value="ToolIF tool form — 中文">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="language" value="zh-CN">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="感谢你向熙联迈提交工具信息&#10;&#10;你好，&#10;我们已收到你的工具表格，会为它写好 ToolIF 描述并发送到这个邮箱。&#10;如需补充图纸、照片或规格书，直接回复本邮件即可。&#10;&#10;熙联迈团队&#10;contact@xilume.co&#10;xilume.co">
+          <form class="form" method="post" action="mailto:contact@xilume.co?subject=ToolIF%20%E5%B7%A5%E5%85%B7%E8%A1%A8%E6%A0%BC" enctype="text/plain" data-tool-form>
             <p class="starter" data-starter hidden><button class="add" type="button" data-example>填入示例</button><button class="add" type="reset">清空</button></p>
 
             <div class="group">
@@ -208,14 +201,14 @@
               </div>
               <div class="field"><label for="f-notes">补充说明<small>选填</small></label><textarea id="f-notes" name="notes" rows="3" maxlength="3000"></textarea></div>
               <textarea name="description" hidden aria-hidden="true" tabindex="-1" data-compiled></textarea>
-              <div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
               <div class="send">
                 <button class="btn btn--ink" type="submit">提交</button>
                 <button class="btn btn--line" type="button" data-save hidden>保存一份</button>
                 <a class="line-link" href="/toolif/describe/toolif-tool-form.pdf">空白表格（PDF，英文）</a>
               </div>
-              <p class="form__status">提交后会打开 FormSubmit 页面完成验证。<span>打不开时，<span>可以<button type="button" data-copy-form>复制填好的内容</button>，</span>发到 <a href="mailto:contact@xilume.co">contact@xilume.co</a></span></p>
-              <p class="note">仅用于为你写工具描述，通过 <a href="https://formsubmit.co/privacy.pdf">FormSubmit</a> 发送</p>
+              <p class="form__said" role="status" data-said></p>
+              <p class="form__status">点击后会打开一封写好的邮件，<span>你填的内容都在里面，</span>确认后发送即可。<span>没有打开时，<span>可以<button type="button" data-copy-form>复制填好的内容</button>，</span>发到 <a href="mailto:contact@xilume.co">contact@xilume.co</a></span></p>
+              <p class="note">仅用于为你写工具描述</p>
             </div>
           </form>
 

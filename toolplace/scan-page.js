@@ -293,13 +293,11 @@
     /* the model lives only on this page, and we need it with the reply: nobody leaves without the file, unless a link to the video goes with the form */
     { at: keep, under: $('[data-keep]'), problem: function () { return !own() || kept() || val('video_link') ? '' : saved ? TEXT.again : TEXT.save; } }
   ], function () {
-    update(); leaving = true;
-    try { sessionStorage.setItem('xl-sent-tool', !own() && val('video_link') ? 'scan-link' : 'scan'); } catch (e) { /* without storage the next page shows both ways on */ }
-    /* what was left empty stays out of the email */
-    $$('input, textarea, select').forEach(function (x) { if (x.name && !/^_/.test(x.name) && x.type !== 'radio' && !x.value && !x.disabled) { x.disabled = true; x.xlEmpty = true; } });
+    update(); leaving = true;          /* some browsers take the address of an email for a page to go to, and would ask whether to leave this one */
+    return own() && kept() ? saved : val('video_link') ? '' : TEXT.file;
   });
   form.setAttribute('data-asks', '');          /* site.js then does not ask a second time at a language link */
   window.addEventListener('beforeunload', function (e) { if (!leaving && (typed || job || own())) { e.preventDefault(); e.returnValue = ''; } });
-  form.addEventListener('xl-ready', function () { leaving = false; $$('input, textarea, select').forEach(function (x) { if (x.xlEmpty) x.disabled = x.xlEmpty = false; }); preset(); update(); });
+  form.addEventListener('xl-ready', function () { leaving = false; preset(); update(); });
   show('empty'); preset(); update();
 })();

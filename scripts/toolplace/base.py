@@ -13,7 +13,7 @@ import re
 
 from . import armdata
 from .core import ISO, MAIL, ROOT, SAY, SITE, button, field, head, mark, note, page, pane, price, status, stepper, wrap
-from .forms import hidden, privacy, reply
+from .forms import STEP_LEFT, opens, privacy, way_out
 from .order_sent import sent_page
 
 DRAWERS = 128
@@ -179,24 +179,15 @@ def draw(pcd=0, holes=0, thread='', kind=''):
     return f'<svg class="bpat" viewBox="0 0 100 100" aria-hidden="true" focusable="false" data-pattern{data}></svg>'
 
 
-HONEY = '<div class="honey" aria-hidden="true"><label for="f-web">Leave this field empty</label><input id="f-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>'
-
-
 def notify_form(t):
-    letter = reply(t, 'We have noted your email address. We write to you once, when a base for the {arm} (flange: {flange}) can be ordered.',
-                   '我们已记下你的邮箱。适合 {arm}（法兰：{flange}）的底座可以订购时，我们会给你发一封邮件。')
-    fields = hidden(t, 'base/', 'ToolPlace base notice', letter, sent='base/sent/')
-    way_out = t(f'Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy the model of your arm</button> and email it to <a href="mailto:{MAIL}">{MAIL}</a>.',
-                f'提交后会打开 FormSubmit 页面完成验证。打不开时，可以<button type="button" data-copy-form>复制机械臂型号</button>，发到 <a class="nw" href="mailto:{MAIL}">{MAIL}</a>')
-    return f'''<form class="bnotify" id="notify" method="post" action="https://formsubmit.co/{MAIL}" data-notify-form>
-              {fields}
+    return f'''<form class="bnotify" id="notify" {opens(t('ToolPlace: tell me when there is a base', 'ToolPlace：有底座时通知我'))} data-notify-form>
               <input type="hidden" name="Robot arm" value="" data-say="{t('Robot arm', '机械臂')}" data-f-arm>
               <input type="hidden" name="Flange" value="" data-say="{t('Flange', '法兰')}" data-f-flange>
               {field(t, t('Email', '邮箱'), 'email', 'email', required=True, placeholder='you@example.com', attrs='autocomplete="email" inputmode="email" maxlength="254"').replace('aria-describedby="email-err"', 'aria-describedby="email-hint email-err"')}
-              {HONEY}
               <div class="acts bnotify__go">{button(t.say('notify'), attrs='type="submit"', size='l')}{button(t.say('change_arm'), t.url('arms/'), 'line', 'l')}</div>
+              {STEP_LEFT}
               <p class="note" id="email-hint">{t('When there is a base for this arm, we send one email to this address. The address is used for nothing else.', '有适合这款机械臂的底座时，我们给这个邮箱发一封邮件。邮箱只用于这一件事')}</p>
-              <p class="form__status">{way_out}</p>
+              {way_out(t, ('the model of your arm', '机械臂型号已经写在里面'), ('copy the model of your arm', '复制机械臂型号'), 'it')}
               <p class="note">{privacy(t)}</p>
             </form>'''
 

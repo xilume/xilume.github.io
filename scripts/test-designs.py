@@ -276,15 +276,18 @@ class Mail(unittest.TestCase):
                 self.assertEqual((data['description'].get('mass_kg'), data.get('heard')), (mass, heard))
 
     def test_a_bare_number_for_the_mass_counts_in_the_unit_of_its_page(self):
-        """The button "copy your answers" leaves the unit out. The page for a scan asks for grams, the one for files for kilograms."""
+        """Before 2027 the button "copy your answers" left the unit out. The page for a scan asks for grams, the one for files for kilograms."""
         for head, line, mass in (('ToolPlace tool, no electricity — English', 'What may others do with the model: Anyone may use it if they name the source (CC BY 4.0)\nMass: 85', 0.085), ('ToolPlace tool, no electricity — 中文', '质量：1,250', 1.25),
-                                 ('ToolPlace tool, no electricity — 中文', '质量：85 克', 0.085), ('ToolPlace design — English', 'Mass: 0.4', 0.4), ('ToolPlace design — 中文', '质量：420 g', 0.42)):
+                                 ('ToolPlace tool, no electricity — 中文', '质量：85 克', 0.085), ('ToolPlace design — English', 'Mass: 0.4', 0.4), ('ToolPlace design — 中文', '质量：420 g', 0.42),
+                                 ('ToolPlace tool, no electricity', 'Mass: 85 g', 0.085), ('ToolPlace 不用电的工具', '质量：85 g', 0.085), ('ToolPlace 不用电的工具', '质量：85', 0.085), ('ToolPlace 工具设计', '质量：0.4 kg', 0.4)):
             with self.subTest(line):
                 self.assertEqual(self.found(f'{head}\n\nName: bag hook\n{line}')[0]['mass'], mass)
 
     def test_who_wants_only_the_description_is_known(self):
         for text in (table({'tool_what': 'pipette', 'licence': 'Not decided', 'goal': 'Only the ToolIF description', 'tool_json': json.dumps(sent())}), 'ToolPlace design — English\n\nWhat is the tool: pipette\ngoal: Only the ToolIF description'):
             self.assertEqual(D.find_listing(text)[0].get('goal'), 'Only the ToolIF description')
+        for text in ('ToolPlace design\n\nWhat is the tool: pipette\nListing: Do not list it. I only want the ToolIF description.', 'ToolPlace 工具设计\n\n这是什么工具：移液器\n上架：不上架，我只需要 ToolIF 描述'):
+            self.assertTrue(D.find_listing(text)[0].get('goal'), text)
         self.assertNotIn('goal', D.find_listing(self.STRIPPER)[0])
 
     def test_a_mail_program_may_paint_the_table(self):
@@ -1225,9 +1228,9 @@ class Site(unittest.TestCase):
                     self.assertEqual([v for v in values if not D.licence_key(v)], ['Not decided'])
                     self.assertRegex(html, r'<input\b(?=[^>]*\bname="tool_what")[^>]*\bmaxlength="60"')          # what listing() keeps of a name
                     self.assertRegex(html, r'<input\b(?=[^>]*\bname="tool_does")[^>]*\bmaxlength="140"')
-                    reply = re.search(r'name="_autoresponse" value="([^"]*)"', html).group(1)
-                    self.assertNotIn('STEP', reply)          # the reply asks only for files that can be read here
-                    self.assertTrue(all(kind in reply for kind in (('STL', 'OBJ', '3MF', 'PLY', 'GLB') if page == 'files' else ('.glb',))), reply)
+                    asks = ' '.join(re.findall(r'<p>[^<]*(?:attach|附)[^<]*</p>', html, re.I))
+                    self.assertTrue(asks)
+                    self.assertNotIn('STEP', asks)          # the page asks only for files that can be read here
                     if page == 'scan':
                         known = {'None': '没有' if start else 'None', **{en: zh if start else en for en, zh in D.HAZARDS.items()}}
                         asked = re.findall(r'name="hazards" value="([^"]+)"[^>]*><span>([^<]+)</span>', html)

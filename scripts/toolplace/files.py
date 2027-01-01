@@ -7,7 +7,7 @@ import json
 
 from . import designs
 from .core import CATEGORIES, MAIL, SITE, TOOLS, button, choices, crumbs, field, head, number, page, pane, select, wrap
-from .forms import chips, end_of_form, hidden, privacy, reply
+from .forms import chips, end_of_form, opens, privacy
 from .scan import NAME_HINT, drop_line, own_card
 
 # value sent with the form (scripts/toolplace/designs.py reads how it begins), title, detail
@@ -34,7 +34,8 @@ SAY = {
     'twice': ('“{name}” is there already. Give this one another name: a robot tells them apart by their names.', '“{name}”已经有了。请换一个名称，机器人靠名称区分它们'),
     'none': ('Files by email', '文件通过邮件发送'),
     'hint_link': ('A link to a repository, a CAD page, a PDF or a product page that opens without signing in.', '代码仓库、CAD 页面、PDF 或产品页的链接，不用登录就能打开'),
-    'hint_none': ('Send the form. Then reply to the confirmation email with the files.', '先发送表单，再回复确认邮件并附上文件'),
+    'hint_none': ('Attach the files to the email that the form opens.', '把文件附在表单打开的邮件里'),
+    'file': ('the 3D file', '3D 文件'),
     'hint_planned': ('No design yet? Send this now. We reply within one working day.', '还没有设计？可以先发送，我们在一个工作日内回复'),
     'pic': ('Your part on its tool module, on a sheet of A4', '你做的部分装在工具模块上，放在 A4 纸上'),
     'amp': ('This is more than Basalt gives. You can send the form, and we look at the supply with you.', '超过了 Basalt 能给的电流。可以先发送，我们一起看怎么供电'),
@@ -157,7 +158,7 @@ def details(t):
             </section>
             <section><fieldset class="field"><legend>{t('Main hazards', '主要危险')}</legend>{hazards}</fieldset></section>
             <section>{field(t, t('Notes', '备注'), 'notes', 'area', hint=t('Readings from the checks: largest torque (N·m), stall current, temperatures', '可以写你检查工具时量到的数：最大扭矩（N·m）、堵转电流、温度'), attrs='maxlength="3000"')}
-              <label class="files__check"><input type="checkbox" name="goal" value="Only the ToolIF description" data-goal><span>{t('Do not list it. I only want the ToolIF description.', '不上架，我只需要 ToolIF 描述')}</span></label>
+              <label class="files__check"><input type="checkbox" name="goal" value="Only the ToolIF description" data-say="{t('Listing', '上架')}" data-goal><span>{t('Do not list it. I only want the ToolIF description.', '不上架，我只需要 ToolIF 描述')}</span></label>
               <button type="button" class="tlink files__save" data-save-json hidden>{t("Save the description (tool.json)", "保存描述文件（tool.json）")}</button></section>
           </div>
         </details>'''
@@ -165,8 +166,6 @@ def details(t):
 
 def files(t):
     policy = t.url('policy/')
-    auto = reply(t, 'We have received your design. We will look at it and reply within one working day.\nThe 3D file was not sent with the form. If it is not behind your link, please reply to this email with it (STL, OBJ, 3MF, PLY or GLB). Photos of your tool are welcome too.',
-                 '我们已收到你的设计，会先看一遍，并在一个工作日内回复。\n3D 文件没有随表单发送。你的链接里没有的话，请回复本邮件并附上（STL、OBJ、3MF、PLY 或 GLB）。也欢迎附上工具的照片。')
     kinds = {1: LEVELS[0][0], 2: LEVELS[1][0]}
     said = lambda x, key: t.of(x[key]) if x.get(key) else []
     planned = {x['slug']: {'name': t.of(x['name']), 'category': x['category'], 'does': t.of(x['does']), 'level': kinds[x['level']], 'part': said(x, 'working') or '', 'controls': said(x, 'controls'), 'readings': said(x, 'readings')}
@@ -180,24 +179,23 @@ def files(t):
            (t('Taking it down', '下架'), t(f'Write to <a class="tlink" href="mailto:{MAIL}">{MAIL}</a> and we take the page, the description and the model down.', f'写信到 <a class="tlink" href="mailto:{MAIL}">{MAIL}</a>，我们撤下页面、描述和模型'))]
     end = pane(f'''
         <dl class="pv">{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in own)}</dl>
-        <p>{t('The form carries what you entered and, if you opened a 3D file, figures read from it. We download the 3D file from your link. Without a link, reply to our confirmation email and attach the file.', '表单里只有你填的内容，以及打开 3D 文件后读出的数字。3D 文件我们从你的链接下载；没有链接的话，收到我们的确认邮件后，直接回复并附上文件')}</p>
+        <p>{t('The form opens an email with what you entered and, if you opened a 3D file, figures read from it. We download the 3D file from your link. Without a link, attach the file to that email.', '表单会打开一封邮件，里面有你填的内容，以及打开 3D 文件后读出的数字。3D 文件我们从你的链接下载；没有链接的话，请把文件附在这封邮件里')}</p>
         <p>{t('Sending allows Xilume to show your design on ToolPlace with its description and its model.', '发送即表示同意熙联迈在 ToolPlace 上展示你的设计及其描述和模型。')} <a class="tlink" href="{policy}">{t('ToolPlace rules', 'ToolPlace 规则')}</a></p>
         {end_of_form(t, t.say('send_design'),
                      f'Your details are used to list the tool and to pass orders for it on to you. {privacy(t)}',
                      f'你的信息用于上架这把工具，以及把相关的订单转给你{privacy(t)}')}
         <div class="scan__next"><h2>{t('What happens next', '接下来')}</h2><ol class="usesteps">{''.join(f'<li><div><strong>{a}</strong><p>{b}</p></div></li>' for a, b in after)}</ol></div>''', 'scan__pane scan__end')
-    form = f'''<form class="scan__form files__form" method="post" action="https://formsubmit.co/{MAIL}" data-tool-form
+    form = f'''<form class="scan__form files__form" {opens(t('ToolPlace design', 'ToolPlace 工具设计'))} data-tool-form
           data-texts="{escape(json.dumps({k: t(*v) for k, v in SAY.items()}, ensure_ascii=False), quote=True)}"
           data-planned="{escape(json.dumps(planned, ensure_ascii=False), quote=True)}">
-        {hidden(t, 'publish/files/', 'ToolPlace design', auto, sent='publish/sent/')}
         <input type="hidden" name="brief" value="" data-brief>
-        <input class="visually-hidden" type="checkbox" name="design_link_note" value="files by email" tabindex="-1" aria-hidden="true" data-link-note>
-        <input type="hidden" name="tool_json" value="" data-say="tool_json" data-json>
+        <input class="visually-hidden" type="checkbox" name="design_link_note" value="{t('attached to this email', '附在这封邮件里')}" data-say="{t('Files', '文件')}" tabindex="-1" aria-hidden="true" data-link-note>
         {reader(t)}
         {needed(t)}
         {details(t)}
         {own_card(t, t('An electric tool, on Basalt', '用电的工具，装在 Basalt 上'), t('The picture appears here once you open a 3D file.', '打开 3D 文件后，商品图会出现在这里'))}
         {end}
+        <input type="hidden" name="tool_json" value="" data-say="tool_json" data-json>
       </form>'''
     name = t('An electric tool', '用电的工具')
     body = wrap(head(t, t('Send your design', '发送设计'),

@@ -180,14 +180,7 @@
               <span class="intg-rig__own intg-rig__own--base"><span>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</span><span>24&nbsp;V DC</span><span>CAN or RS&#8209;485</span></span>
             </div>
           </div>
-          <form class="form intg-form" method="post" action="https://formsubmit.co/contact@xilume.co" data-integration-form>
-            <input type="hidden" name="_url" value="https://xilume.co/integration/">
-            <input type="hidden" name="_next" value="https://xilume.co/contact/sent/">
-            <input type="hidden" name="_subject" value="Basalt integration enquiry — English">
-            <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="language" value="en">
-            <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="Thank you for contacting Xilume&#10;&#10;Hello,&#10;We have received your integration enquiry and reply within one working day.&#10;To add drawings or data sheets, simply reply to this email.&#10;&#10;Best regards,&#10;Xilume Team&#10;contact@xilume.co&#10;xilume.co">
+          <form class="form intg-form" method="post" action="mailto:contact@xilume.co?subject=Basalt%20integration%20enquiry" enctype="text/plain" data-integration-form>
             <div class="field intg-find" data-arm-field>
               <label for="i-arm">Robot arm</label>
               <div class="intg-find__box"><input id="i-arm" name="arm" type="text" maxlength="160" placeholder="Maker or model, for example UR5e" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
@@ -199,11 +192,11 @@
               <div class="field"><label for="i-name">Name or company<small>Optional</small></label><input id="i-name" name="name" type="text" autocomplete="name" maxlength="100"></div>
             </div>
             <input type="hidden" name="arm_data" value="" data-say="Arm data">
-            <div class="honey" aria-hidden="true"><label for="i-web">Leave this field empty</label><input id="i-web" type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
             <div class="intg-send">
               <button class="btn btn--ink" type="submit">Send enquiry</button>
-              <p class="form__status">Sending opens FormSubmit, where you complete a verification step. If that page does not open, <button type="button" data-copy-form>copy your answers</button> and email them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
-              <p class="note">Your details are used to reply to you. <span><a href="/toolplace/policy/#data">What happens to your data</a> · <a href="https://formsubmit.co/privacy.pdf">FormSubmit’s privacy policy</a></span></p>
+              <p class="form__said" role="status" data-said></p>
+              <p class="form__status">An email opens with your answers in it. Press send there. If no email opens, <button type="button" data-copy-form>copy your answers</button> and send them to <a href="mailto:contact@xilume.co">contact@xilume.co</a>.</p>
+              <p class="note">Your details are used to reply to you. <span><a href="/toolplace/policy/#data">What happens to your data</a></span></p>
             </div>
           </form>
         </div>
