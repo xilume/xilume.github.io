@@ -589,8 +589,8 @@ class Skills(Case):
         d = json.loads(plain(ROOT / 'toolplace/work-light/tool.json'))['description']
         control, reading = d['controls'][0], next(r for r in d['readings'] if r.get('of') == d['controls'][0]['name'])
         sets = next(x for x in data.CATALOG['tools'] if x['slug'] == 'work-light')['sets'][control['name']]
-        says = {'': ('If a value is outside the range of a control, the tool limits it and reports the event LIMIT_ACTIVE.', self.STOP),
-                'zh-cn/': ('数值超出控制项的范围时，工具把它限制在范围内，并上报事件 LIMIT_ACTIVE', '机器人停止发送指令时，工具把输出切回关闭值')}
+        says = {'': ('If a value is outside the range of a control, the tool limits it and reports the event LIMIT_ACTIVE.', self.STOP.replace('the tool sets', 'the tool must set')),          # the page says what the protocol asks of every tool
+                'zh-cn/': ('数值超出控制项的范围时，工具把它限制在范围内，并上报事件 LIMIT_ACTIVE', '机器人停止发送指令时，工具必须把输出切回关闭值')}
         text = lambda html: nobr(re.sub(r'<[^>]+>', '', html))
         for start in LANGS:
             with self.subTest(page=f'{start}toolif'):

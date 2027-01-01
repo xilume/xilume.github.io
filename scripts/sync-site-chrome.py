@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20261231-home1'
+VERSION = '20270101-mail1'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [
@@ -159,7 +159,7 @@ ARM = ('A robot’s bent arm with turn(100) on its forearm. The ring on its wris
 CARD = ('A clothes iron on a robot arm, next to the card that it stores.', '机械臂上的熨斗，旁边是它保存的工具卡')
 BOARD = ('A Mini PCIe CAN FD and RS-485 adapter from Xilume.', '熙联迈的 Mini PCIe CAN FD 和 RS-485 模块')
 SHARE = {
-    '': ('share/home', *ARM), 'about': ('share/home', *ARM), 'contact': ('share/home', *ARM), 'contact/sent': ('share/home', *ARM),
+    '': ('share/two-arms', *ARM), 'about': ('share/two-arms', *ARM), 'contact': ('share/two-arms', *ARM), 'contact/sent': ('share/two-arms', *ARM),
     'products/basalt': ('share/basalt', 'Basalt, the tool base for robot arms, seen from its tool side.', '机械臂工具底座 Basalt，从工具一侧看'),
     'toolif': ('share/toolif', *CARD), 'toolif/describe': ('share/toolif', *CARD),
     'integration': ('share/integration', 'Line drawing of a robot arm with Basalt on its flange.', '机械臂线稿，法兰上装着 Basalt'),

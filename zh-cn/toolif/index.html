@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="ToolIF 是熙联迈发起的开放协议。每把用电的工具存有一份描述：是什么、怎么用、外形、质量、限值、控制项和读数">
   <title>ToolIF | 机械臂末端工具开放协议 | 熙联迈</title>
-  <link rel="icon" href="/favicon.svg?v=20261231-home1" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261231-home1" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20270101-mail1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20270101-mail1" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
   <meta name="theme-color" content="#010611">
   <link rel="preload" href="/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261231-home1">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261231-home1">
-  <link rel="stylesheet" href="/toolif/toolif.css?v=20261231-home1">
+  <link rel="stylesheet" href="/xl.css?v=20270101-mail1">
+  <link rel="stylesheet" href="/xl-pages.css?v=20270101-mail1">
+  <link rel="stylesheet" href="/toolif/toolif.css?v=20270101-mail1">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/zh-cn/toolif/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/toolif/">
@@ -68,10 +68,10 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261231-home1"></script>
-  <script defer src="/toolif/tools.js?v=20261231-home1"></script>
-  <script defer src="/toolif/viewer.js?v=20261231-home1"></script>
-  <script defer src="/toolif/toolif.js?v=20261231-home1"></script>
+  <script defer src="/site.js?v=20270101-mail1"></script>
+  <script defer src="/toolif/tools.js?v=20270101-mail1"></script>
+  <script defer src="/toolif/viewer.js?v=20270101-mail1"></script>
+  <script defer src="/toolif/toolif.js?v=20270101-mail1"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?(.+)","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb","/*.md"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
@@ -172,8 +172,8 @@
           <div class="band__head"><h2 id="levels-title" class="t-h2">三个等级</h2></div>
           <dl class="kv tif-levels">
             <div><dt><b>0</b>不用电</dt><dd>外形、夹持位置<wbr>和工作部位，<wbr>没有控制项<small>例子：<a href="/zh-cn/toolplace/?power=0">锅铲、刷子</a>，夹在 Lumi 上</small></dd></div>
-            <div><dt><b>1</b>带传感器</dt><dd>上报读数<small>例子：<a href="/zh-cn/toolplace/?power=1">相机、扫码器</a></small></dd></div>
-            <div><dt><b>2</b>带驱动</dt><dd>接受指令<small>例子：<a href="/zh-cn/toolplace/">熙联迈的 <span data-catalog-count="soon">5</span> 把工具</a></small></dd></div>
+            <div><dt><b>1</b>带传感器</dt><dd>上报读数<small>例子：<a href="/zh-cn/toolplace/?power=1">相机、扫码器</a>，规划中</small></dd></div>
+            <div><dt><b>2</b>带驱动</dt><dd>接受指令<small>例子：<a href="/zh-cn/toolplace/">熙联迈的 <span data-catalog-count="soon">5</span> 把工具</a>，即将推出</small></dd></div>
           </dl>
         </div>
       </section>
@@ -200,7 +200,7 @@
             <p>主机程序可以把每个控制项<wbr>作为函数交给大模型，<wbr>工具卡作为数据放进提示词</p>
             <dl class="kv">
               <div><dt>限制</dt><dd>数值超出控制项的范围时，<wbr>工具把它限制在范围内，<wbr>并上报事件&nbsp;<code lang="en">LIMIT_ACTIVE</code></dd></div>
-              <div><dt>关闭值</dt><dd>机器人停止发送指令时，<wbr>工具把输出切回关闭值</dd></div>
+              <div><dt>关闭值</dt><dd>机器人停止发送指令时，<wbr>工具必须把输出切回关闭值</dd></div>
               <div><dt>两条手臂</dt><dd>每条手臂各有一路连接，<wbr>主机程序可以在函数名前<wbr>加上手臂，<wbr>例如&nbsp;<code lang="en">left_heat</code> 和&nbsp;<code lang="en">right_heat</code></dd></div>
               <div><dt>列表或 MCP</dt><dd>主机程序可以用列表<wbr>把函数交给大模型，<wbr>也可以走&nbsp;MCP&nbsp;这类协议</dd></div>
             </dl>
@@ -222,7 +222,7 @@
                 <div><dt>事件</dt><dd lang="en"><b>LIMIT_ACTIVE</b></dd></div>
                 <div><dt>读数</dt><dd lang="en"><b>light_now: 100&nbsp;%</b></dd></div>
               </dl>
-              <p class="tif-call__foot"><a class="line-link" href="/toolplace/work-light/SKILL.md">工作灯的 skill 文件（SKILL.md）</a></p>
+              <p class="tif-call__foot"><a class="line-link" href="/toolplace/work-light/SKILL.md">工作灯的 skill 文件（SKILL.md，英文）</a></p>
             </div>
           </figure>
         </div>

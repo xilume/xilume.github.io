@@ -6,8 +6,8 @@
   <meta name="baidu-site-verification" content="codeva-gvJr8gOMzI" />
   <meta name="description" content="Basalt locks a tool onto a robot’s wrist. Each electric tool stores its own instructions, so a language model can call it as a skill. Order the base today.">
   <title>Xilume | A robot needs no hands to use these tools</title>
-  <link rel="icon" href="/favicon.svg?v=20261231-home1" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261231-home1" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20270101-mail1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20270101-mail1" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
@@ -40,8 +40,8 @@
   <link rel="modulepreload" href="/stage/view.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
   <link rel="modulepreload" href="/stage/words.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261231-home1">
-  <link rel="stylesheet" href="/home.css?v=20261231-home1">
+  <link rel="stylesheet" href="/xl.css?v=20270101-mail1">
+  <link rel="stylesheet" href="/home.css?v=20270101-mail1">
   <meta name="robots" content="index, follow, max-image-preview:none">
   <link rel="canonical" href="https://xilume.co/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/">
@@ -53,7 +53,7 @@
   <meta property="og:title" content="A robot needs no hands to use these tools">
   <meta property="og:description" content="Basalt locks a tool onto a robot’s wrist. Each electric tool stores its own instructions, so a language model can call it as a skill. Order the base today.">
   <meta property="og:url" content="https://xilume.co/">
-  <meta property="og:image" content="https://xilume.co/images/share/home.jpg">
+  <meta property="og:image" content="https://xilume.co/images/share/two-arms.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="A robot’s bent arm with turn(100) on its forearm. The ring on its wrist carries the name Xilume and holds a screwdriver on a screw in a wooden stool.">
@@ -102,8 +102,8 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261231-home1" fetchpriority="high"></script>
-  <script defer src="/home.js?v=20261231-home1" fetchpriority="high"></script>
+  <script defer src="/site.js?v=20270101-mail1" fetchpriority="high"></script>
+  <script defer src="/home.js?v=20270101-mail1" fetchpriority="high"></script>
   <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?(.+)","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb","/*.md"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
@@ -282,7 +282,7 @@
           <div style="--i: 2"><dt>What to avoid</dt><dd><span>Do not touch&nbsp;the&nbsp;tip.</span> <span>Do not leave <code>feed</code> on while the tip&nbsp;stands&nbsp;still.</span></dd></div>
           <div style="--i: 3"><dt>Functions to call</dt><dd><span class="h-fn"><code>heat("on")</code> <code>heat("off")</code> <small>Heat of the tip, on&nbsp;or&nbsp;off.</small></span><span class="h-fn"><code>feed(0–100)</code> <small>Flow of glue in&nbsp;%. 0&nbsp;is&nbsp;off.</small></span></dd></div>
         </dl>
-        <p class="h-once"><span>The maker of the tool writes these words once,</span> <span>and every robot reads them from the tool.</span></p>
+        <p class="h-once"><span>The maker of the tool writes these words once,</span> <span>and every robot that uses ToolIF reads them from the tool.</span></p>
         <div class="h-try"><button class="btn btn--ink h-copy" type="button" data-skill data-end="Answer with the function calls that are needed now, one per line.&#10;Task: " data-done="Copied"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5v-3h8v8h-3M2.5 5.5h8v8h-8z"/><path d="m3 8.5 3.5 3.5 7-7.5"/></svg><span>Copy these instructions</span></button><a class="line-link" data-form="turn" href="/toolplace/screwdriver/SKILL.md">Open the skill file (SKILL.md)</a><a class="line-link" data-form="light" hidden href="/toolplace/work-light/SKILL.md">Open the skill file (SKILL.md)</a><a class="line-link" data-form="heat" hidden href="/toolplace/clothes-iron/SKILL.md">Open the skill file (SKILL.md)</a><a class="line-link" data-form="speed" hidden href="/toolplace/carving-knife/SKILL.md">Open the skill file (SKILL.md)</a><a class="line-link" data-form="feed" hidden href="/toolplace/glue-gun/SKILL.md">Open the skill file (SKILL.md)</a>
           <p>Paste them into your AI assistant, change the task in the last line and see which command it answers with.</p></div>
       </div>
@@ -302,7 +302,7 @@
         <div class="h-part"><h4>The tool keeps the number in its range</h4><p>If the model writes 120, the tool limits it to 100 and reports it. If the robot stops sending commands, the tool sets <code>turn</code>&nbsp;to&nbsp;0.</p>
           <dl class="h-talk"><div><dt>Call</dt><dd><code>turn(<mark>120</mark>)</code></dd></div><div><dt>Answer</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>Event</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>Reading</dt><dd><code>turn_now: 100 %</code></dd></div></dl></div>
         <div class="h-part"><h4>Commands and readings are stored together</h4><p>The host program writes one row per tick, and the column names come from the tool. Put the rows beside your camera and arm data to train your own policy.</p>
-          <table><thead><tr><th scope="col">tick</th><th scope="col">turn</th><th scope="col">turn_now</th></tr></thead><tbody><tr><td>360</td><td>100</td><td>0</td></tr><tr><td>372</td><td>100</td><td>100</td></tr><tr><td>612</td><td>0</td><td>100</td></tr><tr><td>624</td><td>0</td><td>0</td></tr></tbody></table></div>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">turn</th><th scope="col">turn_now</th></tr></thead><tbody><tr><td>100</td><td>100</td><td>0</td></tr><tr><td>110</td><td>100</td><td>100</td></tr><tr><td>300</td><td>0</td><td>100</td></tr><tr><td>310</td><td>0</td><td>0</td></tr></tbody></table></div>
         <div class="h-part"><h4>How to see that it is done</h4><p><span>The screw head is flat with the surface.</span></p></div><div class="h-part"><h4>What to do if it fails</h4><p><span>The bit slips out of the head: set&nbsp;<code>turn</code>&nbsp;to&nbsp;0, lift, and put the bit&nbsp;in&nbsp;again.</span></p></div>
         <div class="h-part"><h4>Readings it reports</h4><dl class="h-talk"><div><dt><code>turn_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>supply_v</code></dt><dd>in V</dd></div><div><dt><code>on_time</code></dt><dd>up to 60&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="light" hidden>
         <div class="h-part"><h4>The model decides what the tool does</h4><p>Your program or policy can send the same commands without a language model.</p>
@@ -317,7 +317,7 @@
         <div class="h-part"><h4>The tool keeps the number in its range</h4><p>If the model writes 120, the tool limits it to 100 and reports it. If the robot stops sending commands, the tool sets <code>light</code>&nbsp;to&nbsp;0.</p>
           <dl class="h-talk"><div><dt>Call</dt><dd><code>light(<mark>120</mark>)</code></dd></div><div><dt>Answer</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>Event</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>Reading</dt><dd><code>light_now: 100 %</code></dd></div></dl></div>
         <div class="h-part"><h4>Commands and readings are stored together</h4><p>The host program writes one row per tick, and the column names come from the tool. Put the rows beside your camera and arm data to train your own policy.</p>
-          <table><thead><tr><th scope="col">tick</th><th scope="col">light</th><th scope="col">light_now</th></tr></thead><tbody><tr><td>360</td><td>80</td><td>0</td></tr><tr><td>361</td><td>80</td><td>80</td></tr><tr><td>612</td><td>0</td><td>80</td></tr><tr><td>613</td><td>0</td><td>0</td></tr></tbody></table></div>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">light</th><th scope="col">light_now</th></tr></thead><tbody><tr><td>100</td><td>80</td><td>0</td></tr><tr><td>101</td><td>80</td><td>80</td></tr><tr><td>300</td><td>0</td><td>80</td></tr><tr><td>301</td><td>0</td><td>0</td></tr></tbody></table></div>
         <div class="h-part"><h4>How to see that it is done</h4><p><span>The place is bright and its details can&nbsp;be&nbsp;seen.</span></p></div><div class="h-part"><h4>What to do if it fails</h4><p><span>The light goes off after 300&nbsp;s: set&nbsp;<code>light</code>&nbsp;to&nbsp;0, wait 60&nbsp;s, then set&nbsp;<code>light</code>&nbsp;again.</span></p></div>
         <div class="h-part"><h4>Readings it reports</h4><dl class="h-talk"><div><dt><code>light_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>on_time</code></dt><dd>up to 300&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="heat" hidden>
         <div class="h-part"><h4>The model decides what the tool does</h4><p>Your program or policy can send the same commands without a language model.</p>
@@ -332,7 +332,7 @@
         <div class="h-part"><h4>The tool reports how long the heat is on</h4><p>The readings are <code>heat_on</code>, on or off, and <code>on_time</code> in&nbsp;s. If the robot stops sending commands, the tool sets <code>heat</code>&nbsp;to&nbsp;off.</p>
           <dl class="h-talk"><div><dt>Call</dt><dd><code>heat(<mark>"on"</mark>)</code></dd></div><div><dt>Answer</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>Reading</dt><dd><code>heat_on: on</code></dd></div><div><dt>Reading</dt><dd><code>heat_on: off</code> <small>after&nbsp;60&nbsp;s</small></dd></div></dl></div>
         <div class="h-part"><h4>Commands and readings are stored together</h4><p>The host program writes one row per tick, and the column names come from the tool. Put the rows beside your camera and arm data to train your own policy.</p>
-          <table><thead><tr><th scope="col">tick</th><th scope="col">heat</th><th scope="col">heat_on</th></tr></thead><tbody><tr><td>360</td><td>on</td><td>off</td></tr><tr><td>361</td><td>on</td><td>on</td></tr><tr><td>612</td><td>off</td><td>on</td></tr><tr><td>613</td><td>off</td><td>off</td></tr></tbody></table></div>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">heat</th><th scope="col">heat_on</th></tr></thead><tbody><tr><td>100</td><td>on</td><td>off</td></tr><tr><td>101</td><td>on</td><td>on</td></tr><tr><td>300</td><td>off</td><td>on</td></tr><tr><td>301</td><td>off</td><td>off</td></tr></tbody></table></div>
         <div class="h-part"><h4>How to see that it is done</h4><p><span>The fabric is flat and has no wrinkles.</span></p></div><div class="h-part"><h4>What to do if it fails</h4><p><span>Heat goes off after 60&nbsp;s: set&nbsp;<code>heat</code>&nbsp;to&nbsp;off, then set&nbsp;<code>heat</code>&nbsp;to&nbsp;on.</span></p></div>
         <div class="h-part"><h4>Readings it reports</h4><dl class="h-talk"><div><dt><code>heat_on</code></dt><dd>off or on</dd></div><div><dt><code>on_time</code></dt><dd>up to 60&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="speed" hidden>
         <div class="h-part"><h4>The model decides what the tool does</h4><p>Your program or policy can send the same commands without a language model.</p>
@@ -347,7 +347,7 @@
         <div class="h-part"><h4>The tool keeps the number in its range</h4><p>If the model writes 120, the tool limits it to 100 and reports it. If the robot stops sending commands, the tool sets <code>speed</code>&nbsp;to&nbsp;0.</p>
           <dl class="h-talk"><div><dt>Call</dt><dd><code>speed(<mark>120</mark>)</code></dd></div><div><dt>Answer</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>Event</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>Reading</dt><dd><code>speed_now: 100 %</code></dd></div></dl></div>
         <div class="h-part"><h4>Commands and readings are stored together</h4><p>The host program writes one row per tick, and the column names come from the tool. Put the rows beside your camera and arm data to train your own policy.</p>
-          <table><thead><tr><th scope="col">tick</th><th scope="col">speed</th><th scope="col">speed_now</th></tr></thead><tbody><tr><td>360</td><td>60</td><td>0</td></tr><tr><td>372</td><td>60</td><td>60</td></tr><tr><td>612</td><td>0</td><td>60</td></tr><tr><td>624</td><td>0</td><td>0</td></tr></tbody></table></div>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">speed</th><th scope="col">speed_now</th></tr></thead><tbody><tr><td>100</td><td>60</td><td>0</td></tr><tr><td>110</td><td>60</td><td>60</td></tr><tr><td>300</td><td>0</td><td>60</td></tr><tr><td>310</td><td>0</td><td>0</td></tr></tbody></table></div>
         <div class="h-part"><h4>How to see that it is done</h4><p><span>The food is cut all the way through.</span></p></div><div class="h-part"><h4>What to do if it fails</h4><p><span>The motor stops after 60&nbsp;s: set&nbsp;<code>speed</code>&nbsp;to&nbsp;0, then set&nbsp;<code>speed</code>&nbsp;again.</span></p></div>
         <div class="h-part"><h4>Readings it reports</h4><dl class="h-talk"><div><dt><code>speed_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>supply_v</code></dt><dd>in V</dd></div><div><dt><code>on_time</code></dt><dd>up to 60&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="feed" hidden>
         <div class="h-part"><h4>The model decides what the tool does</h4><p>Your program or policy can send the same commands without a language model.</p>
@@ -369,7 +369,7 @@
         <div class="h-part"><h4>The tool keeps the number in its range</h4><p>If the model writes 120, the tool limits it to 100 and reports it. If the robot stops sending commands, the tool sets <code>feed</code>&nbsp;to&nbsp;0 and <code>heat</code>&nbsp;to&nbsp;off.</p>
           <dl class="h-talk"><div><dt>Call</dt><dd><code>heat(<mark>"on"</mark>)</code></dd></div><div><dt>Answer</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>Call</dt><dd><code>feed(<mark>120</mark>)</code></dd></div><div><dt>Answer</dt><dd><code>{<i>"ok":</i> false, <i>"result":</i> "not_ready"}</code></dd></div><div><dt>Reading</dt><dd><code>ready: yes</code></dd></div><div><dt>Call</dt><dd><code>feed(<mark>120</mark>)</code></dd></div><div><dt>Answer</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>Event</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>Reading</dt><dd><code>feed_now: 100 %</code></dd></div></dl></div>
         <div class="h-part"><h4>Commands and readings are stored together</h4><p>The host program writes one row per tick, and the column names come from the tool. Put the rows beside your camera and arm data to train your own policy.</p>
-          <table><thead><tr><th scope="col">tick</th><th scope="col">heat</th><th scope="col">feed</th><th scope="col">ready</th><th scope="col">feed_now</th></tr></thead><tbody><tr><td>24</td><td>on</td><td>0</td><td>no</td><td>0</td></tr><tr><td>2431</td><td>on</td><td>0</td><td>yes</td><td>0</td></tr><tr><td>2522</td><td>on</td><td>50</td><td>yes</td><td>0</td></tr><tr><td>2535</td><td>on</td><td>50</td><td>yes</td><td>50</td></tr></tbody></table></div>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">heat</th><th scope="col">feed</th><th scope="col">ready</th><th scope="col">feed_now</th></tr></thead><tbody><tr><td>100</td><td>on</td><td>50</td><td>yes</td><td>0</td></tr><tr><td>110</td><td>on</td><td>50</td><td>yes</td><td>50</td></tr><tr><td>300</td><td>on</td><td>0</td><td>yes</td><td>50</td></tr><tr><td>310</td><td>on</td><td>0</td><td>yes</td><td>0</td></tr></tbody></table></div>
         <div class="h-part"><h4>How to see that it is done</h4><p><span>The line of glue has&nbsp;no&nbsp;gaps.</span></p></div><div class="h-part"><h4>What to do if it fails</h4><p><span>No glue comes out: set&nbsp;<code>feed</code>&nbsp;to&nbsp;0 and wait until <code>ready</code>&nbsp;is&nbsp;yes.</span></p></div>
         <div class="h-part"><h4>Readings it reports</h4><dl class="h-talk"><div><dt><code>ready</code></dt><dd>no or yes</dd></div><div><dt><code>feed_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>on_time</code></dt><dd>up to 600&nbsp;s</dd></div></dl></div></div>
       <p class="h-links"><a class="line-link" data-form="turn" href="/toolplace/screwdriver/tool.json">Open the description file</a><a class="line-link" data-form="light" hidden href="/toolplace/work-light/tool.json">Open the description file</a><a class="line-link" data-form="heat" hidden href="/toolplace/clothes-iron/tool.json">Open the description file</a><a class="line-link" data-form="speed" hidden href="/toolplace/carving-knife/tool.json">Open the description file</a><a class="line-link" data-form="feed" hidden href="/toolplace/glue-gun/tool.json">Open the description file</a><a class="line-link" href="/toolif/#calls">Calls and answers in ToolIF</a><a class="line-link" href="/toolplace/manual/#data">The data files of all tools</a><a class="line-link" href="/contact/?product=host-program#contact-form-title">Ask us about the host program</a></p>
@@ -486,7 +486,7 @@
       </div>
     </div>
     <div class="home-find">
-      <form class="home-find__form" role="search" action="/toolplace/arms/" data-armfind="/toolplace/base/" data-yes="Basalt supports it" data-plate="Adapter plate first" data-ask="To be confirmed" data-no="Not supported" data-none="“{q}” is not in our library. Basalt bolts to a wrist with four M6 holes on a 50&nbsp;mm circle. Enter your robot by hand." data-dual="See the robots with two arms that take Basalt" data-near="Nothing found for “{q}”. These are the results for “{near}”." data-all="See all {n} results" data-found="{n} robot arms found" data-found-1="1 robot arm found">
+      <form class="home-find__form" role="search" action="/toolplace/arms/" data-armfind="/toolplace/base/" data-yes="Basalt supports it" data-plate="Adapter plate first" data-ask="To be confirmed" data-no="Not supported" data-none="Nothing found for “{q}”. Basalt bolts to a wrist with four M6 holes on a 50&nbsp;mm circle. Enter your robot by hand." data-dual="See the robots with two arms that take Basalt" data-near="Nothing found for “{q}”. These are the results for “{near}”." data-all="See all {n} results" data-found="{n} robot arms found" data-found-1="1 robot arm found">
         <label class="h-2" for="home-arm">Which robot arm do you have?</label>
         <div class="home-find__f"><input id="home-arm" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" placeholder="UR5e"><ul id="home-arm-list" role="listbox" aria-label="Robot arms" tabindex="-1" hidden></ul></div>
       </form>
@@ -516,7 +516,7 @@
   </div>
   <div class="wrap">
     <div class="h-doors" id="doors">
-      <div class="h-door"><h3 class="h-2">You have a&nbsp;robot</h3><p>The library shows whether Basalt bolts to its arm. You order with your email address. <a href="/toolplace/arms/?kind=dual&amp;base=y">See dual-arm robots</a></p><a class="btn btn--light" href="/toolplace/arms/">Look up your robot arm</a></div>
+      <div class="h-door"><h3 class="h-2">You have a&nbsp;robot</h3><p>The library has <span data-catalog-count="arms">4,598</span> robot arms, and Basalt bolts to <span data-catalog-count="supported">515</span> of them. You order with your email address. <a href="/toolplace/arms/?kind=dual&amp;base=y">See dual-arm robots</a></p><a class="btn btn--light" href="/toolplace/arms/">Look up your robot arm</a></div>
       <div class="h-door"><h3 class="h-2">You build AI for&nbsp;robots</h3><p>The instructions and functions of the five electric tools are public. Give them to your model or agent and try your own task. <a href="/contact/?product=host-program#contact-form-title">Ask us about the host program</a></p><a class="btn btn--line" href="/toolplace/manual/#skill">Open the skill files</a></div>
       <div class="h-door"><h3 class="h-2">You have your own tool</h3><p>It can work without electricity, or use up to 72&nbsp;W at 24&nbsp;V with our tool module inside. <a href="/toolplace/design/">We help you put the module in</a>. ToolPlace takes 0% commission.</p><a class="btn btn--line" href="/toolplace/publish/">List a tool</a></div>
       <div class="h-door"><h3 class="h-2">You build robots</h3><p>Basalt needs an ISO 9409‑1‑50‑4‑M6 flange, 24&nbsp;V DC and CAN or RS‑485 at each wrist. If one of these differs, write to us anyway. We reply within one working day.</p><a class="btn btn--line" href="/integration/#start">Discuss a solution</a></div>
