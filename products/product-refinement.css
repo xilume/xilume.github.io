@@ -69,5 +69,4 @@
 .ref-battery-use .product-feature-copy>p:last-child{color:#64716d;font-size:15px;line-height:1.8;margin-top:22px}
 .ref-battery-use-list{margin:0;padding:0;list-style:none;border-top:1px solid #cbd8d3}
 .ref-battery-use-list li{padding:23px 2px;border-bottom:1px solid #d6e0dc;font-size:17px;line-height:1.5;color:#304b40}
-.ref-battery-diagram-note{margin:18px 0 0;text-align:center;color:#a1b4be;font-size:12px;line-height:1.7}
 @media(max-width:850px){.ref-battery-use{grid-template-columns:1fr;gap:35px}}

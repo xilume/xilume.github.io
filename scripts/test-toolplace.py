@@ -4,7 +4,8 @@
 The committed pages are what the generator writes. Every tool has its page, its pictures and its line in the catalogue, in both
 languages. Every figure comes from the data, and a tool that nobody has built yet shows none. What the site says about an arm and
 Basalt follows from the flange of the arm. The forms keep the rules of docs/WEBSITE_CONTACT.md, no script sends anything, old addresses
-lead to a page, and the words promise nothing that Xilume does not know.
+lead to a page, and the words promise nothing that Xilume does not know. SKILL.md, the file for AI agents, says what tool.json says, only our
+own tools have one, and the page about ToolIF shows one of them as a language model gets it.
 
 Numbers of arms, makers and tools change all the time. None is written here: every one is counted from the data.
 
@@ -27,13 +28,17 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from urllib.parse import parse_qsl
 
 ROOT = Path(__file__).resolve().parents[1]
+# toolplace.data writes these files as soon as it is loaded, below. What is committed is read before that, or a file that is out of date would never be noticed
+WRITTEN = ('tool.json', 'shape.ply', 'SKILL.md', 'catalog.json')
+COMMITTED = {p: p.read_bytes() for depth in ('', '*/') for name in WRITTEN for p in (ROOT / 'toolplace').glob(depth + name)}
 sys.path.insert(0, str(ROOT / 'scripts'))
 from site_files import published  # noqa: E402
-from toolplace import armdata, company, fixtures  # noqa: E402
-from toolplace.core import CATEGORY, SAY, SITE, TOOLS, WORDS, Lang, card, cards, mass, size  # noqa: E402
+from toolplace import armdata, company, data, fixtures, home  # noqa: E402
+from toolplace.core import CATEGORY, LINE_END, SAY, SITE, TOOLS, WORDS, Lang, card, cards, mass, phrases, size  # noqa: E402
 
 LANGS = ('', 'zh-cn/')
 PLACE = sorted([*(ROOT / 'toolplace').rglob('*.html'), *(ROOT / 'zh-cn' / 'toolplace').rglob('*.html')])
@@ -47,6 +52,11 @@ PLANNED = [t for t in TOOLS if t['status'] == 'planned']
 SUPPORT = {key: {'': en, 'zh-cn/': zh} for key, (en, zh) in armdata.FITS.items()}
 STATUS = {key: {'': WORDS[key][0], 'zh-cn/': WORDS[key][1]} for key in ('available', 'soon', 'planned')}
 FORMS = ('contact', 'integration', 'toolif/describe', 'toolplace/base', 'toolplace/order', 'toolplace/publish/files', 'toolplace/publish/scan')          # a new form is a decision
+
+
+def joined(html):
+    """Without <wbr>, and without the invisible character that says the same in the data of a script: a place where a line may end is no text."""
+    return html.replace('<wbr>', '').replace(LINE_END, '')
 
 
 class Page(HTMLParser):
@@ -65,7 +75,7 @@ class Page(HTMLParser):
         self.blocks = []         # the JSON inside <script>: (line, type, text)
         self.robots = ''
         self._open, self._loud, self._json = [], [], None
-        self.feed(self.html)
+        self.feed(joined(self.html))
 
     def say(self, text):
         if text.strip():
@@ -213,7 +223,7 @@ def run(*args):
     return done.stdout
 
 
-DATA = ('.json', '.ply', '.csv')          # what the generator writes beside the pages
+DATA = ('.json', '.ply', '.csv', '.md')          # what the generator writes beside the pages
 
 
 def made_in(folder, change=None, fresh=False):
@@ -232,7 +242,7 @@ def made_in(folder, change=None, fresh=False):
 
 
 def plain(path):
-    data = path.read_bytes()
+    data = COMMITTED.get(path) or path.read_bytes()
     return data if path.suffix == '.ply' else data.replace(b'\r\n', b'\n')
 
 
@@ -278,7 +288,7 @@ class Generated(Case):
                 here = ROOT / made.relative_to(self.copy)
                 if made.suffix not in ('.html', *DATA):
                     continue
-                if not here.is_file():
+                if not here.is_file() or made.name in WRITTEN and here not in COMMITTED:
                     faults.append(f'{rel(here)}: missing')
                 elif plain(made) != plain(here):
                     a, b = plain(here).decode('utf-8', 'replace').split('\n'), plain(made).decode('utf-8', 'replace').split('\n')
@@ -352,7 +362,7 @@ class Tools(Case):
     def test_the_shop_holds_every_tool_once_with_its_own_figures(self):
         faults = []
         for start, key in zip(LANGS, ('en', 'zh')):
-            html = page(f'{start}toolplace').html
+            html = joined(page(f'{start}toolplace').html)
             shop = dict(re.findall(r'<li class="pc" id="([a-z0-9-]+)" data-tool="\1"[^>]*>(.*?)</li>', html, re.S))
             if list(shop) != [t['slug'] for t in TOOLS]:
                 faults.append(f'{start}toolplace/index.html: the cards are not the tools of the catalogue in their order')
@@ -373,10 +383,22 @@ class Tools(Case):
                 shown = re.search(r'<div class="cardsrow">.*?</ul></div>', html, re.S)
                 self.assertIsNotNone(shown, 'the row of product cards is gone')
                 slugs = re.findall(r'<li class="pc" data-tool="([a-z0-9-]+)"', shown.group(0))
-                self.assertEqual(slugs, [x['slug'] for x in TOOLS[:5]], 'run scripts/build-toolplace.py home')
+                self.assertEqual(slugs, list(home.ORDER), 'run scripts/build-toolplace.py home')
+                self.assertEqual(sorted(slugs), sorted(x['slug'] for x in TOOLS[:5]), 'the home page shows the first five tools of the catalogue')
                 t = Lang(bool(start))
                 want = cards([card(t, next(x for x in TOOLS if x['slug'] == slug), anchor=False) for slug in slugs], 'cards--row')
                 self.assertEqual(same(shown.group(0)), same(want), 'run scripts/build-toolplace.py home')
+
+    def test_a_chinese_line_on_a_card_ends_behind_a_phrase(self):
+        """Chinese has no spaces, so a narrow card would end the line inside a word. Eight characters stand side by side on every phone."""
+        wide, faults = lambda text: sum(1 if ord(c) > 0x2e7f else 0.55 for c in text), []
+        for tool in TOOLS:
+            line = phrases(Lang(True), tool)
+            self.assertEqual(joined(line).replace('\u00a0', ' '), tool['does']['zh'])
+            self.assertEqual(phrases(Lang(False), tool), tool['does']['en'])
+            if not tool['design'] and max(map(wide, line.split(LINE_END))) > 8:
+                faults.append(f'scripts/toolplace/catalog.json: {tool["slug"]}: "phrases" is does.zh with | where a line may end: {line.replace(LINE_END, "|")}')
+        self.none(faults, 'more than eight characters without a place where the line may end')
 
     def test_a_planned_tool_shows_no_figures(self):
         """It has no provider, so nobody can know what it weighs, measures or draws. The only figures on its page belong to Basalt and to the sheet of paper."""
@@ -389,7 +411,7 @@ class Tools(Case):
                 p = page(f'{start}toolplace/{tool["slug"]}')
                 text, line = p.text(without=('pc', 'script', 'footer', 'code'))          # the cards of other tools have figures of their own
                 faults += [f'{rel(p.path)}:{line(m.start())}: "{m.group(0)}" in "{near(text, m, 40)}"' for m in re.finditer(unit, text) if ' '.join(m.group(0).split()) not in known]
-                if '/tool.json' in p.html or 'shape.ply' in p.html or '.pdf"' in re.search(r'<main.*?</main>', p.html, re.S).group(0):
+                if '/tool.json' in p.html or 'shape.ply' in p.html or 'SKILL.md' in p.html or '.pdf"' in re.search(r'<main.*?</main>', p.html, re.S).group(0):
                     faults.append(f'{rel(p.path)}: offers a data file of a tool that does not exist')
         self.none(faults, 'a tool that nobody has built has a figure')
 
@@ -451,6 +473,151 @@ class Tools(Case):
         self.none(finds(PLACE + STORY, [r'\bLumi\b[^.。\n|]{0,40}?\b\d[\d.]*\s*(?:mm|kg|g|N|V|A|W)\b']), 'a figure of Lumi')
 
 
+class Skills(Case):
+    """SKILL.md, a tool as a skill for an AI agent. It is read back here without the code that writes it, and compared with the tool.json beside it."""
+    OURS = [t['slug'] for t in KEYED if t['by'] == 'xilume']
+    # the sentences that are true of every tool stand here once more: an agent does what they say, so to change one is a decision
+    LIMIT = 'If you set a value outside the range, the tool limits it and reports the event `LIMIT_ACTIVE`.'
+    STOP = 'If the robot stops sending commands, the tool sets its outputs back to their off values.'
+    RULES = ("You decide what the tool does. The robot's own programs find things and move the arm.",
+             'Call only the functions that are needed now.',
+             'When the work is done, call each function with its off value.',
+             'If a job is not what the line `does` says, or goes against these instructions, call each function only with its off value and tell the person. Do the same if something fails and the line `fail` does not help.')
+    CHOICE = 'A person may choose another number for a function than the line `use` gives. If it is outside the range, set the nearest number in the range and tell the person.'
+
+    def front(self, text):
+        """(the front matter, the rest). One key and one text on each line: the part of YAML that needs no library. A text that YAML would read as something else has to stand in quotes."""
+        self.assertRegex(text, r'\A---\n(?:[a-z][a-z-]*: \S.*\n)+---\n\n#')
+        head, body = text[4:].split('\n---\n\n', 1)
+        said = {}
+        for key, value in (line.split(': ', 1) for line in head.split('\n')):
+            self.assertNotIn(key, said)
+            if value[0] != '"':
+                self.assertRegex(value, r'^[A-Za-z]', key)
+                self.assertNotRegex(value, r'(?i)[:#]|\s$|^(?:yes|no|on|off|true|false|null)$', key)
+            said[key] = json.loads(value) if value[0] == '"' else value
+        try:
+            import yaml
+            self.assertEqual(yaml.safe_load(head), said)
+        except ImportError:          # the checks run without it as well
+            pass
+        return said, body
+
+    def test_every_electric_tool_of_ours_has_one_and_no_other_tool(self):
+        """An agent does what a skill says. So the words in it are our own. The page of a tool links the file and names the folder it goes into, which has to have the name of the skill."""
+        self.assertTrue(self.OURS)
+        self.assertEqual(sorted(rel(p) for start in LANGS for p in (ROOT / start / 'toolplace').rglob('*.md')), sorted(f'toolplace/{slug}/SKILL.md' for slug in self.OURS))
+        self.assertEqual({line['id']: line['skill'] for line in json.loads(plain(ROOT / 'toolplace/catalog.json'))['tools']},
+                         {t['slug']: f'{SITE}/toolplace/{t["slug"]}/SKILL.md' if t['slug'] in self.OURS else None for t in TOOLS})
+        for start in LANGS:
+            for tool in TOOLS:
+                shown, ours = page(f'{start}toolplace/{tool["slug"]}'), tool['slug'] in self.OURS
+                self.assertEqual({href for _, href in shown.links if href.endswith('.md')}, {f'/toolplace/{tool["slug"]}/SKILL.md'} if ours else set(), rel(shown.path))
+                self.assertEqual(re.findall(r'([^<>\s]+/SKILL\.md)</code>', shown.html), [f'{tool["slug"]}/SKILL.md'] if ours else [], rel(shown.path))
+            # the manual has all of them side by side, in the part that explains the file: the button for developers on the home page leads there
+            part = re.search(r'<section[^>]* id="skill".*?</section>', page(f'{start}toolplace/manual').html, re.S)[0]
+            self.assertEqual(re.findall(r'href="([^"]+\.md)"', part), [f'/toolplace/{slug}/SKILL.md' for slug in home.ORDER], start or 'en')
+
+    def test_the_front_matter_keeps_to_the_format(self):
+        """agentskills.io: name is the name of the folder, in small letters, figures and single hyphens. description says what the skill does and when it is needed."""
+        for slug in self.OURS:
+            with self.subTest(tool=slug):
+                path = ROOT / 'toolplace' / slug / 'SKILL.md'
+                said, _ = self.front(plain(path).decode('utf-8'))
+                self.assertEqual(list(said), ['name', 'description'])
+                self.assertEqual(said['name'], path.parent.name)
+                self.assertRegex(said['name'], r'\A(?=.{1,64}\Z)[a-z0-9]+(?:-[a-z0-9]+)*\Z')
+                self.assertTrue(20 < len(said['description']) <= 1024)
+                self.assertNotRegex(said['description'], r'[<>\n]')
+                self.assertIn(' Use this skill when ', said['description'])
+                self.assertLess(len(plain(path)), 2000)          # every agent with the skill reads all of it
+
+    def test_a_colon_or_a_quote_in_the_card_stays_text(self):
+        tool = next(t for t in TOOLS if t['slug'] == self.OURS[0])
+        for does in ('Cuts two things: bread and cheese.', 'Reads the label "A4" # 2.', '- Lifts a tin.', 'Yes'):
+            sent = data.listing(tool)
+            sent['description'] = {**sent['description'], 'card': {**sent['description']['card'], 'does': does}}
+            with self.subTest(does=does), mock.patch.object(data, 'listing', lambda _: sent):
+                self.assertTrue(self.front(data.skill(tool))[0]['description'].startswith(does + ' Use this skill when '))
+
+    def test_it_says_what_tool_json_says(self):
+        """Every line of the card, the hazards, every function with its range and its off value, every reading: all of them, in the same order. Besides them stand only
+        what each function sets (catalog.json), an example call with a value the card names, and the sentences above."""
+        for tool in KEYED:
+            if tool['slug'] not in self.OURS:
+                continue
+            with self.subTest(tool=tool['slug']):
+                folder = ROOT / 'toolplace' / tool['slug']
+                sent = json.loads(plain(folder / 'tool.json'))
+                d, (said, body) = sent['description'], self.front(plain(folder / 'SKILL.md').decode('utf-8'))
+                title, first, card_, hazards, calls, functions, always, reports, readings, rules, rule = body.split('\n\n')
+                self.assertEqual(title, f'# {sent["name"]["en"]}')
+                self.assertEqual(said['description'], f'{d["card"]["does"]} Use this skill when a robot has the {d["card"]["what"]} on its wrist.')
+                self.assertEqual([line.split(': ', 1) for line in card_.split('\n')], [[f'- {key}', text] for key, text in d['card'].items()])
+                self.assertEqual(hazards, 'Hazards: ' + ' '.join(sent[key]['en'] for key in ('hazards', 'hazards_after_off') if key in sent))
+                found, sets = [], {}
+                for line in functions.split('\n'):
+                    level = re.fullmatch(r'- `(\w+)\(value\)`: ([a-z ]+), from (\S+) to (\S+) (\S+), (\S+) is off\. Example: `\1\((\d+(?:\.\d+)?)\)`', line)
+                    switch = re.fullmatch(r'- `(\w+)\("on"\)` or `\1\("off"\)`: ([a-z ]+)', line)
+                    self.assertTrue(level or switch, line)
+                    name, sets[name] = (level or switch).group(1, 2)
+                    found.append({'name': name, 'type': 'level', 'min': float(level[3]), 'max': float(level[4]), 'unit': level[5], 'off': float(level[6])} if level else {'name': name, 'type': 'on/off', 'off': 'off'})
+                    if level:          # one number for one thing: where the card names a value, the example is that value
+                        self.assertIn(level[7], re.findall(rf'(?i)\bset {name} to (\d+(?:\.\d+)?)\b', d['card']['use']) or [level[7]], line)
+                        self.assertTrue(float(level[3]) < float(level[7]) <= float(level[4]) and level[7] != level[6], line)
+                self.assertEqual(found, d['controls'])
+                self.assertEqual(sets, tool['sets'])
+                found = []
+                for line in readings.split('\n'):
+                    self.assertRegex(line, r'^- `\w+`: (?:in \S+?|\w+(?: or \w+)+)(?:, at most \S+)?$')
+                    name, what, most = re.fullmatch(r'- `(\w+)`: (.*?)(?:, at most (\S+))?', line).groups()
+                    found.append({'name': name, **({'unit': what[3:]} if what.startswith('in ') else {'labels': what.split(' or ')}), **({'max': float(most)} if most else {})})
+                self.assertEqual(found, [{key: value for key, value in r.items() if key not in ('type', 'of')} for r in d['readings']])          # these two are for programs
+                number = any(c['type'] == 'level' for c in d['controls'])          # a tool that is only on or off has no range: nothing in its file may speak of one
+                self.assertEqual((first, calls, always, reports, rules), ('This tool is on the wrist of a robot. It stores its own instructions:', 'Functions of the tool:', f'{self.LIMIT} {self.STOP}' if number else self.STOP, 'Readings the tool reports:', 'Rules:'))
+                self.assertEqual(rule, ''.join(f'- {x}\n' for x in (*self.RULES[:-1], *([self.CHOICE] if number else []), self.RULES[-1])))
+
+    def test_every_function_says_what_it_sets(self):
+        """In catalog.json, in a few plain words: the card gives a name and a number, and "turn 100 %" alone says nothing about what turns."""
+        line = next(x for x in data.CATALOG['tools'] if x['slug'] == self.OURS[0])
+        self.assertEqual(data.problems(line, set()), [])
+        name = next(iter(line['sets']))
+        for sets in (None, {}, {'zz': 'speed'}, {**line['sets'], 'zz': 'speed'}, {name: ''}, {name: 'Speed'}, {name: 'speed in %'}, {name: 'speed of the bit of it'}, {name: ['speed']}):
+            with self.subTest(sets=sets):
+                self.assertTrue(any('"sets" says' in said for said in data.problems({**line, 'sets': sets}, set())))
+        other = next(x for x in data.CATALOG['tools'] if not x.get('key'))
+        self.assertTrue(any('"sets" is for tools with a description' in said for said in data.problems({**other, 'sets': {'turn': 'speed'}}, set())))
+
+    def test_the_page_about_toolif_shows_the_work_light_as_a_model_gets_it(self):
+        """/toolif/#calls is written by hand, in both languages: a function, a call with too high a value, and what the tool sends back. The figures are those of its tool.json,
+        the sentences beside it are those of its SKILL.md, and gold is only what the model writes."""
+        d = json.loads(plain(ROOT / 'toolplace/work-light/tool.json'))['description']
+        control, reading = d['controls'][0], next(r for r in d['readings'] if r.get('of') == d['controls'][0]['name'])
+        sets = next(x for x in data.CATALOG['tools'] if x['slug'] == 'work-light')['sets'][control['name']]
+        says = {'': ('If a value is outside the range of a control, the tool limits it and reports the event LIMIT_ACTIVE.', self.STOP),
+                'zh-cn/': ('数值超出控制项的范围时，工具把它限制在范围内，并上报事件 LIMIT_ACTIVE', '机器人停止发送指令时，工具把输出切回关闭值')}
+        text = lambda html: nobr(re.sub(r'<[^>]+>', '', html))
+        for start in LANGS:
+            with self.subTest(page=f'{start}toolif'):
+                part = re.search(r'<section [^>]*\bid="calls".*?</section>', joined((ROOT / start / 'toolif/index.html').read_text(encoding='utf-8')), re.S).group(0)
+                figure = re.search(r'<figure.*?</figure>', part, re.S).group(0)
+                function, call, answer, event, back = map(text, re.findall(r'<dd\b[^>]*>(.*?)</dd>', figure, re.S))
+                self.assertEqual(json.loads(function), {'name': control['name'], 'description': f'{sets.capitalize()}, {control["min"]} to {control["max"]} {control["unit"]}. {control["off"]} is off.', 'parameters': {
+                    'type': 'object', 'properties': {'value': {'type': 'number', 'minimum': control['min'], 'maximum': control['max']}}, 'required': ['value']}})
+                name, value = re.fullmatch(r'(\w+)\((\d+)\)', call).groups()
+                self.assertEqual(name, control['name'])
+                self.assertGreater(int(value), control['max'])
+                self.assertEqual(json.loads(answer), {'ok': True, 'result': 'ok'})
+                self.assertEqual((event, back), ('LIMIT_ACTIVE', f'{reading["name"]}: {control["max"]} {reading["unit"]}'))
+                self.assertEqual(re.findall(r'<em>(.*?)</em>', part), [value])
+                self.assertEqual([x for x in says[start] if x not in text(part)], [])
+                self.assertEqual(re.findall(r'href="([^"]+)"', part), ['/toolplace/work-light/SKILL.md'])
+
+    def test_the_program_on_the_robots_side_has_one_name(self):
+        """The host program, 主机程序: not the host, which is a computer. The list of the arms means the computer."""
+        self.none(finds([p for p in PLACE + STORY if 'arms' not in p.parts], [r'\bhosts?\b(?! program| the site)', r'主机(?!程序)']), 'the program on the robot’s side has another name')
+
+
 def nobr(text):
     return ' '.join(unescape(text).replace('\u202f', ' ').replace('\u2011', '-').split())
 
@@ -501,7 +668,7 @@ class Arms(Case):
 
     def test_an_adapter_plate_is_decided_for_one_arm(self):
         """"Adapter plate first" is a decision of Xilume about an arm it names, and holds only while the flange is the one the plate is made for.
-        An arm with the same holes that is not named stays "Not supported yet"."""
+        An arm with the same holes that is not named stays "Not supported"."""
         self.assertEqual(list(armdata.PLATES), ['b601'], 'the scripts of the pages know one plate by name: with a second one the name has to come with the arm')
         plate = armdata.PLATES['b601']
         circle, holes, thread = plate['flange']
@@ -635,7 +802,7 @@ class Forms(Case):
                 self.assertEqual(fields['_template']['value'], 'table')
                 self.assertEqual(fields['language']['value'], 'zh-CN' if p.zh else 'en')
                 english = not p.zh or p.path.parent.name == 'contact'          # the owner gave one text for both contact pages
-                self.assertRegex(fields['_autoresponse']['value'], r'(?i)automated confirmation|has been received' if english else '系统自动确认')
+                self.assertRegex(fields['_autoresponse']['value'], r'We have (?:received|noted) your' if english else '我们已(?:收到|记下)你')
                 self.assertTrue(fields['_subject']['value'])
                 self.assertIn('_honey', fields)
                 self.assertIn('required', fields['email'])
@@ -721,7 +888,9 @@ class Words(Case):
     # a tool that was never on an arm shows its figures. Whether it goes with one, nobody has seen
     CLAIMS = [r'(?<!bytes and 512 )\bfits?\b', r'\bcompatib\w*', r'\bworks? with\b', '能装(?!备)', '适配', '兼容']
     # what the shop called these things before. docs/WEBSITE_CONTEXT.md gives the reasons; test-pages.py has the old names of the actions
-    RETIRED = ['「', '」', '腕部', '法兰处', '末端通信', '停售', '停产', '工作位置', '减少一把', '增加一把', r'\bworking end\b', r'\bElectrics\b', r'\bcoming next\b', r'\bin the wild\b']
+    RETIRED = ['「', '」', '腕部', '法兰处', '末端通信', '停售', '停产', '工作位置', '减少一把', '增加一把', r'\bworking end\b', r'\bElectrics\b', r'\bcoming next\b', r'\bin the wild\b',
+               # words that the pages no longer use
+               r'\bnot supported yet\b', '暂不支持', r'\bno provider\b', '暂无提供方', '还没有提供方', r'\bcannot ship yet\b', '还不能发货']
     FREE = r'\bfree\b|免费'
     OTHER_BASES = r'Bases for other flanges|其他规格的底座'
 
@@ -775,36 +944,38 @@ class Shop(Case):
     ORDER = [ROOT / start / 'toolplace' / x / 'index.html' for start in LANGS for x in ('', 'order', 'order/sent')]
 
     def test_an_order_promises_a_reply_and_not_a_price_for_everything(self):
-        """Some items cannot be quoted yet. Within one working day comes a reply; it gives price and lead time of what can be quoted."""
+        """Not every item can be quoted. Within one working day comes a reply; it gives price and lead time of what can be quoted."""
         whole = lambda text, found: re.search(r'of (?:what|each item) we can quote today|能报价的写明$', text[max(0, found.start() - 8):found.end() + 45] if found.group(0).isascii() else text[max(0, found.start() - 6):found.start()])
-        self.none(finds(self.TOOLS + self.ORDER, [r'\bprice and (?:the )?lead time\b', '价格和交期'], allowed=whole, without=('script',)), 'say that some items cannot be quoted yet')
+        self.none(finds(self.TOOLS + self.ORDER, [r'\bprice and (?:the )?lead time\b', '价格和交期'], allowed=whole, without=('script',)), 'say that the reply gives them for what can be quoted')
         for p in pages(self.TOOLS):
             text = p.text(without=('footer',))[0]
             self.assertIn('一个工作日内收到回复' if p.zh else 'a reply within one working day', text, rel(p.path))
             self.assertNotRegex(re.search(r'<aside class="pane toolbuy".*?</aside>', p.html, re.S).group(0), '能不能报价|Our reply says what we can quote', rel(p.path))          # one promise in the box, not two
 
-    def test_the_automatic_reply_names_what_is_still_open(self):
-        """The page asks for an email address only: country, invoice and the program on the side of the robot are named in the letter."""
+    def test_the_automatic_reply_names_what_comes_next(self):
+        """The page asks for an email address only: the answer to every item, country, invoice and the program on the side of the robot are named in the letter."""
         for start in LANGS:
             p = page(f'{start}toolplace/order')
             letter = next(f['value'] for form in p.forms for f in form['fields'] if f.get('name') == '_autoresponse')
-            for words in ('收货的国家或地区和开票抬头', '由一个程序读取工具的描述', '还不能发货的也会说明') if p.zh else ('your country and the name for the invoice', 'a program reads the description', 'cannot ship yet'):
+            for words in ('收货的国家或地区和开票抬头', '由一个程序读取工具的描述', '我们会逐项回复') if p.zh else ('your country and the name for the invoice', 'a program reads the description', 'answers every item of your order'):
                 self.assertIn(words, letter, rel(p.path))
             self.assertEqual(p.html.count('开票' if p.zh else 'the invoice'), 1, 'only the letter asks for it, not the page')
 
-    def test_a_current_that_is_not_known_is_said(self):
+    def test_where_the_current_of_a_tool_comes_from_is_said(self):
+        """A tool one can order without a current on its page: the reply gives it."""
         for tool in TOOLS:
             for start in LANGS:
-                p, silent = page(f'{start}toolplace/{tool["slug"]}'), tool['level'] == 0 or tool['amps']
-                said = re.search('电流还没有标出|这把工具的电流，有提供方之后给出' if p.zh else 'current of this tool is not stated here yet|current of this tool is added once it has a provider', p.text()[0])
+                p, silent = page(f'{start}toolplace/{tool["slug"]}'), tool['level'] == 0 or tool['amps'] or tool['status'] == 'planned' or not tool['supply']
+                said = re.search('这把工具的电流在回复里告诉你' if p.zh else 'Our reply gives the current of this tool', p.text()[0])
                 self.assertEqual(bool(said), not silent, rel(p.path))
+                self.assertEqual(bool(re.search('<dt>(?:Supply|供电)</dt>', p.html)), tool['level'] == 0 or bool(tool['supply']), rel(p.path))
 
     def test_one_set_of_names_for_the_lines_of_the_card_and_the_readings(self):
-        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人', '由制作者', '还没有人做', r'\b[Nn]obody has built\b', 'Not built yet', '旧款', '抄自', '放进购物车', 'Lumi 里', '由提供方给出(?!，熙联迈没有)', 'Given by the provider', 'provider gives']), 'an old name')
+        self.none(finds(self.TOOLS, ['不要这样做', '做完时', '出了问题', '面对面', r'\bface to face\b', r'\b(?:Turn|Speed|Feed|Light) now\b', r'\bKitchen turner\b', '由做出它的人', '由制作者', '还没有人做', r'\b[Nn]obody has built\b', 'Not built yet', '旧款', '抄自', '放进购物车', 'Lumi 里', '(?<!设计和数据)由提供方给出', 'Given by the provider', 'provider gives']), 'an old name')
         self.none(finds(PLACE, ['等有底座之后', 'has to wait until there is a base', '工具页', '同类工具', 'Similar tools']), 'an old name on any page of the shop')          # the row at the foot of a tool is filled up with tools of other uses
         for start in LANGS:
             text = page(f'{start}toolplace/screwdriver').text()[0]
-            for words in ('怎么用', '不能做什么', '怎样算完成', '出错时怎么办', '工具卡') if start else ('How to use it', 'What to avoid', 'Done when', 'If it fails', 'Tool card', 'Actual turning speed'):
+            for words in ('怎么用', '不要做什么', '怎样算完成', '出错时怎么办', '工具卡') if start else ('How to use it', 'What to avoid', 'Done when', 'If it fails', 'Tool card', 'Actual turning speed'):
                 self.assertIn(words, text)
         self.assertIn('灯头', page('zh-cn/toolplace/work-light').text()[0])
         self.assertNotIn('镜头', page('zh-cn/toolplace/work-light').text(without=('pc',))[0])          # the cards of other tools: a camera has one
@@ -871,6 +1042,37 @@ class Company(Case):
                     self.assertGreater(rim, dots + float(thread[1:]) / 2, f'the holes of {circle} mm · {n} × {thread} reach over the rim')
                     self.assertEqual(places, n + (n in (7, 11)))          # one place of the ISO pattern stays empty
 
+    def test_a_home_page_with_the_two_comments_gets_the_wall(self):
+        """The same flanges without a word of their own. A page without the comments stays as it is, one comment alone stops the build, and the ends of the lines stay what they were."""
+        begin, end = '<!-- flange wall: here -->', home.WALL_END
+        only = lambda html: re.findall(r'<svg[^>]*><circle class="b".*?</svg>', re.sub(r' data-f="[^"]*"', '', html))
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(home, 'ROOT', Path(folder)):
+            for start in LANGS:
+                file, today = Path(folder) / start / 'index.html', (ROOT / start / 'index.html').read_bytes().decode('utf-8').replace('\r\n', '\n')
+                file.parent.mkdir(exist_ok=True)
+
+                def written(html, line='\n'):
+                    file.write_bytes(html.replace('\n', line).encode('utf-8'))
+                    home.home(Lang(bool(start)))
+                    return file.read_bytes().decode('utf-8')
+                plain_ = re.sub(r'\n[ \t]*<!-- flange wall:.*?<!-- /flange wall -->', '', today, flags=re.S)
+                versions = lambda html: re.sub(r'\?v=[\w-]+', '', html)
+                with self.subTest(page=f'{start}index.html'):
+                    self.assertEqual(versions(written(today)), versions(today), 'run scripts/build-toolplace.py home')
+                    self.assertEqual(versions(written(plain_)), versions(plain_))
+                    marked = plain_.replace('</main>', f'\n    {begin}\n    {end}\n</main>')
+                    made = written(marked)
+                    wall = made.split(home.WALL)[1].split(end)[0]
+                    self.assertEqual(only(wall), only(page(f'{start}about').html))
+                    self.assertEqual(re.sub(r'<[^>]*>', '', wall).strip(), '')
+                    self.assertEqual(versions(made.replace(wall, '\n    ').replace(home.WALL, begin)), versions(marked))
+                    self.assertEqual(written(made), made)
+                    self.assertEqual(written(marked, '\r\n').replace('\r\n', '\n'), made)
+                    self.assertNotRegex(file.read_bytes(), rb'[^\r]\n')
+                    for half in (begin, end):
+                        with self.assertRaises(SystemExit):
+                            written(marked.replace(half, ''))
+
     def test_every_rule_leads_to_the_place_that_proves_it(self):
         """Seven rules. The last link of each leads to the part of a page that says the same, or to the arms it is about, never to a page as a whole.
         Two rules also say what to do next: choose the arm, contact an engineer."""
@@ -879,7 +1081,7 @@ class Company(Case):
                 rules = re.split(r'<li>\s*<h3>', page(f'{start}about').html.split('<ul class="co-rules">')[1].split('</section>')[0])[1:]
                 links = [re.findall(r'<a class="line-link" href="([^"]+)"', rule) for rule in rules]
                 self.assertEqual([len(x) for x in links], [2, 1, 1, 2, 1, 1, 1])
-                self.assertEqual([x[0] for x in links if len(x) == 2], [f'/{start}toolplace/arms/', f'/{start}contact/?product=tool-design'])
+                self.assertEqual([x[0] for x in links if len(x) == 2], [f'/{start}toolplace/arms/', f'/{start}contact/?product=tool-design#contact-form-title'])
                 self.none([x[-1] for x in links if not re.search(r'#\w|\?\w+=', x[-1])], 'say where on the page')
 
     def test_the_page_is_about_the_problem_and_how_we_work(self):
@@ -951,7 +1153,7 @@ class Addresses(Case):
         """Scripts, styles and pictures of pages that are gone would stay public for ever. A picture whose name a script puts together
         is in use: 24 of them were once deleted because this test did not know them."""
         texts = [p for p in ROOT.rglob('*') if p.suffix in ('.html', '.css', '.js', '.mjs', '.cjs', '.py', '.json') and (p.is_relative_to(ROOT / 'scripts') or published(p.relative_to(ROOT))) and p.name != Path(__file__).name and '__pycache__' not in p.parts]
-        used, kind = set(), re.compile(r'\.(?:css|m?js|webp|jpg|png|svg|glb|pdf|mp4)')
+        used, kind = set(), re.compile(r'\.(?:css|m?js|webp|jpg|png|svg|glb|pdf|mp4|md)')
         for p in texts:
             used |= set(re.findall(r'[\w.-]+', p.read_text(encoding='utf-8', errors='replace'))) - {p.name}
         named = lambda p: p.name in used or p.suffix in ('.webp', '.jpg') and p.stem in used          # some pages name a picture without its ending
@@ -986,6 +1188,8 @@ class Growing(Case):
             words.update(slug=cls.ODD, no='TP-2090', name={'en': 'Odd <b>one</b> & "two"', 'zh': '怪<i>东西</i>'}, by={'name': '<script>alert(1)</script>', 'url': 'https://example.com/a&b'}, hazards={'en': '<img src=x onerror=alert(1)>', 'zh': '<img src=x onerror=alert(1)>'})
             words['does']['en'] = 'Closes </script><script>alert("x")</script> & more.'
             (odd / 'page.json').write_text(json.dumps(words, ensure_ascii=False), encoding='utf-8')
+            ours = designs / fixtures.SLUGS[2] / 'page.json'          # the name of a maker is a text like any other
+            ours.write_text(json.dumps({**json.loads(ours.read_text(encoding='utf-8')), 'by': {'name': 'Xilume', 'url': 'https://example.com/'}}, ensure_ascii=False), encoding='utf-8')
             (designs / 'removed.json').write_text(json.dumps([{'slug': cls.GONE, 'no': 'TP-2091', 'name': {'en': 'Gone tool', 'zh': '旧工具'}, 'date': '2027-02-01'}]), encoding='utf-8')
             (copy / 'new.json').write_text(json.dumps([cls.NEW]), encoding='utf-8')
             run(copy / 'scripts/import-arms.py', copy / 'new.json')
@@ -1014,6 +1218,16 @@ class Growing(Case):
                     self.assertEqual(shop.count(f'data-tool="{slug}"'), 1)
                     self.assertNotRegex(re.search(r'<main.*?</main>', html, re.S).group(0), r'(?i)\bcompatible\b|\bworks with\b|兼容|适配|能装')
             self.assertEqual(json.loads((self.site / f'toolplace/{slug}/tool.json').read_text(encoding='utf-8'))['id'], slug)
+
+    def test_a_tool_of_another_maker_is_no_skill(self):
+        """An agent does what a skill says, and the words of these tools come from strangers. One of them calls himself Xilume."""
+        lines = {t['id']: t for t in json.loads((self.site / 'toolplace/catalog.json').read_text(encoding='utf-8'))['tools']}
+        self.assertEqual(lines[fixtures.SLUGS[2]]['by']['name'], 'Xilume')
+        for slug in self.listed:
+            with self.subTest(slug=slug):
+                self.assertIsNone(lines[slug]['skill'])
+                self.assertNotIn('SKILL.md', ''.join(self.read(slug)))
+        self.assertEqual({p.relative_to(self.site).as_posix() for p in self.site.rglob('*.md') if 'scripts' not in p.parts}, {f'toolplace/{slug}/SKILL.md' for slug in Skills.OURS})
 
     def test_a_link_of_a_maker_carries_no_recommendation(self):
         for html in self.read(fixtures.SLUGS[0]):
@@ -1074,7 +1288,7 @@ class Guide(Case):
                  6: ('at your motor voltage', 'a current limit and a soft start', 'voltage on the label', 'current limit from step 4', 'pull-down resistor', 'without a command the motor stays off')},
             'zh-cn/': {4: ('铭牌上的电压', '限流 2 A', '每试一次把限流调高 0.5 A', '再读出工作电流', '先把限流调回 2 A', '电机堵转', '不要用手去堵', '1.2 倍', '超过 72 W', '自己的电池'),
                        6: ('你的电机电压', '带限流和软启动', '铭牌上的电压', '按第 4 步设好限流', '下拉电阻', '没有命令时电机不转')}}
-    CARD = {'': ('What it is', 'What it does', 'How to use it', 'What to avoid', 'Done when', 'If it fails'), 'zh-cn/': ('是什么', '做什么', '怎么用', '不能做什么', '怎样算完成', '出错时怎么办')}
+    CARD = {'': ('What it is', 'What it does', 'How to use it', 'What to avoid', 'Done when', 'If it fails'), 'zh-cn/': ('是什么', '做什么', '怎么用', '不要做什么', '怎样算完成', '出错时怎么办')}
 
     @staticmethod
     def html(start):
@@ -1128,7 +1342,7 @@ class Guide(Case):
     def test_our_engineers_offer_their_help_before_the_first_table(self):
         for start, (free, button) in {'': ('free of charge', 'Contact an engineer'), 'zh-cn/': ('全部免费', '联系工程师')}.items():
             with self.subTest(page=start):
-                html, to = self.html(start), f'/{start}contact/?product=tool-design'
+                html, to = self.html(start), f'/{start}contact/?product=tool-design#contact-form-title'
                 band = re.search(r'<section class="gd-help".*?</section>', html, re.S)
                 self.assertTrue(band and band.start() < html.index('class="gd-glance"'), 'the offer stands above the first figures')
                 self.assertIn(free, self.words(band.group(0)))

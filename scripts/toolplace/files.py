@@ -127,7 +127,7 @@ def details(t):
           <div class="files__body">
             <section>{head_('Tool card', '工具卡', 'Write short sentences, in English if you can.', '请用短句，可以写中文，我们会译成英文')}
               {field(t, t('What it does, in one line', '一句话说明它做什么'), 'tool_does', placeholder=t('Removes the jacket from the end of a cable.', '剥掉电缆末端的外皮'), attrs='maxlength="140" data-k="does"')}
-              <div class="files__pair">{text('How to use it', '怎么用', 'card_use', 'use', t('Put the cable end in the slot. Set grip to on. Pull back 30 mm.', '把电缆末端放进槽里。夹紧设为开。向后拉 30 mm。'), 300)}{text('What to avoid', '不能做什么', 'card_avoid', 'avoid', t('Do not use it on a live cable.', '不要用在带电的电缆上。'), 300)}{text('Done when', '怎样算完成', 'card_done', 'done', t('The copper is bare.', '铜线露出来。'), 160)}{text('If it fails', '出错时怎么办', 'card_fail', 'fail', t('The jacket slips: set grip to off and try again.', '外皮打滑：夹紧设为关，再试一次。'), 160)}</div>
+              <div class="files__pair">{text('How to use it', '怎么用', 'card_use', 'use', t('Put the cable end in the slot. Set grip to on. Pull back 30 mm.', '把电缆末端放进槽里。夹紧设为开。向后拉 30 mm。'), 300)}{text('What to avoid', '不要做什么', 'card_avoid', 'avoid', t('Do not use it on a live cable.', '不要用在带电的电缆上。'), 300)}{text('Done when', '怎样算完成', 'card_done', 'done', t('The copper is bare.', '铜线露出来。'), 160)}{text('If it fails', '出错时怎么办', 'card_fail', 'fail', t('The jacket slips: set grip to off and try again.', '外皮打滑：夹紧设为关，再试一次。'), 160)}</div>
               <p class="files__meter" data-meter><i></i><span data-text="{t('The robot reads these sentences from the tool: {n} of 512 bytes', '机器人从工具里读到这几句：{n} / 512 字节')}">{t('The robot reads these sentences from the tool: 0 of 512 bytes', '机器人从工具里读到这几句：0 / 512 字节')}</span></p>
               <p class="field__hint files__over" data-long hidden></p>
             </section>
@@ -157,7 +157,7 @@ def details(t):
             </section>
             <section><fieldset class="field"><legend>{t('Main hazards', '主要危险')}</legend>{hazards}</fieldset></section>
             <section>{field(t, t('Notes', '备注'), 'notes', 'area', hint=t('Readings from the checks: largest torque (N·m), stall current, temperatures', '可以写你检查工具时量到的数：最大扭矩（N·m）、堵转电流、温度'), attrs='maxlength="3000"')}
-              <label class="files__check"><input type="checkbox" name="goal" value="Only the ToolIF description" data-goal><span>{t('Do not list it. I only want the ToolIF description.', '暂不上架，我只需要 ToolIF 描述')}</span></label>
+              <label class="files__check"><input type="checkbox" name="goal" value="Only the ToolIF description" data-goal><span>{t('Do not list it. I only want the ToolIF description.', '不上架，我只需要 ToolIF 描述')}</span></label>
               <button type="button" class="tlink files__save" data-save-json hidden>{t("Save the description (tool.json)", "保存描述文件（tool.json）")}</button></section>
           </div>
         </details>'''

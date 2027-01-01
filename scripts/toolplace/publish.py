@@ -66,7 +66,7 @@ def publish(t):
         <div class="pub__card">{card(t, seen, h='h3', anchor=False, tag='div')}</div>
         <div class="pane pub__text">
           <h2 class="pub__h2" id="same-h">{t('Every picture and every page has the same format', '每把工具的商品图和页面格式相同')}</h2>
-          <p>{t('Every picture shows the tool on a sheet of A4. The page of a tool with a provider gives its specifications, its files and how to use it. Xilume’s own tools are listed in the same way.', '商品图里，工具都放在一张 A4 纸上。有提供方的工具，页面上都有参数、文件和使用方法。熙联迈自己的工具也是这样上架的')}</p>
+          <p>{t('Every picture shows the tool on a sheet of A4. Your tool gets a page with its specifications, its files and how to use it. Xilume’s own tools are listed in the same way.', '商品图里，工具都放在一张 A4 纸上。你的工具会有自己的页面，写明参数、文件和使用方法。熙联迈自己的工具也是这样上架的')}</p>
           {parts}
           <p>{t.say('terms')}</p>
           <p class="acts"><a class="tlink" href="{t.url('policy/')}">{t('ToolPlace rules', 'ToolPlace 规则')}</a><a class="tlink" href="{t.tool(seen)}">{t('See a listed tool', '看一把已上架的工具')}</a></p>

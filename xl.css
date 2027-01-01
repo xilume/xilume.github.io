@@ -281,7 +281,7 @@ body.xl {
 .card > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); padding: 6px 0; border-top: 1px solid rgba(168, 190, 235, 0.09); }
 .card > div:first-child { border-top: 0; }
 .card dt { color: var(--dim); }
-.card dd { color: var(--fog); animation: print 0.42s steps(20, end) both; animation-delay: calc(var(--t0) + var(--i, 0) * 0.14s); }
+.card dd { color: var(--fog); animation: print 0.42s steps(20, end) backwards; animation-delay: calc(var(--t0) + var(--i, 0) * 0.14s); }
 .card > div:nth-child(2) dd { --i: 1; }
 .card > div:nth-child(3) dd { --i: 2; }
 .card > div:nth-child(4) dd { --i: 3; }

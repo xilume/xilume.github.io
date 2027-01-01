@@ -130,6 +130,7 @@ html:not(.tpjs) .scan__work { display: none; }
 .scan__measure { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 12px 24px; align-items: start; grid-row: 6; margin-top: 16px; }
 .scan__done > .scan__measure { grid-column: 1 / -1; }
 .scan__measure .scan__size { margin-top: 0; }
+.scan__measure .scan__size + .field { margin-top: 12px; }
 .scan__measure p { text-wrap: pretty; }
 .scan__done > .field__error, .scan__clicks .field__error { font-size: 15px; }
 .scan__clicks .scan__said:has(+ .field__error) { display: none; }

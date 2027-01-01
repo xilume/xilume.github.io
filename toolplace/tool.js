@@ -98,14 +98,14 @@
         if (!turn && sprite) build();
         model();
       }
-      if (help && cap) {          /* one line under the pictures: what the cover shows, how to turn, where the sizes count from */
+      if (help) {          /* one line under the pictures: the sheet of A4 or how to turn, and where the sizes count from */
         var line = name === 'turn' ? (gal.getAttribute('data-drag') || '') + (media('(pointer: coarse)') ? '' : ' · ' + (gal.getAttribute('data-keys') || ''))
-          : name === 'size' ? gal.getAttribute('data-size-help') || '' : '';
+          : name === 'size' ? gal.getAttribute('data-size-help') || '' : cap || !sprite ? '' : gal.getAttribute('data-drag') || '';
         help.textContent = line;
-        cap.classList.toggle('is-off', !!line);
+        if (cap) cap.classList.toggle('is-off', !!line);
       }
     }
-    stage.setAttribute('data-view', 'picture');
+    show('picture');
     /* the frame around the picture is for the keyboard, not for a pull with the mouse */
     stage.addEventListener('pointerdown', function () { stage.classList.add('is-pointed'); }, true);
     d.addEventListener('keydown', function () { stage.classList.remove('is-pointed'); }, true);
@@ -150,7 +150,7 @@
         else {
           html += '<dl class="toolload"><div><dt>' + esc(words.payload) + '</dt>'
             + (a.kg > 0 ? '<dd>' + kg(a.kg) + '</dd>' : '<dd class="is-none">' + esc(a.own ? words.not_entered : words.no_payload) + '</dd>') + '</div>'
-            + '<div><dt>' + esc(words.this) + '</dt>' + (mass ? '<dd>' + esc(mass) + '\u00a0kg</dd>' : '<dd class="is-none">' + esc(words.no_mass) + '</dd>') + '</div></dl>';
+            + (mass ? '<div><dt>' + esc(words.this) + '</dt><dd>' + esc(mass) + '\u00a0kg</dd></div>' : '') + '</dl>';
           html += o.base ? (mass ? '<p>' + esc(a.basalt === 'plate' ? words.load_plate : words.load) + '</p>' : '')
             : '<p>' + esc(words.no_base) + '</p><p><a class="tlink" href="' + esc(words.base) + '">' + esc(words.pick_base) + '</a></p>';
         }

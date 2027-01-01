@@ -291,7 +291,7 @@
     return STEPS.map((path, i) => {
       const k = i + 1, cls = k === now ? 's-now' : isDone[i] ? 's-done' : isOpen[i] ? '' : 's-shut', link = isOpen[i] && k !== own;
       const sr = k === now ? t('step_now') : isDone[i] ? t('step_done') : isOpen[i] ? '' : t('step_shut');
-      const inner = `<b>${k}</b><strong>${t('step' + k)}</strong>${value[i] ? `<em>${esc(value[i]).replace(/ yet$/, '<i class="tpsteps__yet"> yet</i>')}</em>` : ''}${sr ? `<i class="visually-hidden">${sr}</i>` : ''}`;
+      const inner = `<b>${k}</b><strong>${t('step' + k)}</strong>${value[i] ? `<em>${esc(value[i])}</em>` : ''}${sr ? `<i class="visually-hidden">${sr}</i>` : ''}`;
       return `<li${cls ? ` class="${cls}"` : ''}${k === now ? ' aria-current="step"' : ''}>${link ? `<a class="tpsteps__i" href="${home}${path}">${inner}</a>` : `<span class="tpsteps__i">${inner}</span>`}</li>`;
     }).join('');
   };
@@ -368,7 +368,7 @@
     }
     const ok = arm.basalt !== 'no', based = ok && !!o.base;
     let tree = armBlock(arm, based ? 'line' : 'dash'), rows = '';
-    if (ok && arm.basalt === 'ask') rows += `<li class="ti ti--note"><p>${esc(list ? t('o_flange_ask') : arm.own ? t('flange_ask_own') : t('flange_ask'))}</p></li>`;
+    if (ok && arm.basalt === 'ask') rows += `<li class="ti ti--note"><p>${esc(list ? t('o_flange_ask') : t('flange_ask'))}</p></li>`;
 
     if (!ok) {
       rows += sayRow('ti--base ti--stop', t('step2') + status('no'), list ? t('o_unsupported', { arm: armName(arm) }) : t('unsupported', { flange: flange(arm) || t('unpublished') })) + kept();
@@ -406,7 +406,6 @@
       return out(`<div class="tree">${tree}</div>`, `<a class="tlink" href="${home}">${t('back_shop')}</a>`);
     }
     if (o.items.some((item) => item.status === 'planned')) notes.unshift(`<span class="status status--none">${t('planned_line')}</span>`);
-    if (plate || lumi > 0 || o.items.some((item) => item.status === 'soon')) notes.unshift(`<span class="status status--half">${t('soon_cart')}</span>`);
     if (flags.waited && kinds) notes.unshift(esc(t('waited_line', { name: flags.waited })));
     else if (flags.first && kinds) notes.unshift(t('first_tool'));
     return out(`<div class="tree">${tree}</div>`, `<p class="cart__sum"><span>${t('total')}</span><strong>${t('ask_price')}</strong></p>${go(t('to_order'), 'order/', 'btn-buy')}`

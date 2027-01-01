@@ -134,7 +134,7 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
 /* a column goes before the name gets narrower than about 220 px (widths of the English words) */
 @container (max-width: 1240px) { .shop__t .c-no { display: none; } .shop__t .shop__no { display: inline; } }
 @container (max-width: 1160px) { .shop__t .c-use { display: none; } }
-@container (max-width: 1100px) { .shop__t .c-mm { display: none; } }          /* beside the cart the words need the room more: planned tools have no size yet */
+@container (max-width: 1100px) { .shop__t .c-mm { display: none; } }          /* beside the cart the words need the room more */
 @container (max-width: 850px) { .shop__t .c-power { display: none; } }
 @container (max-width: 740px) {
   .shop__t .c-kg { display: none; }
@@ -146,6 +146,7 @@ html.shop-nobase .shop__next--base, html.shop-none .shop__next--none { display: 
   .shop__t tbody .c-name > .shop__nm { flex-wrap: wrap; gap: 0 8px; white-space: normal; }
   .shop__nm a { line-height: 20px; }
   .shop__t tbody .c-name > .shop__does { white-space: normal; line-height: 18px; }
+  .shop__does:lang(zh) { word-break: keep-all; }
   .shop__t tbody .c-name > .shop__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 2px; white-space: nowrap; }
   .shop__meta b { font-weight: 620; }
   .shop__t .c-buy { padding-right: 12px; }

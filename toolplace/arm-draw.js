@@ -1,4 +1,4 @@
-/* The drawing of a robot arm, made from its data by one function. No maker's photograph is used anywhere.
+/* The drawing of a robot arm, made from its data by one function.
      XLArmDraw.draw({ kind, axes, reach_mm, payload_kg }, { mode, w, h, labels, scale, flangeX, rail })   returns an SVG string
      XLArmDraw.kinds                                                                                    the seven builds it knows
 

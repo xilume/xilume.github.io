@@ -42,7 +42,7 @@ html.tpjs .toolgal__stage:not([data-view="size"]) .toolgal__size { visibility: h
 .toolgal__3d canvas { pointer-events: auto; }
 .toolgal__tabs { order: 1; display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
 .toolgal__thumb { display: none; }
-.toolgal__cap { order: 2; display: grid; margin-top: 2px; padding: 0 16px; font-size: 13px; line-height: 19px; color: var(--ink2); text-align: center; text-wrap: balance; }
+.toolgal__cap { order: 2; display: grid; min-height: 19px; margin-top: 2px; padding: 0 16px; font-size: 13px; line-height: 19px; color: var(--ink2); text-align: center; text-wrap: balance; }
 .toolgal__cap > * { grid-area: 1 / 1; }          /* two texts in one place: the one that is not meant is there, unseen, and nothing moves */
 .toolgal__cap > .is-off { visibility: hidden; }
 
@@ -66,6 +66,7 @@ html.tpjs .toolgal__stage:not([data-view="size"]) .toolgal__size { visibility: h
 .tooldocs a:hover { box-shadow: inset 0 0 0 1px var(--edge); }
 .tooldocs b { display: block; font-weight: 580; color: var(--blue); }
 .tooldocs a:hover b { text-decoration: underline; }
+.tooldocs > :nth-child(5):last-child { grid-column: 1 / -1; }          /* a fifth file has a row of its own, in two columns and in four */
 .tooldocs span { display: block; font-size: 13px; line-height: 19px; color: var(--ink2); }
 .toolmake { margin-top: 16px; padding: 14px 16px 16px; border-radius: var(--rc); background: var(--bg); }
 .toolmake .toolinfo__h { margin: 0 0 2px; }
@@ -111,7 +112,7 @@ html.tool-arm .toolbuy:not(.is-drawn) .toolbuy__arm { min-height: 170px; }      
 .toolread__lead { margin: 0 0 12px; }
 .tool .tnote { text-wrap: pretty; }
 .tooluse, .toolread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 40px; }
-.tooluse h3, .toolread h3, .toolread__h { margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 650; }
+.tooluse h3, .toolread h3 { margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 650; }
 .tooluse__not ul { border-top: 1px solid var(--line); }
 .tooluse__not li { position: relative; padding: 8px 0 8px 30px; border-bottom: 1px solid var(--line); }
 .tooluse__not li::before { content: "×"; position: absolute; left: 2px; color: var(--ink2); }
@@ -122,6 +123,7 @@ html.tool-arm .toolbuy:not(.is-drawn) .toolbuy__arm { min-height: 170px; }      
 .toolread__card dt small { display: block; font: 12px/16px var(--sans); }
 .toolread__card dd { min-width: 0; overflow-wrap: anywhere; }
 .toolread__tables { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.toolread__tables .tnote { margin-top: 0; }
 .toolread__tables .mini { table-layout: fixed; }
 .toolread__tables .mini caption { padding-bottom: 0; font-size: 15px; line-height: 22px; }
 .toolread__tables .mini th:nth-child(2) { width: 32%; }
@@ -192,5 +194,5 @@ html.tool-arm .toolbuy:not(.is-drawn) .toolbuy__arm { min-height: 170px; }      
   .tooldocs a { border: 1px solid ButtonText; }
 }
 @media print {
-  .toolgal__tabs, .toolbuy__act, .toolbuy__in, .toolbuy__arm { display: none; }
+  .toolgal__tabs, .toolgal__cap [data-help], .toolbuy__act, .toolbuy__in, .toolbuy__arm { display: none; }
 }

@@ -191,7 +191,6 @@ for (const language of ['en', 'zh-CN']) {
     assert.equal(p.fields.language.value, language);
     assert.match(p.fields._autoresponse.value, /Thank you for contacting Xilume/);
     assert.match(p.fields._autoresponse.value, /We have received your message and reply within one working day/);
-    assert.match(p.fields._autoresponse.value, /This is an automated confirmation email/);
     assert.equal(p.fields.email.required, true);
     assert.equal(p.fields.message.required, true);
     assert.equal(p.fields.name.required, false);
@@ -318,6 +317,31 @@ for (const language of ['en', 'zh-CN']) {
     assert.equal(p.fields.email.value, '');
     assert.doesNotMatch(JSON.stringify(Object.fromEntries(Object.entries(p.fields).map(([name, field]) => [name, field.value]))), /DO_NOT_FORWARD|private-fragment|US\$/);
     for (const query of ['?product=tool-design&intent=quote', '?product=tool-design&intent=order', '?product=octant&intent=design', '?intent=design']) {
+      const blank = page(language, undefined, { url: 'https://xilume.co/contact/' + query });
+      assert.equal(blank.context.hidden, true, query);
+      assert.equal(blank.fields.message.value, '', query);
+    }
+  });
+
+  test(`${language}: the pages about ToolIF lead to the host program, and only that link does`, () => {
+    const en = language === 'en', prefix = en ? '' : '/zh-cn';
+    for (const name of ['toolif', 'toolplace/manual']) {
+      const html = fs.readFileSync(path.join(root, prefix, name, 'index.html'), 'utf8');
+      const links = [...html.slice(html.indexOf('<main'), html.indexOf('</main>')).matchAll(/ href="((?:\/zh-cn)?\/contact\/[^"]*)"/g)].map(([, href]) => href);
+      assert.ok(links.length, `${name}: who runs a robot can ask about the host program`);
+      assert.deepEqual([...new Set(links)], [`${prefix}/contact/?product=host-program#contact-form-title`], name);
+    }
+    const p = page(language, undefined, { url: `https://xilume.co${prefix}/contact/?product=host-program&email=DO_NOT_FORWARD#private-fragment` });
+    assert.equal(p.context.hidden, false);
+    assert.equal(p.productName.textContent, en ? 'The ToolIF host program' : 'ToolIF 主机程序');
+    assert.equal(p.intentName.textContent, en ? 'Runs on the robot’s side' : '在机器人一侧运行');
+    assert.equal(p.productLink.href, prefix + '/toolif/');
+    assert.deepEqual([p.fields.product.value, p.fields.intent.value, p.fields.topic.value], ['host-program', 'host', 'selection']);
+    assert.ok(p.fields.message.value.includes(en ? 'the ToolIF host program' : 'ToolIF 主机程序'));
+    assert.equal(p.fields.message.value.split('\n').length, 4, 'one sentence and three lines to fill in');
+    assert.equal(p.fields.email.value, '');
+    assert.doesNotMatch(JSON.stringify(Object.fromEntries(Object.entries(p.fields).map(([name, field]) => [name, field.value]))), /DO_NOT_FORWARD|private-fragment|US\$/);
+    for (const query of ['?product=host-program&intent=quote', '?product=host-program&intent=design', '?product=tool-design&intent=host', '?product=octant&intent=host', '?intent=host']) {
       const blank = page(language, undefined, { url: 'https://xilume.co/contact/' + query });
       assert.equal(blank.context.hidden, true, query);
       assert.equal(blank.fields.message.value, '', query);

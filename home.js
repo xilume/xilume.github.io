@@ -350,7 +350,9 @@
           words: [KINDS[kind], r[at.series], a.kg && a.kg + ' kg', a.mm && a.mm + ' mm', r[at.axes] && r[at.axes] + ' axes', r[at.axes] && r[at.axes] + '轴'].filter(Boolean).join('|')
         };
       });
-      index = window.XLFind.arms(rows);
+      return new Promise(function (go) { setTimeout(function () { go(rows); }, 250); });          /* not while the finger is still on the field: building the index takes a slow phone a quarter of a second */
+    }).then(function (ready) {
+      index = window.XLFind.arms(ready);
       later(learn);
       input.setAttribute('role', 'combobox');
       input.setAttribute('aria-autocomplete', 'list');

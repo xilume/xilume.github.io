@@ -158,7 +158,7 @@
     card_use: 'Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes.',
     card_avoid: 'Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3 s.',
     card_done: 'The fabric is flat and has no wrinkles.', card_fail: 'Heat goes off after 60 s: set heat to off, then set heat to on.',
-    mass_kg: '0.76', size_x_mm: '102', size_y_mm: '236', size_z_mm: '124', working_part: 'sole', working_part_kind: 'plane', level: '2 actuating',
+    mass_kg: '0.76', size_x_mm: '100', size_y_mm: '236', size_z_mm: '124', working_part: 'sole', working_part_kind: 'plane', level: '2 actuating',
     control_1_name: 'heat', control_1_type: 'on/off', reading_1_name: 'heat_on', reading_2_name: 'on_time', reading_2_unit: 's'
   };
   var starter = form.querySelector('[data-starter]');

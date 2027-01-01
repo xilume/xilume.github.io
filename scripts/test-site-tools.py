@@ -176,11 +176,12 @@ class PublicationTests(unittest.TestCase):
         data = {"toolplace/catalog.json": json.dumps({"format": "toolplace-catalog/2", "tools": [
                     {"status": "soon"}, {"status": "planned"}, {"status": "planned"}, {"status": "available"}]}),
                 "toolplace/arms/arms.json": json.dumps({"format": "toolplace-arms/2", "arms": [
-                    {"maker": "A", "basalt": "yes", "pcd_mm": 50, "holes": 4, "thread": "M6"} for _ in range(1200)] + [
-                    {"maker": "B", "basalt": "ask", "pcd_mm": 31.5, "holes": 4, "thread": None}, {"maker": "B", "basalt": "no", "pcd_mm": 27, "holes": 6, "thread": "M3"},
-                    {"maker": "B", "basalt": "plate", "pcd_mm": 27, "holes": 6, "thread": "M3"}]})}
-        right = {"tools": "4", "soon": "1", "planned": "2", "arms": "1,203", "makers": "2", "supported": "1200", "plated": "1", "asked": "1", "unsupported": "1",
-                 "holes": "1,202", "patterns": "2"}
+                    {"maker": "A" if n < 700 else "C", "kind": "cobot" if n < 700 else "industrial", "basalt": "yes", "pcd_mm": 50, "holes": 4, "thread": "M6"} for n in range(1200)] + [
+                    {"maker": "B", "kind": "cobot", "basalt": "ask", "pcd_mm": 31.5, "holes": 4, "thread": None}, {"maker": "B", "kind": "industrial", "basalt": "no", "pcd_mm": 27, "holes": 6, "thread": "M3"},
+                    {"maker": "B", "kind": "cobot", "basalt": "plate", "pcd_mm": 27, "holes": 6, "thread": "M3"}]})}
+        right = {"tools": "4", "soon": "1", "planned": "2", "arms": "1,203", "makers": "3", "supported": "1200", "plated": "1", "asked": "1", "unsupported": "1",
+                 "holes": "1,202", "patterns": "2", "supported-makers": "2", "cobots": "702", "supported-cobots": "700"}
+        self.assertEqual(sorted(right), sorted(checker.COUNTS))
         cases = [(what, shown, wrong) for what, number in right.items() for shown, wrong in ((number, False), ("99", True), (number + ",", True), ("", True))]
         names = ("index.html", "zh-cn/index.html")
         # Every case stands in one version of both pages, so the whole site is read once: a message names its page, the number and what it counts.
@@ -203,6 +204,48 @@ class PublicationTests(unittest.TestCase):
         self.assertIn("toolplace/catalog.json: no list of tools", errors)
         page = checker.Page(Path("x"), '<p data-catalog-count="tools">4 <b data-catalog-count="soon">1</b></p><b data-catalog-count>7</b>')
         self.assertEqual(page.counts, [["tools", "4 "], ["soon", "1"], [None, "7"]])
+
+    def test_the_sync_writes_every_number_that_the_check_expects(self):
+        """Two scripts count: one writes the numbers into the pages, the other checks them. Both know every name."""
+        source, data = self.scratch / "numbers", ("toolplace/catalog.json", "toolplace/arms/arms.json")
+        for origin, name in ((ROOT, "scripts/sync-site-chrome.py"), *((self.site, name) for name in data)):
+            (source / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(origin / name, source / name)
+        page = source / "index.html"
+        page.write_text((self.site / "index.html").read_text(encoding="utf-8") + "".join(f'<b data-catalog-count="{what}">0</b>' for what in checker.COUNTS), encoding="utf-8")
+        done = subprocess.run([sys.executable, "-X", "utf8", str(source / "scripts/sync-site-chrome.py")], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        right, errors = checker.catalogue_counts(self.site, set(data))
+        self.assertEqual(errors, [])
+        self.assertEqual(checker.Page(page, page.read_text(encoding="utf-8")).counts[-len(checker.COUNTS):], [[what, str(right[what])] for what in checker.COUNTS])
+
+    def test_header_lines_cloudflare_would_skip_are_detected(self):
+        rules, errors = checker.read_headers("# comment\n\n/toolplace/:tool/SKILL.md\n  Content-Type: text/plain; charset=utf-8\n  # why\n  X-Name: a: b\n/files/*\n\tCache-Control: no-store\n")
+        self.assertEqual(([(address, headers) for _, address, headers, _ in rules], errors),
+                         ([("/toolplace/:tool/SKILL.md", {"content-type": "text/plain; charset=utf-8", "x-name": "a: b"}), ("/files/*", {"cache-control": "no-store"})], []))
+        for rule, yes, no in ((0, ("/toolplace/a/SKILL.md",), ("/toolplace/SKILL.md", "/toolplace/a/b/SKILL.md", "/zh-cn/toolplace/a/SKILL.md", "/toolplace/a/SKILLxmd")), (1, ("/files/", "/files/a/b"), ("/files", "/a/files/b"))):
+            self.assertEqual([path for path in yes + no if rules[rule][0].fullmatch(path)], list(yes))
+        for lines, message in (("  A: b", "no address stands above it"), ("/a", "has no header under it"), ("/a\n/b\n  A: b", "/a has no header under it"), ("/a\n  A b", "a colon and its value"), ("/a\n  A:", "a colon and its value"), ("/a\n  A: b\n  a: c", "a stands twice under /a"),
+                               ("a\n  A: b", "begins with /"), ("//example.com/a\n  A: b", "begins with /"), ("/*/a/*\n  A: b", "at most one *"), ("/a?b=1\n  A: b", "without ? and #"), ("/a#b\n  A: b", "without ? and #"),
+                               (f"/a\n  A: {'b' * 2000}", "longer than 2000"), ("\n".join(f"/{n}\n  A: b" for n in range(101)), "at most 100 addresses")):
+            with self.subTest(lines=lines[:60]):
+                self.assertTrue(any(message in error for error in checker.read_headers(lines)[1]))
+
+    def test_a_skill_file_is_sent_as_text(self):
+        """Whoever opens the link sees the text. With the type a host gives to .md, some browsers offer a download. The host joins the values of two rules
+        with a comma, so a second rule with a type is an error, whatever it says and wherever it stands."""
+        folder = self.scratch / "headers"
+        folder.mkdir()
+        good, name = "/toolplace/:tool/SKILL.md\n  Content-Type: text/plain; charset=utf-8\n", "toolplace/zz/SKILL.md"
+        for lines, files, wrong in ((good, {name}, []), ("", {"index.html"}, []), ("", {name}, [f"{name}: _headers does not send it"]), (good.replace("plain", "markdown"), {name}, [f"{name}: _headers does not send it"]),
+                                    (good, {name, "toolplace/zz.md"}, ["toolplace/zz.md: _headers does not send it"]), (good + "/gone/*\n  A: b\n", {name}, ["_headers:3: no file has the address /gone/*"]), (good, {"index.html"}, ["_headers:1: no file has"]),
+                                    (good + "/toolplace/*\n  Content-Type: text/plain; charset=utf-8\n", {name}, [f"{name}: _headers does not send it as text/plain; charset=utf-8 but as text/plain; charset=utf-8, text/plain; charset=utf-8"]),
+                                    ("/toolplace/*\n  content-type: text/html\n" + good, {name}, [f"{name}: _headers does not send it"]), (good + "/toolplace/*\n  X-Name: a\n", {name}, [])):
+            with self.subTest(lines=lines, files=sorted(files)):
+                (folder / "_headers").write_text(lines, encoding="utf-8")
+                errors = checker.readable(folder, {"_headers", *files})
+                self.assertEqual([error[:len(start)] for error, start in zip(errors, wrong)], wrong)
+                self.assertEqual(len(errors), len(wrong), errors)
 
     def test_old_addresses_lead_to_the_new_ones_in_both_languages(self):
         rules, errors = checker.read_redirects((ROOT / "_redirects").read_text(encoding="utf-8"))
@@ -309,6 +352,7 @@ class PublicationTests(unittest.TestCase):
             errors, _ = checker.check(self.site)
             self.assertTrue(any("preserve index, follow" in error for error in errors))
             self.assertTrue(any("AGENTS.md: outside" in error for error in errors))
+            self.assertTrue(any("AGENTS.md: _headers does not send" in error for error in errors))
         finally:
             page.write_bytes(original)
             unexpected.unlink()

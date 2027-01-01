@@ -20,7 +20,7 @@ PUBLISHED = ('https://hdl.handle.net/11572/491133', 'https://edepot.wur.nl/50913
              'https://repositum.tuwien.at/handle/20.500.12708/139262', 'https://arxiv.org/html/2603.18520', 'https://github.com/BerkeleyAutomation/RobotToolChanger/tree/trimmerTool')
 W, H = 1600, 1067          # every picture of the guide
 SMALL = (320, 213)         # the same pictures in the strip of the first screen: step-N-t.webp (scripts/scan/models/guide/thumbs.cjs)
-SHARED = {'draw.b1': 'mail', 'draw.b2': 'copy_mail', 'draw.reply': 'reply', 'size.7 more': 'diagram', 's8.4': 'risk', 'send.next quoted': 'community', 'send.terms': 'terms'}
+SHARED = {'draw.b1': 'mail', 'draw.b2': 'copy_mail', 'draw.reply': 'reply', 'size.7 more': 'diagram', 's8.4': 'risk', 'send.terms': 'terms'}
 UNIT = r'(?:Mbit/s|N·m|mm²|m/s²|mm|kg|µF|kΩ|Ω|°C|V|A|W|N|m|s|g|%)'
 SUM = re.compile(rf'\d[\d.]*(?: {UNIT})?(?: [×÷=≈−→] \d[\d.]*(?: {UNIT})?)+')
 # A step with a fold: the lines that stand open, and the lines inside the fold. The other steps are short enough to stand open whole.
@@ -114,7 +114,7 @@ def guide(t):
               f'<div class="gd-q gd-q--2"><h2>{w("top.q2")}</h2>{spec([limit(i) for i in range(1, 6)], cls="gd-lim")}'
               f'<p class="gd-small">{w("top.open", ("top.open link", "#open"))}{t(" ", "。")}{w("top.q2 more", ("top.q2 link1", "#size"), ("top.q2 link2", "#supply"))}</p></div>'
               f'<div class="gd-q gd-q--3"><h2>{w("top.q3")}</h2><ol class="gd-strip" aria-label="{w("top.steps", raw=True)}">{strip}</ol></div></div>')
-    ask = f'{t.p}/contact/?product=tool-design'          # shop/contact-prefill.js knows this address: the topic, and three lines to fill in
+    ask = f'{t.p}/contact/?product=tool-design#contact-form-title'          # shop/contact-prefill.js knows this address: the topic, and three lines to fill in
     helps = (f'<section class="gd-help" id="help" aria-labelledby="help-h"><div><h2 id="help-h">{w("help.h2")}</h2><p>{w("help.p")}</p><p><strong>{w("help.free")}</strong></p></div>'
              f'<div class="gd-help__go">{button(w("help.b"), ask, size="l")}<a class="tlink" href="{mail_link(w("help.subject", raw=True), w("help.body", raw=True))}">{MAIL}</a></div></section>')
     lead = (head(t, w('h1'), w('lead'), above=crumbs(t, [(w('h1'), '')])) + helps + glance
@@ -181,8 +181,7 @@ def guide(t):
     checks = (p('chk.intro') + f'<div class="gd-checks" data-checks><div class="gd-checks__top"><p>{count}</p><button type="button" class="btn-line btn--s" data-clear disabled>{w("chk.clear")}</button></div>'
               f'<ol>{ticks}</ol><p class="tnote gd-kept" data-blocked="{w("chk.blocked")}">{w("chk.kept")}</p></div>' + p('chk.after'))
 
-    send = (p('send.intro') + dots([f'send.{i}' for i in (1, 2, 3)]) + p('send.next')
-            + f'<blockquote class="gd-quote">{w("send.next quoted")}</blockquote>' + p('send.terms')
+    send = (p('send.intro') + dots([f'send.{i}' for i in (1, 2, 3)]) + p('send.next') + p('send.terms')
             + f'<div class="acts">{button(w("send.b1"), t.url("publish/files/"), size="l")}<a class="tlink" href="{t.url("screwdriver/")}">{w("send.b2")}</a><a class="tlink" href="#drawing">{w("send.b3")}</a><a class="tlink" href="{ask}">{w("help.b")}</a></div>')
 
     others = p('pub.intro') + '<ul class="gd-links">' + ''.join(f'<li><a class="tlink" href="{url}" target="_blank" rel="noopener">{w(f"pub.{i}")}</a></li>' for i, url in enumerate(PUBLISHED, 1)) + '</ul>'

@@ -274,7 +274,9 @@
     setArm(value) {
       const arm = armOf(value);
       if (!arm && value !== null) return false;          /* an arm that was not found is undefined and must not empty the order */
-      save({ ...load(), arm }, "arm");
+      const order = load(), one = (a) => (a && a.kind === "dual" ? 2 : 1);          /* one base for each wrist. A number that the visitor has set stays */
+      if (arm && order.arm && order.base && order.base.qty === one(order.arm)) order.base.qty = one(arm);
+      save({ ...order, arm }, "arm");
       return true;
     },
     setBase(qty, lumi) {
@@ -306,7 +308,7 @@
   } catch { /* nothing is kept, or it is not an order */ }
   ["xl-request", "xl-arm"].forEach((old) => { try { window.localStorage.removeItem(old); } catch { /* nothing was kept */ } });          /* names of an earlier version */
   show();
-  window.addEventListener("storage", (event) => { if (event.key === KEY || event.key === null) { held = null; tell("other tab"); } });
+  window.addEventListener("storage", (event) => { if (event.key === KEY || event.key === null) { held = null; if (!document.prerendering) tell("other tab"); } });          /* a page prepared in advance hears it too, and reads the order when it opens (below) */
   /* a page from the history, or one the browser prepared in advance, may be older than the order */
   window.addEventListener("pageshow", (event) => { if (event.persisted) tell("back"); else show(); });
   document.addEventListener("prerenderingchange", () => tell("back"));
@@ -333,8 +335,9 @@
       const choice = field.type === "radio" || field.type === "checkbox", label = field.labels && field.labels[0];
       const said = choice ? (field.checked ? (label ? words(label, "small") : field.value) : "") : field.value.trim();
       if (!said) continue;
-      const group = choice && field.closest("fieldset"), head = group ? group.querySelector("legend") : choice ? null : label;
-      const name = field.dataset.say || (head && (words(head, "small, span") || words(head, "small"))) || field.name;
+      const group = choice && (field.closest("fieldset") || field.closest("[role=group]"));          // its name is a legend, the element that labels it, or a label of its own
+      const head = group ? group.querySelector("legend") || document.getElementById(group.getAttribute("aria-labelledby")) : choice ? null : label;
+      const name = field.dataset.say || (head && (words(head, "small, span") || words(head, "small"))) || (group && group.getAttribute("aria-label")) || field.name;
       lines.set(name, lines.has(name) ? lines.get(name) + (chinese ? "，" : ", ") + said : said);
     }
     return [subject ? subject.value : document.title, "", ...[...lines].map(([name, said]) => name.replace(/[?？:：]$/, "") + (said.includes("\n") ? colon.trim() + "\n" : colon) + said)].join("\n");

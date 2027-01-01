@@ -246,4 +246,16 @@
   }, { threshold: [0, 0.25, 0.5, 0.75] }).observe(steps);
   new IntersectionObserver(function (e) { seen.live = e[e.length - 1].isIntersecting; if (seen.live) kick(); }).observe(live);
   if (!small) new IntersectionObserver(function (e, io) { if (e[e.length - 1].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '700px 0px' }).observe(live);
+
+  /* ---------- the call to the work light goes out once, when half of it is in view ---------- */
+  var call = $('.tif-call__box');
+  if (!reduce) new IntersectionObserver(function (e, io) {
+    e = e[e.length - 1];
+    if (!e.isIntersecting) return;
+    call.classList.add('is-wait');
+    if (e.intersectionRatio < 0.5 && e.intersectionRect.height < innerHeight * 0.5) return;
+    io.disconnect();
+    void call.offsetWidth;
+    call.classList.remove('is-wait');
+  }, { threshold: [0, 0.25, 0.5, 0.75] }).observe(call);
 })();

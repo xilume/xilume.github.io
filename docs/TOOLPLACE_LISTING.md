@@ -2,7 +2,7 @@
 
 适用：有人从“发布工具”页或用邮件发来一把工具，要放进商城。整理日期：2026-12-22。第一次做，先把“先练一次”走一遍。
 
-别人的工具和我们的工具用同样的四个文件、同样的字段、同样的商品页。没有一步要手改 HTML，也没有一张图要手画。
+别人的工具和我们的工具用同样的四个文件、同样的字段、同样的商品页。只有 `SKILL.md` 例外：智能体会照着它做，所以别人写的说明不生成这个文件，见 `docs/TOOLPLACE.md` 的“地址”一节。没有一步要手改 HTML，也没有一张图要手画。
 
 **我们承诺的只有四件事**：一个工作日内回复；佣金 0%，没有上架费；对方要求下架就下架；页面写明设计和数据由提供方给出。**我们不说**一把工具能用在哪台机械臂上，回信和页面都不写“能装、适配、兼容”。仓库是公开的，邮件原文、邮箱、电话、视频链接和报价都不进仓库。
 
@@ -201,12 +201,12 @@ python scripts/add-design.py --remove cable-stripper                         # �
 ### 页面可以看了 / Your page is ready to look at
 
 > [称呼] 你好，
-> [工具名] 的商品页做好了，还没有公开：[预览地址]。请看名称、说明、署名、许可、链接和数字是否正确。图片和 3D 模型由你发来的文件生成。页面写明设计和数据由你给出，熙联迈没有在机械臂上运行过这把工具。
+> [工具名] 的商品页做好了，还没有公开：[预览地址]。请看名称、说明、署名、许可、链接和数字是否正确。图片和 3D 模型由你发来的文件生成。页面写明设计和数据由你给出。
 > 你回复同意以后我们再上架，要改的地方直接告诉我们。
 > 熙联迈 ToolPlace · contact@xilume.co
 
 > Hello [name],
-> The page for [tool name] is ready and not public yet: [preview address]. Please check the name, the text, the name you are shown under, the licence, the link and the numbers. The pictures and the 3D model are made from the file you sent. The page states that the design and the numbers come from you and that Xilume has not run this tool on an arm.
+> The page for [tool name] is ready and not public yet: [preview address]. Please check the name, the text, the name you are shown under, the licence, the link and the numbers. The pictures and the 3D model are made from the file you sent. The page states that the design and the numbers come from you.
 > We publish it after you agree. Tell us what to change.
 > Xilume ToolPlace · contact@xilume.co
 
@@ -232,14 +232,14 @@ python scripts/add-design.py --remove cable-stripper                         # �
 
 ### 订单的价格和交期 / Price and delivery for your order
 
-买方只发来机械臂、底座、工具和邮箱。页面上答应的是一个工作日内回复：能报价的写明价格和交期，还不能发货的也会说明。页面还说了几件事由这封回信讲清楚，所以下面每一行都不能少：Basalt 的质量；机器人一侧的 ToolIF 程序在这款机械臂上怎么做；哪些工具需要从机械臂外面接 24 V 线；底座页的供电或总线写着“需要外接电缆”的，这根电缆怎么接。机械臂是“先装转接板”的，一定要写转接板那一行，数量和 Basalt 相同：没有它，Basalt 装不到这款机械臂上。末端电压不是 24 V 的，写明不要把它接到 Basalt，末端空着的接头要盖好。法兰“待确认”的，加上方括号里的问题。提供方当天没有给出价格，也在一个工作日内回信：写上已经有的价格，说明哪一把还在等，哪一天给出。
+买方只发来机械臂、底座、工具和邮箱。页面上答应的是一个工作日内逐项回复，能报价的写明价格和交期。即将推出和规划中的，也各写一行。页面还说了几件事由这封回信讲清楚，所以下面每一行都不能少：Basalt 的质量；机器人一侧的 ToolIF 程序在这款机械臂上怎么做；哪些工具需要从机械臂外面接 24 V 线；底座页的供电或总线写着“需要外接电缆”的，这根电缆怎么接。机械臂是“先装转接板”的，一定要写转接板那一行，数量和 Basalt 相同：没有它，Basalt 装不到这款机械臂上。末端电压不是 24 V 的，写明不要把它接到 Basalt，末端空着的接头要盖好。法兰“待确认”的，加上方括号里的问题。提供方当天没有给出价格，也在一个工作日内回信：写上已经有的价格，说明哪一把还在等，哪一天给出。
 
 > 你好，
 > 你的订单收到了，机械臂是 [型号]：
 > [Basalt] × [数量]　价格：[金额与币种]　交期：[日期或天数]　质量：[千克]
-> [B601 转接板] × [和 Basalt 相同的数量]　现在还不能发货。[什么时候能发货；没有定的，写“能发货的时候我们写信告诉你”] Basalt 要装在转接板上。
+> [B601 转接板] × [和 Basalt 相同的数量]　即将推出。[什么时候发货；没有定的，写“可以发货的时候我们写信告诉你”] Basalt 要装在转接板上。
 > [TP-2001 工具名] × [数量]　价格：[金额与币种]　交期：[日期或天数]　由 [提供方] 制作
-> [工具名] × [数量]　现在还不能发货。[什么时候能发货；没有定的，写“能发货的时候我们写信告诉你”]
+> [工具名] × [数量]　[即将推出 / 规划中]。[什么时候发货；没有定的，写“可以发货的时候我们写信告诉你”]
 > 机器人一侧：[ToolIF 程序在这款机械臂上怎么做]。[Basalt 需要从机械臂外面接一根 [24 V 线 / CAN 或 RS-485 线] 到它的侧面接口：[怎么接]。][工具名] 需要从机械臂外面接一根 24 V 线。[这台机械臂的末端是 [48] V，不要接到 Basalt，Basalt 用 24 V。末端空着的接头要盖好，它可能带电。]
 > 寄送和开票要用到收货的国家或地区和开票抬头，请回复告诉我们。
 > 报价有效期至 [日期]。接受报价之后才付款，回这封邮件即可。[我们没有查到这台机械臂法兰的公开数据，请告诉我们螺孔的数量和孔距，或者发一张法兰的照片。][工具名] 的设计和数据由提供方给出，熙联迈没有在机械臂上运行过。
@@ -248,9 +248,9 @@ python scripts/add-design.py --remove cable-stripper                         # �
 > Hello,
 > We have received your order for a [model of the arm]:
 > [Basalt] × [quantity]  Price: [amount and currency]  Delivery: [date or days]  Mass: [kg]
-> [B601 plate] × [same quantity as Basalt]  The adapter plate cannot ship yet. [When it can; if no date is set: "We write to you when it can ship."] Basalt bolts to this plate.
+> [B601 plate] × [same quantity as Basalt]  The adapter plate is coming soon. [When it ships; if no date is set: "We write to you when it can ship."] Basalt bolts to this plate.
 > [TP-2001 tool name] × [quantity]  Price: [amount and currency]  Delivery: [date or days]  Built by: [provider]
-> [Tool name] × [quantity]  This tool cannot ship yet. [When it can; if no date is set: "We write to you when it can ship."]
+> [Tool name] × [quantity]  This tool is [coming soon / planned]. [When it ships; if no date is set: "We write to you when it can ship."]
 > On the robot's side: [how the ToolIF program is done for this arm]. [Basalt needs a [24 V / CAN or RS-485] cable from outside the arm to its side port: [how it is connected].] [Tool name] needs a 24 V cable from outside the arm. [The wrist of this arm has [48] V. Do not connect it to Basalt, which runs on 24 V. Cover the connector there if it stays open: it can be live.]
 > For delivery and the invoice we need your country and the name for the invoice. Please reply with both.
 > The quote is valid until [date]. You pay only after you accept it; a reply to this email is enough. [We found no public figure for the flange of this arm. Please tell us the number of screw holes and the hole circle, or send a photo of the flange.] The design and the numbers of [tool name] come from its provider, and Xilume has not run it on an arm.

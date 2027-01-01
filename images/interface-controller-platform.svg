@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
-  <title id="title">Xilume interface controller platform illustration</title>
-  <desc id="desc">A technical illustration of a Xilume interface controller IC on a circuit board.</desc>
+  <title id="title">Xilume interface controller platform</title>
+  <desc id="desc">A Xilume interface controller IC on a circuit board.</desc>
   <defs>
     <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
       <path d="M44 0H0V44" fill="none" stroke="#8da5b5" stroke-opacity=".18"/>

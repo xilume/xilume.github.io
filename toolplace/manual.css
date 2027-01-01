@@ -50,7 +50,7 @@
 .mn-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .usesteps.mn-cols li { grid-template-columns: 22px minmax(0, 1fr); align-content: start; padding: 10px 0 0; border-top: 1px solid var(--line); border-bottom: 0; }
 
-/* how the parts go together, without a picture: nobody has seen the shape of Lumi */
+/* how the parts go together, in words */
 .mn-chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; margin-bottom: 24px; }
 .mn-chain li { position: relative; display: flex; flex-wrap: wrap; align-content: start; gap: 0 10px; min-height: 68px; padding: 10px 14px; border: 1px solid var(--ink); border-radius: var(--rc); }
 .mn-chain li + li::before { content: ""; position: absolute; left: -29px; top: 33px; width: 28px; height: 1px; background: var(--ink); }

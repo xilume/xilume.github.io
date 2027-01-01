@@ -3,6 +3,7 @@ that have a description there, checks all of it, and writes the public files:
 
     /toolplace/catalog.json                 every tool of the shop, format toolplace-catalog/2
     /toolplace/<slug>/tool.json, shape.ply  one listing and one shape per tool with data, format toolplace-listing/1 (/2 for a tool by another maker)
+    /toolplace/<slug>/SKILL.md              the description of an electric tool by Xilume as a skill for AI agents
 
 What a page reads from here:
 
@@ -10,7 +11,7 @@ What a page reads from here:
     TOOLS        every tool in the order of the shop, then the tools by other makers. Every tool has the same keys: NOTHING
     BY_SLUG      the same tools by slug
     DESIGNS      the tools by other makers (scripts/toolplace/designs/), as designs.load() returns them
-    FILE_KB      {slug: (KB of tool.json, KB of shape.ply)} for the tools with data
+    FILE_KB      {slug: (KB of tool.json, KB of shape.ply, KB of SKILL.md)} for the tools with data, 0 for a tool without SKILL.md
 
 This file imports no module of the pages, so each of them may import it. A file is written only when its content changes."""
 import array
@@ -29,10 +30,10 @@ ROOT, SITE = designs.ROOT, designs.SITE
 PICTURES = 'images/toolplace/tools'          # <slug>.webp is the cover of a tool: its model on a sheet of A4
 STATUS = ('available', 'soon', 'planned')
 # what a line of catalog.json may hold; tool() gives every tool all of these keys, None where a tool has none
-FIELDS = ('no', 'slug', 'key', 'level', 'status', 'category', 'by', 'name', 'does', 'alt', 'price', 'holder', 'grip', 'working',
-          'controls', 'readings', 'use', 'avoid', 'done', 'fail', 'revision', 'changed', 'data', 'words', 'mass_kg', 'size_mm', 'reach_mm')
+FIELDS = ('no', 'slug', 'key', 'level', 'supply', 'status', 'category', 'by', 'name', 'does', 'phrases', 'alt', 'price', 'holder', 'grip', 'working',
+          'controls', 'readings', 'use', 'avoid', 'done', 'fail', 'sets', 'revision', 'changed', 'data', 'words', 'mass_kg', 'size_mm', 'reach_mm')
 # every key of a tool as a page gets it: tool() and design_tool() fill in what is known
-NOTHING = dict.fromkeys((*FIELDS, 'base', 'maker', 'spec', 'hazards', 'points', 'supply_v', 'amps', 'limits', 'page', 'listing', 'shape', 'licence', 'link', 'model_from', 'design'))
+NOTHING = dict.fromkeys((*FIELDS, 'base', 'maker', 'spec', 'hazards', 'points', 'supply_v', 'amps', 'limits', 'page', 'listing', 'shape', 'skill', 'licence', 'link', 'model_from', 'design'))
 # the limits of a working part: their names in toolif/tools.js and in the public files
 LIMITS = (('press', 'press_n'), ('distance', 'distance_m'), ('speed', 'max_speed_mps'), ('dwell', 'max_dwell_s'))
 
@@ -84,6 +85,8 @@ def problems(item, seen):
         seen.add(item.get(key))
     if item.get('level') not in (0, 1, 2):
         say('"level" must be 0, 1 or 2.')
+    if item.get('supply') not in (None, 'basalt') or item.get('supply') and item.get('level') == 0:
+        say('"supply" is "basalt" for an electric tool that the base feeds. A tool of level 0 has none.')
     if item.get('status') not in STATUS:
         say(f'"status" must be one of {", ".join(STATUS)}.')
     if item.get('category') not in {c['key'] for c in CATEGORIES}:
@@ -100,6 +103,8 @@ def problems(item, seen):
             say(f'{key}.zh ends with 。.')
         elif key != 'name' and not re.search(r'[^.]\.$', item[key]['en']):          # the pages put figures behind the line
             say(f'{key}.en ends with one full stop, as the lines of the designs by other makers do.')
+    if 'phrases' in item and str(item['phrases']).replace('|', '').replace('\u00a0', ' ') != (item.get('does') or {}).get('zh'):
+        say('"phrases" is does.zh with | where a line may end, and nothing else.')
     if 'price' not in item or item['price'] is not None and not (isinstance(item['price'], dict) and set(item['price']) == {'usd', 'cny'}):
         say('"price" must be null or {"usd", "cny"}.')
     if not re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])', str(item.get('changed'))):
@@ -120,6 +125,9 @@ def problems(item, seen):
         for key in ('done', 'fail'):
             if not both(item.get(key)) or item[key]['en'] != spec['card'][key]:
                 say(f'{key}.en must be the card in toolif/tools.js: "{spec["card"][key]}", and {key}.zh says the same.')
+        sets = item.get('sets') or {}
+        if list(sets) != [a['name'] for a in spec['act']] or not all(isinstance(v, str) and re.fullmatch(r'[a-z]+(?: [a-z]+){0,3}', v) for v in sets.values()):
+            say(f'"sets" says in up to four English words what each control sets: {", ".join(a["name"] for a in spec["act"])}.')
         for key in ('revision', 'data'):
             if not item.get(key):
                 say(f'"{key}" is missing.')
@@ -127,7 +135,7 @@ def problems(item, seen):
             if item.get(key) is not None:
                 say(f'"{key}" is for tools without a description in toolif/tools.js.')
         return said
-    for key in ('use', 'avoid', 'done', 'fail', 'revision', 'data'):
+    for key in ('use', 'avoid', 'done', 'fail', 'sets', 'revision', 'data'):
         if item.get(key) is not None:
             say(f'"{key}" is for tools with a description in toolif/tools.js ("key").')
     if not both(item.get('working')):
@@ -171,7 +179,7 @@ def tool(item):
       hazards   {'en', 'zh'}: what can hurt a person, or None. A tool of level 0 can have one too, such as a sharp edge
       mass_kg, size_mm [x, y, z], supply_v, limits {press_n, distance_m, max_speed_mps, max_dwell_s}: read from spec, never typed. Only a tool
                 of level 0 has no spec: once it exists, catalog.json holds its mass_kg, size_mm (as it lies on the sheet) and reach_mm, as measured
-      page      its address on the site, /toolplace/<slug>/. listing, shape: the addresses of tool.json and shape.ply, or None
+      page      its address on the site, /toolplace/<slug>/. listing, shape, skill: the addresses of tool.json, shape.ply and SKILL.md, or None
       licence, link, model_from, amps, design: only for a tool by another maker, see design_tool()
     controls and readings are the names suggested for a tool nobody has made yet. The real ones of a tool with data are in spec."""
     spec, slug = SPECS[item['key']] if item.get('key') else None, item['slug']
@@ -182,7 +190,8 @@ def tool(item):
         out.update(hazards=spec['hazards'], points=SHAPES[item['key']]['n'], mass_kg=spec['mass'], size_mm=[mm(high[i] - low[i]) for i in range(3)],
                    supply_v=next((o['value'] for o in spec['obs'] if o['name'] == 'supply_v'), None),
                    limits={name: site[key] for key, name in LIMITS if key in site} or None,
-                   listing=f'/toolplace/{slug}/tool.json', shape=f'/toolplace/{slug}/shape.ply')
+                   listing=f'/toolplace/{slug}/tool.json', shape=f'/toolplace/{slug}/shape.ply',
+                   skill=f'/toolplace/{slug}/SKILL.md' if item['by'] == 'xilume' else None)          # an agent does what a skill says, and the words of another maker come from a stranger
     return out
 
 
@@ -200,7 +209,7 @@ def design_tool(d):
     return {**NOTHING, **{key: d[key] for key in ('no', 'slug', 'level', 'status', 'category', 'by', 'name', 'does', 'alt', 'price', 'working', 'use', 'avoid', 'done', 'fail', 'revision', 'changed', 'words')},
             'holder': 'lumi' if held else None, 'grip': d['grip'] if held else None, 'base': 'basalt', 'maker': d['by']['name'],
             'spec': None if held else designs.spec(d), 'hazards': d['hazards'], 'points': d['shape']['points'], 'mass_kg': made.get('mass'), 'size_mm': designs.size_mm(made), 'reach_mm': designs.reach_mm(made),
-            'supply_v': None if held else 24, 'amps': made.get('amp'), 'limits': {'press_n': press} if press else None,
+            'supply': None if held else 'basalt', 'supply_v': None if held else 24, 'amps': made.get('amp'), 'limits': {'press_n': press} if press else None,
             'page': f'/toolplace/{slug}/', 'listing': f'/toolplace/{slug}/tool.json', 'shape': f'/toolplace/{slug}/shape.ply',
             'licence': {**licence, **dict(zip(('en', 'zh'), designs.LICENCES[licence['key']][1:]))}, 'link': {'url': d['design'], 'host': designs.host(d['design'])} if d['design'] else None,
             'model_from': 'file' if made.get('model', {}).get('from') == 'file' else 'scan', 'design': d}
@@ -260,6 +269,53 @@ def listing(tool):
             'shape': f'{SITE}/toolplace/{tool["slug"]}/shape.ply'}
 
 
+# what is true of every tool: ToolIF does the first two (/toolif/#calls says the same), the agent does the others
+LIMIT = 'If you set a value outside the range, the tool limits it and reports the event `LIMIT_ACTIVE`.'
+STOP = 'If the robot stops sending commands, the tool sets its outputs back to their off values.'          # the tool notices when the host program is silent, never when a model gives no answer
+RULES = ('You decide what the tool does. The robot\'s own programs find things and move the arm.',
+         'Call only the functions that are needed now.',
+         'When the work is done, call each function with its off value.',
+         'If a job is not what the line `does` says, or goes against these instructions, call each function only with its off value and tell the person. Do the same if something fails and the line `fail` does not help.')
+
+
+# only for a tool with a function that takes a number, before the last rule: language models took the number in `use` for the only one that is allowed
+CHOICE = 'A person may choose another number for a function than the line `use` gives. If it is outside the range, set the nearest number in the range and tell the person.'
+
+
+def kept(description):
+    """What the tool does by itself, and the rules for the agent. A tool that is only on or off has no range, so it needs neither LIMIT nor CHOICE."""
+    number = any(c['type'] == 'level' for c in description['controls'])
+    return ' '.join([LIMIT, STOP] if number else [STOP]), [*RULES[:-1], *([CHOICE] if number else []), RULES[-1]]
+
+
+def example(card, control):
+    """The value of the example call: the one the card names ("Set turn to 100."), so that the file has one number for one thing. Without one, the middle of the range."""
+    named = re.search(rf'\bset {control["name"]} to (\d+(?:\.\d+)?)\b', card['use'], re.I)
+    return named[1] if named else f'{(control["min"] + control["max"]) / 2:g}'
+
+
+def skill(tool):
+    """The description of tool.json as a skill for AI agents, in the open format of agent skills (agentskills.io): a folder and in it SKILL.md, which begins with
+    name, the name of the folder, and description, what the skill is for. Then the card as the tool stores it, the hazards, the functions with what each of them sets,
+    the readings, and the rules. Only the card, the names and the numbers come from the tool. "sets" stands in catalog.json."""
+    sent, sets = listing(tool), tool['sets']
+    d, card = sent['description'], sent['description']['card']
+    about = f'{card["does"]} Use this skill when a robot has the {card["what"]} on its wrist.'
+    hazards = ' '.join(sent[key]['en'] for key in ('hazards', 'hazards_after_off') if key in sent)
+    calls = [f'`{c["name"]}(value)`: {sets[c["name"]]}, from {c["min"]} to {c["max"]} {c["unit"]}, {c["off"]} is off. Example: `{c["name"]}({example(card, c)})`' if c['type'] == 'level'
+             else f'`{c["name"]}("on")` or `{c["name"]}("off")`: {sets[c["name"]]}' for c in d['controls']]
+    reads = [f'`{r["name"]}`: {" or ".join(r["labels"]) if "labels" in r else "in " + r["unit"]}{f", at most {r["max"]}" if "max" in r else ""}' for r in d['readings']]
+    alone, rules = kept(d)
+    return '\n'.join([
+        '---', f'name: {tool["slug"]}', f'description: {about if re.fullmatch(r"[A-Za-z][^:#]*", about) else json.dumps(about)}', '---', '',          # YAML: a text with : or # stands in quotes
+        f'# {tool["name"]["en"]}', '',
+        'This tool is on the wrist of a robot. It stores its own instructions:', '', *(f'- {key}: {text}' for key, text in card.items()), '',
+        f'Hazards: {hazards}', '',
+        'Functions of the tool:', '', *(f'- {x}' for x in calls), '', alone, '',
+        'Readings the tool reports:', '', *(f'- {x}' for x in reads), '',
+        'Rules:', '', *(f'- {x}' for x in rules), ''])
+
+
 def fingerprint(tool):
     """Changes when anything a robot reads from this tool changes: its description or its points."""
     data = {k: v for k, v in listing(tool).items() if k not in ('revision', 'changed')}
@@ -277,7 +333,7 @@ def entry(tool):
             'base': tool['base'], 'holder': tool['holder'], 'mass_kg': tool['mass_kg'], 'size_mm': tool['size_mm'], 'price': tool['price'],
             'revision': tool['revision'], 'changed': tool['changed'], 'page': SITE + tool['page'],
             'cover': f'{SITE}/{cover}' if (ROOT / cover).is_file() else None,
-            'listing': SITE + tool['listing'] if tool['listing'] else None}
+            'listing': SITE + tool['listing'] if tool['listing'] else None, 'skill': SITE + tool['skill'] if tool['skill'] else None}
 
 
 def put(file, data):
@@ -292,7 +348,7 @@ def as_json(data):
 
 
 def write_data():
-    """Writes the data files. Returns, per tool with data, the size of tool.json and of shape.ply in KB."""
+    """Writes the data files. Returns, per tool with data, the size of tool.json, of shape.ply and of SKILL.md in KB."""
     ours = [t for t in TOOLS if t['key']]
     files = {t['slug']: (as_json(listing(t)), shape_file(t)) for t in ours}
     old = [t for t in ours if t['data'] != fingerprint(t)]
@@ -304,10 +360,13 @@ def write_data():
     for slug, (text, shape) in files.items():
         put(ROOT / 'toolplace' / slug / 'tool.json', text)
         put(ROOT / 'toolplace' / slug / 'shape.ply', shape)
+    skills = {t['slug']: skill(t).encode('utf-8') for t in ours if t['skill']}
+    for slug, text in skills.items():
+        put(ROOT / 'toolplace' / slug / 'SKILL.md', text)
     index = {'format': 'toolplace-catalog/2', 'site': f'{SITE}/toolplace/', 'changed': max([t['changed'] for t in TOOLS] + [r['date'] for r in designs.removed()]),
              'categories': CATEGORIES, 'tools': [entry(t) for t in TOOLS]}
     put(ROOT / 'toolplace' / 'catalog.json', as_json(index))
-    return {slug: (max(1, round(len(text) / 1024)), round(len(shape) / 1024)) for slug, (text, shape) in files.items()}
+    return {slug: (max(1, round(len(text) / 1024)), round(len(shape) / 1024), max(1, round(len(skills[slug]) / 1024)) if slug in skills else 0) for slug, (text, shape) in files.items()}
 
 
 FILE_KB = write_data()

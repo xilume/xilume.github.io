@@ -20,12 +20,13 @@ window.XLFind = (function () {
     '怎么|怎样|如何|可以|能够|能不能|一个|一把|一台|一款|一种|一支|一下|什么|哪个|哪些|哪款|东西|推荐|看看|末端|快换|工具|型号|全部|所有|' +
     '的|吗|呢|吧|让|给|请|要|想|能|会|用|把|找|买|有|是|在|和|也|来|去|做|我|你|它|个|了').split('|').sort(function (a, b) { return b.length - a.length; });
   /* what people write behind the name of an arm. "协作臂" is noise for a tool, but it is a kind of arm */
-  var SOFT_ARM = '说明书|数据手册|多少钱|价格|报价|参数|规格|法兰|负载|臂展|尺寸|图纸|手册'.split('|').concat(SOFT.filter(function (w) { return w !== '协作臂'; }));
+  var SOFT_ARM = '说明书|数据手册|多少钱|价格|报价|参数|规格|法兰|负载|臂展|尺寸|图纸|手册|二手|全新|国产|进口|闲置'.split('|').concat(SOFT.filter(function (w) { return w !== '协作臂'; }));
   /* one character that is a word by itself: an action counts anywhere in a sentence, a thing only at its beginning or end */
   var ACTS = set('切 剪 拧 抓 夹 吸 刷 扫 焊 喷 涂 粘 贴 磨 抛 擦 铲 舀 搅 写 画 盖 测 拿 搬 钩 挂 烫 熨 缝 刮 滚 钉 锁 照 拍 吹 烘 挖 盛 捡 剥 炒 煎 翻');
 
   /* other words for a kind of arm -> the word of the library */
-  var KIND = { cobots: 'cobot', collaborative: 'cobot', scaras: 'scara', palletizers: 'palletizer', palletiser: 'palletizer', palletizing: 'palletizer', palletising: 'palletizer', bimanual: 'dual',
+  var KIND = { cobots: 'cobot', collaborative: 'cobot', scaras: 'scara', palletizers: 'palletizer', palletiser: 'palletizer', palletizing: 'palletizer', palletising: 'palletizer', bimanual: 'dual', humanoid: 'dual', humanoids: 'dual', two: 'dual', 'two-arm': 'dual', 'two-arms': 'dual', 'two-armed': 'dual',
+    '人形': '双臂', '两只手臂': '双臂', '两条手臂': '双臂', '两只': '双臂', '两条': '双臂', '双手臂': '双臂',
     '蜘蛛手': '并联', '水平多关节': 'scara', '平面关节': 'scara' };
   /* "Delta" is a kind of robot and a company. These words mean the kind alone. "delta robot" means the kind first, "delta" the company first */
   var BOTH = 'delta', KIND_TOO = ['parallel', 'spider'], ROBOT = /\brobots?\b|机器人|机械手/;
@@ -339,27 +340,37 @@ window.XLFind = (function () {
       }).join(' ').split(' ').filter(Boolean).slice(0, 12);
     }
 
+    /* what is left of a query without the Chinese words nobody knows: "法奥直升机", "实验室的 franka". Nothing is left when one of them is the short
+       name of a maker of the library: 宇树 has no G1 here, and the G1 of another maker is no answer */
+    function understood(raw) {
+      var left = raw.filter(function (t) { return !HAN.test(t) || chinese.indexOf(t) >= 0; });
+      function isShort(t) { return HAN.test(t) && t.length > 1 && chinese.some(function (n) { return n !== t && n.indexOf(t) === 0; }); }
+      return left.length < raw.length && !raw.some(isShort) ? left : [];
+    }
+    /* a code of two or three signs: many makers have an arm of that name */
+    function isCode(left) { return tight(left.join(' ')).length < 4 && !left.some(function (t) { return HAN.test(t); }); }
+
     /* the arms whose maker, model, kind or series the words name. null when there are only small words */
-    function named(text) {
+    function named(text, whole) {          /* whole: every word counts */
       var raw = terms(text), want = raw.map(tight).filter(function (t) { return t && !SMALL_ARM.has(t); }), asked = new Map(), hits = [], top = 0;
       if (!want.length) return null;
       var joined = tight(raw.join(' '));
       var type = want.length === 1 && want[0] === BOTH && ROBOT.test(fold(text, 100));
       makers.forEach(function (m) { var a = ask(m, want, joined); if (type) a.all = Math.min(a.all, 89); asked.set(m, a); });          /* 90 is a kind that is named, see score() */
       list.forEach(function (r, at) { var s = score(r, asked.get(r.maker)); if (s) { hits.push({ key: r.key, at: at, score: s }); top = Math.max(top, s); } });
-      if (!hits.length) {          /* a Chinese word nobody knows does not count: "法奥意威 fr5", "二手 ur5e" */
-        var less = raw.filter(function (t) { return !HAN.test(t) || chinese.indexOf(t) >= 0; });
-        return less.length && less.length < raw.length && !near(text) ? named(less.join(' ')) || [] : [];
+      if (!hits.length && !whole) {          /* a Chinese word nobody knows does not count: then the others have to name a maker, or an arm from its first letter on. Beside a mere code near() says so */
+        var left = understood(raw);
+        return left.length && !isCode(left) && !near(text) ? (named(left.join(' '), true) || []).filter(function (h) { return h.score > 70; }) : [];
       }
       return top < 50 ? hits : hits.filter(function (h) { return h.score > 30; });          /* the name itself was found: loose matches only disturb */
     }
     function agrees(r, want) { return want.every(function (w) { return r[w[0]] === w[1]; }); }          /* every figure has to be right */
-    function find(text) {
-      var hits = named(text), said = figures(text), rest, all, also = new Map();
+    function find(text, whole) {
+      var hits = named(text, whole), said = figures(text), rest, all, also = new Map();
       if (said.want.length) {
         /* "cobot 5 kg" describes an arm: every arm the other words fit, and of these the ones with the figures. An arm with such a name
            ("Lexium Cobot 5 kg") comes with them and does not push them out */
-        rest = named(said.rest);
+        rest = named(said.rest, whole);
         all = (rest || list.map(function (r, at) { return { key: r.key, at: at, score: 90 }; })).filter(function (h) { return agrees(list[h.at], said.want); });
         if (all.length) {
           all.forEach(function (h) { h.score = Math.min(h.score, 90); also.set(h.at, h); });
@@ -417,10 +428,11 @@ window.XLFind = (function () {
           return right || w;
         });
       });
-      var said = words.join(' '), found = changed && find(said);
-      return found && found.length ? said : '';
+      var said = words.join(' '), found = changed && find(said, true), left = understood(terms(text));
+      if (found && found.length) return said;
+      return left.length && isCode(left) && (named(left.join(' '), true) || []).some(function (h) { return h.score >= 92; }) ? left.join(' ') : '';          /* an arm with this very name, by another maker */
     }
-    return { find: find, near: near, learn: learn };
+    return { find: function (text) { return find(text); }, near: near, learn: learn };
   }
 
   return { tools: tools, arms: arms };

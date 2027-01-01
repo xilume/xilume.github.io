@@ -745,6 +745,7 @@
 .co-rules h3:lang(zh) { font-weight: 600; letter-spacing: 0; line-height: 1.34; }
 .co-rules p { max-width: 38em; text-wrap: pretty; }
 .co-rules .line-link { display: inline-block; margin: 14px 28px 0 0; }
+:is(#problem-title, #team-title) { scroll-margin-top: 48px; }          /* links from other pages lead to these two headings */
 /* the arms of the library by what Basalt can do for them. The three parts are as wide as their numbers, on every screen: the words stand under the bar */
 .co-fit { margin-top: 22px; }
 .co-fit p { display: flex; gap: 3px; max-width: none; }
