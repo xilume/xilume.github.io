@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="用一张简短的表格描述你的工具，在线填或下载 PDF。熙联迈为它写好 ToolIF 描述，发到你的邮箱（初次免费）">
   <title>把你的工具接入 ToolIF | 熙联迈 Xilume</title>
-  <link rel="icon" href="/favicon.svg?v=20261230-shop7" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261230-shop7" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261231-home1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261231-home1" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
   <meta name="theme-color" content="#010611">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261230-shop7">
+  <link rel="stylesheet" href="/xl.css?v=20261231-home1">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261231-home1">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/zh-cn/toolif/describe/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/toolif/describe/">
@@ -59,11 +59,11 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261230-shop7"></script>
-  <script defer src="/toolif/viewer.js?v=20261230-shop7"></script>
-  <script defer src="/toolplace/forms.js?v=20261230-shop7"></script>
-  <script defer src="/toolif/describe/describe.js?v=20261230-shop7"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>
+  <script defer src="/site.js?v=20261231-home1"></script>
+  <script defer src="/toolif/viewer.js?v=20261231-home1"></script>
+  <script defer src="/toolplace/forms.js?v=20261231-home1"></script>
+  <script defer src="/toolif/describe/describe.js?v=20261231-home1"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?(.+)","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb","/*.md"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
@@ -101,7 +101,7 @@
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="language" value="zh-CN">
             <input type="hidden" name="_captcha" value="true">
-            <input type="hidden" name="_autoresponse" value="感谢你向熙联迈提交工具信息&#10;&#10;你好，&#10;我们已收到你的工具表格，会为它写好 ToolIF 描述并发送到这个邮箱。&#10;如需补充图纸、照片或规格书，直接回复本邮件即可。&#10;&#10;熙联迈团队&#10;contact@xilume.co&#10;xilume.co&#10;&#10;此邮件为系统自动确认。">
+            <input type="hidden" name="_autoresponse" value="感谢你向熙联迈提交工具信息&#10;&#10;你好，&#10;我们已收到你的工具表格，会为它写好 ToolIF 描述并发送到这个邮箱。&#10;如需补充图纸、照片或规格书，直接回复本邮件即可。&#10;&#10;熙联迈团队&#10;contact@xilume.co&#10;xilume.co">
             <p class="starter" data-starter hidden><button class="add" type="button" data-example>填入示例</button><button class="add" type="reset">清空</button></p>
 
             <div class="group">
@@ -114,7 +114,7 @@
             <div class="group">
               <h2>怎么用<small>请用简短的句子，可用中文填写，我们会译成英文</small></h2>
               <div class="field"><label for="f-use">怎么用</label><textarea id="f-use" name="card_use" rows="3" maxlength="300" data-k="use" placeholder="Set heat to on. Press the sole flat on the fabric. Move in slow straight strokes."></textarea></div>
-              <div class="field"><label for="f-avoid">不能做什么</label><textarea id="f-avoid" name="card_avoid" rows="3" maxlength="300" data-k="avoid" placeholder="Do not touch skin or plastic with the sole."></textarea></div>
+              <div class="field"><label for="f-avoid">不要做什么</label><textarea id="f-avoid" name="card_avoid" rows="3" maxlength="300" data-k="avoid" placeholder="Do not touch skin or plastic with the sole."></textarea></div>
               <div class="form__row">
                 <div class="field"><label for="f-done">怎样算完成</label><input id="f-done" name="card_done" type="text" placeholder="The fabric is flat and has no wrinkles." maxlength="160" data-k="done"></div>
                 <div class="field"><label for="f-fail">出错时怎么办</label><input id="f-fail" name="card_fail" type="text" placeholder="Heat goes off after 60 s: set heat to off, then on." maxlength="160" data-k="fail"></div>
@@ -125,7 +125,7 @@
               <h2>外形<small>选填</small></h2>
               <div class="form__row form__row--4">
                 <div class="field"><label for="f-mass">质量 kg</label><input id="f-mass" name="mass_kg" type="number" placeholder="0.76" step="any" min="0" inputmode="decimal"></div>
-                <div class="field"><label for="f-x">宽 mm</label><input id="f-x" name="size_x_mm" type="number" placeholder="102" step="any" min="0" inputmode="decimal"></div>
+                <div class="field"><label for="f-x">宽 mm</label><input id="f-x" name="size_x_mm" type="number" placeholder="100" step="any" min="0" inputmode="decimal"></div>
                 <div class="field"><label for="f-y">深 mm</label><input id="f-y" name="size_y_mm" type="number" placeholder="236" step="any" min="0" inputmode="decimal"></div>
                 <div class="field"><label for="f-z">长 mm</label><input id="f-z" name="size_z_mm" type="number" placeholder="124" step="any" min="0" inputmode="decimal"></div>
               </div>
@@ -221,7 +221,7 @@
 
           <aside class="preview" aria-labelledby="pv-title">
             <h2 id="pv-title">机器人读到的内容</h2>
-            <dl class="card" lang="en" data-pv-card><div><dt>what</dt><dd data-k="what" data-hint="是什么"></dd></div><div><dt>does</dt><dd data-k="does" data-hint="做什么"></dd></div><div><dt>use</dt><dd data-k="use" data-hint="怎么用"></dd></div><div><dt>avoid</dt><dd data-k="avoid" data-hint="不能做什么"></dd></div><div><dt>done</dt><dd data-k="done" data-hint="怎样算完成"></dd></div><div><dt>fail</dt><dd data-k="fail" data-hint="出错时怎么办"></dd></div></dl>
+            <dl class="card" lang="en" data-pv-card><div><dt>what</dt><dd data-k="what" data-hint="是什么"></dd></div><div><dt>does</dt><dd data-k="does" data-hint="做什么"></dd></div><div><dt>use</dt><dd data-k="use" data-hint="怎么用"></dd></div><div><dt>avoid</dt><dd data-k="avoid" data-hint="不要做什么"></dd></div><div><dt>done</dt><dd data-k="done" data-hint="怎样算完成"></dd></div><div><dt>fail</dt><dd data-k="fail" data-hint="出错时怎么办"></dd></div></dl>
             <div class="meter" data-pv-meter><i></i><span>0 / 512 字节</span></div>
             <div class="preview__view"><canvas tabindex="0" role="img" aria-label="按你填的尺寸画出的工具外形范围"></canvas><p data-pv-empty>填写尺寸后显示外形</p></div>
             <div class="live__panel" data-pv-panel><p class="live__none">控制项和读数会显示在这里</p></div>

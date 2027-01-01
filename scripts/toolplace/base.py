@@ -1,5 +1,5 @@
 """/toolplace/base/: step 2, the base for the chosen arm. From top to bottom: the arm, the adapter plate if the arm needs one, Basalt on it, Lumi in
-Basalt; then the comparison row by row, and the flanges no base serves yet. An arm Basalt does not go onto gets the reason, both hole patterns and one email field.
+Basalt; then the comparison row by row, and the other flanges of the library. An arm Basalt does not go onto gets the reason, both hole patterns and one email field.
 
 The page is the same for every arm. toolplace/base.js reads the arm from the order (or from ?arm=<id>), fetches its data and writes the
 sentences; what is compared with what stands there in one function, compare(), and the sentences stand here in SAID.
@@ -35,7 +35,7 @@ SAID = {
     'best': ('The base for this arm', '推荐的底座'),
     'best_ask': ('The base for this arm · flange to be confirmed', '推荐的底座 · 法兰待确认'),
     'plate_fit': ('Adapter plate first, then Basalt', '先装转接板，再装 Basalt'),
-    'best_heavy': ('The only base today · flange to be checked', '现在唯一的底座 · 法兰请先核对'),
+    'best_heavy': ('Check the flange of this arm first', '请先核对这款机械臂的法兰'),
     'waits': ('{names} will go into the cart once the base is chosen.', '选好底座后，{names}会加入购物车'),
     'go': ('Choose Basalt and go to the tools', '选择 Basalt，去选工具'),
     'go_on': ('Go to the tools', '去选工具'),
@@ -43,7 +43,7 @@ SAID = {
     'flange_set': ('Flange noted: {flange}', '法兰已记下：{flange}'),
     'flange_unset': ('Flange to be confirmed. We confirm it with you in our reply.', '法兰待确认，我们在回复里和你确认'),
     # an arm without a base
-    'no_head': ('The {arm} is not supported yet', '暂不支持 {arm}'),
+    'no_head': ('Basalt does not support the {arm}', 'Basalt 不支持 {arm}'),
     'no_holes': (f'Its flange is {{flange}}. Basalt uses {ISO}, and the holes do not line up. Bases for other flanges are in development.', f'法兰是 {{flange}}，Basalt 用 {ISO}，孔位对不上。其他规格的底座在开发中'),
     'no_text': (f'The maker states: {{flange}}. Basalt needs four M6 holes on a 50 mm circle ({ISO}). Bases for other flanges are in development.', f'厂商写明：{{flange}}。Basalt 要装在 50 mm 圆周的四个 M6 孔上（{ISO}）。其他规格的底座在开发中'),
     'no_own': (f'Its flange has another pattern. Basalt uses {ISO}, and the holes do not line up. Bases for other flanges are in development.', f'它的法兰是其他规格，Basalt 用 {ISO}，孔位对不上。其他规格的底座在开发中'),
@@ -72,13 +72,12 @@ SAID = {
     'f_other': (f'The flange is {{flange}}. Basalt uses {ISO}, and the holes do not line up.', f'法兰是 {{flange}}，Basalt 用 {ISO}，孔位对不上'),
     'f_text': (f'Basalt needs four M6 holes on a 50 mm circle ({ISO}).', f'Basalt 要装在 50 mm 圆周的四个 M6 孔上（{ISO}）'),
     'f_other_own': (f'The flange has another pattern. Basalt uses {ISO}, and the holes do not line up.', f'法兰是其他规格，Basalt 用 {ISO}，孔位对不上'),
-    'f_unpublished': ('We found no public figure for the flange of the {model}. You can go on with the order, and we confirm it with you in our reply.', '没有查到 {model} 法兰的公开数据。可以继续下单，我们在回复里和你确认'),
+    'f_unpublished': ('You can go on with the order, and we confirm the flange of the {model} with you in our reply.', '可以继续下单，{model} 的法兰我们在回复里和你确认'),
     'f_screws': (f'The maker states: {{flange}}. Basalt needs four M6 holes on a 50 mm circle ({ISO}). You can go on with the order, and we confirm it with you in our reply.', f'厂商写明：{{flange}}。Basalt 要装在 50 mm 圆周的四个 M6 孔上（{ISO}）。可以继续下单，我们在回复里和你确认'),
-    'f_ask_own': ('You did not enter the flange. You can go on with the order, and we confirm it with you in our reply.', '你没有填写法兰。可以继续下单，我们在回复里和你确认'),
-    'f_heavy': (f'Basalt is made for the flange {ISO}. No arm above {{heavy}} kg in this library has it, and we found no public figure for this one. Please check the flange before you go on.', f'Basalt 用于 {ISO} 法兰。这个库里没有 {{heavy}} kg 以上的机械臂用这种法兰，这一款也没有查到公开数据。继续之前请先核对法兰'),
-    'f_heavy_own': (f'Basalt is made for the flange {ISO}. No arm above {{heavy}} kg in this library has it, and you did not enter the flange of this one. Please check the flange before you go on.', f'Basalt 用于 {ISO} 法兰。这个库里没有 {{heavy}} kg 以上的机械臂用这种法兰，你也没有填写这一款的法兰。继续之前请先核对法兰'),
-    'f_check': ('We found no public figure for the flange of the {model}. Please check it before you go on.', '没有查到 {model} 法兰的公开数据。继续之前请先核对'),
-    'f_check_own': ('You did not enter the flange. Please check it before you go on.', '你没有填写法兰。继续之前请先核对'),
+    'f_ask_own': ('You can go on with the order, and we confirm the flange with you in our reply.', '可以继续下单，法兰由我们在回复里和你确认'),
+    'f_heavy': (f'Basalt is made for the flange {ISO}. All arms above {{heavy}} kg with flange data in this library have another flange. Check the flange of your arm before you go on.', f'Basalt 用于 {ISO} 法兰。这个库里 {{heavy}} kg 以上、有法兰数据的机械臂，用的都是其他法兰。继续之前请先核对你的机械臂法兰'),
+    'f_check': ('Check the flange of the {model} before you go on.', '继续之前请先核对 {model} 的法兰'),
+    'f_check_own': ('Check the flange before you go on.', '继续之前请先核对法兰'),
     'f_yours': ('Chosen by you', '你选的'),
     'f_tool_maker': ('Flange from the mounting documents of a tool manufacturer', '法兰数据来自一家工具厂家的安装资料'),
     # supply
@@ -88,14 +87,15 @@ SAID = {
     's_less': ('The wrist has 24 V, up to {a} A. Basalt passes up to 3 A to a tool. A tool that draws more than {a} A needs a 24 V cable from outside the arm to the side port of Basalt. Do not connect the 24 V of the wrist at the same time.', '末端有 24 V，最大 {a} A，Basalt 给工具最大 3 A。电流超过 {a} A 的工具，要从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口，这时不要再接末端的 24 V'),
     's_less_noted': ('The wrist has 24 V. This page assumes {a} A, and Basalt passes up to 3 A to a tool. A tool that draws more than {a} A needs a 24 V cable from outside the arm to the side port of Basalt. Do not connect the 24 V of the wrist at the same time.', '末端有 24 V，这里按 {a} A 计算，Basalt 给工具最大 3 A。电流超过 {a} A 的工具，要从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口，这时不要再接末端的 24 V'),
     's_which': ('Our reply says which of your tools need it.', '你的工具里哪些需要，我们在回复里说明'),
-    's_amps': ('The wrist has 24 V. We found no public figure for the current.', '末端有 24 V，没有查到电流的公开数据'),
+    's_amps': ('The wrist has 24 V. We confirm the current with you in our reply.', '末端有 24 V，电流由我们在回复里和你确认'),
+    's_24': ('The wrist has 24 V.', '末端有 24 V'),
     's_volts': ('The wrist has {v} V, and Basalt runs on 24 V. It needs a 24 V cable from outside the arm to the side port of Basalt. Do not connect the {v} V of the wrist to Basalt.', '末端是 {v} V，Basalt 用 24 V。要从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口，不要把末端的 {v} V 接到 Basalt'),
     's_none': ('The wrist has no supply. Basalt needs a 24 V cable from outside the arm to its side port.', '末端没有供电。要从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口'),
     's_wires': ('The wrist has no supply, {wires}. Our reply says whether they can feed Basalt with 24 V. If not, a 24 V cable from outside the arm goes to the side port of Basalt.', '末端没有供电，{wires}。能不能用它给 Basalt 供 24 V，我们在回复里告诉你。如果不能，就从机械臂外部接一根 24 V 电缆到 Basalt 的侧面接口'),
     's_wires_only': ('The wrist has no supply, {wires}.', '末端没有供电，{wires}'),
     'wires_first': ('but free wires run through the arm: wires that you may use yourself', '机械臂内有留给用户接线的导线（用户线）'),
     'wires': ('but free wires run through the arm', '机械臂内有用户线'),
-    's_unpublished': ('We found no public figure for the supply at the wrist of the {model}.', '没有查到 {model} 末端供电的公开数据'),
+    's_unpublished': ('Basalt runs on 24 V, from the wrist or from a cable outside the arm.', 'Basalt 用 24 V，从末端接，或者从机械臂外部接电缆'),
     # bus
     'b_same': ('The wrist has {bus}. Basalt takes CAN or RS‑485.', '末端有 {bus}，Basalt 接 CAN 或 RS‑485'),
     'b_has': ('The wrist has {bus}.', '末端有 {bus}'),
@@ -105,20 +105,19 @@ SAID = {
     'b_none': ('The wrist has no bus. Basalt needs a CAN or RS‑485 line from outside the arm to its side port.', '末端没有总线。要从机械臂外部另接一路 CAN 或 RS‑485 到 Basalt 的侧面接口'),
     'b_wires': ('The wrist has no CAN and no RS‑485, {wires}. Our reply says whether they can carry CAN or RS‑485. If not, a line from outside the arm goes to the side port of Basalt.', '末端没有 CAN 和 RS‑485，{wires}。能不能用它接 CAN 或 RS‑485，我们在回复里告诉你。如果不能，就从机械臂外部另接一路到 Basalt 的侧面接口'),
     'b_wires_only': ('The wrist has no CAN and no RS‑485, {wires}.', '末端没有 CAN 和 RS‑485，{wires}'),
-    'b_unpublished': ('We found no public figure for the bus at the wrist of the {model}.', '没有查到 {model} 末端总线的公开数据'),
+    'b_unpublished': ('Basalt takes CAN or RS‑485, from the wrist or from a line outside the arm.', 'Basalt 接 CAN 或 RS‑485，从末端接，或者从机械臂外部另接一路'),
     'dio_only': ('Digital I/O only', '只有数字量 I/O'),
     # payload
-    'p_known': ('This is the payload {maker} publishes. The page of each tool shows its mass beside this figure, where the mass is known.', '这是 {maker} 公布的负载。已经给出质量的工具，商品页会把工具质量和这个负载并排显示'),
-    'p_own': ('This is the payload you entered. The page of each tool shows its mass beside this figure, where the mass is known.', '这是你填写的负载。已经给出质量的工具，商品页会把工具质量和这个负载并排显示'),
+    'p_known': ('This is the payload {maker} publishes. Set it against the mass of the tools.', '这是 {maker} 公布的负载。请和工具的质量对照'),
+    'p_own': ('This is the payload you entered. Set it against the mass of the tools.', '这是你填写的负载。请和工具的质量对照'),
     'p_adds': ('Basalt and the workpiece add to the load.', 'Basalt 和工件的质量要另外加上'),
     'p_plate': ('The adapter plate, Basalt and the workpiece add to the load.', '转接板、Basalt 和工件的质量要另外加上'),
     'p_mass': ('Our reply gives the mass of Basalt.', 'Basalt 的质量在回复里给出'),
-    'p_unpublished': ('We found no public figure for the payload of the {model}. Look it up in the manual of the arm and set it against the mass of the tools.', '没有查到 {model} 负载的公开数据。请在机械臂手册里查到它，再和工具的质量对照'),
-    'p_blank': ('You did not enter the payload. With it, the page of each tool shows the mass of the tool beside the payload, where the mass is known.', '你没有填写负载。填上以后，已经给出质量的工具，商品页会把工具质量和负载并排显示'),
+    'p_unpublished': ('Look up the payload in the manual of the arm and set it against the mass of the tools.', '请在机械臂手册里查到负载，再和工具的质量对照'),
+    'p_blank': ('You did not enter the payload. Enter it and set it against the mass of the tools.', '你没有填写负载。填上以后，可以和工具的质量对照'),
     'p_enter': ('Enter the payload', '填写负载'),
-    # a row nobody has data for
-    'row_own': ('An arm entered by hand does not carry this figure. We ask you in our reply.', '自己填写的机械臂没有这一项。我们在回复里问你'),
-    'row_no': ('There is no figure for this arm here.', '这里没有这款机械臂的数据'),
+    # supply and bus of an arm typed in by hand, and of one whose data did not arrive
+    'row_own': ('We ask you for this figure in our reply.', '这一项我们在回复里问你'),
     'row_lost': ('The data of this arm did not load. Reload the page, or go on: we confirm it with you in our reply.', '这款机械臂的数据没有加载出来。可以刷新页面，也可以继续，我们在回复里和你确认'),
 }
 
@@ -167,7 +166,7 @@ def write_drawers(rows):
 
 
 def patterns(rows):
-    """The hole patterns of the arms no base serves yet: [(circle, holes, thread, arms)], the most frequent first, and the number of all other arms."""
+    """The hole patterns of the arms Basalt does not go onto: [(circle, holes, thread, arms)], the most frequent first, and the number of all other arms."""
     no = [r for r in rows if r['basalt'] == 'no']
     seen = Counter((r['pcd_mm'], r['holes'], r['thread']) for r in no if r['pcd_mm'] and r['holes'] and re.fullmatch(r'M[\d.]+', r['thread'] or ''))
     top = [(*key, n) for key, n in sorted(seen.items(), key=lambda x: (-x[1], x[0][0]))[:11]]
@@ -254,7 +253,6 @@ def base(t):
           <div class="btext">
             <h2><small>{t('Between the flange and Basalt', '装在法兰和 Basalt 之间')}</small><span>{t(*SAY['plate_name'])}</span>{status(t, 'soon')}</h2>
             <p>{t('This flange and Basalt have different hole patterns, so an adapter plate from Xilume goes between them.', '这款机械臂的法兰孔位和 Basalt 不同，所以要加一块熙联迈的转接板')}</p>
-            <p class="bsmall">{t.say('soon_note')}</p>
           </div>
           <div class="bside bbuy" data-buybox hidden>
             <p class="bprice">{t.say('ask_price')}</p>
@@ -269,7 +267,7 @@ def base(t):
             <p class="bfit" data-fit hidden></p>
             <p data-is>{t.say('basalt_is')}</p>
             <p class="bsmall bits bits--in"><span>Ø70 × 31.5&nbsp;mm</span> <span>{t('24&nbsp;V to the tool, up to 3&nbsp;A', '给工具 24&nbsp;V，最大 3&nbsp;A')}</span> <span>{t('10 spring contacts', '10&nbsp;个弹簧触点')}</span> <span><a class="tlink" href="{t.p}/products/basalt/">{t('Full specification of Basalt', 'Basalt 的完整规格')}</a></span></p>
-            <p class="bsmall bonly">{t('Basalt is the only base today. <a class="tlink" href="#more-h">Bases for other flanges</a> are in development.', '现在只有 Basalt 一款底座，<a class="tlink" href="#more-h">其他规格的底座</a>在开发中')}</p>
+            <p class="bsmall bonly">{t(f'Basalt is made for the flange {ISO}. <a class="tlink" href="#more-h">Bases for other flanges</a> are in development.', f'Basalt 用于 {ISO} 法兰，<a class="tlink" href="#more-h">其他规格的底座</a>在开发中')}</p>
             {question}
             <div class="bsum" data-summary hidden><dl>{cells}</dl><a class="tlink" href="#cmp-h">{t('Row by row', '逐项对照')}</a></div>
           </div>
@@ -303,7 +301,6 @@ def base(t):
           <div class="btext">
             <h2><small>{t('An addition for tools without electricity', '不用电的工具还要一个 Lumi')}</small><span>{t('Add a Lumi', '加一个 Lumi')}</span>{status(t, 'soon')}</h2>
             <p>{t('Tools that need no electricity, such as a spatula or a brush, are clamped in Lumi. Lumi is a small base that plugs into Basalt.', '锅铲、刷子这类不用电的工具要夹在 Lumi 上。Lumi 是插在 Basalt 上的小底座')}</p>
-            <p class="bsmall">{t.say('soon_note')}</p>
           </div>
           <div class="bside bbuy" data-buybox hidden>
             <p class="bprice">{t.say('ask_price')}</p>
@@ -325,13 +322,13 @@ def base(t):
     compare = pane(f'''<h2 id="cmp-h" data-cmp-head></h2>
           {table}
           <div class="bneed" data-need><h3>{t('Besides Basalt you need', '除了 Basalt，还需要')}</h3>
-            <ul><li data-need-plate hidden>{t('The B601 plate, between the flange and Basalt. It is coming soon and cannot ship yet.', 'B601 转接板，装在法兰和 Basalt 之间。即将推出，现在还不能发货')}</li><li data-need-cable hidden>{t('The cable named above. Our reply says how it is connected.', '上面写明的电缆。接线方式写在我们的回复里')}</li><li data-need-some hidden>{t('For some tools: a 24&nbsp;V cable. Our reply says which of your tools need it.', '部分工具：一根 24&nbsp;V 电缆。你的工具里哪些需要，我们在回复里说明')}</li><li>{t('A program on the robot controller or a PC. It reads the description stored in the tool and sends commands in ToolIF, an open protocol. Our reply explains this part for your arm.', '机器人控制器或电脑上的一个程序。它读取存在工具里的描述，再用开放协议 ToolIF 发指令。你的机械臂这一步怎么做，我们在回复里说明')}{t(' ', '。')}<a class="tlink nw" href="{t.p}/toolif/">{t('How ToolIF works', 'ToolIF 怎样工作')}</a></li></ul></div>
+            <ul><li data-need-plate hidden>{t('The B601 plate, between the flange and Basalt. It is coming soon.', 'B601 转接板，装在法兰和 Basalt 之间，即将推出')}</li><li data-need-cable hidden>{t('The cable named above. Our reply says how it is connected.', '上面写明的电缆。接线方式写在我们的回复里')}</li><li data-need-some hidden>{t('For some tools: a 24&nbsp;V cable. Our reply says which of your tools need it.', '部分工具：一根 24&nbsp;V 电缆。你的工具里哪些需要，我们在回复里说明')}</li><li>{t('A program on the robot controller or a PC. It reads the description stored in the tool and sends commands in ToolIF, an open protocol. Our reply explains this part for your arm.', '机器人控制器或电脑上的一个程序。它读取存在工具里的描述，再用开放协议 ToolIF 发指令。你的机械臂这一步怎么做，我们在回复里说明')}{t(' ', '。')}<a class="tlink nw" href="{t.p}/toolif/">{t('How ToolIF works', 'ToolIF 怎样工作')}</a></li></ul></div>
           {note(t.say('diagram'))}
           {note(t.say('supports'), 'bmeans')}''', 'bpane', 'section', 'data-compare hidden aria-labelledby="cmp-h"')
 
     entry = lambda svg, name, n: f'<li>{svg}<strong>{name}</strong><span>{t(f"{n:,} robot arms" if n != 1 else "1 robot arm", f"{n:,} 款机械臂")}</span></li>'
     others = pane(f'''<h2 id="more-h">{t('Bases for other flanges', '其他规格的底座')}{mark('none', t.say('dev'))}</h2>
-          <p class="bmore__p">{t('The library holds arms with these flanges, and there is no base for them yet:', '机械臂库里的这些法兰目前还没有对应的底座：')}</p>
+          <p class="bmore__p">{t('Other flanges in the library, with the number of arms for each:', '机械臂库里的其他法兰，以及每种有多少款机械臂：')}</p>
           <ul class="bflanges">{''.join(entry(draw(pcd, n, m), label(pcd, n, m), arms_) for pcd, n, m, arms_ in top)}{entry(draw(kind='other'), t('Other flanges and shafts', '其他法兰和轴端'), rest)}</ul>''', 'bpane', 'section', 'aria-labelledby="more-h" data-others')
 
     body = wrap(f'''<div data-base>
@@ -353,9 +350,8 @@ def base_sent(t):
     """Says what follows. It never says that an email has arrived, and it says "sent" only when this browser has just sent the form."""
     title = t('Email address sent', '邮箱已提交')
     sent_page(t, 'base/sent/', 'base', title,
-              lead=t(f'If you completed the verification step, your address is on its way to {MAIL}. We write to you once, when there is a base for your arm.',
-                     f'完成验证后，你的邮箱会发到 {MAIL}。有适合你这款机械臂的底座时，我们给你发一封邮件'),
-              direct=t('This is the page shown after an email address for a base notice is sent.', '这是提交邮箱、等待底座通知之后看到的页面'),
+              lead=t(f'Your address goes to {MAIL}. We write to you once, when there is a base for your arm.', f'你的邮箱会发到 {MAIL}。有适合你这款机械臂的底座时，我们给你发一封邮件'),
+              direct=t('When you get the confirmation email, we have noted your address. We write to you once, when there is a base for your arm.', '收到确认邮件，就说明邮箱已经登记。有适合你这款机械臂的底座时，我们给你发一封邮件'),
               direct_head=t('After you send your email address', '提交邮箱之后'),
               steps=[], kept='',
               rows=[(t('Confirmation email', '确认邮件'), t('It may be in the spam folder. If you know the hole pattern of your flange, reply to it with the figures.', '可能在垃圾邮件里。如果你知道法兰的孔位，可以直接回复那封邮件告诉我们')),

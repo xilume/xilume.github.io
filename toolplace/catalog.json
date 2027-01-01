@@ -86,7 +86,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/screwdriver/",
       "cover": "https://xilume.co/images/toolplace/tools/screwdriver.webp",
-      "listing": "https://xilume.co/toolplace/screwdriver/tool.json"
+      "listing": "https://xilume.co/toolplace/screwdriver/tool.json",
+      "skill": "https://xilume.co/toolplace/screwdriver/SKILL.md"
     },
     {
       "no": "TP-1002",
@@ -119,7 +120,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/clothes-iron/",
       "cover": "https://xilume.co/images/toolplace/tools/clothes-iron.webp",
-      "listing": "https://xilume.co/toolplace/clothes-iron/tool.json"
+      "listing": "https://xilume.co/toolplace/clothes-iron/tool.json",
+      "skill": "https://xilume.co/toolplace/clothes-iron/SKILL.md"
     },
     {
       "no": "TP-1003",
@@ -152,7 +154,8 @@
       "changed": "2026-12-29",
       "page": "https://xilume.co/toolplace/glue-gun/",
       "cover": "https://xilume.co/images/toolplace/tools/glue-gun.webp",
-      "listing": "https://xilume.co/toolplace/glue-gun/tool.json"
+      "listing": "https://xilume.co/toolplace/glue-gun/tool.json",
+      "skill": "https://xilume.co/toolplace/glue-gun/SKILL.md"
     },
     {
       "no": "TP-1004",
@@ -185,7 +188,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/carving-knife/",
       "cover": "https://xilume.co/images/toolplace/tools/carving-knife.webp",
-      "listing": "https://xilume.co/toolplace/carving-knife/tool.json"
+      "listing": "https://xilume.co/toolplace/carving-knife/tool.json",
+      "skill": "https://xilume.co/toolplace/carving-knife/SKILL.md"
     },
     {
       "no": "TP-1005",
@@ -218,7 +222,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/work-light/",
       "cover": "https://xilume.co/images/toolplace/tools/work-light.webp",
-      "listing": "https://xilume.co/toolplace/work-light/tool.json"
+      "listing": "https://xilume.co/toolplace/work-light/tool.json",
+      "skill": "https://xilume.co/toolplace/work-light/SKILL.md"
     },
     {
       "no": "TP-1006",
@@ -244,7 +249,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/gripper/",
       "cover": "https://xilume.co/images/toolplace/tools/gripper.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1007",
@@ -270,7 +276,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/suction-cup/",
       "cover": "https://xilume.co/images/toolplace/tools/suction-cup.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1008",
@@ -296,7 +303,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/soft-gripper/",
       "cover": "https://xilume.co/images/toolplace/tools/soft-gripper.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1009",
@@ -322,7 +330,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/electromagnet/",
       "cover": "https://xilume.co/images/toolplace/tools/electromagnet.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1010",
@@ -348,7 +357,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/hook/",
       "cover": "https://xilume.co/images/toolplace/tools/hook.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1011",
@@ -374,7 +384,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/nut-runner/",
       "cover": "https://xilume.co/images/toolplace/tools/nut-runner.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1012",
@@ -400,7 +411,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/scissors/",
       "cover": "https://xilume.co/images/toolplace/tools/scissors.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1013",
@@ -426,7 +438,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/pruner/",
       "cover": "https://xilume.co/images/toolplace/tools/pruner.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1014",
@@ -452,7 +465,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/wire-stripper/",
       "cover": "https://xilume.co/images/toolplace/tools/wire-stripper.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1015",
@@ -478,7 +492,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/sander/",
       "cover": "https://xilume.co/images/toolplace/tools/sander.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1016",
@@ -504,7 +519,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/polisher/",
       "cover": "https://xilume.co/images/toolplace/tools/polisher.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1017",
@@ -530,7 +546,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/rotary-tool/",
       "cover": "https://xilume.co/images/toolplace/tools/rotary-tool.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1018",
@@ -556,7 +573,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/putty-knife/",
       "cover": "https://xilume.co/images/toolplace/tools/putty-knife.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1019",
@@ -582,7 +600,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/dispenser/",
       "cover": "https://xilume.co/images/toolplace/tools/dispenser.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1020",
@@ -608,7 +627,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/sealant-gun/",
       "cover": "https://xilume.co/images/toolplace/tools/sealant-gun.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1021",
@@ -634,7 +654,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/spray-gun/",
       "cover": "https://xilume.co/images/toolplace/tools/spray-gun.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1022",
@@ -660,7 +681,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/paint-roller/",
       "cover": "https://xilume.co/images/toolplace/tools/paint-roller.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1023",
@@ -686,7 +708,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/soldering-iron/",
       "cover": "https://xilume.co/images/toolplace/tools/soldering-iron.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1024",
@@ -712,7 +735,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/hot-air-gun/",
       "cover": "https://xilume.co/images/toolplace/tools/hot-air-gun.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1025",
@@ -738,7 +762,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/uv-lamp/",
       "cover": "https://xilume.co/images/toolplace/tools/uv-lamp.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1026",
@@ -764,7 +789,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/vacuum-head/",
       "cover": "https://xilume.co/images/toolplace/tools/vacuum-head.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1027",
@@ -790,7 +816,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/brush/",
       "cover": "https://xilume.co/images/toolplace/tools/brush.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1028",
@@ -816,7 +843,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/squeegee/",
       "cover": "https://xilume.co/images/toolplace/tools/squeegee.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1029",
@@ -842,7 +870,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/camera/",
       "cover": "https://xilume.co/images/toolplace/tools/camera.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1030",
@@ -868,7 +897,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/thermal-camera/",
       "cover": "https://xilume.co/images/toolplace/tools/thermal-camera.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1031",
@@ -894,7 +924,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/barcode-scanner/",
       "cover": "https://xilume.co/images/toolplace/tools/barcode-scanner.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1032",
@@ -920,7 +951,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/test-probe/",
       "cover": "https://xilume.co/images/toolplace/tools/test-probe.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1033",
@@ -946,7 +978,8 @@
       "changed": "2026-12-29",
       "page": "https://xilume.co/toolplace/kitchen-turner/",
       "cover": "https://xilume.co/images/toolplace/tools/kitchen-turner.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1034",
@@ -972,7 +1005,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/whisk/",
       "cover": "https://xilume.co/images/toolplace/tools/whisk.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1035",
@@ -998,7 +1032,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/ladle/",
       "cover": "https://xilume.co/images/toolplace/tools/ladle.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1036",
@@ -1024,7 +1059,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/scoop/",
       "cover": "https://xilume.co/images/toolplace/tools/scoop.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1037",
@@ -1050,7 +1086,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/pipette/",
       "cover": "https://xilume.co/images/toolplace/tools/pipette.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1038",
@@ -1076,7 +1113,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/pencil/",
       "cover": "https://xilume.co/images/toolplace/tools/pencil.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1039",
@@ -1102,7 +1140,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/marker/",
       "cover": "https://xilume.co/images/toolplace/tools/marker.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     },
     {
       "no": "TP-1040",
@@ -1128,7 +1167,8 @@
       "changed": "2026-12-22",
       "page": "https://xilume.co/toolplace/stamp/",
       "cover": "https://xilume.co/images/toolplace/tools/stamp.webp",
-      "listing": null
+      "listing": null,
+      "skill": null
     }
   ]
 }

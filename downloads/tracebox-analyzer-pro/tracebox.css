@@ -191,14 +191,6 @@
   box-shadow:0 20px 45px rgba(21,31,45,.09);
 }
 
-.tracebox-precision-note {
-  padding-left:12px;
-  border-left:2px solid #d7dde3;
-  color:#77818b !important;
-  font-size:11px !important;
-  line-height:1.55 !important;
-}
-
 .tracebox-settings {
   margin-top:72px;
   padding:42px;

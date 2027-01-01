@@ -55,13 +55,13 @@
     /* ---------- supply at the wrist ---------- */
     const v = arm.v, a = arm.a, bus = arm.bus, wires = !!bus && bus.includes('wires');
     const volts = v && v.length ? firm(`${v.join(' / ')} V${a ? (zh ? `，${a} A` : `, ${a} A`) : ''}`) : '';
-    const unknown = () => row('half', 'ask', say(no ? 'row_no' : arm.own ? 'row_own' : 'row_lost'), '—');
+    const unknown = (needs) => row('half', 'ask', say(no ? needs : arm.own ? 'row_own' : 'row_lost'), '—');          /* needs: what Basalt runs on or takes */
     let supply;
-    if (arm.own || arm.lost) supply = unknown();
-    else if (!v) supply = arm.v_note ? row('half', 'ask', join(noted(arm.v_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('s_unpublished', { model }), confirm), W.unpublished);
+    if (arm.own || arm.lost) supply = unknown('s_unpublished');
+    else if (!v) supply = arm.v_note ? row('half', 'ask', join(noted(arm.v_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('s_unpublished'), confirm), W.unpublished);
     else if (!v.length) supply = wires ? row('half', 'ask', say(no ? 's_wires_only' : 's_wires', { wires: W.wires_first }), W.none, [under(arm.v_note)]) : row('not', 'cable', say('s_none'), W.none, [under(arm.v_note)]);
     else if (!v.includes(24)) supply = row('not', 'cable', say('s_volts', { v: v.join(' / ') }), volts, [under(arm.v_note)]);
-    else if (!a) supply = arm.v_note ? row('half', 'ask', join(W.s_has_24.replace(/\.$/, zh ? '' : '.'), noted(arm.v_note), confirm), volts) : row('half', 'ask', join(say('s_amps'), confirm), volts);
+    else if (!a) supply = arm.v_note ? row('half', 'ask', join(W.s_has_24.replace(/\.$/, zh ? '' : '.'), noted(arm.v_note), confirm), volts) : row('half', 'ask', say(no ? 's_24' : 's_amps'), volts);
     else if (a < 3) supply = row('half', 'less', join(say(arm.v_note ? 's_less_noted' : 's_less', { a }), no ? '' : W.s_which), volts, [under(arm.v_note)]);
     else supply = arm.supply_ask ? row('half', 'ask', join(say('s_has', { a }), noted(arm.v_note), confirm), volts) : row('full', 'same', say('s_same', { a }), volts, [under(arm.v_note)]);
 
@@ -70,8 +70,8 @@
     const chain = (list) => { const all = called(list).map(low); return all.length < 2 ? all.join('') : all.slice(0, -1).join(zh ? '、' : ', ') + W.and + all[all.length - 1]; };
     const taken = bus ? bus.filter((name) => name === 'CAN' || name === 'RS-485') : [], cell = bus && bus.length ? (bus.length === 1 && bus[0] === 'DIO' ? W.dio_only : called(bus).join(' · ').replace(/^./, (x) => x.toUpperCase())) : '';
     let line;
-    if (arm.own || arm.lost) line = unknown();
-    else if (!bus) line = arm.bus_note ? row('half', 'ask', join(noted(arm.bus_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('b_unpublished', { model }), confirm), W.unpublished);
+    if (arm.own || arm.lost) line = unknown('b_unpublished');
+    else if (!bus) line = arm.bus_note ? row('half', 'ask', join(noted(arm.bus_note), confirm), W.unpublished) : row('half', 'unpublished', join(say('b_unpublished'), confirm), W.unpublished);
     else if (taken.length) line = arm.bus_ask ? row('half', 'ask', join(say('b_has', { bus: chain(taken) }), noted(arm.bus_note), confirm), firm(cell)) : row('full', 'same', say('b_same', { bus: chain(taken) }), firm(cell), [under(arm.bus_note)]);
     else if (wires) line = row('half', 'ask', say(no ? 'b_wires_only' : 'b_wires', { wires: v && !v.length ? W.wires : W.wires_first }), firm(cell), [under(arm.bus_note)]);          /* what free wires are is said once */
     else if (!bus.length) line = row('not', 'cable', say('b_none'), W.none, [under(arm.bus_note)]);
@@ -81,9 +81,9 @@
     /* ---------- payload ---------- */
     const kg = arm.kg ? firm(`${arm.kg} kg`) : '';
     const payload = kg ? row('', kg, join(say(arm.own ? 'p_own' : 'p_known', { maker }), arm.basalt === 'plate' ? W.p_plate : W.p_adds, no ? '' : W.p_mass), kg, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : ''])
-      : arm.own ? row('none', 'blank', say('p_blank'), W.blank) : row('half', 'unpublished', say('p_unpublished', { model }), W.unpublished, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : '']);
+      : arm.own ? row('none', 'blank', say('p_blank'), W.blank) : row('half', 'unpublished', say('p_unpublished'), W.unpublished, [arm.kg_note ? say('noted_small', { note: note(arm.kg_note) }) : '']);
     return { flange, supply, bus: line, payload, cable: supply.key === 'cable' || line.key === 'cable', some: supply.key === 'less' && !no,
-      heavy: heavy ? say(arm.own ? 'f_heavy_own' : 'f_heavy', { heavy: W.heavy }) : '' };
+      heavy: heavy ? say('f_heavy', { heavy: W.heavy }) : '' };
   };
 
   /* a hole pattern as a drawing, from its figures alone: the circle, the number and the size of the holes. reach: half the width of the
@@ -277,7 +277,10 @@
   const recount = () => {
     let n = null;
     try { n = JSON.parse(sessionStorage.getItem(COUNT)); } catch { /* nothing is kept */ }
-    if (!n || order.get().base) return;
+    const { arm, base } = order.get();
+    if (base) return;
+    /* until the visitor sets a number: one for each arm, so two for a robot with two arms */
+    if (!n) n = { base: arm && arm.kind === 'dual' ? 2 : 1, lumi: 0 };
     [['base', 1, n.base], ['lumi', 0, n.lumi]].forEach(([bind, low, value]) => {
       if (!Number.isInteger(value) || value < low || value > 99) return;
       $('[data-qty]', box(bind)).textContent = value;
@@ -319,7 +322,7 @@
     const same = $$('[data-pick="flange"]').find((el) => el.offsetParent);
     if (same) { const b = $(`[data-value="${chosen}"]`, same); if (b) b.focus({ preventScroll: true }); }
   });
-  window.addEventListener('xl-order', (event) => { if (event.detail && event.detail.why === 'arm') missed = ''; load(); });
+  window.addEventListener('xl-order', (event) => { if (event.detail && event.detail.why === 'arm') { missed = ''; recount(); } load(); });
   if (window.XLForm) { const form = $('[data-notify-form]'); window.XLForm(form, [window.XLForm.email(form.elements.email)]); }
 
   /* ---------- arriving ---------- */

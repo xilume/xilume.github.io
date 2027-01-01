@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20261230-shop7'
+VERSION = '20261231-home1'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [
@@ -145,16 +145,17 @@ def footer(zh, path):
 
 FONT_PRELOAD = '<link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>'
 # Chrome loads a page ahead when the pointer rests on its link. A page loaded ahead already runs its scripts, so the pages that change
-# the order when they open (base/?arm=…), the order itself, the pages that carry a form or read a model, and every link with a question
-# mark are left out. scripts/toolplace/core.py writes the same rule into the pages it makes; the two are kept the same.
-AHEAD = r'''<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>'''
+# the order when they open (base/?arm=…), the order itself, the pages that read a model, and every link with a question mark are left out.
+# scripts/toolplace/core.py writes the same rule into the pages it makes; the two are kept the same.
+AHEAD = r'''<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?(.+)","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb","/*.md"]}}]},"eagerness":"moderate"}]}</script>'''
 # The fade from page to page is switched on in xl.css. Chrome looks for it before the first picture of a page, and at that moment it may
 # not have read the styles yet; then the fade is dropped with an error in the console. Asking for a size makes the browser read them.
 READ_STYLES = '<script>document.documentElement.offsetWidth</script>'
 # The picture that chat apps and search engines show for a link: page -> (file in /images, what it shows in English, in Chinese). A Chinese page
-# takes the file whose name ends in -zh. scripts/render/share.cjs draws them; pages that are not listed here name their picture themselves,
+# takes the file whose name ends in -zh. scripts/render/share.cjs draws them, but not home and home-zh, which show
+# the robot of the home page; pages that are not listed here name their picture themselves,
 # as every page of ToolPlace does (scripts/toolplace/core.py: /images/toolplace/share/).
-ARM = ('A robot arm, Basalt and a screwdriver with its tool module, pulled apart along one line.', '机械臂、Basalt 和装着工具模块的电动螺丝刀，沿一条线拆开')
+ARM = ('A robot’s bent arm with turn(100) on its forearm. The ring on its wrist carries the name Xilume and holds a screwdriver on a screw in a wooden stool.', '机器人弯着手臂，小臂上写着 turn(100)，腕上的底座印着 Xilume，装着电动螺丝刀，正对着木凳上的螺丝')
 CARD = ('A clothes iron on a robot arm, next to the card that it stores.', '机械臂上的熨斗，旁边是它保存的工具卡')
 BOARD = ('A Mini PCIe CAN FD and RS-485 adapter from Xilume.', '熙联迈的 Mini PCIe CAN FD 和 RS-485 模块')
 SHARE = {
@@ -201,11 +202,14 @@ def catalogue_counts():
             for status in ('soon', 'planned'):
                 counts[status] = sum(row.get('status') == status for row in rows)
         else:
-            counts['makers'] = len({row.get('maker') for row in rows})
             for name, fits in (('supported', 'yes'), ('plated', 'plate'), ('asked', 'ask'), ('unsupported', 'no')):
                 counts[name] = sum(row.get('basalt') == fits for row in rows)
             holes = [(row['pcd_mm'], row['holes'], row['thread']) for row in rows if row.get('pcd_mm') and row.get('holes') and row.get('thread')]
             counts.update(holes=len(holes), patterns=len(set(holes)))
+            # supported-…: only the arms that Basalt supports. cobots: the collaborative arms, kind "cobot"
+            for first, some in (('', rows), ('supported-', [row for row in rows if row.get('basalt') == 'yes'])):
+                counts[first + 'cobots'] = sum(row.get('kind') == 'cobot' for row in some)
+                counts[first + 'makers'] = len({row.get('maker') for row in some})
     return counts
 
 
@@ -218,11 +222,12 @@ def numbers(text):
     def fill(m):
         n = COUNTS.get(m.group(2))
         return m.group() if n is None else f'{m.group(1)}{n:,}' if ',' in m.group(3) else f'{m.group(1)}{n}'
-    return re.sub(r'(<[a-z][a-z0-9]*\b[^>]*\bdata-catalog-count="([a-z]+)"[^>]*>)([^<]*)(?=</)', fill, text)
+    return re.sub(r'(<[a-z][a-z0-9]*\b[^>]*\bdata-catalog-count="([a-z-]+)"[^>]*>)([^<]*)(?=</)', fill, text)
 
 
-# Every stylesheet and script of this site; an address with a colon belongs to another site.
-VERSIONED = r'(?!/vendor/)[^"?:]*\.(?:css|m?js)'
+# Every stylesheet and script of this site; an address with a colon belongs to another site. The modules in /stage/ import each other
+# without a version, so their preload lines carry none either: with one the browser fetches every module twice.
+VERSIONED = r'(?!/vendor/|/stage/)[^"?:]*\.(?:css|m?js)'
 
 changed = []
 for file in ROOT.rglob('*.html'):

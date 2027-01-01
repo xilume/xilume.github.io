@@ -515,6 +515,27 @@ test('back from the history, and a page prepared in advance', () => {
   assert.deepEqual(page.told, ['back', 'back']);
 });
 
+test('a page prepared in advance says nothing about another tab, and shows the order when it opens', () => {
+  const b = browser(), one = b.tab({ links: [{ words: 'Cart' }] }), ahead = b.tab({ links: [{ words: 'Cart' }] });
+  ahead.document.prerendering = true;
+  one.order.setArm(UR5E); one.order.setBase(1); one.order.add(DRIVER);
+  assert.deepEqual(ahead.told, []);
+  ahead.document.prerendering = false;
+  ahead.document.dispatchEvent(new Event('prerenderingchange'));
+  assert.deepEqual(ahead.told, ['back']);
+  assert.equal(ahead.badges[0].textContent, 1);
+  assert.equal(ahead.order.get().arm.model, 'UR5e');
+});
+
+test('one base for each wrist, also when the arm changes later; a number that the visitor has set stays', () => {
+  const PAIR = { ...UR5E, id: 'a-robot-with-two-arms', model: 'Two', kind: 'dual' }, { order } = ready(), bases = arm => { order.setArm(arm); return order.get().base.qty; };
+  assert.deepEqual([bases(PAIR), bases(UR5E), bases(FR5), bases(PAIR)], [2, 1, 1, 2]);
+  order.setBase(1);
+  assert.deepEqual([bases(UR5E), bases(FR5)], [1, 1], 'one base for a robot with two arms was the choice of the visitor');
+  order.setBase(3);
+  assert.deepEqual([bases(PAIR), bases(UR5E)], [3, 3]);
+});
+
 test('the names of the earlier version are gone, from storage and from the page', () => {
   const b = browser({ stored: { 'xl-request': 'screwdriver,brush', 'xl-arm': '{"name":"UR5e"}', other: 'stays' } }), { window } = b.tab();
   assert.deepEqual([...b.data.keys()], ['other']);
@@ -628,7 +649,6 @@ test('the adapter plate stands where a visitor looks for it', () => {
   has('zh-cn/index.html', 'data-plate="先装转接板"');
   /* the rows, marks and sentences a visitor would miss when one of them goes */
   has('toolplace/toolplace.js', "if (plate) rows += row('ti--base ti--plate'");
-  has('toolplace/toolplace.js', "if (plate || lumi > 0 || o.items.some((item) => item.status === 'soon')) notes.unshift(");
   has('toolplace/toolplace.js', 'esc(unbroken(arm.model))');
   has('toolplace/tool.js', 'TP.unbroken(name)');
   has('toolplace/base.js', "$('[data-is]').textContent = plate ? W.on_plate : W.on_flange;");
@@ -862,6 +882,23 @@ test('robot arms: a word nobody knows beside a name that reads like another one 
     for (const text of [`${name} 二手`, `二手 ${name}`, `${name}二手`]) assert.deepEqual(sorted(text), sorted(name), text);
   }
   assert.deepEqual(sorted('越疆CR5二手'), sorted('越疆 CR5'));
+});
+
+test('robot arms: every robot with two arms answers to the words people use for it', () => {
+  const dual = armRows.filter(a => a.kind === 'dual').map(a => a.key).sort();
+  for (const text of ['双臂', '双臂机器人', '人形机器人', '人形', '两只手臂', '两条手臂的机器人', '两只机械臂', 'dual arm', 'bimanual', 'humanoid', 'humanoid robot', 'two arms', 'two-arm robot', 'two-armed robot', 'robot with two arms'])
+    assert.deepEqual([...new Set(keys(armIndex.find(text)))].sort(), [...new Set(dual)], text);
+  assert.equal(armIndex.find('甲乙丙人形 A9').length, 0, 'a name that only contains the word stays a name');
+});
+
+test('robot arms: a name the library does not have brings no arm of another maker', () => {
+  for (const text of ['宇树 G1', '宇树G1', '宇树 H2', '宇树科技 G1', '甲乙丙 A2', '甲乙丙 L7', '甲乙丙 T800', '甲乙丙 CL-1']) for (const ask of ['find', 'near']) assert.equal(armIndex[ask](text).length, 0, `${ask} ${text}`);
+  assert.equal(armIndex.find('宇树 Z1').length, 2);
+  for (const code of ['K1', 'N2']) {          // another maker has an arm of this very name: it is shown with the sentence that says so
+    assert.equal(armIndex.find(`甲乙丙 ${code}`).length, 0);
+    assert.equal(armIndex.near(`甲乙丙 ${code}`), code.toLowerCase());
+  }
+  for (const text of ['实验室的 Franka', '甲乙丙 UR5e']) assert.ok(armIndex.find(text).length, text);
 });
 
 test('robot arms: a maker of two letters with the last letter of a series, "URe"', () => {

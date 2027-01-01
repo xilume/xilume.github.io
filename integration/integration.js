@@ -76,14 +76,14 @@
     list.textContent = '';
     var plate = !!a && a.basalt === 'plate';
     if (a && (a.basalt === 'yes' || plate)) {
-      sentence.append(plate ? say('This arm takes the B601\u00a0plate from Xilume first, then Basalt. The plate is coming soon and cannot ship yet. ', '这款机械臂要先装熙联迈的 B601\u00a0转接板，再装 Basalt。转接板即将推出，现在还不能发货。') : say('Basalt supports this arm. ', 'Basalt 支持这款机械臂，'));
+      sentence.append(plate ? say('This arm takes the B601\u00a0plate from Xilume first, then Basalt. The plate is coming soon. ', '这款机械臂要先装熙联迈的 B601\u00a0转接板，再装 Basalt。转接板即将推出。') : say('Basalt supports this arm. ', 'Basalt 支持这款机械臂，'));
       if (a.id) {
         var link = el('a', '', plate ? say('Compare the arm with Basalt', '逐项对照') : say('Compare the two', '逐项对照'));
         link.href = (zh ? '/zh-cn' : '') + '/toolplace/base/?arm=' + encodeURIComponent(a.id);
         sentence.append(link);
       } else sentence.textContent = say('Basalt supports this flange.', 'Basalt 支持这种法兰');
-    } else if (a && a.basalt === 'no') sentence.textContent = say('Basalt does not support this arm yet: its flange is different. Bases for other flanges are in development, so write to us anyway.', 'Basalt 暂不支持这款机械臂，它的法兰不同。其他规格的底座在开发中，欢迎照样写信给我们');
-    else if (a && a.id) sentence.textContent = say('We found no public figure for the flange of the ' + a.model + '. We check it and tell you in our reply.', '没有查到 ' + a.model + ' 法兰的公开数据，我们核对后在回复里告诉你');
+    } else if (a && a.basalt === 'no') sentence.textContent = say('Basalt does not support this arm: its flange is different. Bases for other flanges are in development. Write to us about your arm.', 'Basalt 不支持这款机械臂，它的法兰不同。其他规格的底座在开发中，欢迎写信给我们');
+    else if (a && a.id) sentence.textContent = say('We check the flange of the ' + a.model + ' and tell you in our reply.', a.model + ' 的法兰由我们核对，在回复里告诉你');
     else if (key) sentence.textContent = say('This name is not in our library. You can send it all the same. Add the flange, supply and bus below if you know them.', '机械臂库里没有这个名字，照样可以发送。知道法兰、供电和总线的话，请写在下面');
     if (a && a.id) [[say('Flange', '法兰'), f.flange], [say('Supply', '供电'), f.supply], [say('Bus', '总线'), f.bus]].forEach(function (pair) {
       var row = el('div');

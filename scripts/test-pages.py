@@ -132,6 +132,18 @@ class Pages(unittest.TestCase):
             self.assertEqual(silent, [])
         self.each(check)
 
+    def test_a_group_of_choices_has_a_name(self):
+        """What the choices are about: the legend of their fieldset, or what labels their group. A screen reader says it, and site.js writes it into the copied answers."""
+        def named(page, n):
+            while n.parent:
+                n = n.parent
+                if n.tag == 'fieldset':
+                    return next((k.text().strip() for k in n.kids if isinstance(k, Node) and k.tag == 'legend'), '')
+                if n.attrs.get('role') == 'group':
+                    return next((k.text().strip() for k in page.nodes if k.attrs.get('id') and k.attrs['id'] == n.attrs.get('aria-labelledby')), n.attrs.get('aria-label'))
+            return ''
+        self.each(lambda page: self.assertEqual([n.attrs.get('name') for n in page.nodes if n.tag == 'input' and n.attrs.get('type') == 'radio' and not named(page, n)], []), NEW)
+
     def test_one_main_heading_and_no_picture_without_an_alternative(self):
         def check(page):
             self.assertEqual(sum(n.tag == 'h1' for n in page.nodes), 1)

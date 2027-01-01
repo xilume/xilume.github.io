@@ -61,6 +61,9 @@ These reads do not establish live merchant verification or payouts.
 
 The browser switch is an accidental-deployment safeguard, not payment
 authorization, an inventory lock or a way to deactivate a public Stripe link.
+In shop/payment-links.js keep the switch false and all links null until merchant
+verification, fixed prices, stock, shipping, policies and end-to-end
+payment/order tests pass.
 
 ## Read-only price audit
 

@@ -27,7 +27,7 @@ KINDS = {'cobot': ('Cobot', '协作机械臂'), 'industrial': ('Industrial robot
 # What the wrist offers, with the words of the pages. wires: plain wires through the arm that a customer may use, no supply and no bus of their own.
 BUSES = {'RS-485': ('RS-485', 'RS-485'), 'CAN': ('CAN', 'CAN'), 'EtherCAT': ('EtherCAT', 'EtherCAT'), 'Ethernet': ('Ethernet', '以太网'), 'PROFINET': ('PROFINET', 'PROFINET'), 'PROFIBUS': ('PROFIBUS', 'PROFIBUS'),
          'IO-Link': ('IO-Link', 'IO-Link'), 'USB': ('USB', 'USB'), 'RS-232': ('RS-232', 'RS-232'), 'DIO': ('Digital I/O', '数字量 I/O'), 'wires': ('Free wires', '用户线'), 'other': ('Other', '其他')}
-FITS = {'yes': ('Basalt supports it', 'Basalt 支持'), 'plate': ('Adapter plate first', '先装转接板'), 'ask': ('To be confirmed', '待确认'), 'no': ('Not supported yet', '暂不支持')}
+FITS = {'yes': ('Basalt supports it', 'Basalt 支持'), 'plate': ('Adapter plate first', '先装转接板'), 'ask': ('To be confirmed', '待确认'), 'no': ('Not supported', '不支持')}
 # The adapter plates of Xilume: a plate bolts to the flange, and Basalt bolts to the plate. Xilume decides for which arms there is one (docs/WEBSITE_CONTEXT.md,
 # 2026-12-30). It is never worked out from the hole pattern: another arm with the same holes gets the plate only when it is added here.
 # There is one plate today, so its name is written out in site.js, integration/integration.js, SAY in core.py and base.py (f_plate and the list of what else is
@@ -217,7 +217,7 @@ def write_public(rows, checked, site='https://xilume.co'):
     head = json.dumps({'format': 'toolplace-arms/2', 'site': f'{site}/toolplace/arms/', 'checked': checked, 'about': about}, ensure_ascii=False)
     (folder / 'arms.json').write_text(f'{head[:-1]}, "arms": [\n{lines}\n]}}\n', encoding='utf-8', newline='\n')
     out = io.StringIO()
-    sheet = csv.writer(out, lineterminator='\r\n')
+    sheet = csv.writer(out, lineterminator='\n')
     sheet.writerow(FIELDS)
     for r in rows:
         cell = lambda v: '' if v is None else ('none' if not v else ' / '.join(str(x) for x in v)) if isinstance(v, list) else words(v) if isinstance(v, dict) else v

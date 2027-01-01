@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="ToolIF is an open protocol started by Xilume. Each electric tool stores its description: what it is, its use, shape, mass, limits, controls and readings.">
   <title>ToolIF | Open protocol for robot end effectors | Xilume</title>
-  <link rel="icon" href="/favicon.svg?v=20261230-shop7" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261230-shop7" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261231-home1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261231-home1" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
   <meta name="theme-color" content="#010611">
   <link rel="preload" href="/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/toolif/toolif.css?v=20261230-shop7">
+  <link rel="stylesheet" href="/xl.css?v=20261231-home1">
+  <link rel="stylesheet" href="/xl-pages.css?v=20261231-home1">
+  <link rel="stylesheet" href="/toolif/toolif.css?v=20261231-home1">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/toolif/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/toolif/">
@@ -68,11 +68,11 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261230-shop7"></script>
-  <script defer src="/toolif/tools.js?v=20261230-shop7"></script>
-  <script defer src="/toolif/viewer.js?v=20261230-shop7"></script>
-  <script defer src="/toolif/toolif.js?v=20261230-shop7"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>
+  <script defer src="/site.js?v=20261231-home1"></script>
+  <script defer src="/toolif/tools.js?v=20261231-home1"></script>
+  <script defer src="/toolif/viewer.js?v=20261231-home1"></script>
+  <script defer src="/toolif/toolif.js?v=20261231-home1"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?(.+)","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb","/*.md"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
@@ -124,11 +124,11 @@
             <div class="tif-shot"><div class="tif-rig"><img src="/images/toolplace/forearm-night.webp" width="282" height="1482" alt="" class="tif-rig__wrist" loading="lazy" decoding="async"><img src="/images/toolplace/iron-points-night.webp" width="832" height="454" alt="The same tool drawn as the points in its description" class="tif-rig__tool tif-rig__points" data-pic="*-points-night" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif-rig__base" loading="lazy" decoding="async"></div><p class="tif-cap"><span><span data-bytes>342</span>-byte card</span><span><span data-points>5,188</span> points</span></p></div>
           </li>
           <li>
-            <h3>Build</h3><p>The host builds controls and readings from the description.</p>
+            <h3>Build</h3><p>The host program builds controls and readings from the description.</p><a class="line-link" href="#calls">What a language model gets</a>
             <div class="tif-shot tif-shot--panel"><div class="live__panel" data-build><h4>Controls</h4><div class="ctl"><span class="ctl__name">Heat</span><span class="seg"><button type="button" disabled data-v="0" aria-pressed="false">off</button><button type="button" disabled data-v="1" aria-pressed="true">on</button></span></div><h4>Readings</h4><dl class="obs"><div><dt>Heat on</dt><dd>on</dd></div><div><dt>On time</dt><dd>4.2 s</dd></div></dl></div></div>
           </li>
           <li>
-            <h3>Run</h3><p>The host sends commands and receives readings.</p>
+            <h3>Run</h3><p>The host program sends commands and receives readings.</p>
             <div class="tif-shot"><div class="tif-rig"><img src="/images/toolplace/forearm-night.webp" width="282" height="1482" alt="" class="tif-rig__wrist" loading="lazy" decoding="async"><img src="/images/toolplace/iron-work-night.webp" width="739" height="427" alt="The tool at work on the arm, its working part lit" class="tif-rig__work" data-pic="*-work-night" loading="lazy" decoding="async"><img src="/images/toolplace/iron-night.webp" width="832" height="454" alt="" class="tif-rig__tool" data-pic="*-night" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif-rig__base" loading="lazy" decoding="async"></div><p class="tif-cap tif-cap--io" lang="en"><span data-sent>heat on</span><span data-back>on_time 4.2 s</span></p></div>
           </li>
         </ol>
@@ -153,7 +153,6 @@
             <div class="live__side">
               <dl class="live__read"><div><dt>Shape</dt><dd>5,188 points</dd></div><div><dt>Size</dt><dd>100 × 236 × 124 mm</dd></div><div><dt>Mass</dt><dd>0.76 kg</dd></div><div><dt>Centre of mass</dt><dd>(0, 0, 90) mm</dd></div><div><dt>Working part</dt><dd>sole · plane 100 × 200 mm</dd></div><div><dt>Press force</dt><dd>2–15 N</dd></div><div><dt>Speed</dt><dd>up to 0.15 m/s</dd></div><div><dt>Time on one spot</dt><dd>up to 3 s</dd></div></dl>
               <div class="live__panel"><h3>Controls</h3><div class="ctl"><span class="ctl__name">Heat</span><span class="seg"><button type="button" disabled data-v="0" aria-pressed="false">off</button><button type="button" disabled data-v="1" aria-pressed="true">on</button></span></div><h3>Readings</h3><dl class="obs"><div><dt>Heat on</dt><dd>on</dd></div><div><dt>On time</dt><dd>4.2 s</dd></div></dl></div>
-              <p class="note">This page calculates the readings shown here. They are not measured.</p>
             </div>
           </div>
         </div>
@@ -164,7 +163,7 @@
       <section class="band" aria-labelledby="carries-title">
         <div class="wrap">
           <div class="band__head"><h2 id="carries-title" class="t-h2">What a tool carries</h2></div>
-          <div class="tif-two tif-carries"><dl class="kv"><div><dt>Identity</dt><dd>Maker, model, version</dd></div><div><dt>Level</dt><dd>No electricity, sensing or powered</dd></div><div><dt>Body</dt><dd>Mass, centre of mass and shape</dd></div><div><dt>Working parts</dt><dd>Where the tool meets the work, and its limits</dd></div><div><dt>Controls</dt><dd>Name, unit, range, off value</dd></div></dl><dl class="kv"><div><dt>Readings</dt><dd>Name, unit, range</dd></div><div><dt>Events</dt><dd>Faults the tool reports</dd></div><div><dt>Power</dt><dd>Voltage range, current</dd></div><div><dt>Card</dt><dd>Six short lines of text</dd></div></dl></div>
+          <div class="tif-two tif-carries"><dl class="kv"><div><dt>Identity</dt><dd>Maker, model, version</dd></div><div><dt>Level</dt><dd>No electricity, sensing or powered</dd></div><div><dt>Body</dt><dd>Mass, centre of mass and shape</dd></div><div><dt>Working parts</dt><dd>Where the tool meets the work, and its limits</dd></div><div><dt>Controls</dt><dd>Name, unit, range, off value</dd></div></dl><dl class="kv"><div><dt>Readings</dt><dd>Name, unit, range</dd></div><div><dt>Events</dt><dd>Faults and limits the tool reports</dd></div><div><dt>Power</dt><dd>Voltage range, current</dd></div><div><dt>Card</dt><dd>Six short lines of text</dd></div></dl></div>
         </div>
       </section>
 
@@ -173,8 +172,8 @@
           <div class="band__head"><h2 id="levels-title" class="t-h2">Three levels</h2></div>
           <dl class="kv tif-levels">
             <div><dt><b>0</b>No electricity</dt><dd>Shape, grip and working part. No controls.<small>Examples: <a href="/toolplace/?power=0">spatula, brush</a>, clamped in Lumi</small></dd></div>
-            <div><dt><b>1</b>Sensing</dt><dd>Reports readings.<small>Examples: <a href="/toolplace/?power=1">camera, barcode scanner</a>, planned</small></dd></div>
-            <div><dt><b>2</b>Powered</dt><dd>Accepts commands.<small>Examples: <a href="/toolplace/"><span data-catalog-count="soon">5</span> tools from Xilume</a>, coming soon</small></dd></div>
+            <div><dt><b>1</b>Sensing</dt><dd>Reports readings.<small>Examples: <a href="/toolplace/?power=1">camera, barcode scanner</a></small></dd></div>
+            <div><dt><b>2</b>Powered</dt><dd>Accepts commands.<small>Examples: <a href="/toolplace/"><span data-catalog-count="soon">5</span> tools from Xilume</a></small></dd></div>
           </dl>
         </div>
       </section>
@@ -185,12 +184,47 @@
             <h2 id="host-title" class="t-h2">One host program</h2>
             <p>One host program serves every tool. Its control panel is generated from each tool’s description.</p>
             <dl class="kv"><div><dt>Control (on/off)</dt><dd>Switch</dd></div><div><dt>Control (value)</dt><dd>Slider</dd></div><div><dt>Reading</dt><dd>Value with its unit</dd></div></dl>
-            <p class="tif-ask">The host runs on the robot’s side. <a href="/contact/">Ask us about it</a>.</p>
+            <p class="tif-ask">The host program runs on the robot’s side. <a href="/contact/?product=host-program#contact-form-title">Ask us about it</a>.</p>
           </div>
           <div class="tif-host__shots">
-            <figure><figcaption>Clothes iron</figcaption><img src="/images/toolif/host-iron.webp" alt="Host panel for the iron: a heat switch set to on, readings for heat and on time, and a live table with one row per tick." width="880" height="1022" loading="lazy" decoding="async"></figure>
-            <figure><figcaption>Carving knife</figcaption><img src="/images/toolif/host-knife.webp" alt="Host panel for the knife: a speed slider at 60 percent, readings for speed, supply and on time, and a live table with one row per tick." width="880" height="1130" loading="lazy" decoding="async"></figure>
+            <figure><figcaption>Clothes iron</figcaption><img src="/images/toolif/host-iron.webp" alt="Control panel for the iron: a heat switch set to on, and readings for heat and on time." width="880" height="370" loading="lazy" decoding="async"></figure>
+            <figure><figcaption>Carving knife</figcaption><img src="/images/toolif/host-knife.webp" alt="Control panel for the knife: a speed slider at 60 percent, and readings for speed, supply and on time." width="880" height="476" loading="lazy" decoding="async"></figure>
           </div>
+        </div>
+      </section>
+
+      <section class="band" id="calls" aria-labelledby="calls-title">
+        <div class="wrap split tif-calls">
+          <div class="band__head">
+            <h2 id="calls-title" class="t-h2">What a language model gets</h2>
+            <p>The host program can give every control to a language model as a function. The card goes into the prompt as data.</p>
+            <dl class="kv">
+              <div><dt>Limit</dt><dd>If a value is outside the range of a control, the tool limits it and reports the event <code>LIMIT_ACTIVE</code>.</dd></div>
+              <div><dt>Off value</dt><dd>If the robot stops sending commands, the tool sets its outputs back to their off values.</dd></div>
+              <div><dt>Two arms</dt><dd>Each arm has its own connection. The host program can put the arm in front of the name, for example <code>left_heat</code> and <code>right_heat</code>.</dd></div>
+              <div><dt>List or MCP</dt><dd>The host program can pass the functions on to the model as a list or through a protocol such&nbsp;as&nbsp;MCP.</dd></div>
+            </dl>
+          </div>
+          <figure class="tif-call">
+            <figcaption>Work light</figcaption>
+            <div class="tif-call__box">
+              <dl class="card">
+                <div class="tif-call__fn"><dt>Function</dt><dd lang="en"><pre>{"name": <b>"light"</b>,
+ "description":
+  <b>"Brightness, 0 to 100 %. 0 is off."</b>,
+ "parameters": {"type": <b>"object"</b>,
+  "properties": {"value":
+   {"type": <b>"number"</b>,
+    "minimum": <b>0</b>, "maximum": <b>100</b>}},
+  "required": [<b>"value"</b>]}}</pre></dd></div>
+                <div class="tif-call__sent"><dt>Call</dt><dd><b lang="en">light(<em>120</em>)</b><div class="tif-rig tif-call__rig"><img src="/images/toolplace/forearm-night.webp" width="282" height="1482" alt="" class="tif-rig__wrist" loading="lazy" decoding="async"><img src="/images/toolplace/torch-work-night.webp" width="326" height="763" alt="Work light on the wrist of a robot arm, at full brightness" class="tif-rig__work" loading="lazy" decoding="async"><img src="/images/toolplace/torch-night.webp" width="282" height="544" alt="" class="tif-rig__tool" loading="lazy" decoding="async"><img src="/images/toolplace/basalt-night.webp" width="282" height="131" alt="" class="tif-rig__base" loading="lazy" decoding="async"></div></dd></div>
+                <div><dt>Answer</dt><dd lang="en"><span>{"ok": <b>true</b>,</span> <span>"result": <b>"ok"</b>}</span></dd></div>
+                <div><dt>Event</dt><dd lang="en"><b>LIMIT_ACTIVE</b></dd></div>
+                <div><dt>Reading</dt><dd lang="en"><b>light_now: 100&nbsp;%</b></dd></div>
+              </dl>
+              <p class="tif-call__foot"><a class="line-link" href="/toolplace/work-light/SKILL.md">The work light as a skill (SKILL.md)</a></p>
+            </div>
+          </figure>
         </div>
       </section>
 
@@ -200,7 +234,7 @@
           <div class="tif-two tif-open">
             <dl class="kv">
               <div><dt>Open</dt><dd>The ToolIF protocol and the description format.</dd></div>
-              <div><dt>Public</dt><dd>The description and the shape of every tool on ToolPlace. Planned tools have none yet.</dd></div>
+              <div><dt>Public</dt><dd>Every tool description and every shape file on ToolPlace.</dd></div>
               <div><dt>Owned by Xilume</dt><dd>The Basalt design and the tool module firmware.</dd></div>
             </dl>
             <div>

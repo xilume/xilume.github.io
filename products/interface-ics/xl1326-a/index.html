@@ -10,10 +10,10 @@
   <link rel="alternate" hreflang="en" href="https://xilume.co/products/interface-ics/xl1326-a/">
   <link rel="alternate" hreflang="zh-CN" href="https://xilume.co/zh-cn/products/interface-ics/xl1326-a/">
   <link rel="alternate" hreflang="x-default" href="https://xilume.co/products/interface-ics/xl1326-a/">
-  <link rel="icon" href="/favicon.svg?v=20261230-shop7" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261230-shop7" sizes="180x180">
+  <link rel="icon" href="/favicon.svg?v=20261231-home1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261231-home1" sizes="180x180">
 
-  <script defer src="/site.js?v=20261230-shop7"></script>
+  <script defer src="/site.js?v=20261231-home1"></script>
   <meta property="og:site_name" content="Xilume">
   <meta property="og:type" content="website">
   <meta property="og:title" content="XL1326-A USB to Dual CAN FD Controller IC | Xilume">
@@ -21,8 +21,8 @@
   <meta property="og:url" content="https://xilume.co/products/interface-ics/xl1326-a/">
   <meta property="og:image" content="https://xilume.co/images/chip-family-hero-xl1326-v4.webp">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/xl-legacy.css?v=20261230-shop7">
+  <link rel="stylesheet" href="/xl.css?v=20261231-home1">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261231-home1">
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl product-directory-page pd-theme-ics docs-page ic-device-page">
@@ -52,7 +52,7 @@
             <div class="ic-hero-actions"><a class="ic-button-primary" href="/contact/?product=xl1326-a&amp;intent=samples">Ask about samples &amp; volume pricing</a><a class="ic-text-link" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf">Datasheet PDF</a></div>
             <p class="ic-comparison-note">Each CAN&nbsp;FD channel requires an external CAN&nbsp;FD transceiver. Connect <span class="dt-name">CANH/CANL</span> through the transceiver, not directly to the IC logic pins. <a class="ic-text-link" href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=22">Open reference circuit</a></p>
           </div>
-          <figure class="pd-category-hero-visual is-contained"><img src="/images/chip-family-hero-xl1326-v4.webp" width="1672" height="941" alt="Xilume XL interface IC family including XL1326 and XL1326-A" fetchpriority="high"><figcaption>XL interface IC family · see the device datasheet for package details</figcaption></figure>
+          <figure class="pd-category-hero-visual is-contained"><img src="/images/chip-family-hero-xl1326-v4.webp" width="1672" height="941" alt="Xilume XL interface IC family including XL1326 and XL1326-A" fetchpriority="high"><figcaption>XL interface IC family</figcaption></figure>
         </div>
       </div>
     </section>
@@ -89,7 +89,7 @@
         <div class="pd-section-heading"><div><h2 id="software-title">Drivers and validation</h2></div><p>Choose the interface for your host OS and application.</p></div>
         <div class="docs-guide-grid docs-guide-grid-two"><a class="docs-guide-card" href="/documentation/interface-ics/#host-interfaces"><small>Windows</small><h3>CAN&nbsp;FD protocol endpoints</h3><p>Two named COM endpoints carry the Xilume CAN&nbsp;FD software and command protocol. They are not general-purpose serial ports.</p><span>Review host interfaces</span></a>
 <a class="docs-guide-card" href="/downloads/#xl1326-a-driver"><small>Linux</small><h3>Two SocketCAN interfaces</h3><p>Install the <span class="dt-name">XL1326-A</span> driver package for two SocketCAN interfaces. XL1326 and <span class="dt-name">XL1326-A</span> have separate driver packages; select by the actual IC marking.</p><span>View driver downloads</span></a></div>
-        <section class="docs-section" id="protocol"><h3>Host protocol and validation requirements</h3><p>The current host protocol supports Classical CAN and CAN&nbsp;FD data frames with BRS. RTR remote frames are not represented; extended frames with numeric IDs at or below 0x7FF cannot be distinguished from standard frames, and ESI is not encoded in the receive format. Check these requirements before <span class="dt-name">design-in</span>.</p><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=17"><span class="dt-name">XL1326-A</span> · Protocol documentation · p17</a></section>
+        <section class="docs-section" id="protocol"><h3>Host protocol and validation requirements</h3><p>The host protocol supports Classical CAN and CAN&nbsp;FD data frames with BRS. RTR remote frames are not supported; extended frames with numeric IDs at or below 0x7FF cannot be distinguished from standard frames, and ESI is not encoded in the receive format. Check these requirements before <span class="dt-name">design-in</span>.</p><a href="/documentation/files/Xilume_XL1326-A_Datasheet_V1.00_EN.pdf#page=17"><span class="dt-name">XL1326-A</span> · Protocol documentation · p17</a></section>
       </div>
     </section>
     <section class="pd-next-section" id="resources" aria-labelledby="resources-title">

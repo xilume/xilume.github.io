@@ -109,7 +109,8 @@
   const kgOf = (r) => (r.kg == null ? '' : nb(`${r.kg} kg`));
   const mmOf = (r) => (r.mm && r.mm.length ? nb(`${r.mm.join(' × ')} mm`) : '');
   const costOf = (r) => (r.cost == null ? W.ask_price : D.money + cents.format(r.cost).replace(/\.00$/, ''));
-  const ownerOf = (r) => D.by[r.by] || say('by_name', { name: esc(r.by) });
+  const ownerOf = (r) => (r.by === 'none' ? '' : `<span class="mark">${D.by[r.by] || say('by_name', { name: esc(r.by) })}</span>`);          /* the mark with the name of the provider, where a tool has one */
+  const lineOf = (r) => esc(r.does).replace(/\u200b/g, '<wbr>');          /* where a line may end: phrases() in scripts/toolplace/core.py */
   const own = (r) => ({ slug: r.slug, no: esc(r.no), en: esc(r.en), zh: esc(r.zh), level: r.level, key: r.status });
   const cardNodes = new Map($$('li.pc[data-tool]', cardsEl).map((li) => [li.dataset.tool, li])), rowNodes = new Map();
   const cardOf = (r) => {
@@ -118,7 +119,7 @@
       const figs = [[W.mass, kgOf(r)], [W.size, mmOf(r)]].filter((f) => f[1]).map((f) => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
       const pic = r.look === 1 ? fill(D.pic, { slug: r.slug, alt: esc(r.alt) }) : r.look || D.nopic;
       li = make(fill(D.card, Object.assign(own(r), {
-        code: r.no ? `<span class="code">${esc(r.no)}</span>` : '', does: esc(r.does), pic, status: D.status[r.status] || '', by: ownerOf(r), seat: D.seat[r.level] || '',
+        code: r.no ? `<span class="code">${esc(r.no)}</span>` : '', does: lineOf(r), pic, status: D.status[r.status] || '', by: ownerOf(r), seat: D.seat[r.level] || '',
         figs: figs ? `<dl class="pc__figs">${figs}</dl>` : '<div class="pc__figs"></div>', price: costOf(r),
       })));
       cardNodes.set(r.slug, li);
@@ -133,7 +134,7 @@
       const thumb = src ? `<span class="pic"><img src="${src}" width="48" height="48" alt="" loading="lazy" decoding="async"></span>` : D.nopic;
       tr = make(`<tr id="${r.slug}" data-tool="${r.slug}">`
         + `<td class="c-pic"><a href="${href}" tabindex="-1" aria-hidden="true">${thumb}</a></td>`
-        + `<th scope="row" class="c-name"><span class="shop__nm"><a href="${href}">${esc(r.name)}</a>${r.no ? `<span class="code shop__no">${esc(r.no)}</span>` : ''}</span><span class="shop__does">${esc(r.does)}</span><span class="shop__meta">${state}<b>${price}</b></span></th>`
+        + `<th scope="row" class="c-name"><span class="shop__nm"><a href="${href}">${esc(r.name)}</a>${r.no ? `<span class="code shop__no">${esc(r.no)}</span>` : ''}</span><span class="shop__does">${lineOf(r)}</span><span class="shop__meta">${state}<b>${price}</b></span></th>`
         + `<td class="c-no"><span class="code">${esc(r.no)}</span></td>`
         + `<td class="c-use">${D.cats[r.v.use] || ''}</td>`
         + `<td class="c-power">${D.levels[r.level] || ''}</td>`

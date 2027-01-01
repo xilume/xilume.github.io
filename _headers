@@ -1,0 +1,6 @@
+# What the host sends with a file. Cloudflare Pages reads this file, it is not served.
+# An address, and under it, two spaces in, the lines that go with it. scripts/check-site.py checks both.
+
+# The skill files of the tools are there to be read: every browser shows plain text and none offers it as a download.
+/toolplace/:tool/SKILL.md
+  Content-Type: text/plain; charset=utf-8

@@ -5,8 +5,8 @@
 
 Nothing about a tool is typed here. Every value comes from the record of the tool in data.py (catalog.json, toolif/tools.js,
 or the folder of a tool by another provider). One rule for a field without data: it has no row. A planned tool therefore
-shows fewer rows, and one sentence says what is still to come. Name and link of another provider are text from a stranger:
-they pass escape(), and their links carry rel="noopener nofollow"."""
+shows fewer rows, and a section without anything to say is left out together with its entry in the menu. Name and link of another provider
+are text from a stranger: they pass escape(), and their links carry rel="noopener nofollow"."""
 from html import escape
 from urllib.parse import quote
 import array
@@ -27,7 +27,7 @@ SETS = {'heat': '加热', 'speed': '速度', 'turn': '转动', 'light': '亮度'
 READS = {'supply_v': ('Supply voltage', '供电电压'), 'on_time': ('On time', '已开启时间'), 'ready': ('Ready', '就绪'), 'heat_on': ('Heat on', '加热中'),
          'feed_now': ('Actual glue feed', '当前出胶量'), 'speed_now': ('Actual speed', '当前速度'), 'turn_now': ('Actual turning speed', '当前转速'), 'light_now': ('Actual brightness', '当前亮度')}
 STATES = {'off': '关', 'on': '开', 'no': '否', 'yes': '是'}
-GLOSS = {'what': '是什么', 'does': '做什么', 'use': '怎么用', 'avoid': '不能做什么', 'done': '怎样算完成', 'fail': '出错时怎么办'}
+GLOSS = {'what': '是什么', 'does': '做什么', 'use': '怎么用', 'avoid': '不要做什么', 'done': '怎样算完成', 'fail': '出错时怎么办'}
 NBSP = '\u00a0'
 USE = 'use'          # the name of the shop's filter for the use of a tool: /toolplace/?use=fasten
 
@@ -94,8 +94,6 @@ def reading_range(t, o, controls):
     unit = o.get('unit', '')
     if o.get('labels'):
         return ' / '.join(e(STATES.get(x, x) if t.zh else x) for x in o['labels'])
-    if o.get('kind') == 'fixed' and 'value' in o:
-        return e(f'{o["value"]:.{o.get("digits", 0)}f} {unit}'.rstrip())
     if 'max' in o:
         return e(f'0–{o["max"]:g} {unit}'.rstrip())
     of = next((a for a in controls if a['name'] == o.get('of') and 'max' in a), None)
@@ -144,26 +142,32 @@ def base_help(t, tool):
 
 
 def supply(t, tool):
-    """The same words for every electric tool. How much it draws is known only when its provider says so."""
+    """The same words for every electric tool that the base feeds. How much it draws is known only when its provider says so."""
     if tool['level'] == 0:
         return t('None', '不用电')
+    if not tool['supply']:
+        return ''
     most = t(f'the tool draws up to {tool["amps"]:g} A', f'这把工具最大用 {tool["amps"]:g} A') if tool['amps'] else t('which gives a tool up to 3 A', '最大 3 A')
     return t(nb('24 V DC from Basalt, '), f'由 Basalt 提供 <span class="nw">{nb("24 V 直流")}，</span>') + f'<span class="tool__one">{nb(most)}</span>'
 
 
 def supply_help(t, tool):
-    """As long as nobody has stated the current of a tool, its row says so and where the answer comes from."""
-    if tool['level'] == 0 or tool['amps']:
+    """A tool one can order without a current in its record: the row says where the figure comes from. No other tool has this line."""
+    if tool['level'] == 0 or tool['amps'] or planned(tool) or not tool['supply']:
         return ''
-    return (t('The current of this tool is added once it has a provider.', '这把工具的电流，有提供方之后给出') if planned(tool)
-            else t('The current of this tool is not stated here yet. We give it in our reply.', '这把工具的电流还没有标出，我们在回复里告诉你'))
+    return t('Our reply gives the current of this tool.', '这把工具的电流在回复里告诉你')
+
+
+def measured(t, tool):
+    """The size in words. Figures measured from the video of a tool stand with "about": 'about 167 × 114 × 25 mm'."""
+    return (t('about ', '约 ') if tool['model_from'] == 'scan' and size(tool) else '') + size(tool)
 
 
 def size_help(t, tool, full=False):
     """What the three figures of the size are. Ours count from the mount face; a provider measures the own part, without the tool module.
     full: says what a tool module is, where the page names it first."""
     if tool['level'] == 0:
-        return t('Width × depth × height, lying on the sheet of A4', '宽 × 深 × 高，平放在 A4 纸上') + (t(', from the scan, approximate', '，由扫描量出，数值粗略') if tool['model_from'] == 'scan' else '')
+        return t('Width × depth × height, lying on the sheet of A4', '宽 × 深 × 高，平放在 A4 纸上') + (t(', from the scan', '，由扫描量出') if tool['model_from'] == 'scan' else '')
     what = t(', the part inside the tool that locks into Basalt', '（工具里和 Basalt 锁在一起的那个零件）') if full else ''
     return (t('Width × depth × length, without the tool module', '宽 × 深 × 长，不含工具模块') if tool['design'] else t('Width × depth × length, with the tool module', '宽 × 深 × 长，含工具模块')) + what
 
@@ -182,8 +186,8 @@ def face(t, tool):
 
 
 def by_line(t, tool):
-    """Who provides the tool, with the provider's own link when there is one."""
-    by, text = tool['by'], provider(t, tool) if tool['by'] else t.say('no_maker')
+    """Who provides the tool, with the provider's own link when there is one. '' for a planned tool: the row is absent."""
+    by, text = tool['by'], provider(t, tool)
     return f'<a href="{e(by["url"])}" rel="noopener nofollow">{text}</a>' if isinstance(by, dict) and by.get('url') else text
 
 
@@ -207,9 +211,8 @@ def facts(t, tool):
             (t('Use', '用途'), use_link(t, tool)),
             (t('Level', '等级'), level(t, tool, full=True)),
             (t.say('step2'), base_line(t, tool, linked=True), base_help(t, tool)),
-            (t('Mass and size', '质量和尺寸'), t('Added once it has a provider', '有提供方之后给出') if planned(tool) else ''),          # so that nobody takes them for forgotten
             (t.say('mass'), mass(tool)),
-            (t.say('size'), size(tool), size_help(t, tool, full=True)),
+            (t.say('size'), measured(t, tool), size_help(t, tool, full=True)),
             (t.say('supply'), supply(t, tool), supply_help(t, tool))]
     if tool['licence']:
         said, named = licence(t, tool)
@@ -225,7 +228,7 @@ def params(t, tool):
     com = places(tool)[0]
     rows = [(t.say('step2'), base_line(t, tool)),
             (t.say('mass'), mass(tool)),
-            (t.say('size'), size(tool), size_help(t, tool)),
+            (t.say('size'), measured(t, tool), size_help(t, tool)),
             (t('Centre of mass', '质心'), nb(t(f'{round(com[2] * 1000)} mm from {face(t, tool)}', f'距{face(t, tool)} {round(com[2] * 1000)} mm')) if com else ''),
             (t('Grip', '夹持位置'), e(t.of(tool['grip'])) if tool['grip'] else ''),
             (t('Working part', '工作部位'), nb(part(t, tool)))]
@@ -449,28 +452,29 @@ def drawing(t, tool):
 # ---------------------------------------------------------------- the head: pictures, facts, documents, buying box
 def gallery(t, tool):
     """Cover, the model to turn, dimension drawing. Without the script the cover and the drawing stand under each other.
-    The three buttons stand before the pictures in the page and under them on the screen: the keyboard reaches the picture from its button."""
+    The three buttons stand before the pictures in the page and under them on the screen: the keyboard reaches the picture from its button.
+    The line under the pictures names the sheet of A4 where the tool has a size. A planned tool has none: there tool.js writes how to turn it."""
     slug, name = tool['slug'], t.of(tool['name'])
     drawn = drawing(t, tool)
     turn, glb = (f'/{PICTURES}/{slug}{end}' if (ROOT / PICTURES / f'{slug}{end}').is_file() else '' for end in ('-turn.webp', '.glb'))
     small = f'<img src="/{PICTURES}/{slug}-s.webp" width="64" height="64" alt="" loading="lazy" decoding="async">' if (ROOT / PICTURES / f'{slug}-s.webp').is_file() else ''
     thumb = lambda inside, text: f'<i class="toolgal__thumb" aria-hidden="true">{inside}</i><span>{text}</span>'
     round_ = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M6.5 2.8v4h4"/></svg>'
-    tabs = [('picture', thumb(small, t('Picture', '商品图')))]
+    tabs = [('picture', thumb(small, t('Picture', '图片')))]
     if turn:
         tabs.append(('turn', thumb(small + round_, t('Turn it', '转动查看'))))
     if drawn:          # no drawing, no button: a tool without a size has nothing to show there
         tabs.append(('size', thumb('<svg viewBox="0 0 360 320" class="tooldim"><use href="#tooldim"/></svg>', t('Dimensions', '尺寸图'))))
-    source = (t('The picture shows a model, not a particular product.', '图里是模型，不是具体产品') if planned(tool)
-              else t('The model was made from one phone video around the tool. The shape is rough.', '模型由手机拍的一圈视频生成，外形是粗略的') if tool['model_from'] == 'scan'
-              else t('The model comes from the design file.', '模型来自设计文件'))
+    sheet = ('' if planned(tool) else
+             f'<span data-cap>{t("The tool is shown on a sheet of A4", "工具放在一张 A4 纸")}<span class="toolgal__mm">'
+             + t(' (210 × 297 mm)', '（210 × 297 mm）').replace(' × ', NBSP + '×' + NBSP).replace(' mm', NBSP + 'mm') + f'</span>{t(".", "上")}</span>')
     return f'''<div class="toolgal" data-gal{f' data-turn="{turn}"' if turn else ''}{f' data-glb="{glb}"' if glb else ''} data-name="{e(name)}"{f' data-size-help="{e(size_help(t, tool))}"' if drawn else ''} data-drag="{t('Drag to turn', '拖动可以转动')}" data-keys="{t('Turn with the left and right arrow keys', '用左右方向键转动')}">
             {group('toolview', tabs, 'picture', label=t('Views of the tool', '查看方式'), cls='toolgal__tabs')}
             <div class="toolgal__stage" data-stage>
               {picture(t, tool, eager=True, large=True, cls='toolgal__pic')}
               {f'<div class="toolgal__size" data-size>{drawn}</div>' if drawn else ''}
             </div>
-            <p class="toolgal__cap"><span data-help></span><span data-cap>{t('The tool is shown on a sheet of A4', '工具放在一张 A4 纸')}<span class="toolgal__mm">{t(' (210 × 297 mm)', '（210 × 297 mm）').replace(' × ', NBSP + '×' + NBSP).replace(' mm', NBSP + 'mm')}</span>{t('. ', '上。')}{source}</span></p>
+            <p class="toolgal__cap"><span data-help></span>{sheet}</p>
           </div>'''
 
 
@@ -481,7 +485,7 @@ def pdf(file):
 
 
 def documents(t, tool):
-    """The files of a tool as equal tiles, each with its format and its size. Only files that exist."""
+    """The files of a tool as equal tiles, each with its format and its size. Only files that exist. Data sheet and skill are there to be read: they open in the browser."""
     slug, tiles = tool['slug'], []
     comma = t(', ', '，')
     sheet = ROOT / t.p.strip('/') / 'toolplace' / slug / 'datasheet.pdf'
@@ -496,6 +500,8 @@ def documents(t, tool):
     model = ROOT / PICTURES / f'{slug}.glb'
     if model.is_file() and (tool['licence'] or {}).get('key') != 'shown':
         tiles.append((t('3D model', '3D 模型'), f'GLB{comma}{max(1, round(model.stat().st_size / 1024))} KB', f'/{PICTURES}/{slug}.glb', f'{slug}.glb'))
+    if tool['skill'] and slug in FILE_KB:
+        tiles.append((t('Skill for AI agents (SKILL.md)', '给智能体用的 skill（SKILL.md）'), f'Markdown{comma}{FILE_KB[slug][2]} KB', tool['skill'], ''))
     if not tiles:
         return ''
     items = ''.join(f'<li><a href="{href}"{f" download=\"{name}\"" if name else ""}><b>{title}</b><span>{nb(what)}</span></a></li>' for title, what, href, name in tiles)
@@ -503,8 +509,8 @@ def documents(t, tool):
 
 
 def invitation(t, tool):
-    """In place of the documents of a planned tool: how to provide it. That it has no provider yet stands in the row of the provider and in the
-    buying box, and not a third time here. The way depends on whether it uses electricity: a brush is there and has to be filmed, a glue gun has to be converted."""
+    """In place of the documents of a planned tool: how to provide it. The way depends on whether it uses electricity: a brush is there and has to be
+    filmed, a glue gun has to be converted."""
     slug = tool['slug']
     head = t('You can build this tool', '你可以来做这把工具')
     if tool['level'] == 0:
@@ -536,8 +542,8 @@ def buybox(t, tool):
     slug, held = tool['slug'], tool['holder'] == 'lumi'
     rows = [(t.say('step2'), base_line(t, tool), t('One Lumi is added with the tool.', '加入购物车时会带上 1 个 Lumi') if held else t('One for each arm', '每台机械臂一个'))]
     said = t.say('soon_line') if tool['status'] == 'soon' else ''          # what the reply holds stands above, under the price: it is said once
-    help_ = (t('It has no provider yet. Put it in your order, and we will know that you need it. You get a reply within one working day.', '还没有提供方。下单时带上它，我们就知道你需要它。提交订单后，一个工作日内收到回复') if planned(tool)
-             else '' if tool['price'] else t('You get a reply within one working day after you place the order. It gives the price and the lead time of what we can quote today and says what cannot ship yet.', '提交订单后，一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明'))
+    help_ = (t('Adding this tool to your order is a request: it tells us that you need it. You get a reply within one working day.', '下单时带上这把工具，就是登记需求，让我们知道你需要它。提交订单后，一个工作日内收到回复') if planned(tool)
+             else '' if tool['price'] else t('You get a reply within one working day after you place the order. It gives the price and the lead time of what we can quote today.', '提交订单后，一个工作日内收到回复，能报价的写明价格和交期'))
     asked = f'<p class="toolbuy__help">{help_}</p>' if help_ else ''
     return f'''<aside class="pane toolbuy" aria-label="{t('Order this tool', '订购这把工具')}" data-toolbuy="{slug}"{f' data-mass="{kg(tool["mass_kg"])}"' if tool['mass_kg'] is not None else ''}>
           <p class="toolbuy__price"><span>{price(t, tool)}</span>{status(t, tool['status'])}</p>
@@ -562,12 +568,11 @@ def buybox(t, tool):
 # ---------------------------------------------------------------- the sections below
 def using(t, tool):
     first = (t('Clamp the tool in Lumi, then plug Lumi into Basalt.', '把工具夹在 Lumi 上，再把 Lumi 插到 Basalt 上') if tool['holder'] == 'lumi'
+             else t('Line Basalt up with the tool, press, twist 40° and lift.', '把 Basalt 对准工具按下，旋转 40°，抬起') if planned(tool)
              else t('Line Basalt up with the tool, press, twist 40° and lift. The robot then reads the description of the tool.',
                     '把 Basalt 对准工具按下，旋转 40°，抬起。机器人随即读取这把工具的描述'))
     steps = numbered([first] + [nb(e(x)) for x in (t.of(tool['use']) if tool['use'] else ())])
-    if not tool['use'] and planned(tool):
-        return steps + note(t('The steps appear here once the tool has a provider.', '有提供方之后，这里会写上使用步骤'))
-    avoid = (f'<div class="tooluse__not"><h3>{t("What to avoid", "不能做什么")}</h3><ul>' + ''.join(f'<li>{nb(e(x))}</li>' for x in t.of(tool['avoid'])) + '</ul></div>') if tool['avoid'] else ''
+    avoid = (f'<div class="tooluse__not"><h3>{t("What to avoid", "不要做什么")}</h3><ul>' + ''.join(f'<li>{nb(e(x))}</li>' for x in t.of(tool['avoid'])) + '</ul></div>') if tool['avoid'] else ''
     after = [(name, nb(e(t.of(tool[key])))) for key, name in (('done', t('Done when', '怎样算完成')), ('fail', t('If it fails', '出错时怎么办'))) if tool[key]]
     side = avoid + (spec(after, cls='tooluse__after') if after else '')
     return f'<div class="tooluse"><div><h3>{t("Steps", "步骤")}</h3>{steps}</div><div>{side}</div></div>' if side else steps
@@ -575,23 +580,25 @@ def using(t, tool):
 
 def reads(t, tool):
     """What the robot gets from the tool: the stored description with controls and readings; for a tool in Lumi its shape and two places;
-    for a planned electric tool the controls and readings we suggest to whoever builds it."""
+    for a planned electric tool the controls and readings we suggest to whoever builds it. '' when there is no such thing: the page then has no such section."""
     s, how = tool['spec'] or {}, f'<a class="tlink" href="{t.p}/toolif/">{t("How ToolIF works", "ToolIF 工作原理")}</a>'
     if tool['level'] == 0:
-        rows = [(t('Shape', '外形'), t('Made from one phone video around the tool. The shape is rough.', '由手机拍的一圈视频生成，外形是粗略的') if tool['model_from'] == 'scan' else ''),
+        if planned(tool):
+            return ''
+        rows = [(t('Shape', '外形'), t('Made from one phone video around the tool.', '由手机拍的一圈视频生成') if tool['model_from'] == 'scan' else ''),
                 (t('From the grip to the working part', '夹持位置到工作部位'), nb(f'{tool["reach_mm"]} mm') if tool['reach_mm'] else '')]
         return (note(t('A tool without electricity has no controls and no readings. The robot reads its shape, its grip and its working part from the description file.',
                        '不用电的工具没有控制项和读数。机器人从描述文件里读到它的外形、夹持位置和工作部位'), 'toolread__lead')
                 + (spec([r for r in rows if r[1]]) if any(r[1] for r in rows) else ''))
     if not s.get('card'):
-        if not planned(tool):          # an electric tool that states no description: only what its record holds
-            return note(t('The provider has not given a description for this tool yet.', '提供方还没有给出这把工具的描述'), 'toolread__lead') + f'<p class="tnote">{how}</p>'
+        if not planned(tool):          # an electric tool without a description
+            return ''
         rows = [(t('Controls', '控制项'), t(', ', '、').join(map(e, t.of(tool['controls']))) if tool['controls'] else ''),
                 (t('Readings', '读数'), t(', ', '、').join(map(e, t.of(tool['readings']))) if tool['readings'] else '')]
-        return (f'<h3 class="toolread__h">{t("Suggested controls and readings", "建议的控制项和读数")}</h3>'
-                + note(t('This is a suggestion to whoever builds the tool, not the data of a product that exists.', '这是给做这把工具的人的建议，不是已有产品的参数'), 'toolread__lead')
-                + spec([r for r in rows if r[1]], two=True) + f'<p class="tnote">{how}</p>')
-    stored = ''.join(f'<div><dt>{k}{f"<small lang=\"zh-CN\">{GLOSS[k]}</small>" if t.zh else ""}</dt><dd>{e(s["card"][k])}</dd></div>' for k in GLOSS if s['card'].get(k))
+        rows = [r for r in rows if r[1]]
+        return spec(rows, two=True) + f'<p class="tnote">{how}</p>' if rows else ''
+    tied = lambda text: re.sub(r'(?<=\d) (?=(?:mm|s|N|V|A|g|kg)\b)', '&nbsp;', e(text))          # a number stays with its unit
+    stored = ''.join(f'<div><dt>{k}{f"<small lang=\"zh-CN\">{GLOSS[k]}</small>" if t.zh else ""}</dt><dd>{tied(s["card"][k])}</dd></div>' for k in GLOSS if s['card'].get(k))
     used = sum(len(v.encode()) for v in s['card'].values())
     act, obs = s.get('act') or [], s.get('obs') or []
     heads = [t('Name', '名称'), t('Field', '字段'), t('Range', '范围')]
@@ -601,6 +608,11 @@ def reads(t, tool):
         tables += table(heads, [[control_name(t, a), field(a['name']), nb(control_range(t, a))] for a in act], t('Controls', '控制项'), nums=(2,))
     if obs:
         tables += table(heads, [[reading_name(t, o), field(o['name']), nb(reading_range(t, o, act))] for o in obs], t('Readings', '读数'), nums=(2,))
+    if tool['skill']:
+        file, place = f'<a class="tlink" href="{tool["skill"]}">SKILL.md</a>', f'<code class="code">{tool["slug"]}/SKILL.md</code>'
+        tables += f'<div><h3>{t("Skill for AI agents", "给智能体用的 skill")}</h3>' + note(t(
+            f'{file} holds this description for an AI agent: instructions to read and functions to call. Save it as {place} in the skills folder of your agent.',
+            f'{file} 是给智能体的同一段描述：一份说明，加上可以调用的函数。把它存到智能体的 skills 文件夹里，路径是 {place}')) + '</div>'
     return (note(t('The description below is stored in the tool. It is written in English to ToolIF 1.0, an open protocol. When the tool is attached, the robot reads it and builds the controls and readings from it.',
                    '下面这段描述存在工具里，按开放协议 ToolIF 1.0 用英文书写。工具装上后，机器人读取它，并按它生成控制项和读数'), 'toolread__lead')
             + f'''<div class="toolread">
@@ -636,13 +648,13 @@ def describe(t, tool):
     name, does = t.of(tool['name']), t.of(tool['does'])
     wide = (lambda text: sum(1 if ord(c) > 0x2E7F else .5 for c in text)) if t.zh else len
     title = fit([t(f'{name} for robot arms', f'{name}：机械臂末端工具'), name], t(61, 30) - t(12, 6), wide)
-    figures = t(', ', '，').join(x for x in (level(t, tool), mass(tool), size(tool)) if x).replace('\u00a0', ' ')
+    figures = t(', ', '，').join(x for x in (level(t, tool), mass(tool), measured(t, tool)) if x).replace('\u00a0', ' ')
     state = t.say(tool['status'])
     if planned(tool):
-        texts = [t(f'{does} Planned: it has no provider yet. Order it to tell us you need it, or list yours.',
-                   f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有提供方。可以把它写进订单，让我们知道你需要它，也可以由你来上架'),
-                 t(f'{does} Planned: it has no provider yet. You can order it, or list yours.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有提供方。可以把它写进订单，也可以由你来上架'),
-                 t(f'{does} Planned: it has no provider yet.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中，还没有提供方')]
+        texts = [t(f'{does} Planned. Put it in your order to tell us you need it, or list yours.',
+                   f'{does}。{level(t, tool)}的机械臂末端工具，规划中。可以把它写进订单，让我们知道你需要它，也可以由你来上架'),
+                 t(f'{does} Planned. Put it in your order, or list yours.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中。可以把它写进订单，也可以由你来上架'),
+                 t(f'{does} Planned.', f'{does}。{level(t, tool)}的机械臂末端工具，规划中')]
     else:
         texts = [t(f'{does} {figures}. {state}. Specifications, documents and how to use it.', f'{does}。{figures}，{state}。含参数、使用方法和机器人读到的内容'),
                  t(f'{does} {figures}. {state}. Specifications and documents.', f'{does}。{figures}，{state}。含参数和使用方法'),
@@ -674,15 +686,17 @@ EARLY = '''
 def tool_page(t, tool):
     slug, name = tool['slug'], e(t.of(tool['name']))
     trail = [(category(t, tool), f'{t.url()}?{USE}={tool["category"]}')] if category(t, tool) else []
-    rows = params(t, tool)
-    lead = note(t('The table holds what is settled. Mass, size and limits are added once the tool has a provider.',
-                  '下面是已经确定的几项。质量、尺寸和限值，有提供方之后给出'), 'toolread__lead') if planned(tool) else ''
     line, row = similar(t, tool)
-    names = [('params', t('Specifications', '参数')), ('use', t('How to use it', '怎么用')), ('robot', t('What the robot reads', '机器人读到的内容')), ('same', t('Other tools', '其他工具'))]
+    parts = [('params', t('Specifications', '参数'), spec(params(t, tool), two=True) + (note(t.say('risk')) if tool['limits'] else '')),
+             ('use', t('How to use it', '怎么用'), using(t, tool)),
+             ('robot', t('Suggested controls and readings', '建议的控制项和读数') if planned(tool) else t('What the robot reads', '机器人读到的内容'), reads(t, tool))]
+    parts = [x for x in parts if x[2]]
+    others = t('Other tools', '其他工具')
+    short = {'robot': t('Controls and readings', '控制项和读数')} if planned(tool) else {}          # the bar over the sections: all of it is seen on a phone
     words = {'your': t('Your robot arm', '你的机械臂'), 'payload': t('Payload of the arm', '机械臂负载'), 'this': t('This tool', '这把工具'),
-             'no_mass': t('Mass not given yet', '质量还没有给出'), 'no_payload': t('No data', '未查到'), 'not_entered': t('Not entered', '未填写'),
-             'load': t.say('load'), 'load_plate': t.say('load_plate'), 'not_now': t('Basalt does not support the {arm} yet, so the tool cannot go into the cart now.', 'Basalt 暂不支持 {arm}，现在不能加入购物车'),
-             'not_more': t('Basalt does not support the {arm} yet. The tools in your cart are kept. Order them after you change the arm, or once there is a base.', 'Basalt 暂不支持 {arm}。购物车里的工具会保留，换一款机械臂或等到有底座时再下单'),
+             'no_payload': t('No data', '未查到'), 'not_entered': t('Not entered', '未填写'),
+             'load': t.say('load'), 'load_plate': t.say('load_plate'), 'not_now': t('Basalt does not support the {arm}. Choose another arm to put this tool into the cart.', 'Basalt 不支持 {arm}。换一款机械臂，就可以把这把工具加入购物车'),
+             'not_more': t('Basalt does not support the {arm}. The tools in your cart are kept. Order them after you change the arm, or once there is a base.', 'Basalt 不支持 {arm}。购物车里的工具会保留，换一款机械臂或等到有底座时再下单'),
              'no_base': t.say('no_base'), 'pick_base': t.say('pick_base'), 'change': t.say('change'), 'change_arm': t.say('change_arm'),
              'arms': t.url('arms/'), 'base': t.url('base/'), 'notify': t.say('notify'),
              'turn': t('Turn the {name}', '转动{name}'), 'view': t('View {n} of 24', '第 {n} 个角度，共 24 个')}
@@ -703,19 +717,18 @@ def tool_page(t, tool):
         </div>
         {buybox(t, tool)}
         <div class="pane tool__body">
-          {menu(t, names)}
-          {section('params', names[0][1], lead + spec(rows, two=True) + (note(t.say('risk')) if tool['limits'] else ''))}
-          {section('use', names[1][1], using(t, tool))}
-          {section('robot', names[2][1], reads(t, tool))}
+          {menu(t, [(key, short.get(key, title)) for key, title, _ in parts] + [('same', others)])}
+          {(chr(10) + ' ' * 10).join(section(*x) for x in parts)}
         </div>
       </div>
       <section class="toolsame" id="same" aria-labelledby="same-h">
-        <div class="toolsame__h"><h2 id="same-h">{names[3][1]}</h2>{line}</div>
+        <div class="toolsame__h"><h2 id="same-h">{others}</h2>{line}</div>
         {cards([card(t, o, anchor=False) for o in row], 'cards--row')}
       </section>
       <script type="application/json" id="tool-words">{json.dumps(words, ensure_ascii=False).replace('<', '\\u003c')}</script>''', 'toolpage') + '\n    ' + cart(t, 'sheet', bar=True)
     title, description = describe(t, tool)
-    head = (f'\n  <link rel="alternate" type="application/json" href="{tool["listing"]}" title="ToolPlace listing">' if tool['listing'] else '') + EARLY
+    head = (f'\n  <link rel="alternate" type="application/json" href="{tool["listing"]}" title="ToolPlace listing">' if tool['listing'] else '') \
+        + (f'\n  <link rel="alternate" type="text/markdown" href="{tool["skill"]}" title="Skill for AI agents">' if tool['skill'] else '') + EARLY
     page(t, slug + '/', title, description, body, step=3, styles=('tool',), scripts=('/toolplace/tool.js',), share=slug, image_alt=t.of(tool['alt']),
          trail=[(t.of(tool['name']), f'{SITE}{t.tool(tool)}')], kind='ItemPage', extra=about(t, tool), head=head)
 

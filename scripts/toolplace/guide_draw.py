@@ -1,7 +1,8 @@
 """The drawings of the design guide, and the labels on its pictures.
 
 Drawings are SVG in millimetres (A, B) or in free units (C, D), made from figures that are public. Not drawn as a figure anywhere: the height
-of the tool module, and any size of lugs, contacts and lock. The lugs and pads stand where stage/geo.mjs draws them, "in principle".
+of the tool module, and any size of lugs, contacts and lock. The lugs and pads stand where stage/geo.mjs draws them; their exact
+positions are in the interface drawing.
 
 A label is one text in the page with two looks (toolplace/guide.css): where the page is wide it stands beside the picture with a hairline
 to its point; on a narrow page the point carries a number and the texts follow the caption as one numbered line."""

@@ -13,8 +13,8 @@ def hidden(t, path, subject, reply, sent=None):
 
 
 def reply(t, en, zh):
-    return t(f'Thank you for writing to Xilume\n\nHello,\n{en}\n\nBest regards,\nXilume Team\ncontact@xilume.co\nxilume.co\n\nThis is an automated confirmation email.',
-             f'感谢你联系熙联迈\n\n你好，\n{zh}\n\n熙联迈团队\ncontact@xilume.co\nxilume.co\n\n此邮件为系统自动确认。')
+    return t(f'Thank you for writing to Xilume\n\nHello,\n{en}\n\nBest regards,\nXilume Team\ncontact@xilume.co\nxilume.co',
+             f'感谢你联系熙联迈\n\n你好，\n{zh}\n\n熙联迈团队\ncontact@xilume.co\nxilume.co')
 
 
 def chips(name, items, checked=None, required=False):

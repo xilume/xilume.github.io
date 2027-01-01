@@ -14,7 +14,7 @@ from html import escape
 import json
 
 from . import armdata
-from .core import (CATEGORIES, OFTEN, PICTURES, SITE, TOOLS, alt as alt_text, button, buy, card, cards, cart, cols, cover, filter_row, filters, group, kg, more, nb, notes, page, pane,
+from .core import (CATEGORIES, ISO, OFTEN, PICTURES, SITE, TOOLS, alt as alt_text, button, buy, card, cards, cart, cols, cover, filter_row, filters, group, kg, more, nb, notes, page, pane, phrases,
                    picture, price, provider, seat, sortbar, status, wrap)
 
 FIRST = 48          # cards in the page and in every further part of the list; the list view shows ROWS at a time
@@ -27,7 +27,7 @@ TEXT = {
     'h1': ('Tools for robot arms', '机械臂末端工具'),
     # 3.1 the band above the products
     'ask': ('Which robot arm do you have?', '你用哪款机械臂？'),
-    'why': ('Tools go on a base, and the base bolts to your arm. The base today is Basalt.', '工具装在底座上，底座装在机械臂法兰上。现在的底座是 Basalt'),
+    'why': (f'Tools go on Basalt, our tool base. Basalt bolts to the flange {ISO}.', f'工具装在 Basalt 底座上，Basalt 底座装在 {ISO} 法兰上'),
     'ask_hint': ('Maker or model, like UR5e', '输入厂商或型号，例如 UR5e'),
     'common': ('Common arms', '常见型号'),
     'browse': ('Browse all {n} robot arms', '浏览全部 {n} 款机械臂'),
@@ -39,7 +39,7 @@ TEXT = {
     'ask_wait': ('Loading the robot arms', '正在读取机械臂库'),
     # shop.js puts the space before a name that begins with a Latin letter: 已选 UR5e, but 已选节卡 Zu7
     'next_base': ('The {arm} is chosen. Choose the base next. After that, tools can go into the cart.', '已选{arm}。下一步选底座，之后就能把工具加入购物车'),
-    'next_none': ('Basalt does not support the {arm} yet. You can look at the tools now, and order after you change the arm or once there is a base.', 'Basalt 暂不支持{arm}。你可以先看工具，换一款机械臂或等到有底座时再下单'),
+    'next_none': ('Basalt does not support the {arm}. You can look at the tools, and order after you change the arm or once there is a base.', 'Basalt 不支持{arm}。你可以先看工具，换一款机械臂或等到有底座时再下单'),
     # 3.2 filters, sort, result
     'skip': ('Skip to the results', '跳到结果'),
     'filter_label': ('Filter the tools', '筛选工具'),
@@ -49,7 +49,6 @@ TEXT = {
     'mass_lo': ('Under {a} kg', '{a} kg 以下'),
     'mass_mid': ('{a}–{b} kg', '{a}–{b} kg'),
     'mass_hi': ('Over {b} kg', '{b} kg 以上'),
-    'mass_none': ('Not given', '未给出'),
     'price': ('Price', '价格'),
     'price_lo': ('Under US${a}', '¥{a} 以下'),
     'price_mid': ('US${a}–{b}', '¥{a}–{b}'),
@@ -86,12 +85,12 @@ TEXT = {
     'is_plate': ('Some arms take an adapter plate first. When you choose such an arm and Basalt, the plate is added to the order automatically.',
                  '有的机械臂要先装转接板。选好这样的机械臂和 Basalt，订单里会自动加上转接板'),
     'see_plate': ('Arms that take an adapter plate', '要先装转接板的机械臂'),
-    'empty_2': ('Perhaps nobody has listed this tool yet. You can build it and list it on ToolPlace.', '这把工具可能还没有人上架。你可以把它做出来，在 ToolPlace 上架'),
+    'empty_2': ('You can build the tool you need and list it on ToolPlace.', '你可以把需要的工具做出来，在 ToolPlace 上架'),
     # 3.4 under the products
-    'note_planned': ('Tools marked “Planned” have no provider yet. They are listed to show which tools are meant to come. You are welcome to list one.',
-                     '标着“规划中”的工具还没有提供方。放在这里，是让你看到以后会有哪些工具，也欢迎你来上架'),
-    'note_price': ('Items marked “Price on request” have no published price. You get a reply within one working day after you place the order. It gives the price and the lead time of what we can quote today and says what cannot ship yet.',
-                   '标着“询价”的商品没有公开价格。提交订单后，一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明'),
+    'note_planned': ('Tools marked “Planned” come to the shop once they are built. Put one in your cart if you need it, or build it yourself and list it here.',
+                     '标着“规划中”的是计划上架的工具。需要哪一把，就加入购物车，也可以由你来做，做好后在这里上架'),
+    'note_price': ('For items marked “Price on request”, place the order. Nothing is paid at this step. You get a reply within one working day. It gives the price and the lead time of what we can quote today.',
+                   '标着“询价”的商品，提交订单就可以询价，这一步不付款。一个工作日内收到回复，能报价的写明价格和交期'),
     'makers': ('If you build tools, you can list them here. ToolPlace takes 0% commission and has no listing fee.', '做工具的人可以在这里上架。ToolPlace 佣金 0%，没有上架费'),
     'noscript': ('With JavaScript on you can search, filter and order. Every tool is listed below.', '启用 JavaScript 后可以搜索、筛选和下单。所有工具都列在下面'),
 }
@@ -126,7 +125,7 @@ def band_of(value, at):
 
 
 def by_key(tool):
-    """The provider of a tool as a value of the filter: xilume, none (a planned tool), unnamed, or the name."""
+    """The provider of a tool as a value of the filter: xilume, unnamed, or the name; none for a planned tool, which the filter does not offer."""
     by = tool['by']
     return 'xilume' if by == 'xilume' else 'none' if not by else by.get('name') or 'unnamed'
 
@@ -157,7 +156,7 @@ def templates(t):
             text = text.replace(old, new)
         return ' '.join(text.split())
     own = [('data-level="2"', 'data-level="{level}"'), ('data-status="soon"', 'data-status="{key}"')]
-    html = swap(html, [(none, '{pic}'), (status(t, 'soon'), '{status}'), (f'<span class="mark">{provider(t, fake)}</span>', '<span class="mark">{by}</span>'),
+    html = swap(html, [(none, '{pic}'), (status(t, 'soon'), '{status}'), (f'<span class="mark">{provider(t, fake)}</span>', '{by}'),
                        (f'<p class="pc__seat">{seat(t, fake)}</p>', '<p class="pc__seat">{seat}</p>'), ('<div class="pc__figs"></div>', '{figs}'),
                        (f'<p class="pc__price">{price(t, fake)}</p>', '<p class="pc__price">{price}</p>'), ('<span class="code">{no}</span>', '{code}')] + own, 'card')
     real = next((tool for tool in TOOLS if (cover(tool) or ('',))[0].startswith(f'/{PICTURES}/')), None)
@@ -180,7 +179,7 @@ def data(t, mass_at, price_at):
     for tool in TOOLS:
         own = picture(t, tool)
         look = 1 if own == fill(shot, slug=tool['slug'], alt=escape(alt_text(t, tool), quote=True)) else 0 if own == none else own
-        rows.append([tool['slug'], tool['no'] or '', tool['name']['en'], tool['name']['zh'], t.of(tool['does']), alt_text(t, tool), tool['category'], tool['level'], tool['status'],
+        rows.append([tool['slug'], tool['no'] or '', tool['name']['en'], tool['name']['zh'], phrases(t, tool), alt_text(t, tool), tool['category'], tool['level'], tool['status'],
                      by_key(tool), tool.get('mass_kg'), tool.get('size_mm'), tool['price'][money_] if tool.get('price') else None, tool.get('changed') or '', tool.get('words') or '', look])
     words = {key: t(*TEXT[key]) for key in SCRIPT}
     words.update({key: t.say(key) for key in FRAME})
@@ -190,7 +189,7 @@ def data(t, mass_at, price_at):
         'levels': [t.say(f'l{n}') for n in (0, 1, 2)],
         'status': {key: status(t, key) for key in ('available', 'soon', 'planned')},
         'seat': [seat(t, {'level': n}) for n in (0, 1, 2)],
-        'by': {'xilume': t.say('by_xilume'), 'none': t.say('no_maker_card'), 'unnamed': t.say('no_name')},
+        'by': {'xilume': t.say('by_xilume'), 'unnamed': t.say('no_name')},
         'card': card_, 'buy': control, 'pic': shot, 'nopic': none, 'small': f'/{PICTURES}/{{slug}}-s.webp',
         'mass': mass_at, 'price': price_at,
         'kinds': {key: list(names) for key, names in armdata.KINDS.items()},
@@ -239,17 +238,17 @@ def shop(t):
     levels = [(str(k), t.say(f'l{k}'), n(lambda tool, k=k: tool['level'] == k)) for k in (0, 1, 2)]
     states = [(key, t.say(key), n(lambda tool, key=key: tool['status'] == key)) for key in ('available', 'soon', 'planned')]
     names = sorted({by_key(tool) for tool in TOOLS} - {'xilume', 'none', 'unnamed'}, key=str.lower)
-    owners = [('xilume', t.say('by_xilume'))] + [(name, escape(name)) for name in names] + [('unnamed', t.say('no_name')), ('none', t.say('no_maker'))]
+    owners = [('xilume', t.say('by_xilume'))] + [(name, escape(name)) for name in names] + [('unnamed', t.say('no_name'))]
     owners = [(key, text, n(lambda tool, key=key: by_key(tool) == key)) for key, text in owners]
     owners = [owner for owner in owners if owner[2]]
     lines = [filter_row(t, 'use', say('use'), uses, more=True),
              filter_row(t, 'power', t.say('power'), [level for level in levels if level[2]], help=say('power_help')),
              filter_row(t, 'status', t.say('status'), [state for state in states if state[2]])]
-    if sum(1 for key, _, _ in owners if key != 'none') > 1:
+    if len(owners) > 1:
         lines.append(filter_row(t, 'by', t.say('provider'), owners, more=True))
     if mass_at:
         a, b = (kg(v) for v in mass_at)
-        ranges = [('lo', nb(say('mass_lo', a=a))), ('mid', nb(say('mass_mid', a=a, b=b))), ('hi', nb(say('mass_hi', b=b))), ('none', say('mass_none'))]
+        ranges = [('lo', nb(say('mass_lo', a=a))), ('mid', nb(say('mass_mid', a=a, b=b))), ('hi', nb(say('mass_hi', b=b)))]
         ranges = [(key, text, n(lambda tool, key=key: band_of(tool.get('mass_kg'), mass_at) == key)) for key, text in ranges]
         lines.append(filter_row(t, 'mass', t.say('mass'), [r for r in ranges if r[2]]))
     if price_at:

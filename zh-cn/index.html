@@ -3,24 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="熙联迈做 Basalt 和 ToolIF：Basalt 是装在机械臂法兰上的工具底座，ToolIF 是描述工具的开放协议。工具在 ToolPlace 商城里买">
-  <title>熙联迈 Xilume | 机械臂标准工具接口与末端工具</title>
-  <link rel="icon" href="/favicon.svg?v=20261230-shop7" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261230-shop7" sizes="180x180">
+  <meta name="description" content="Basalt 底座把工具锁在机械臂手腕上，给它供电，也传数据。电动工具里存着自己的说明，大模型可以把它当作 skill 来调用。底座现在可以订购">
+  <title>熙联迈 Xilume | 机器人不需要手，就能用这些工具</title>
+  <link rel="icon" href="/favicon.svg?v=20261231-home1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261231-home1" sizes="180x180">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="application-name" content="Xilume">
   <meta name="apple-mobile-web-app-title" content="Xilume">
   <meta name="theme-color" content="#010611">
-  <link rel="preload" as="image" href="/images/stage/poster-1600.webp" media="(min-width: 901px)">
-  <link rel="preload" as="image" href="/images/stage/poster-900.webp" media="(max-width: 900px)">
-  <link rel="modulepreload" href="/vendor/three/three.module.min.mjs" media="(min-width: 901px)">
-  <link rel="modulepreload" href="/vendor/three/three.core.min.mjs" media="(min-width: 901px)">
-  <link rel="preload" as="script" href="/toolif/shapes.js?v=20261230-shop7" media="(min-width: 901px)">
+  <link rel="preload" as="image" href="/images/home/tall-bench.webp" type="image/webp" media="(max-width: 700px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/home/stage-start-l.webp" type="image/webp" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-resolution: 1.5dppx), (min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 1660px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/images/home/stage-start.webp" type="image/webp" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (max-resolution: 1.49dppx) and (max-width: 1659px)" fetchpriority="high">
+  <link rel="preload" href="/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/vendor/three/three.module.min.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/vendor/three/three.core.min.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/actor.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/arms.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/clock.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/effects.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/film.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/house.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/lab.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/light.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/mark.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/materials.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/melon.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/moods.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/motion.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/player.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/robot.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/rooms.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/shirt.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/stool.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/tools.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/view.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
+  <link rel="modulepreload" href="/stage/words.mjs" media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)" fetchpriority="low">
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/xl-pages.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/toolplace/toolplace.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/home.css?v=20261230-shop7">
+  <link rel="stylesheet" href="/xl.css?v=20261231-home1">
+  <link rel="stylesheet" href="/home.css?v=20261231-home1">
   <meta name="robots" content="index, follow, max-image-preview:none">
   <link rel="canonical" href="https://xilume.co/zh-cn/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/">
@@ -29,13 +49,13 @@
   <meta property="og:site_name" content="Xilume">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="熙联迈 Xilume | 机械臂标准工具接口与末端工具">
-  <meta property="og:description" content="熙联迈做 Basalt 和 ToolIF：Basalt 是装在机械臂法兰上的工具底座，ToolIF 是描述工具的开放协议。工具在 ToolPlace 商城里买">
+  <meta property="og:title" content="机器人不需要手，就能用这些工具">
+  <meta property="og:description" content="Basalt 底座把工具锁在机械臂手腕上，给它供电，也传数据。电动工具里存着自己的说明，大模型可以把它当作 skill 来调用。底座现在可以订购">
   <meta property="og:url" content="https://xilume.co/zh-cn/">
   <meta property="og:image" content="https://xilume.co/images/share/home-zh.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="机械臂、Basalt 和装着工具模块的电动螺丝刀，沿一条线拆开">
+  <meta property="og:image:alt" content="机器人弯着手臂，小臂上写着 turn(100)，腕上的底座印着 Xilume，装着电动螺丝刀，正对着木凳上的螺丝">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
 {
@@ -45,10 +65,9 @@
       "@type": "Organization",
       "@id": "https://xilume.co/zh-cn/#organization",
       "name": "熙联迈",
-      "description": "熙联迈做机械臂的工具底座 Basalt、描述工具的开放协议 ToolIF，以及买工具的商城 ToolPlace",
+      "description": "熙联迈做机械臂的工具底座 Basalt、描述工具的开放协议 ToolIF，以及机械臂工具的商城 ToolPlace",
       "alternateName": [
-        "XILUME",
-        "熙联迈"
+        "Xilume", "XILUME"
       ],
       "url": "https://xilume.co/zh-cn/",
       "logo": {
@@ -70,8 +89,7 @@
       "@id": "https://xilume.co/zh-cn/#website",
       "name": "熙联迈",
       "alternateName": [
-        "XILUME",
-        "熙联迈",
+        "Xilume", "XILUME",
         "xilume.co"
       ],
       "url": "https://xilume.co/zh-cn/",
@@ -82,12 +100,9 @@
   ]
 }
   </script>
-  <script defer src="/site.js?v=20261230-shop7"></script>
-  <script defer src="/toolif/tools.js?v=20261230-shop7"></script>
-  <script defer src="/toolif/viewer.js?v=20261230-shop7"></script>
-  <script defer src="/home.js?v=20261230-shop7"></script>
-  <script defer src="/network.js?v=20261230-shop7"></script>
-  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?*","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb"]}}]},"eagerness":"moderate"}]}</script>
+  <script defer src="/site.js?v=20261231-home1" fetchpriority="high"></script>
+  <script defer src="/home.js?v=20261231-home1" fetchpriority="high"></script>
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*shop/*","/*downloads/*","/*toolplace/base/*","/*toolplace/order/*","/*toolplace/publish/*","/*\\?(.+)","/*.pdf","/*.json","/*.csv","/*.ply","/*.glb","/*.md"]}}]},"eagerness":"moderate"}]}</script>
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl">
@@ -107,263 +122,407 @@
     </div>
   </header>
   <main id="main-content">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="st" data-stage>
-        <picture class="st__poster">
-          <source media="(max-width: 900px)" srcset="/images/stage/poster-900.webp">
-          <img src="/images/stage/poster-1600.webp" alt="机械臂托着 Basalt 工具底座，旁边的工具架上放着熨斗、电动螺丝刀、工作灯、热熔胶枪和电动刀" width="1600" height="664" fetchpriority="high">
-        </picture>
-        <canvas class="st__gl" aria-hidden="true"></canvas>
-        <div class="st__notes" aria-hidden="true">
-          <div class="st__tag" data-tag="arm"><i></i><p><b>机械臂侧</b><span>24 V + CAN 或 RS&#8209;485</span></p></div>
-          <div class="st__tag" data-tag="base"><i></i><p><b>Basalt</b></p></div>
-          <div class="st__tag" data-tag="tool"><i></i><p><b>工具侧</b><span>24 V · 5 V · CAN</span></p></div>
-          <p class="st__step" data-steps="[&quot;按下&quot;, &quot;旋转 40°&quot;, &quot;抬起&quot;, &quot;识别工具&quot;, &quot;松开&quot;]"></p>
+
+<!-- The film -->
+<section class="h-hero" aria-labelledby="t1">
+  <div class="wrap h-hero__in">
+    <h1 class="h-1" id="t1"><span>机器人不需要手，</span><span>就能用这些工具</span></h1>
+    <p class="h-lede"><span class="h-u">熙联迈 Xilume 为具身智能做 Basalt 底座，</span><span class="h-u">把工具锁在机器人手腕上，</span><span class="h-u">供电，也传数据。</span><span class="h-u">电动工具里存着自己的说明，</span><span class="h-u">大模型可以把它当作 <b>skill</b> 来调用</span></p>
+    <div class="actions"><a class="btn btn--light" href="/zh-cn/toolplace/arms/">查机械臂型号</a><a class="line-link" href="#skill">看大模型怎么用工具</a></div>
+    <p class="h-now"><span class="h-u">Basalt 底座能装在 <span data-catalog-count="supported">515</span> 款机械臂上，</span><span class="h-u">现在可以订购，</span><span class="h-u">首批五件电动工具即将推出</span></p>
+    <a class="h-more" href="#doors">做具身智能、做工具、做机器人的，<span>从这里开始</span></a>
+    <figure class="h-stage is-start is-first" data-stage data-rooms='[{"id":"bench","is":"driver","tool":"电动螺丝刀","ask":"把这张凳子的腿拧紧","lock":"Basalt 锁住电动螺丝刀","alt":"一只手腕上的电动螺丝刀正在拧木凳凳面上的螺丝，另一只手腕上的工作灯照着这个位置","pic":["/images/home/stage-bench.webp","/images/home/stage-bench-l.webp","/images/home/tall-bench.webp"],"say":"turn(100)","row":[[4.8,"turn(0–100)"],[7.14,"turn(100)"],[10.14,"turn(0)"],[11.42,"turn(100)"],[12.2,"turn(0)"]]},{"id":"lab","is":"torch","tool":"工作灯","ask":"照亮这四个样品瓶，再加染料","lock":"Basalt 锁住移液器","alt":"一只手腕上的移液器正往第三个玻璃样品瓶里滴液，前两个已经是粉红色，另一只手腕上的工作灯照着它们","pic":["/images/home/stage-lab.webp","/images/home/stage-lab-l.webp","/images/home/tall-lab.webp"],"say":"light(80)","row":[[19.65,"light(0–100)"],[20.95,"light(80)"]]},{"id":"home","is":"iron","tool":"熨斗","ask":"把这件衬衫熨平","lock":"Basalt 锁住熨斗","alt":"一只手腕上的熨斗正把一件蓝色衬衫熨平，另一只手腕上的工作灯照着布料","pic":["/images/home/stage-home.webp","/images/home/stage-home-l.webp","/images/home/tall-home.webp"],"say":"heat(\"on\")","row":[[35.31,"heat(on/off)"],[36.32,"heat(\"on\")"],[42.61,"heat(\"off\")"]]},{"id":"kitchen","is":"knife","tool":"电动刀","ask":"从这个瓜上切下两片","lock":"Basalt 锁住电动刀和柔性夹爪","alt":"一只手腕上的柔性夹爪扶着木砧板上的瓜，另一只手腕上的电动刀正切进瓜里，第一片红色的瓜已经放在砧板上","pic":["/images/home/stage-kitchen.webp","/images/home/stage-kitchen-l.webp","/images/home/tall-kitchen.webp"],"say":"speed(60)","row":[[51.91,"speed(0–100)"],[53.21,"speed(60)"],[63.65,"speed(0)"]]},{"id":"craft","is":"glue","tool":"热熔胶枪","ask":"把屋顶粘到小房子上","lock":"Basalt 锁住热熔胶枪","alt":"一只手腕上的热熔胶枪在小木屋的墙上涂胶，另一只手腕上的柔性夹爪拿着屋顶","pic":["/images/home/stage-craft.webp","/images/home/stage-craft-l.webp","/images/home/tall-craft.webp"],"say":"feed(50)","row":[[71.9,"heat(on/off)"],[73.2,"heat(\"on\")"],[74.9,"feed(0–100)"],[75.97,"feed(50)"],[82.33,"feed(0)"]]}]'>
+      <div class="h-stage__box">
+        <div class="h-stage__frame">
+          <picture class="h-stage__pic"><source media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-resolution: 1.5dppx), (min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-width: 1660px)" srcset="/images/home/stage-start-l.webp" width="2046" height="1500"><source media="(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled)" srcset="/images/home/stage-start.webp" width="1364" height="1000"><source media="(min-width: 2px) and (max-width: 700px), (max-width: 700px) and (pointer: coarse)" srcset="/images/home/tall-bench.webp" width="960" height="704"><source media="(min-resolution: 1.5dppx)" srcset="/images/home/stage-bench-l.webp" width="2046" height="1500"><img src="/images/home/stage-bench.webp" width="1364" height="1000" alt="一台没有手的双臂机器人在工作台前，台上放着一张木凳。两只手腕上都是 Basalt 底座，一个深色金属环，用来装电动螺丝刀和工作灯" fetchpriority="high" decoding="sync"></picture>
+          <p class="h-tag h-tag--stage" data-name><b>Basalt 底座<span>，</span><br>Xilume 制造</b><i></i></p>
         </div>
-        <div class="st__flash" data-flash aria-hidden="true"></div>
-        <p class="st__hint" aria-hidden="true">拖动旋转视角</p>
-        <div class="st__copy">
-          <h1 id="hero-title" class="t-display">机械臂的<wbr><span>标准工具接口</span></h1>
-          <p class="hero__lede t-lede">Basalt 装在机械臂法兰上，装一次<wbr>就留在臂上。工具在 ToolPlace 上买，<wbr>每把都带一份&nbsp;ToolIF&nbsp;描述，不用再为每把工具单独写驱动程序</p>
-          <div class="actions">
-            <a class="btn btn--light" href="/zh-cn/toolplace/">选购工具</a>
-            <a class="line-link" href="/zh-cn/toolplace/publish/">发布工具</a>
-          </div>
-        </div>
-        <button type="button" class="st__play" data-play hidden>看换工具的过程</button>
-        <div class="st__bar">
-          <p id="pick-label">当前工具</p>
-          <div class="picks" role="group" aria-labelledby="pick-label">
-            <button type="button" class="picks__base" data-pick="base" aria-pressed="true">Basalt</button>
-            <button type="button" data-pick="iron" aria-pressed="false">熨斗</button>
-            <button type="button" data-pick="knife" aria-pressed="false">电动刀</button>
-            <button type="button" data-pick="driver" aria-pressed="false">电动螺丝刀</button>
-            <button type="button" data-pick="torch" aria-pressed="false">工作灯</button>
-            <button type="button" data-pick="glue" aria-pressed="false">热熔胶枪</button>
-            <a data-form href="/zh-cn/toolplace/publish/">发布工具</a>
-          </div>
-        </div>
+        <canvas class="h-stage__film" data-canvas role="img" aria-label="影片：一台没有手的双臂机器人在五个地方干活，手腕上先后装着电动螺丝刀、移液器、熨斗、电动刀和热熔胶枪" hidden></canvas>
       </div>
+      <button class="h-film" type="button" data-film hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.2 16.4 10 5 16.8z"/><circle cx="10" cy="10" r="7"/></svg><span>播放影片</span><span>正在加载</span></button>
+      <div class="h-reel" data-reel role="group" aria-label="选一个地点"><button type="button" data-room="bench" aria-pressed="true"><i></i>工作间</button><button type="button" data-room="lab" aria-pressed="false"><i></i>实验室</button><button type="button" data-room="home" aria-pressed="false"><i></i>家里</button><button type="button" data-room="kitchen" aria-pressed="false"><i></i>厨房</button><button type="button" data-room="craft" aria-pressed="false"><i></i>手工</button></div>
+      <button class="h-play" type="button" data-play data-pause="暂停" data-go="播放" data-wait="正在加载" aria-label="播放"><svg viewBox="0 0 44 44" aria-hidden="true"><path class="h-i-pause" d="M15.5 15.5h4v13h-4zM24.5 15.5h4v13h-4z"/><path class="h-i-play" d="M16.5 14.8 28.5 22l-12 7.2z"/><circle class="h-i-wait" cx="22" cy="22" r="17.5"/></svg></button>
+    </figure>
+    <div class="h-subs" data-subs>
+      <p class="h-ask"><small>有人对机器人说</small> <b class="h-4" data-ask>把这张凳子的腿拧紧</b></p>
+      <p class="h-tell" data-tell="lock"><small>Basalt 锁住电动螺丝刀</small> <b class="h-4">按下，旋转 40°，抬起</b></p>
+      <p class="h-tell" data-tell="brings"><small>工具带来一个 <b>skill</b></small> <span><b class="h-4" data-tool>电动螺丝刀</b> <code class="h-call" data-call>turn(0–100)</code></span></p>
+      <p class="h-tell is-on" data-tell="writes"><small>大模型发出的指令</small> <span><b class="h-4" data-tool>电动螺丝刀</b> <code class="h-call" data-call>turn(<b>100</b>)</code></span></p>
+    </div>
+  </div>
+</section>
 
-      <div class="dock" id="dock" data-state="base">
-        <div class="dock__in dock__base">
-          <section class="dock__col" aria-labelledby="base-h1">
-            <h2 id="base-h1">Basalt</h2>
-            <p class="dock__lead">安装在机械臂法兰上的工具底座 <span>点击放大，拖动旋转</span></p>
-            <dl class="dock__spec">
-              <div><dt>法兰</dt><dd>ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6</dd></div>
-              <div><dt>尺寸</dt><dd>Ø70 × 31.5 mm</dd></div>
-              <div><dt>换工具</dt><dd>按下，旋转 40°，抬起</dd></div>
-            </dl>
-            <a class="line-link" href="/zh-cn/products/basalt/">完整规格</a>
-          </section>
-          <section class="dock__col dock__photos" aria-labelledby="base-h2">
-            <h2 id="base-h2">外观</h2>
-            <div class="shots">
-              <button type="button" data-zoom="/images/basalt/basalt-face-night-1700.webp"><img src="/images/basalt/basalt-face-night-900.webp" alt="Basalt 的工具面：三段锁紧斜面围着十个镀金弹簧触点" width="900" height="900" loading="lazy" decoding="async"><span>工具面</span></button>
-              <button type="button" data-zoom="/images/basalt/basalt-ports-night-1700.webp"><img src="/images/basalt/basalt-ports-night-900.webp" alt="Basalt 侧面的两个接口" width="900" height="635" loading="lazy" decoding="async"><span>侧面接口</span></button>
-              <button type="button" data-zoom="/images/basalt/basalt-float-night-1700.webp"><img src="/images/basalt/basalt-float-night-900.webp" alt="从斜上方看 Basalt" width="900" height="826" loading="lazy" decoding="async"><span>整体</span></button>
-            </div>
-          </section>
-          <section class="dock__col dock__ports" aria-labelledby="base-h3">
-            <h2 id="base-h3">接口</h2>
-            <dl>
-              <div><dt>机械臂侧</dt><dd>24 V + CAN 或 RS&#8209;485<span>经法兰内部走线或侧面接口</span></dd></div>
-              <div><dt>工具侧</dt><dd>24 V · 5 V · CAN<span>10 个弹簧触点，最大 3 A</span></dd></div>
-            </dl>
-          </section>
-        </div>
-        <div class="dock__in dock__tool">
-          <section class="dock__col" aria-labelledby="dock-h1">
-            <h2 id="dock-h1">工具描述</h2>
-            <dl class="card card--dock" id="dock-card" lang="en" aria-live="polite"></dl>
-          </section>
-          <section class="dock__col dock__shape" aria-labelledby="dock-h2">
-            <h2 id="dock-h2">工具外形（点云）</h2>
-            <canvas id="dock-view" role="img" aria-label="工具的点云外形"></canvas>
-            <p class="dock__facts" id="dock-facts"></p>
-          </section>
-          <section class="dock__col dock__live" aria-labelledby="dock-h3">
-            <h2 id="dock-h3">实时数据</h2>
-            <h3>控制指令</h3>
-            <dl id="dock-set"></dl>
-            <h3>工具读数</h3>
-            <dl id="dock-rep"></dl>
-          </section>
-        </div>
-      </div>
-      <dialog class="zoom" id="zoom" aria-label="Basalt 大图"><form method="dialog"><button type="button" aria-label="关闭"></button></form><img alt=""></dialog>
-    </section>
+<!-- On the wrist -->
+<div class="sheet">
+<section class="h-wrist" id="wrist" aria-labelledby="t2">
+  <figure class="h-duel">
+    <picture class="h-duel__pic"><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/duel-l.webp" width="3200" height="1850"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/duel.webp" width="1920" height="1110"><img src="/images/home/duel-s.webp" width="900" height="1035" alt="同样的机械臂出现两次，下面是一根有两颗螺丝的木条。左边的机械臂末端是灵巧手，握着一把带电池的普通电动螺丝刀，食指按着开关。旁边的两个细线轮廓是同一把螺丝刀：握法稍有不同，尖端就落在别的位置。右边的机械臂末端是 Basalt 底座，装着电动螺丝刀，和小臂在一条直线上" loading="lazy" decoding="async"></picture>
+    <div class="h-duel__lines" aria-hidden="true"><i style="--x:462;--y:420;--w:98;--h:99;border-width:0 1px 1px 0"></i><i style="--x:560;--y:420;--w:839;--h:0;border-width:1px 0 0 0"></i><i style="--x:510;--y:580;--w:864;--h:0;border-width:1px 0 0 0"></i><i style="--x:1374;--y:450;--w:33;--h:130;border-width:1px 0 0 1px"></i><i style="--x:560;--y:740;--w:814;--h:157;border-width:1px 1px 0 1px"></i><i style="--x:494;--y:897;--w:66;--h:60;border-width:0 1px 1px 0;color:#4b566c"></i><i style="--x:1374;--y:897;--w:90;--h:60;border-width:0 0 1px 1px;color:#4b566c"></i><b style="--x:457.5;--y:519"></b><b style="--x:1403.5;--y:420"></b><b style="--x:505;--y:580"></b><b style="--x:1411.5;--y:450"></b></div>
+    <svg class="h-held h-held--wide" viewBox="0 0 1920 1110" aria-hidden="true" style="--grip:366.8px 605px"><g class="h-held__r"><path class="h-held__body" d="M512.8 651.1l3.8 52.6-.2 5 1 6.2 1.7 29.8-.1 3.9-.9 2-1.5 1.7 1.5 1.3 .7 1.5 2.6 34.6-1.2 2.5-4.1 4.2-2.2 1.7-3.7 1.8-2.8 8-1.7 2.3-3.5 1.9-5.7 1.7 .3 3.4-.9 1.4 1.2 1.6 1.8 19.6-.5 1.1-1.8 1.7-4 2 1.2 11.2 4.4 .6 2.9 15.9 1.6 2.3 4.2 22.8 2.9 10.3 4.3 7.2 1.1 .3 2.1-.9 1.6-7.6-1-10.4-4.3-23.7 .6-3.3-2.8-15.5 3.8-1.7 1.8-1.9 .2-1.1-3.4-19-1.2-1.2-.2-.8 .8-1.4-.7-3.6 7.1-2.9 2.6-2 .8-1.5 2.3-8.8 4.6-3 4.8-5.7 .6-2.4-5.7-33.5-1.2-1.5-1.9-.9 2.5-3.2 .2-3.4-4.7-32.1-1.2-3.6-.3-6-3.7-23.7z"/><path d="M493.8 855.9l1.1 .3 3.3 .2 2.9 15.9 1.6 2.3 4.2 22.8 2.9 10.3 4.3 7.2 1.1 .3 1.4-.3 .6-.5 1.7-7.5-.7-8-.9-6.3-3.7-20 .2-1.9 .4-1.4-2.8-15.5 2-.7 1.8-1 1.8-1.9 .2-1.1-3.4-19-1.2-1.2-.2-.8 .7-.9 .1-.5-.7-3.6 7.1-2.9 2.6-2 .8-1.5 2.3-8.8 2.5-1.3 2.1-1.7 4.3-5 1-2.1 0-1.4-5.6-33.1-.4-.9-.8-.6-1.9-.9 1.6-1.6 .9-1.6 .4-1.5-.2-1.9-4.7-32.1-.5-2.3-.7-1.3 .2-.5-.4-.9 .2-2.3-.3-2.3-3.7-23.7-6.7-38.8"/><path class="h-held__edge" d="M529.3 761.5l-.3 1.1-1.8 1.7-3.7 1.9-3.7 1.5M529.2 804.4l-.2 .9-1 1.1-5.3 2.8-3.4 1.3-5.5 1.7-7.7 2-9.3 1.9M512.3 821.7l-.6 .8-3 1.5-3.8 1.2-7.3 1.5M517.2 848.8l-.7 1-1.9 1-6 1.9-8.8 1.6-6.1 .3M514.1 870.4l-.6 .7-1.1 .5-4 1.1-3.7 .5-2.2 0-1-.4"/></g><g class="h-held__l"><path class="h-held__body" d="M426.3 698l-3.1 3.5-4.7 3.7 .1 11 .5 2.2-.5 21.2 .8 20.3 1.3 3.3 2.5 2.1-2.1 1.6-.5 1.7 0 33.8 1.2 2.7 4.6 3.8 2 1.5 4 1.5 3.8 8.2 1.2 1.4 3.9 1.7 6.1 1.4 0 3.5 1 1.2 0 .8-1 1.1-.3 19.6 .7 1.1 1.9 1.3 4 1.2-.2 16 1.1 2.4-.3 24 .8 9.6 3 8.3 2.2 .4 .9-.4 3.2-7.5 1-9.4 .3-24.9 1.2-3 .2-15.3 3.7-1 2.7-2 .4-6.5-2.2-1.2-1.2-1.8-1.7-18.7 0-1.1 .8-1.4-1.2-1.5-.3-2.8-6-.6-4.5-1.8-5.5-8.7-4.3-1.1-3.9-2.4-3.9-3.1-1-2.1-3.5-32.9 0-1.8 1.7-2.4-2.2-1.8-1.5-2.8-2.4-18.7-.9-2.7 .3-2.3-1.6-12.5-.1-5.6-.8-2.1z"/><path d="M418.5 705.2l.1 11 .5 2.2 0 1.8-.3 1.5 .1 15.5-.3 2.4 .4 1.8 .4 18.5 .3 1.4 1 1.9 .9 .9 1.6 1.2-2.1 1.6-.5 1.7 0 33.8 .2 1 1 1.7 4.6 3.8 2 1.5 4 1.5 3.8 8.2 1.2 1.4 1.8 1 2.1 .7 6.1 1.4 0 3.5 1 1.2 0 .8-.7 .5-.3 .6-.3 19.6 .7 1.1 1.9 1.3 1.5 .7 2.5 .5-.2 16 1.1 2.4-.2 26.1 .7 7.9 2.7 7.4 .3 .5 .8 .4 1.4 0 .9-.3 3-7 1.2-10 .3-24.9 .4-1.6 .8-1.4 .2-15.3 3.7-1 2.1-1.4 .6-.6 .3-1.2 .1-5.3"/><path class="h-held__edge" d="M436.5 772.6l-7-1.3-4.6-1.3-3-1.5-.9-.8-.4-1.1M459.3 815.2l-11.9-.6-11.2-1.6-3.1-.8-3-1.2-1.9-1.3-.3-1M469 824.9l-5.4 .5-4.9 0-4-.3-4.7-.8-1.7-.6-.6-.4-.3-.6M473.8 850.5l-.7 .8-1.1 .5-2.7 .6-4.7 .5-4.9 .1-6.1-.4-3.5-.7-2.4-.8-.6-.8M466.5 871.1l-.5 .5-2.1 .5-4.6 .2-4.5-.6-1-.7"/></g><g class="h-held__at--l"><path d="M459.6 919.4V952.5M464.1 957H486.2"/><circle cx="459.6" cy="957" r="4.5"/></g><g class="h-held__at--r"><path d="M515.7 919.4V952.5M511.2 957H495.2"/><circle cx="515.7" cy="957" r="4.5"/></g><g><path d="M490.7 919.4V952.5"/><circle cx="490.7" cy="957" r="4.5"/></g><g><path d="M1467.1 919.4V952.5"/><circle cx="1467.1" cy="957" r="4.5"/></g></svg><svg class="h-held h-held--phone" viewBox="0 0 900 1035" aria-hidden="true" style="--grip:189.6px 620.4px"><g class="h-held__r"><path class="h-held__body" d="M333.2 665.7l3.2 49.4-.3 6.7 .9 4 1.5 30-.5 3.8-1.8 2.6 1 1 .8 1.7 2.2 33-1.1 2.5-3.8 3.8-2.4 2-3.5 1.9-2.6 7.1-1.5 2.2-3.7 2.1-5.2 1.6 .1 3-.7 1.1 1.1 1.7 1.5 18.5-.5 1.3-1.8 1.7-3.5 1.5-.2 1.2 .9 9.6 4.4 .6 2.5 14.9 1.6 2.4 3.9 22.6 2.4 9 4.3 7 1.2 .2 1.8-.8 1.6-7.5-.8-9.5-4-22.9 .5-3.1-2.5-14.4 3.5-1.8 1.7-1.7 .5-1.1-3.2-18.4-1.2-1-.1-.8 .7-1.1-.5-3.4 6.3-2.6 2.8-2.1 .9-1.8 2-7.6 3.3-2 1.9-1.7 4.1-4.9 .5-2.4-5.1-32-.7-1.4-1.9-1.1 2-2.9 .4-2.8-4.3-31.3-1.2-3.4-.2-5.5-3.5-23.6z"/><path d="M313.2 860.7l2 .5 2.5 .1 2.5 14.9 1.6 2.4 3.9 22.6 2.4 9 4.3 7 1.2 .2 1.1-.2 .6-.5 1.7-7.3-.6-7.5-4.2-25.2 .1-1.8 .4-1.3-2.5-14.4 3.5-1.8 1.7-1.7 .5-1.1-3.2-18.4-1.2-1-.1-.8 .7-1.1-.5-3.4 6.3-2.6 1.8-1.1 1-1 .9-1.8 2-7.6 3.3-2 1.5-1.4 4-4.5 1-2 0-1.7-5.1-31.4-.7-1.4-1.9-1.1 1.1-1.2 .9-1.7 .4-1.5 0-1.3-4.3-31.3-.4-1.9-.8-1.5 .2-.6-.4-.9 .2-1.5-.2-2.5-3.5-23.6-5.8-35.5"/><path class="h-held__edge" d="M348 771l-.3 1.3-1.7 1.7-3.3 1.9-3.9 1.6M347.5 811.9l-.1 1-1.9 1.8-5.2 2.6-4.6 1.7-7.1 2-12.1 2.5M331.3 828.2l-.2 .6-.7 .6-2.5 1.2-4.9 1.5-5.6 1.1M335.8 854.1l-.5 .9-1.6 1-5.5 1.9-9 1.6-3 .2-3-.2M332.6 874.7l-.5 .7-1.4 .7-3.2 .8-2.6 .4-2.7 .1-1.2-.2-.3-.4"/></g><g class="h-held__l"><path class="h-held__body" d="M249.8 704.9l-2.8 4.8-4.3 4.6 .1 12.6 .4 2-.4 4.5 .4 35.5 .9 2.7 2.4 2.3-1.7 1.4-.6 1.6-.3 32.5 1.2 2.5 4.8 4.2 5.3 2.6 4.4 8.8 3.1 1.7 6.6 1.6 0 3.4 .9 1.5-1 1.5-.4 18.5 .5 1 2 1.5 3.8 1.2-.3 15.3 1 2.2-.6 23.7 .7 8.7 2.9 7.6 2 .5 1.1-.6 3-6.7 1-9.3 .5-23.7 1-2.9 .4-14.5 3.4-.9 2.6-1.7 .4-.9 .2-5.8-2.1-1.2-1.1-1.6-1.4-17.3 0-1.9 .7-1.1-1.1-1.5-.2-2.4-6.3-.8-3.6-1.6-.9-.9-4.2-7.3-3.4-.9-6.6-4.1-1.4-1.4-1.2-2.2-3.1-31.5 0-1.9 1.4-2.2-2.3-2.2-1.1-3-4-33.7-.1-5.6-.8-2.5z"/><path d="M242.7 714.3l.1 12.6 .4 2-.4 4.5 .4 35.5 .9 2.7 1.1 1.3 1.3 1-1.7 1.4-.6 1.6-.3 32.5 .4 1.3 .8 1.2 4.8 4.2 2.5 1.5 2.8 1.1 3 6.6 1.4 2.2 1 .7 2.1 1 6.6 1.6 0 3.4 .8 .9 .1 .6-1 1.5-.4 18.5 .5 1 2 1.5 3.8 1.2-.3 15.3 1 2.2-.5 24.9 .6 7.5 2.5 7 .4 .7 .8 .4 1.5-.1 .7-.4 3.1-6.8 1-9.3 .5-23.7 .4-1.8 .6-1.1 .4-14.5 3.4-.9 2.6-1.7 .4-.9 .2-5.8"/><path class="h-held__edge" d="M259.3 781.4l-6.6-1.4-4.5-1.4-3.2-2-.4-.5-.4-1M281.9 822.3l-7.8-.3-6.2-.6-9.1-1.6-6-2.1-1.4-1-.6-1.3M289.8 831.5l-3.8 .3-8.6-.2-5.2-.9-1.8-.6-1-.8 0-.3M294.2 855.7l-.2 .6-.7 .4-1.9 .7-4 .6-5.2 .2-5.3-.3-4.9-.8-2.6-1-.4-.4-.2-.5M287.2 875.3l-.4 .5-2.4 .6-4.2 .1-3.6-.5-1.2-.4-.4-.5"/></g><g class="h-held__at--l"><path d="M280.2 924.2V955M287.2 962H303"/><circle cx="280.2" cy="962" r="7"/></g><g class="h-held__at--r"><path d="M333.9 924.2V955M326.9 962H317"/><circle cx="333.9" cy="962" r="7"/></g><g><path d="M310 924.2V955"/><circle cx="310" cy="962" r="7"/></g><g><path d="M734.2 924.2V955"/><circle cx="734.2" cy="962" r="7"/></g></svg>
+    <figcaption>
+      <p class="h-duel__a"><b>用手拿</b><span>手指按下开关</span></p>
+      <p class="h-duel__b"><b>装在手腕上</b><code>turn(<mark>100</mark>)</code></p>
+      <p class="h-tag h-tag--r h-tag--ring"><i></i><span><b>Basalt</b><small>Ø70 × 31.5 mm<br>24&nbsp;V，最大 3&nbsp;A<br>CAN 或 RS‑485</small></span></p>
+    </figcaption>
+  </figure>
+  <div class="wrap h-wrist__in">
+    <div class="h-head">
+      <h2 class="h-2" id="t2"><span>不用手拿工具，</span><span>活能干得更好</span></h2>
+      <p><span class="h-u">工具锁在手腕上，</span><span class="h-u">机器人不用学怎么握它</span></p>
+    </div>
+    <div class="h-rows" style="--second:580;--third:740">
+      <div class="h-row"><h3 class="h-4">由底座固定，工具更稳</h3><p><span class="visually-hidden">用手拿：</span><span class="h-u">手指要一直握紧，</span><span class="h-u">工具还是可能</span><span class="h-u">打滑或转动</span></p><p><span class="visually-hidden">装在手腕上：</span><span class="h-u">底座把工具</span><span class="h-u">锁在手腕上，</span><span class="h-u">不靠握力固定</span></p></div>
+      <div class="h-row"><h3 class="h-4">力、电和数据直接传到工具上</h3><p><span class="visually-hidden">用手拿：</span><span class="h-u">力要经过整只手，</span><span class="h-u">电来自电池或电线</span></p><p><span class="visually-hidden">装在手腕上：</span><span class="h-u">手臂顺着工具</span><span class="h-u">往下压，</span><span class="h-u">底座触点给它供电，</span><span class="h-u">也传指令</span></p></div>
+      <div class="h-row"><h3 class="h-4">每次装上，工具都在同一个位置</h3><p><span class="visually-hidden">用手拿：</span><span class="h-u">尖端在哪里，</span><span class="h-u">取决于手怎么握</span></p><p><span class="visually-hidden">装在手腕上：</span><span class="h-u">尖端的位置</span><span class="h-u">写在工具里</span></p></div>
+    </div>
+    <p class="h-fair"><span class="h-u">夹爪和灵巧手也可以做成工具，</span><span class="h-u">装在同一个底座上</span></p>
+  </div>
+</section>
+</div>
 
-    <div class="sheet">
-      <section class="band home-problem" id="problem" aria-labelledby="problem-title">
-        <div class="wrap">
-          <div class="band__head">
-            <h2 id="problem-title" class="t-h2">现在每换一种<wbr>末端工具，<wbr>都要重新集成一次</h2>
-            <p><span>每把工具在每款机械臂上<wbr>都要单独做支架、接线和驱动程序。</span><span>4&nbsp;款机械臂配 6&nbsp;把工具，就是 24&nbsp;次集成</span></p>
-          </div>
-          <figure class="net" data-net><div class="net__ctl" hidden><div class="stepper" role="group" aria-label="机械臂"><span>机械臂</span><button type="button" data-step="-1" data-of="arms" aria-label="减少一款机械臂"></button><output>4</output><button type="button" data-step="1" data-of="arms" aria-label="增加一款机械臂"></button></div><div class="stepper" role="group" aria-label="工具"><span>工具</span><button type="button" data-step="-1" data-of="tools" aria-label="减少一把工具"></button><output>6</output><button type="button" data-step="1" data-of="tools" aria-label="增加一把工具"></button></div></div><div class="net__halves"><div class="net__half net__half--now"><h3 class="t-h3">现在</h3><div class="net__plot"><svg viewBox="0 0 588 358" aria-hidden="true" focusable="false"><g class="net__lines"><path style="--i:0" pathLength="1" d="M73.5 152L49 284"/><path style="--i:1" pathLength="1" d="M73.5 152L147 284"/><path style="--i:2" pathLength="1" d="M73.5 152L245 284"/><path style="--i:3" pathLength="1" d="M73.5 152L343 284"/><path style="--i:4" pathLength="1" d="M73.5 152L441 284"/><path style="--i:5" pathLength="1" d="M73.5 152L539 284"/><path style="--i:6" pathLength="1" d="M220.5 152L49 284"/><path style="--i:7" pathLength="1" d="M220.5 152L147 284"/><path style="--i:8" pathLength="1" d="M220.5 152L245 284"/><path style="--i:9" pathLength="1" d="M220.5 152L343 284"/><path style="--i:10" pathLength="1" d="M220.5 152L441 284"/><path style="--i:11" pathLength="1" d="M220.5 152L539 284"/><path style="--i:12" pathLength="1" d="M367.5 152L49 284"/><path style="--i:13" pathLength="1" d="M367.5 152L147 284"/><path style="--i:14" pathLength="1" d="M367.5 152L245 284"/><path style="--i:15" pathLength="1" d="M367.5 152L343 284"/><path style="--i:16" pathLength="1" d="M367.5 152L441 284"/><path style="--i:17" pathLength="1" d="M367.5 152L539 284"/><path style="--i:18" pathLength="1" d="M514.5 152L49 284"/><path style="--i:19" pathLength="1" d="M514.5 152L147 284"/><path style="--i:20" pathLength="1" d="M514.5 152L245 284"/><path style="--i:21" pathLength="1" d="M514.5 152L343 284"/><path style="--i:22" pathLength="1" d="M514.5 152L441 284"/><path style="--i:23" pathLength="1" d="M514.5 152L539 284"/></g><g class="net__ends"><circle cx="73.5" cy="152" r="5"/><circle cx="220.5" cy="152" r="5"/><circle cx="367.5" cy="152" r="5"/><circle cx="514.5" cy="152" r="5"/><circle cx="49" cy="284" r="4.5"/><circle cx="147" cy="284" r="4.5"/><circle cx="245" cy="284" r="4.5"/><circle cx="343" cy="284" r="4.5"/><circle cx="441" cy="284" r="4.5"/><circle cx="539" cy="284" r="4.5"/></g><image href="/images/toolplace/arm-cobot-day.webp" width="66.9" height="132" x="40.1" y="4"/><image href="/images/toolplace/arm-desk-day.webp" width="93.9" height="132" x="173.6" y="4"/><image href="/images/toolplace/arm-scara-day.webp" width="120.8" height="132" x="307.1" y="4"/><image href="/images/toolplace/arm-mobile-day.webp" width="114.8" height="132" x="457.1" y="4"/><image href="/images/toolplace/mini-iron-day.webp" x="21" y="294" width="56" height="56"/><image href="/images/toolplace/mini-gripper-day.webp" x="119" y="294" width="56" height="56"/><image href="/images/toolplace/mini-driver-day.webp" x="217" y="294" width="56" height="56"/><image href="/images/toolplace/mini-suction-day.webp" x="315" y="294" width="56" height="56"/><image href="/images/toolplace/mini-torch-day.webp" x="413" y="294" width="56" height="56"/><image href="/images/toolplace/mini-glue-day.webp" x="511" y="294" width="56" height="56"/></svg></div><p class="net__sum"><b class="num">24</b><span><strong>次集成</strong><small>4 款机械臂 × 6 把工具</small></span><i aria-hidden="true"></i></p><p class="net__text">每条线都要单独做<span>一套支架、接线和驱动程序</span></p></div><div class="net__half net__half--one"><h3 class="t-h3">用同一个接口</h3><div class="net__plot"><svg viewBox="0 0 588 358" aria-hidden="true" focusable="false"><g class="net__lines"><path style="--i:0" pathLength="1" d="M73.5 152L73.5 198"/><path style="--i:1" pathLength="1" d="M220.5 152L220.5 198"/><path style="--i:2" pathLength="1" d="M367.5 152L367.5 198"/><path style="--i:3" pathLength="1" d="M514.5 152L514.5 198"/><path style="--i:4" pathLength="1" d="M49 238L49 284"/><path style="--i:5" pathLength="1" d="M147 238L147 284"/><path style="--i:6" pathLength="1" d="M245 238L245 284"/><path style="--i:7" pathLength="1" d="M343 238L343 284"/><path style="--i:8" pathLength="1" d="M441 238L441 284"/><path style="--i:9" pathLength="1" d="M539 238L539 284"/></g><rect class="net__bar" x="0" y="198" width="588" height="40" rx="10"/><text class="net__name" x="294" y="223.5" text-anchor="middle">Basalt + ToolIF</text><g class="net__ends"><circle cx="73.5" cy="152" r="5"/><circle cx="220.5" cy="152" r="5"/><circle cx="367.5" cy="152" r="5"/><circle cx="514.5" cy="152" r="5"/><circle cx="49" cy="284" r="4.5"/><circle cx="147" cy="284" r="4.5"/><circle cx="245" cy="284" r="4.5"/><circle cx="343" cy="284" r="4.5"/><circle cx="441" cy="284" r="4.5"/><circle cx="539" cy="284" r="4.5"/></g><image href="/images/toolplace/arm-cobot-night.webp" width="66.9" height="132" x="40.1" y="4"/><image href="/images/toolplace/arm-desk-night.webp" width="93.9" height="132" x="173.6" y="4"/><image href="/images/toolplace/arm-scara-night.webp" width="120.8" height="132" x="307.1" y="4"/><image href="/images/toolplace/arm-mobile-night.webp" width="114.8" height="132" x="457.1" y="4"/><image href="/images/toolplace/mini-iron-night.webp" x="21" y="294" width="56" height="56"/><image href="/images/toolplace/mini-gripper-night.webp" x="119" y="294" width="56" height="56"/><image href="/images/toolplace/mini-driver-night.webp" x="217" y="294" width="56" height="56"/><image href="/images/toolplace/mini-suction-night.webp" x="315" y="294" width="56" height="56"/><image href="/images/toolplace/mini-torch-night.webp" x="413" y="294" width="56" height="56"/><image href="/images/toolplace/mini-glue-night.webp" x="511" y="294" width="56" height="56"/></svg></div><p class="net__sum"><b class="num">10</b><span><strong>次集成</strong><small>4 款机械臂 + 6 把工具</small></span><i aria-hidden="true"></i></p><p class="net__text"><span>每款机械臂只集成一次，</span><span>每把工具只描述一次</span></p></div></div><figcaption class="visually-hidden" role="status">4 款机械臂、6 把工具：现在要 24 次集成，用同一个接口要 10 次</figcaption></figure>
-        </div>
-      </section>
+<!-- The tool as a skill -->
+<section class="h-skill" id="skill" aria-labelledby="skill-h">
+<div class="h-word" data-tool="turn" data-scene="turn">
+  <div class="h-wsee" aria-hidden="true"><img class="h-wstill" src="/images/home/skill/still.webp" width="1600" height="867" alt="" loading="lazy"><div class="h-wu">
+    <code class="h-wcode">turn(100)</code>
+    <div class="h-woff" data-of="light" hidden><i class="h-wi" data-at="table" data-l="/images/home/skill/light-off.webp" data-s="/images/home/skill/light-off-p.webp"></i></div>
+    <div class="h-wlit">
+      <div class="h-wset" data-of="turn"><i class="h-wi" data-at="table" data-l="/images/home/skill/table.webp" data-s="/images/home/skill/table-p.webp"></i><div class="h-wjob"><i class="h-wi" data-at="rail" data-l="/images/home/skill/rail.webp /images/home/skill/rail-s.webp" data-s="/images/home/skill/rail-p.webp /images/home/skill/rail-s-p.webp"></i><i class="h-wi h-wl" style="--n:0" data-l="/images/home/skill/turn.webp /images/home/skill/turn-s.webp" data-s="/images/home/skill/turn-p.webp /images/home/skill/turn-s-p.webp"></i><i class="h-wi h-wl" style="--n:1" data-l="/images/home/skill/turn.webp /images/home/skill/turn-s.webp" data-s="/images/home/skill/turn-p.webp /images/home/skill/turn-s-p.webp"></i><i class="h-wi h-wl" style="--n:2" data-l="/images/home/skill/turn.webp /images/home/skill/turn-s.webp" data-s="/images/home/skill/turn-p.webp /images/home/skill/turn-s-p.webp"></i><i class="h-wi h-wl" style="--n:3" data-l="/images/home/skill/turn.webp /images/home/skill/turn-s.webp" data-s="/images/home/skill/turn-p.webp /images/home/skill/turn-s-p.webp"></i><i class="h-wi h-whole" data-at="screw"><i class="h-wscrew" data-l="/images/home/skill/screw.webp" data-s="/images/home/skill/screw-p.webp"></i></i></div></div>
+      <div class="h-wset" data-of="light" hidden><i class="h-wi" data-at="table" data-l="/images/home/skill/light-on.webp" data-s="/images/home/skill/light-on-p.webp"></i></div>
+      <div class="h-wset" data-of="heat" hidden><i class="h-wi" data-at="table" data-l="/images/home/skill/table.webp" data-s="/images/home/skill/table-p.webp"></i><div class="h-wjob"><i class="h-wi" data-at="cloth" data-l="/images/home/skill/cloth-0.webp /images/home/skill/cloth-0-s.webp" data-s="/images/home/skill/cloth-0-p.webp /images/home/skill/cloth-0-s-p.webp"></i><i class="h-wi h-wsmooth" data-at="cloth" data-l="/images/home/skill/cloth-1.webp" data-s="/images/home/skill/cloth-1-p.webp"></i></div><i class="h-wshade"></i></div>
+      <div class="h-wset" data-of="speed" hidden><i class="h-wi" data-at="table" data-l="/images/home/skill/table.webp" data-s="/images/home/skill/table-p.webp"></i><div class="h-wjob"><i class="h-wi" data-at="melon" style="opacity:calc(1 - var(--g))" data-l="/images/home/skill/melon-0-s.webp" data-s="/images/home/skill/melon-0-s-p.webp"></i><i class="h-wi" data-at="melon" style="opacity:var(--g)" data-l="/images/home/skill/melon-1-s.webp" data-s="/images/home/skill/melon-1-s-p.webp"></i><i class="h-wleft"><i class="h-wi h-wshut" data-at="melon" data-l="/images/home/skill/melon-0.webp" data-s="/images/home/skill/melon-0-p.webp"></i><i class="h-wi h-whalf" data-at="melon" data-l="/images/home/skill/melon-l.webp" data-s="/images/home/skill/melon-l-p.webp"></i></i><i class="h-wi h-wshut" data-at="melon" data-l="/images/home/skill/melon-0.webp" data-s="/images/home/skill/melon-0-p.webp"></i><i class="h-wi h-whalf" data-at="melon" data-l="/images/home/skill/melon-r.webp" data-s="/images/home/skill/melon-r-p.webp"></i></div></div>
+      <div class="h-wset" data-of="feed" hidden><i class="h-wi" data-at="table" data-l="/images/home/skill/table.webp" data-s="/images/home/skill/table-p.webp"></i><div class="h-wjob"><i class="h-wi" data-at="card" data-l="/images/home/skill/card.webp /images/home/skill/card-s.webp" data-s="/images/home/skill/card-p.webp /images/home/skill/card-s-p.webp"></i><canvas class="h-wi h-wglue" data-at="glue" data-l="/images/home/skill/glue.webp /images/home/skill/glue-s.webp" data-s="/images/home/skill/glue-p.webp /images/home/skill/glue-s-p.webp"></canvas></div></div>
+    </div>
+    <i class="h-wlow"></i>
+    <div class="h-wcall h-wdim" data-of="light" data-l="/images/home/skill/signs-l.webp" data-s="/images/home/skill/signs-l-p.webp" hidden><i style="--c:5;--gx:0;--gy:0"></i><i class="n" style="--c:6;--gx:2;--gy:0"></i><i class="n" style="--c:7;--gx:1;--gy:0"></i><i class="n" style="--c:8;--gx:1;--gy:0"></i><i style="--c:9;--gx:3;--gy:1"></i></div>
+    <div class="h-wcall h-wtop"><i style="--c:5;--gx:0;--gy:0"></i><i class="n" style="--c:6;--gx:2;--gy:0"></i><i class="n" style="--c:7;--gx:1;--gy:0"></i><i class="n" style="--c:8;--gx:1;--gy:0"></i><i style="--c:9;--gx:3;--gy:1"></i></div>
+    <i class="h-wword"></i>
+    <div class="h-warms">
+      <div class="h-wi h-wtool" data-at="driver" data-of="turn"><i data-l="/images/home/skill/tool-driver.webp" data-s="/images/home/skill/tool-driver-p.webp"></i><i class="h-wbit" data-l="/images/home/skill/bit.webp" data-s="/images/home/skill/bit-p.webp"></i></div>
+      <div class="h-wi h-wtool" data-at="torch" data-of="light" hidden><i data-l="/images/home/skill/tool-torch-0.webp" data-s="/images/home/skill/tool-torch-0-p.webp"></i><i class="h-wday" data-l="/images/home/skill/tool-torch-1.webp" data-s="/images/home/skill/tool-torch-1-p.webp"></i></div>
+      <div class="h-wi h-wtool" data-at="iron" data-of="heat" hidden><i data-l="/images/home/skill/tool-iron.webp" data-s="/images/home/skill/tool-iron-p.webp"></i><i class="h-wsign" data-l="/images/home/skill/tool-iron-on.webp" data-s="/images/home/skill/tool-iron-on-p.webp"></i></div>
+      <div class="h-wi h-wtool" data-at="knife" data-of="speed" hidden><i data-l="/images/home/skill/tool-knife.webp" data-s="/images/home/skill/tool-knife-p.webp"></i></div>
+      <div class="h-wi h-wtool" data-at="gun" data-of="feed" hidden><i data-l="/images/home/skill/tool-gun.webp" data-s="/images/home/skill/tool-gun-p.webp"></i></div>
+      <div class="h-warm"><i class="h-wnight" data-at="arm0" data-l="/images/home/skill/arm-0.webp" data-s="/images/home/skill/arm-0-p.webp"></i><i class="h-wnight h-wday" data-at="arm0" data-l="/images/home/skill/arm-1.webp" data-s="/images/home/skill/arm-1-p.webp"></i><i class="h-wother" data-at="arm" data-l="/images/home/skill/arm.webp" data-s="/images/home/skill/arm-p.webp"></i><div class="h-wtag"><p><i style="--i:-4">t</i><i style="--i:-3">u</i><i style="--i:-2">r</i><i style="--i:-1">n</i><i style="--i:0">(</i><i class="n" style="--i:1">1</i><i class="n" style="--i:2">0</i><i class="n" style="--i:3">0</i><i style="--i:4">)</i></p></div><svg class="h-wline" viewBox="0 0 100 100"><filter id="h-whollow"><feMorphology in="SourceAlpha" radius="2" result="e"/><feFlood flood-color="#eab65a"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="e" operator="out"/></filter><path pathLength="1" d="M-91 45 -86 58 -76 71 -59 81 -39 88 -15 91 10 90 34 86 57 78 75 68 88 55 96 41 97 27"/><path pathLength="1" d="M-91 45 -86 58 -76 71 -59 81 -39 88 -15 91 10 90 34 86 57 78 75 68 88 55 96 41 97 27"/></svg></div>
+    </div>
+    <div class="h-wfront h-wjob" data-of="speed" hidden><i class="h-wi h-wshut" data-at="melon" data-l="/images/home/skill/melon-0.webp" data-s="/images/home/skill/melon-0-p.webp"></i><i class="h-wi h-whalf" data-at="melon" data-l="/images/home/skill/melon-r.webp" data-s="/images/home/skill/melon-r-p.webp"></i><i class="h-wcrack"></i></div>
+  </div></div>
 
-      <section class="band" aria-labelledby="make-title">
-        <div class="wrap">
-          <div class="band__head"><h2 id="make-title" class="t-h2">Basalt、ToolIF 和 ToolPlace</h2></div>
-          <ul class="home-trio">
-            <li>
-              <div class="home-trio__art home-trio__art--face"><img src="/images/toolplace/manual-face.webp" width="1000" height="1000" alt="Basalt 工具侧的线稿：三段锁紧斜面围着十个弹簧触点" loading="lazy" decoding="async"></div>
-              <h3 class="t-h3">Basalt</h3>
-              <p class="home-trio__role">装在机械臂上的底座</p>
-              <p class="home-trio__text">Basalt 装在 ISO 9409&#8209;1&#8209;50&#8209;4&#8209;M6 法兰上，向工具提供 24&nbsp;V、5&nbsp;V 和&nbsp;CAN。换工具只需按下、旋转&nbsp;40°、抬起</p>
-              <a class="line-link" href="/zh-cn/products/basalt/">Basalt 规格</a>
-            </li>
-            <li>
-              <div class="home-trio__art home-trio__art--card">
-                <dl class="card" lang="en" aria-label="电动螺丝刀的工具卡（英文）">
-                  <div><dt>what</dt><dd>electric screwdriver</dd></div>
-                  <div><dt>does</dt><dd>Turns a screw with a bit until the screw is tight.</dd></div>
-                  <div><dt>use</dt><dd>Put the bit in the screw head. Set turn to 100. Follow the screw down until its head is flat with the surface.</dd></div>
-                  <div><dt>avoid</dt><dd>Do not start turning before the bit is in the screw head. Do not press harder than 30 N.</dd></div>
-                  <div><dt>done</dt><dd>The screw head is flat with the surface.</dd></div>
-                  <div><dt>fail</dt><dd>The bit slips out of the head: set turn to 0, lift, and put the bit in again.</dd></div>
-                </dl>
-              </div>
-              <h3 class="t-h3">ToolIF</h3>
-              <p class="home-trio__role">工具里的英文描述</p>
-              <p class="home-trio__text">每把用电的工具存有自己的用途、外形、质量、限值、控制项和读数。装上后机器人读取这份描述，并据此生成控制项</p>
-              <a class="line-link" href="/zh-cn/toolif/">ToolIF 工作原理</a>
-            </li>
-            <li>
-              <div class="home-trio__art home-trio__art--cover"><img src="/images/toolplace/tools/screwdriver.webp" width="1000" height="1000" alt="细长的电动螺丝刀，带一根钢制批头，放在一张白色 A4 纸上" loading="lazy" decoding="async"></div>
-              <h3 class="t-h3">ToolPlace</h3>
-              <p class="home-trio__role">机械臂末端工具商城</p>
-              <p class="home-trio__text">先选机械臂，再选底座，然后选工具。留下邮箱提交订单，一个工作日内收到回复</p>
-              <a class="line-link" href="/zh-cn/toolplace/">选购工具</a>
-            </li>
-          </ul>
-          <a class="rowlink home-earns" href="/zh-cn/about/"><span>熙联迈的收入来自<wbr>底座&nbsp;Basalt，<wbr>以及每把用电的工具里的<wbr>工具模块</span><small>公司</small></a>
-        </div>
-      </section>
+  <div class="h-win">
+    <div class="h-wwho"><h2 class="h-2" id="skill-h"><span>单词由工具带来，</span> <b data-say="数字由大模型来填|开还是关由大模型决定|现在数字由你来填|现在开还是关由你决定">数字由大模型来填</b></h2></div>
+    <p class="h-wsay">对智能体来说，<wbr>这就是一个 <b>skill</b>：<wbr>一份说明，<wbr>加上可以调用的函数</p>
 
-      <section class="band home-shop" aria-labelledby="tools-title">
-        <div class="wrap">
-          <div class="home-headrow">
-            <h2 id="tools-title" class="t-h2">ToolPlace 上的工具</h2>
-            <a class="line-link" href="/zh-cn/toolplace/">选购工具</a>
-          </div>
-          <div class="tp home-shop__in" data-added="“{name}”已加入购物车">
-            <div class="pane home-find">
-              <form class="home-find__form" role="search" action="/zh-cn/toolplace/arms/" data-armfind="/zh-cn/toolplace/base/" data-yes="Basalt 支持" data-plate="先装转接板" data-ask="待确认" data-no="暂不支持" data-none="没有找到“{q}”。到机械臂库里筛选，或者自己填写型号和法兰" data-near="没有找到“{q}”，下面是“{near}”的结果" data-all="查看全部 {n} 个结果" data-found="找到 {n} 款机械臂" data-found-1="找到 1 款机械臂">
-                <label for="home-arm">你用哪款机械臂？</label>
-                <div class="home-find__f">
-                  <input id="home-arm" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" placeholder="输入厂商或型号，例如 UR5e">
-                  <ul id="home-arm-list" role="listbox" aria-label="机械臂" tabindex="-1" hidden></ul>
-                </div>
-              </form>
-              <p class="home-find__eg"><span>常见型号</span><a href="/zh-cn/toolplace/base/?arm=universal-robots-ur5e">UR5e</a><a href="/zh-cn/toolplace/base/?arm=franka-robotics-franka-research-3">Franka Research 3</a><a href="/zh-cn/toolplace/base/?arm=ufactory-xarm-6">众为创造 xArm 6</a><a href="/zh-cn/toolplace/base/?arm=jaka-zu-5">节卡 Zu5</a><a href="/zh-cn/toolplace/base/?arm=universal-robots-ur10e">UR10e</a><a href="/zh-cn/toolplace/base/?arm=dobot-cr5a">越疆 CR5A</a></p>
-              <a class="home-find__all" href="/zh-cn/toolplace/arms/">浏览全部 <span data-catalog-count="arms">4,598</span> 款机械臂</a>
-              <p class="home-find__why">工具装在底座上，底座装在机械臂法兰上，所以先选机械臂</p>
-            </div>
-            <!-- product cards: written by scripts/build-toolplace.py home, never by hand -->
-<script>(function(c){function f(){var o;try{o=JSON.parse(localStorage.getItem("xl-order"))}catch(e){}c.toggle("tp-no",!!(o&&o.arm&&o.arm.basalt==="no"))}f();addEventListener("xl-order",f);addEventListener("pageshow",f)})(document.documentElement.classList)</script>
-<div class="cardsrow"><ul class="cards cards--row">
-          <li class="pc" data-tool="screwdriver">
-            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/screwdriver-s.webp" srcset="/images/toolplace/tools/screwdriver-s.webp 500w, /images/toolplace/tools/screwdriver.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="细长的电动螺丝刀，带钢制批头，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
-            <p class="pc__top"><span class="code">TP-1001</span><span class="mark">熙联迈官方</span></p>
-            <h3 class="pc__name"><a href="/zh-cn/toolplace/screwdriver/">电动螺丝刀</a></h3>
-            <p class="pc__does">把螺丝拧紧</p>
-            <p class="pc__seat">带驱动，装在 Basalt 上</p>
-            <dl class="pc__figs"><div><dt>质量</dt><dd>0.41 kg</dd></div><div><dt>尺寸</dt><dd>60 × 60 × 235 mm</dd></div></dl>
-            <p class="pc__price">询价</p>
-            <span class="buy" data-buy="screwdriver" data-no="TP-1001" data-level="2" data-status="soon" data-en="Screwdriver" data-zh="电动螺丝刀"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=screwdriver">加入购物车<span class="visually-hidden">“电动螺丝刀”</span></a><span class="qty" role="group" aria-label="“电动螺丝刀”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“电动螺丝刀”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“电动螺丝刀”的数量">+</button></span></span>
-          </li>
-          <li class="pc" data-tool="clothes-iron">
-            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/clothes-iron-s.webp" srcset="/images/toolplace/tools/clothes-iron-s.webp 500w, /images/toolplace/tools/clothes-iron.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="熨斗，带弧形提手和平底板，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
-            <p class="pc__top"><span class="code">TP-1002</span><span class="mark">熙联迈官方</span></p>
-            <h3 class="pc__name"><a href="/zh-cn/toolplace/clothes-iron/">熨斗</a></h3>
-            <p class="pc__does">用加热的底板把布料压平</p>
-            <p class="pc__seat">带驱动，装在 Basalt 上</p>
-            <dl class="pc__figs"><div><dt>质量</dt><dd>0.76 kg</dd></div><div><dt>尺寸</dt><dd>100 × 236 × 124 mm</dd></div></dl>
-            <p class="pc__price">询价</p>
-            <span class="buy" data-buy="clothes-iron" data-no="TP-1002" data-level="2" data-status="soon" data-en="Clothes iron" data-zh="熨斗"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=clothes-iron">加入购物车<span class="visually-hidden">“熨斗”</span></a><span class="qty" role="group" aria-label="“熨斗”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“熨斗”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“熨斗”的数量">+</button></span></span>
-          </li>
-          <li class="pc" data-tool="glue-gun">
-            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/glue-gun-s.webp" srcset="/images/toolplace/tools/glue-gun-s.webp 500w, /images/toolplace/tools/glue-gun.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="直筒形热熔胶枪，带黄铜胶嘴，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
-            <p class="pc__top"><span class="code">TP-1003</span><span class="mark">熙联迈官方</span></p>
-            <h3 class="pc__name"><a href="/zh-cn/toolplace/glue-gun/">热熔胶枪</a></h3>
-            <p class="pc__does">熔化胶棒，沿着路线涂出一道胶</p>
-            <p class="pc__seat">带驱动，装在 Basalt 上</p>
-            <dl class="pc__figs"><div><dt>质量</dt><dd>0.38 kg</dd></div><div><dt>尺寸</dt><dd>60 × 60 × 200 mm</dd></div></dl>
-            <p class="pc__price">询价</p>
-            <span class="buy" data-buy="glue-gun" data-no="TP-1003" data-level="2" data-status="soon" data-en="Glue gun" data-zh="热熔胶枪"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=glue-gun">加入购物车<span class="visually-hidden">“热熔胶枪”</span></a><span class="qty" role="group" aria-label="“热熔胶枪”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“热熔胶枪”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“热熔胶枪”的数量">+</button></span></span>
-          </li>
-          <li class="pc" data-tool="carving-knife">
-            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/carving-knife-s.webp" srcset="/images/toolplace/tools/carving-knife-s.webp 500w, /images/toolplace/tools/carving-knife.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="电动刀，带两片锯齿长刀片，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
-            <p class="pc__top"><span class="code">TP-1004</span><span class="mark">熙联迈官方</span></p>
-            <h3 class="pc__name"><a href="/zh-cn/toolplace/carving-knife/">电动刀</a></h3>
-            <p class="pc__does">两片锯齿刀片来回滑动，切开食物</p>
-            <p class="pc__seat">带驱动，装在 Basalt 上</p>
-            <dl class="pc__figs"><div><dt>质量</dt><dd>0.62 kg</dd></div><div><dt>尺寸</dt><dd>60 × 60 × 440 mm</dd></div></dl>
-            <p class="pc__price">询价</p>
-            <span class="buy" data-buy="carving-knife" data-no="TP-1004" data-level="2" data-status="soon" data-en="Carving knife" data-zh="电动刀"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=carving-knife">加入购物车<span class="visually-hidden">“电动刀”</span></a><span class="qty" role="group" aria-label="“电动刀”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“电动刀”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“电动刀”的数量">+</button></span></span>
-          </li>
-          <li class="pc" data-tool="work-light">
-            <div class="pc__pic"><span class="pic"><img src="/images/toolplace/tools/work-light-s.webp" srcset="/images/toolplace/tools/work-light-s.webp 500w, /images/toolplace/tools/work-light.webp 1000w" sizes="(max-width: 699px) 50vw, 250px" width="500" height="500" alt="细长的工作灯，带圆形灯头，放在一张白色 A4 纸上" loading="lazy" decoding="async"></span><span class="status status--half">即将推出</span></div>
-            <p class="pc__top"><span class="code">TP-1005</span><span class="mark">熙联迈官方</span></p>
-            <h3 class="pc__name"><a href="/zh-cn/toolplace/work-light/">工作灯</a></h3>
-            <p class="pc__does">照亮灯头对准的位置</p>
-            <p class="pc__seat">带驱动，装在 Basalt 上</p>
-            <dl class="pc__figs"><div><dt>质量</dt><dd>0.24 kg</dd></div><div><dt>尺寸</dt><dd>62 × 62 × 152 mm</dd></div></dl>
-            <p class="pc__price">询价</p>
-            <span class="buy" data-buy="work-light" data-no="TP-1005" data-level="2" data-status="soon" data-en="Work light" data-zh="工作灯"><a class="btn-buy" data-add href="/zh-cn/toolplace/arms/?tool=work-light">加入购物车<span class="visually-hidden">“工作灯”</span></a><span class="qty" role="group" aria-label="“工作灯”的数量" data-min="0" data-max="99" hidden><button type="button" data-less aria-label="减少“工作灯”的数量">−</button><output data-qty aria-live="off">1</output><button type="button" data-more aria-label="增加“工作灯”的数量">+</button></span></span>
-          </li>
-        </ul></div>
-            <!-- /product cards -->
-            <ul class="home-counts">
-              <li><b data-catalog-count="tools">40</b><span>商城里的工具</span></li>
-              <li><b data-catalog-count="soon">5</b><span>即将推出</span></li>
-              <li><b data-catalog-count="planned">35</b><span>规划中</span></li>
-              <li><b data-catalog-count="arms">4,598</b><span>机械臂库里的机械臂</span></li>
-            </ul>
-          </div>
-        </div>
-      </section>
+    <p class="h-wring"><b>Basalt 底座</b></p>
+
+    <div class="h-wnum">
+      <input type="range" min="0" max="120" step="1" value="100" aria-label="turn 的数字" aria-valuetext="100" aria-describedby="skill-m" hidden>
+      <button type="button" role="switch" aria-checked="true" aria-label="heat" aria-describedby="skill-m" hidden></button></div>
+    <p class="h-wmean" id="skill-m"><span data-of="turn">批头的转速，<wbr>0–100&nbsp;%</span><span data-of="light" hidden>亮度，<wbr>0–100&nbsp;%</span><span data-of="heat" hidden>底板加热，<wbr>开或关</span><span data-of="speed" hidden>刀片的速度，<wbr>0–100&nbsp;%</span><span data-of="feed" hidden>出胶量，<wbr>0–100&nbsp;%</span></p>
+    <div class="h-wscale" data-of="turn light speed feed" aria-hidden="true"><i></i></div>
+    <p class="h-wnow"><span data-who="hint" hidden><span data-of="turn light speed feed">拖动数字，<wbr>也可以拖过&nbsp;100</span><span data-of="heat" hidden>点一下开或关</span></span><span data-who="say" hidden></span><small data-who="in" hidden>工具报告</small><small data-who="done">活干完了</small><code data-who="stop done">turn(<b>0</b>)</code> <code data-who="in stop" hidden>turn_now:&nbsp;0&nbsp;%</code><span data-who="over" hidden>工具把它限制为&nbsp;100，<span>并报告 <code>LIMIT_ACTIVE</code></span></span></p>
+
+    <div class="h-wask" role="group" aria-labelledby="skill-p"><small id="skill-p">有人对机器人说</small>
+      <p data-of="turn"><button type="button" data-v="100" aria-pressed="true" disabled>“把这颗螺丝拧紧”</button> <button type="button" data-v="x.5" aria-pressed="false" disabled>“慢一半”</button> <button type="button" data-v="0" aria-pressed="false" disabled>“关掉”</button></p>
+      <p data-of="light" hidden><button type="button" data-v="80" aria-pressed="true" disabled>“把这里照亮”</button> <button type="button" data-v="x.5" aria-pressed="false" disabled>“太亮了，<wbr>暗一半”</button> <button type="button" data-v="0" aria-pressed="false" disabled>“关灯”</button></p>
+      <p data-of="heat" hidden><button type="button" data-v="100" aria-pressed="true" disabled>“把这块布熨平”</button> <button type="button" data-v="0" aria-pressed="false" disabled>“让它凉下来”</button></p>
+      <p data-of="speed" hidden><button type="button" data-v="60" aria-pressed="true" disabled>“把这个瓜切成两半”</button> <button type="button" data-v="x.5" aria-pressed="false" disabled>“慢一半”</button> <button type="button" data-v="0" aria-pressed="false" disabled>“关掉”</button></p>
+      <p data-of="feed" hidden><button type="button" data-v="50" aria-pressed="true" disabled>“用胶在纸板上写字”</button> <button type="button" data-v="x.6" aria-pressed="false" disabled>“胶打细一点”</button> <button type="button" data-v="x2" aria-pressed="false" disabled>“胶量加一倍”</button></p>
     </div>
 
-    <section class="band home-ways" id="start" aria-labelledby="start-title">
-      <div class="wrap">
-        <div class="band__head"><h2 id="start-title" class="t-h2">从哪里开始</h2></div>
-        <div class="home-ways__row">
-          <div class="home-way home-way--arm">
-            <div class="home-way__art"><img src="/images/toolplace/arm-cobot-night.webp" width="540" height="1065" alt="六轴机械臂的线稿，末端装着 Basalt" loading="lazy" decoding="async"></div>
-            <h3 class="t-h3">你有机械臂</h3>
-            <p>在机械臂库里找到你的型号，<wbr>再选底座和工具，留下邮箱提交订单。现在不付款</p>
-            <a class="btn btn--light" href="/zh-cn/toolplace/arms/">选机械臂</a>
-            <p class="note">我们在一个工作日内回复</p>
-          </div>
-          <div class="home-way home-way--maker">
-            <div class="home-way__art"><img src="/images/toolplace/gripper-night.webp" width="384" height="538" alt="两指夹爪的线稿，接口在上" loading="lazy" decoding="async"></div>
-            <h3 class="t-h3">你做工具</h3>
-            <ul class="home-way__list">
-              <li><a href="/zh-cn/toolplace/publish/scan/">不用电的工具</a><span>放在 A4 纸上，用手机拍一圈</span></li>
-              <li><a href="/zh-cn/toolplace/design/">用电的工具</a><span>按设计教程改装或设计，把文件发给我们</span></li>
-              <li><a href="/zh-cn/toolplace/suppliers/">工具厂家</a><span>批量生产，直接和我们谈</span></li>
-            </ul>
-            <a class="btn btn--light" href="/zh-cn/toolplace/publish/">发布工具</a>
-            <p class="note">ToolPlace 佣金 0%，没有上架费</p>
-          </div>
-          <div class="home-way home-way--oem">
-            <div class="home-way__art"><img src="/images/toolplace/manual-fix-night.webp" width="480" height="695" alt="线稿：Basalt 在机械臂末端和四颗固定螺钉之间" loading="lazy" decoding="async"></div>
-            <h3 class="t-h3">你做机械臂</h3>
-            <p>Basalt 需要 ISO&nbsp;9409&#8209;1&#8209;50&#8209;4&#8209;M6 法兰、24&nbsp;V&nbsp;直流供电，以及&nbsp;CAN 或&nbsp;RS&#8209;485&nbsp;总线。发来机械臂资料，我们和你一起确认安装、供电和总线</p>
-            <a class="btn btn--line" href="/zh-cn/integration/#start">咨询方案</a>
-            <p class="note">Basalt 在 ToolPlace 下单，询价</p>
-          </div>
-        </div>
-        <a class="rowlink" href="/zh-cn/products/"><img src="/images/shop-octant-studio-v1.webp" width="1586" height="992" alt="" loading="lazy" decoding="async"><b>调试工具</b><span>机器人开发调试用的 CAN&nbsp;FD 与串口适配器</span></a>
+    <div class="h-wfive"><div class="h-wpick" role="group" aria-label="选一件工具">
+      <button type="button" data-tool="turn" aria-pressed="true" disabled><i style="--n:1"></i><span>电动螺丝刀</span></button>
+      <button type="button" data-tool="light" aria-pressed="false" disabled><i style="--n:0"></i><span>工作灯</span></button>
+      <button type="button" data-tool="heat" aria-pressed="false" disabled><i style="--n:2"></i><span>熨斗</span></button>
+      <button type="button" data-tool="speed" aria-pressed="false" disabled><i style="--n:4"></i><span>电动刀</span></button>
+      <button type="button" data-tool="feed" aria-pressed="false" disabled><i style="--n:3"></i><span>热熔胶枪</span></button>
+      </div><button class="h-wfilm" type="button" aria-label="暂停轮换工具" data-play="继续轮换工具" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M15.5 15.5h4v13h-4zM24.5 15.5h4v13h-4z"/><path d="M16.5 14.8 28.5 22l-12 7.2z"/><circle cx="22" cy="22" r="17.5"/></svg></button></div>
+
+    <p class="h-wfoot"><a href="/zh-cn/products/basalt/">Basalt 底座现在可以订购</a>，<span>五件工具即将推出</span></p>
+    <p class="visually-hidden" role="status"></p>
+  </div>
+</div>
+
+  <!-- One tool in words -->
+  <div class="sheet h-two" data-two data-tool="turn">
+    <div class="wrap h-tool">
+      <figure class="h-form__tool"><picture data-form="turn"><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/tool-screwdriver-l.webp" width="960" height="2072"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/tool-screwdriver.webp" width="640" height="1381"><img src="/images/home/tool-screwdriver-s.webp" width="420" height="906" alt="朝下的机械臂末端是 Basalt 底座，装着一把电动螺丝刀" loading="lazy" decoding="async"></picture><picture data-form="light" hidden><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/tool-light-l.webp" width="960" height="2072"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/tool-light.webp" width="640" height="1381"><img src="/images/home/tool-light-s.webp" width="420" height="906" alt="朝下的机械臂末端是 Basalt 底座，装着一盏工作灯" loading="lazy" decoding="async"></picture><picture data-form="heat" hidden><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/tool-iron-l.webp" width="960" height="2072"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/tool-iron.webp" width="640" height="1381"><img src="/images/home/tool-iron-s.webp" width="420" height="906" alt="朝下的机械臂末端是 Basalt 底座，装着一个熨斗" loading="lazy" decoding="async"></picture><picture data-form="speed" hidden><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/tool-knife-l.webp" width="960" height="2072"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/tool-knife.webp" width="640" height="1381"><img src="/images/home/tool-knife-s.webp" width="420" height="906" alt="朝下的机械臂末端是 Basalt 底座，装着一把电动刀" loading="lazy" decoding="async"></picture><picture data-form="feed" hidden><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/tool-glue-l.webp" width="960" height="2072"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/tool-glue.webp" width="640" height="1381"><img src="/images/home/tool-glue-s.webp" width="420" height="906" alt="朝下的机械臂末端是 Basalt 底座，装着一把热熔胶枪" loading="lazy" decoding="async"></picture>
+        <figcaption><p class="h-tag h-tag--arm"><b>机械臂</b><i></i></p><p class="h-tag h-tag--base"><b>Basalt</b><i></i></p><p class="h-tag h-tag--tool"><b data-form="turn">电动螺丝刀</b><b data-form="light" hidden>工作灯</b><b data-form="heat" hidden>熨斗</b><b data-form="speed" hidden>电动刀</b><b data-form="feed" hidden>热熔胶枪</b><i></i></p></figcaption></figure>
+      <div class="h-form__text">
+        <h3 class="h-2 h-say"><span><span class="h-u">装在手腕上，</span><span class="h-u" data-form="turn"><span class="h-u">它是一把</span><span class="h-u">电动螺丝刀，</span></span><span class="h-u" data-form="light" hidden><span class="h-u">它是一盏</span><span class="h-u">工作灯，</span></span><span class="h-u" data-form="heat" hidden><span class="h-u">它是一个</span><span class="h-u">熨斗，</span></span><span class="h-u" data-form="speed" hidden><span class="h-u">它是一把</span><span class="h-u">电动刀，</span></span><span class="h-u" data-form="feed" hidden><span class="h-u">它是一把</span><span class="h-u">热熔胶枪，</span></span></span> <span><span class="h-u">对大模型来说，</span><span class="h-u">它是这几句话</span></span></h3>
+        <p class="h-nohand"><span><span class="h-u">工具怎么握、</span><span class="h-u">开关在哪里，</span><span class="h-u">大模型都不用管</span></span> <span><span class="h-u">手臂怎么动，</span><span class="h-u">由机器人自己的程序决定</span></span></p>
+        <dl class="h-words" data-form="turn" data-file="/toolplace/screwdriver/SKILL.md" data-task="批头已经插进螺丝头，把这颗螺丝拧紧">
+          <div style="--i: 0"><dt>做什么</dt><dd><span>用批头转动螺丝，直到拧紧</span><span class="h-orig" lang="en"><b lang="zh-CN">工具里存的原文</b> Turns a screw with a bit until the screw&nbsp;is&nbsp;tight.</span></dd></div>
+          <div style="--i: 1"><dt>怎么用</dt><dd><span><span class="h-u">批头插进螺丝头，</span><span class="h-u">把 <code>turn</code> 设为 100</span></span><span><span class="h-u">跟着螺丝往下走，</span><span class="h-u">直到螺丝头和表面齐平</span></span><span class="h-orig" lang="en">Put the bit in the screw head. Set&nbsp;turn&nbsp;to&nbsp;100. Follow the screw down until its head is flat with the surface.</span></dd></div>
+          <div style="--i: 2"><dt>不要做什么</dt><dd><span>批头插进螺丝头之前不要转</span><span>下压力不要超过 30&nbsp;N</span><span class="h-orig" lang="en">Do not start turning before the bit is in the screw head. Do not press harder than 30&nbsp;N.</span></dd></div>
+          <div style="--i: 3"><dt>可以调用的函数</dt><dd><span class="h-fn"><code>turn(0–100)</code> <small><span class="h-u">批头的转速，</span><span class="h-u">单位 %，</span><span class="h-u">0 为关</span></small></span></dd></div>
+        </dl>
+        <dl class="h-words" data-form="light" data-file="/toolplace/work-light/SKILL.md" data-task="照亮那颗松了的螺丝" hidden>
+          <div style="--i: 0"><dt>做什么</dt><dd><span>照亮它对准的位置</span><span class="h-orig" lang="en"><b lang="zh-CN">工具里存的原文</b> Lights the place it&nbsp;points&nbsp;at.</span></dd></div>
+          <div style="--i: 1"><dt>怎么用</dt><dd><span><span class="h-u">灯头对准要照亮的位置，</span><span class="h-u">距离 100 到 400&nbsp;mm</span></span><span>把 <code>light</code> 设为 80</span><span class="h-orig" lang="en">Point the lens at the place to light. Keep it 100 to 400&nbsp;mm away. Set&nbsp;light&nbsp;to&nbsp;80.</span></dd></div>
+          <div style="--i: 2"><dt>不要做什么</dt><dd><span>灯头不要对着眼睛和相机</span><span>灯亮着的时候不要遮住灯头</span><span class="h-orig" lang="en">Do not point the lens at eyes or cameras. Do not cover the lens while the light&nbsp;is&nbsp;on.</span></dd></div>
+          <div style="--i: 3"><dt>可以调用的函数</dt><dd><span class="h-fn"><code>light(0–100)</code> <small><span class="h-u">亮度，</span><span class="h-u">单位 %，</span><span class="h-u">0 为关</span></small></span></dd></div>
+        </dl>
+        <dl class="h-words" data-form="heat" data-file="/toolplace/clothes-iron/SKILL.md" data-task="把这件衬衫熨平" hidden>
+          <div style="--i: 0"><dt>做什么</dt><dd><span>用加热的底板把布料压平</span><span class="h-orig" lang="en"><b lang="zh-CN">工具里存的原文</b> Flattens fabric with a heated&nbsp;flat&nbsp;plate.</span></dd></div>
+          <div style="--i: 1"><dt>怎么用</dt><dd><span>把 <code>heat</code> 设为 on</span><span><span class="h-u">底板平压在布料上，</span><span class="h-u">沿直线慢慢移动</span></span><span class="h-orig" lang="en">Set&nbsp;heat&nbsp;to&nbsp;on. Press the sole flat on the fabric. Move in slow straight strokes.</span></dd></div>
+          <div style="--i: 2"><dt>不要做什么</dt><dd><span>底板不要碰到皮肤和塑料</span><span>在同一处不要停留超过 3&nbsp;s</span><span class="h-orig" lang="en">Do not touch skin or plastic with the sole. Do not leave the sole on one place for more than 3&nbsp;s.</span></dd></div>
+          <div style="--i: 3"><dt>可以调用的函数</dt><dd><span class="h-fn"><code>heat("on")</code> <code>heat("off")</code> <small><span class="h-u">底板加热，</span><span class="h-u">on 或 off</span></small></span></dd></div>
+        </dl>
+        <dl class="h-words" data-form="speed" data-file="/toolplace/carving-knife/SKILL.md" data-task="从这个瓜上切下两片" hidden>
+          <div style="--i: 0"><dt>做什么</dt><dd><span><span class="h-u">两片锯齿刀片</span><span class="h-u">来回滑动，</span><span class="h-u">切开食物</span></span><span class="h-orig" lang="en"><b lang="zh-CN">工具里存的原文</b> Cuts food with two serrated blades that slide back&nbsp;and&nbsp;forth.</span></dd></div>
+          <div style="--i: 1"><dt>怎么用</dt><dd><span><span class="h-u">把 <code>speed</code> 设为 60，</span><span class="h-u">刀片轻放在食物上</span></span><span><span class="h-u">慢慢往下走，</span><span class="h-u">由刀片把食物切开</span></span><span class="h-orig" lang="en">Set&nbsp;speed&nbsp;to&nbsp;60. Rest the blade on the food. Move down slowly and let the blades do the cutting.</span></dd></div>
+          <div style="--i: 2"><dt>不要做什么</dt><dd><span>不要碰刀片</span><span>不要切骨头、金属和冷冻食物</span><span>下压力不要超过 20&nbsp;N</span><span class="h-orig" lang="en">Do not touch the blades. Do not cut bone, metal or frozen food. Do not press harder than 20&nbsp;N.</span></dd></div>
+          <div style="--i: 3"><dt>可以调用的函数</dt><dd><span class="h-fn"><code>speed(0–100)</code> <small><span class="h-u">刀片的速度，</span><span class="h-u">单位 %，</span><span class="h-u">0 为关</span></small></span></dd></div>
+        </dl>
+        <dl class="h-words" data-form="feed" data-file="/toolplace/glue-gun/SKILL.md" data-task="把屋顶粘到小房子上，工具报告 ready 为 yes，胶嘴就在接缝上方" hidden>
+          <div style="--i: 0"><dt>做什么</dt><dd><span>熔化胶棒，涂出一道胶</span><span class="h-orig" lang="en"><b lang="zh-CN">工具里存的原文</b> Melts a glue stick and lays a line&nbsp;of&nbsp;glue.</span></dd></div>
+          <div style="--i: 1"><dt>怎么用</dt><dd><span><span class="h-u">把 <code>heat</code> 设为 on，</span><span class="h-u">等到 <code>ready</code> 变成 yes</span></span><span><span class="h-u">胶嘴保持在表面上方 2&nbsp;mm，</span><span class="h-u">把 <code>feed</code> 设为 50，</span><span class="h-u">沿着路线移动</span></span><span class="h-orig" lang="en">Set&nbsp;heat&nbsp;to&nbsp;on and wait until ready is yes. Hold the tip 2&nbsp;mm above the surface. Set&nbsp;feed&nbsp;to&nbsp;50 and move along&nbsp;the&nbsp;line.</span></dd></div>
+          <div style="--i: 2"><dt>不要做什么</dt><dd><span>不要碰胶嘴</span><span>胶嘴停着不动时不要继续出胶</span><span class="h-orig" lang="en">Do not touch the tip. Do not leave feed on while the tip&nbsp;stands&nbsp;still.</span></dd></div>
+          <div style="--i: 3"><dt>可以调用的函数</dt><dd><span class="h-fn"><code>heat("on")</code> <code>heat("off")</code> <small><span class="h-u">胶嘴加热，</span><span class="h-u">on 或 off</span></small></span><span class="h-fn"><code>feed(0–100)</code> <small><span class="h-u">出胶量，</span><span class="h-u">单位 %，</span><span class="h-u">0 为关</span></small></span></dd></div>
+        </dl>
+        <p class="h-once"><span class="h-u">这几句话由工具厂家写一次，</span><span class="h-u">每台机器人读到的都一样</span></p>
+        <div class="h-try"><button class="btn btn--ink h-copy" type="button" data-skill data-end="写出现在需要的函数调用，每行一个。&#10;任务：" data-done="已复制"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5v-3h8v8h-3M2.5 5.5h8v8h-8z"/><path d="m3 8.5 3.5 3.5 7-7.5"/></svg><span>复制这份说明</span></button><a class="line-link" data-form="turn" href="/toolplace/screwdriver/SKILL.md">打开 skill 文件（SKILL.md）</a><a class="line-link" data-form="light" hidden href="/toolplace/work-light/SKILL.md">打开 skill 文件（SKILL.md）</a><a class="line-link" data-form="heat" hidden href="/toolplace/clothes-iron/SKILL.md">打开 skill 文件（SKILL.md）</a><a class="line-link" data-form="speed" hidden href="/toolplace/carving-knife/SKILL.md">打开 skill 文件（SKILL.md）</a><a class="line-link" data-form="feed" hidden href="/toolplace/glue-gun/SKILL.md">打开 skill 文件（SKILL.md）</a>
+          <p><span class="h-u">把说明贴到你常用的 AI 助手里，</span><span class="h-u">把最后一行换成你自己的要求，</span><span class="h-u">看它会调用哪个函数、填多少</span></p></div>
       </div>
-    </section>
-  </main>
+      <ul class="h-gains"><li class="h-4"><span class="h-u">工具做什么，</span><span class="h-u">由大模型决定</span></li><li class="h-4" data-form="turn"><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></li><li class="h-4" data-form="light" hidden><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></li><li class="h-4" data-form="heat" hidden><span class="h-u">加热了多久，</span><span class="h-u">工具自己报告</span></li><li class="h-4" data-form="speed" hidden><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></li><li class="h-4" data-form="feed" hidden><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></li><li class="h-4">指令和读数一起保存</li></ul>
+    </div>
+    <details class="wrap h-dev"><summary class="h-4"><span><span class="h-u">给开发者看：</span><span class="h-u"><span data-form="turn">电动螺丝刀的</span><span data-form="light" hidden>工作灯的</span><span data-form="heat" hidden>熨斗的</span><span data-form="speed" hidden>电动刀的</span><span data-form="feed" hidden>热熔胶枪的</span>函数、返回值和数据</span></span></summary>
+      <div class="h-fine" data-form="turn">
+        <div class="h-part"><h4><span class="h-u">工具做什么，</span><span class="h-u">由大模型决定</span></h4><p><span class="h-u">不用大模型，</span><span class="h-u">你自己的程序或策略</span><span class="h-u">也能发出同样的指令</span></p>
+          <pre lang="en"><code>{<i>"name":</i> "turn",
+ <i>"description":</i>
+  "Speed of the bit, 0 to 100 %. 0 is off.",
+ <i>"parameters":</i> {<i>"type":</i> "object",
+  <i>"properties":</i> {<i>"value":</i>
+   {<i>"type":</i> "number",
+    <i>"minimum":</i> 0, <i>"maximum":</i> 100}},
+  <i>"required":</i> ["value"]}}</code></pre></div>
+        <div class="h-part"><h4><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></h4><p><span class="h-u">大模型写 120，</span><span class="h-u">工具把它限制为 100，并报告。</span><br><span class="h-u">机器人停止发送指令时，</span><span class="h-u">工具把 <code>turn</code> 切回 0</span></p>
+          <dl class="h-talk"><div><dt>调用</dt><dd><code>turn(<mark>120</mark>)</code></dd></div><div><dt>返回</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>事件</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>读数</dt><dd><code>turn_now: 100 %</code></dd></div></dl></div>
+        <div class="h-part"><h4>指令和读数一起保存</h4><p><span class="h-u">主机程序每个节拍（tick）写一行，</span><span class="h-u">列名来自工具自带的说明。</span><br><span class="h-u">和相机、机械臂的数据放在一起，</span><span class="h-u">可以用来训练你自己的策略</span></p>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">turn</th><th scope="col">turn_now</th></tr></thead><tbody><tr><td>360</td><td>100</td><td>0</td></tr><tr><td>372</td><td>100</td><td>100</td></tr><tr><td>612</td><td>0</td><td>100</td></tr><tr><td>624</td><td>0</td><td>0</td></tr></tbody></table></div>
+        <div class="h-part"><h4>怎样算完成</h4><p><span>螺丝头和表面齐平</span><span class="h-orig" lang="en">The screw head is flat with the surface.</span></p></div><div class="h-part"><h4>出错时怎么办</h4><p><span><span class="h-u">批头从螺丝头里滑出来时，</span><span class="h-u">把 <code>turn</code> 设为 0，</span><span class="h-u">抬起来，再把批头插进去</span></span><span class="h-orig" lang="en">The bit slips out of the head: set&nbsp;turn&nbsp;to&nbsp;0, lift, and put the bit&nbsp;in&nbsp;again.</span></p></div>
+        <div class="h-part"><h4>工具报告的读数</h4><dl class="h-talk"><div><dt><code>turn_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>supply_v</code></dt><dd>单位 V</dd></div><div><dt><code>on_time</code></dt><dd>最长 60&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="light" hidden>
+        <div class="h-part"><h4><span class="h-u">工具做什么，</span><span class="h-u">由大模型决定</span></h4><p><span class="h-u">不用大模型，</span><span class="h-u">你自己的程序或策略</span><span class="h-u">也能发出同样的指令</span></p>
+          <pre lang="en"><code>{<i>"name":</i> "light",
+ <i>"description":</i>
+  "Brightness, 0 to 100 %. 0 is off.",
+ <i>"parameters":</i> {<i>"type":</i> "object",
+  <i>"properties":</i> {<i>"value":</i>
+   {<i>"type":</i> "number",
+    <i>"minimum":</i> 0, <i>"maximum":</i> 100}},
+  <i>"required":</i> ["value"]}}</code></pre></div>
+        <div class="h-part"><h4><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></h4><p><span class="h-u">大模型写 120，</span><span class="h-u">工具把它限制为 100，并报告。</span><br><span class="h-u">机器人停止发送指令时，</span><span class="h-u">工具把 <code>light</code> 切回 0</span></p>
+          <dl class="h-talk"><div><dt>调用</dt><dd><code>light(<mark>120</mark>)</code></dd></div><div><dt>返回</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>事件</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>读数</dt><dd><code>light_now: 100 %</code></dd></div></dl></div>
+        <div class="h-part"><h4>指令和读数一起保存</h4><p><span class="h-u">主机程序每个节拍（tick）写一行，</span><span class="h-u">列名来自工具自带的说明。</span><br><span class="h-u">和相机、机械臂的数据放在一起，</span><span class="h-u">可以用来训练你自己的策略</span></p>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">light</th><th scope="col">light_now</th></tr></thead><tbody><tr><td>360</td><td>80</td><td>0</td></tr><tr><td>361</td><td>80</td><td>80</td></tr><tr><td>612</td><td>0</td><td>80</td></tr><tr><td>613</td><td>0</td><td>0</td></tr></tbody></table></div>
+        <div class="h-part"><h4>怎样算完成</h4><p><span>这个位置足够亮，能看清细节</span><span class="h-orig" lang="en">The place is bright and its details can&nbsp;be&nbsp;seen.</span></p></div><div class="h-part"><h4>出错时怎么办</h4><p><span><span class="h-u">灯在 300&nbsp;s 后自动熄灭。</span><span class="h-u">这时把 <code>light</code> 设为 0，</span><span class="h-u">等 60&nbsp;s，再重新设置</span></span><span class="h-orig" lang="en">The light goes off after 300&nbsp;s: set&nbsp;light&nbsp;to&nbsp;0, wait 60&nbsp;s, then set&nbsp;light&nbsp;again.</span></p></div>
+        <div class="h-part"><h4>工具报告的读数</h4><dl class="h-talk"><div><dt><code>light_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>on_time</code></dt><dd>最长 300&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="heat" hidden>
+        <div class="h-part"><h4><span class="h-u">工具做什么，</span><span class="h-u">由大模型决定</span></h4><p><span class="h-u">不用大模型，</span><span class="h-u">你自己的程序或策略</span><span class="h-u">也能发出同样的指令</span></p>
+          <pre lang="en"><code>{<i>"name":</i> "heat",
+ <i>"description":</i>
+  "Heat of the sole, off or on.",
+ <i>"parameters":</i> {<i>"type":</i> "object",
+  <i>"properties":</i> {<i>"value":</i>
+   {<i>"type":</i> "string",
+    <i>"enum":</i> ["off", "on"]}},
+  <i>"required":</i> ["value"]}}</code></pre></div>
+        <div class="h-part"><h4><span class="h-u">加热了多久，</span><span class="h-u">工具自己报告</span></h4><p><span class="h-u"><code>heat_on</code> 报告 on 或 off，</span><span class="h-u"><code>on_time</code> 报告加热了多少秒。</span><br><span class="h-u">机器人停止发送指令时，</span><span class="h-u">工具把 <code>heat</code> 切回 off</span></p>
+          <dl class="h-talk"><div><dt>调用</dt><dd><code>heat(<mark>"on"</mark>)</code></dd></div><div><dt>返回</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>读数</dt><dd><code>heat_on: on</code></dd></div><div><dt>读数</dt><dd><small>60&nbsp;s&nbsp;后</small> <code>heat_on: off</code></dd></div></dl></div>
+        <div class="h-part"><h4>指令和读数一起保存</h4><p><span class="h-u">主机程序每个节拍（tick）写一行，</span><span class="h-u">列名来自工具自带的说明。</span><br><span class="h-u">和相机、机械臂的数据放在一起，</span><span class="h-u">可以用来训练你自己的策略</span></p>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">heat</th><th scope="col">heat_on</th></tr></thead><tbody><tr><td>360</td><td>on</td><td>off</td></tr><tr><td>361</td><td>on</td><td>on</td></tr><tr><td>612</td><td>off</td><td>on</td></tr><tr><td>613</td><td>off</td><td>off</td></tr></tbody></table></div>
+        <div class="h-part"><h4>怎样算完成</h4><p><span>布料平整，没有褶皱</span><span class="h-orig" lang="en">The fabric is flat and has no wrinkles.</span></p></div><div class="h-part"><h4>出错时怎么办</h4><p><span><span class="h-u">加热在 60&nbsp;s 后自动关闭。</span><span class="h-u">这时把 <code>heat</code> 设为 off，</span><span class="h-u">再设为 on</span></span><span class="h-orig" lang="en">Heat goes off after 60&nbsp;s: set&nbsp;heat&nbsp;to&nbsp;off, then set&nbsp;heat&nbsp;to&nbsp;on.</span></p></div>
+        <div class="h-part"><h4>工具报告的读数</h4><dl class="h-talk"><div><dt><code>heat_on</code></dt><dd>off 或 on</dd></div><div><dt><code>on_time</code></dt><dd>最长 60&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="speed" hidden>
+        <div class="h-part"><h4><span class="h-u">工具做什么，</span><span class="h-u">由大模型决定</span></h4><p><span class="h-u">不用大模型，</span><span class="h-u">你自己的程序或策略</span><span class="h-u">也能发出同样的指令</span></p>
+          <pre lang="en"><code>{<i>"name":</i> "speed",
+ <i>"description":</i>
+  "Speed of the blades, 0 to 100 %. 0 is off.",
+ <i>"parameters":</i> {<i>"type":</i> "object",
+  <i>"properties":</i> {<i>"value":</i>
+   {<i>"type":</i> "number",
+    <i>"minimum":</i> 0, <i>"maximum":</i> 100}},
+  <i>"required":</i> ["value"]}}</code></pre></div>
+        <div class="h-part"><h4><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></h4><p><span class="h-u">大模型写 120，</span><span class="h-u">工具把它限制为 100，并报告。</span><br><span class="h-u">机器人停止发送指令时，</span><span class="h-u">工具把 <code>speed</code> 切回 0</span></p>
+          <dl class="h-talk"><div><dt>调用</dt><dd><code>speed(<mark>120</mark>)</code></dd></div><div><dt>返回</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>事件</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>读数</dt><dd><code>speed_now: 100 %</code></dd></div></dl></div>
+        <div class="h-part"><h4>指令和读数一起保存</h4><p><span class="h-u">主机程序每个节拍（tick）写一行，</span><span class="h-u">列名来自工具自带的说明。</span><br><span class="h-u">和相机、机械臂的数据放在一起，</span><span class="h-u">可以用来训练你自己的策略</span></p>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">speed</th><th scope="col">speed_now</th></tr></thead><tbody><tr><td>360</td><td>60</td><td>0</td></tr><tr><td>372</td><td>60</td><td>60</td></tr><tr><td>612</td><td>0</td><td>60</td></tr><tr><td>624</td><td>0</td><td>0</td></tr></tbody></table></div>
+        <div class="h-part"><h4>怎样算完成</h4><p><span>食物完全切开</span><span class="h-orig" lang="en">The food is cut all the way through.</span></p></div><div class="h-part"><h4>出错时怎么办</h4><p><span><span class="h-u">电机在 60&nbsp;s 后停转。</span><span class="h-u">这时把 <code>speed</code> 设为 0，</span><span class="h-u">再重新设置</span></span><span class="h-orig" lang="en">The motor stops after 60&nbsp;s: set&nbsp;speed&nbsp;to&nbsp;0, then set&nbsp;speed&nbsp;again.</span></p></div>
+        <div class="h-part"><h4>工具报告的读数</h4><dl class="h-talk"><div><dt><code>speed_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>supply_v</code></dt><dd>单位 V</dd></div><div><dt><code>on_time</code></dt><dd>最长 60&nbsp;s</dd></div></dl></div></div><div class="h-fine" data-form="feed" hidden>
+        <div class="h-part"><h4><span class="h-u">工具做什么，</span><span class="h-u">由大模型决定</span></h4><p><span class="h-u">不用大模型，</span><span class="h-u">你自己的程序或策略</span><span class="h-u">也能发出同样的指令</span></p>
+          <pre lang="en"><code>{<i>"name":</i> "heat",
+ <i>"description":</i>
+  "Heat of the tip, off or on.",
+ <i>"parameters":</i> {<i>"type":</i> "object",
+  <i>"properties":</i> {<i>"value":</i>
+   {<i>"type":</i> "string",
+    <i>"enum":</i> ["off", "on"]}},
+  <i>"required":</i> ["value"]}}</code><code>{<i>"name":</i> "feed",
+ <i>"description":</i>
+  "Flow of glue, 0 to 100 %. 0 is off.",
+ <i>"parameters":</i> {<i>"type":</i> "object",
+  <i>"properties":</i> {<i>"value":</i>
+   {<i>"type":</i> "number",
+    <i>"minimum":</i> 0, <i>"maximum":</i> 100}},
+  <i>"required":</i> ["value"]}}</code></pre></div>
+        <div class="h-part"><h4><span class="h-u">数值超出范围，</span><span class="h-u">工具自己限制</span></h4><p><span class="h-u">大模型写 120，</span><span class="h-u">工具把它限制为 100，并报告。</span><br><span class="h-u">机器人停止发送指令时，</span><span class="h-u">工具把 <code>feed</code> 切回 0，</span><span class="h-u">把 <code>heat</code> 切回 off</span></p>
+          <dl class="h-talk"><div><dt>调用</dt><dd><code>heat(<mark>"on"</mark>)</code></dd></div><div><dt>返回</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>调用</dt><dd><code>feed(<mark>120</mark>)</code></dd></div><div><dt>返回</dt><dd><code>{<i>"ok":</i> false, <i>"result":</i> "not_ready"}</code></dd></div><div><dt>读数</dt><dd><code>ready: yes</code></dd></div><div><dt>调用</dt><dd><code>feed(<mark>120</mark>)</code></dd></div><div><dt>返回</dt><dd><code>{<i>"ok":</i> true, <i>"result":</i> "ok"}</code></dd></div><div><dt>事件</dt><dd><code>LIMIT_ACTIVE</code></dd></div><div><dt>读数</dt><dd><code>feed_now: 100 %</code></dd></div></dl></div>
+        <div class="h-part"><h4>指令和读数一起保存</h4><p><span class="h-u">主机程序每个节拍（tick）写一行，</span><span class="h-u">列名来自工具自带的说明。</span><br><span class="h-u">和相机、机械臂的数据放在一起，</span><span class="h-u">可以用来训练你自己的策略</span></p>
+          <table><thead><tr><th scope="col">tick</th><th scope="col">heat</th><th scope="col">feed</th><th scope="col">ready</th><th scope="col">feed_now</th></tr></thead><tbody><tr><td>24</td><td>on</td><td>0</td><td>no</td><td>0</td></tr><tr><td>2431</td><td>on</td><td>0</td><td>yes</td><td>0</td></tr><tr><td>2522</td><td>on</td><td>50</td><td>yes</td><td>0</td></tr><tr><td>2535</td><td>on</td><td>50</td><td>yes</td><td>50</td></tr></tbody></table></div>
+        <div class="h-part"><h4>怎样算完成</h4><p><span>胶线连续，没有断口</span><span class="h-orig" lang="en">The line of glue has&nbsp;no&nbsp;gaps.</span></p></div><div class="h-part"><h4>出错时怎么办</h4><p><span><span class="h-u">不出胶时，</span><span class="h-u">把 <code>feed</code> 设为 0，</span><span class="h-u">等到 <code>ready</code> 变成 yes</span></span><span class="h-orig" lang="en">No glue comes out: set&nbsp;feed&nbsp;to&nbsp;0 and wait until ready&nbsp;is&nbsp;yes.</span></p></div>
+        <div class="h-part"><h4>工具报告的读数</h4><dl class="h-talk"><div><dt><code>ready</code></dt><dd>no 或 yes</dd></div><div><dt><code>feed_now</code></dt><dd>0–100&nbsp;%</dd></div><div><dt><code>on_time</code></dt><dd>最长 600&nbsp;s</dd></div></dl></div></div>
+      <p class="h-links"><a class="line-link" data-form="turn" href="/toolplace/screwdriver/tool.json">打开描述文件</a><a class="line-link" data-form="light" hidden href="/toolplace/work-light/tool.json">打开描述文件</a><a class="line-link" data-form="heat" hidden href="/toolplace/clothes-iron/tool.json">打开描述文件</a><a class="line-link" data-form="speed" hidden href="/toolplace/carving-knife/tool.json">打开描述文件</a><a class="line-link" data-form="feed" hidden href="/toolplace/glue-gun/tool.json">打开描述文件</a><a class="line-link" href="/zh-cn/toolif/#calls">ToolIF 的调用和返回</a><a class="line-link" href="/zh-cn/toolplace/manual/#data">全部工具的数据文件</a><a class="line-link" href="/zh-cn/contact/?product=host-program#contact-form-title">向我们咨询主机程序</a></p>
+    </details>
+    <div class="h-row5">
+      <div class="wrap h-row5__say"><h3 class="h-2" id="t3c"><span class="h-l h-u">装上一件电动工具，</span><span class="h-l h-u">大模型就多一项技能</span></h3>
+        <p>手腕上的底座一直是同一个</p></div>
+      <div class="h-deck" data-deck>
+        <p class="h-names" role="group" aria-label="按地点选工具"><button type="button" aria-pressed="false">工作间</button><button type="button" aria-pressed="false">实验室</button><button type="button" aria-pressed="false">家里</button><button type="button" aria-pressed="false">厨房</button><button type="button" aria-pressed="false">手工</button></p>
+        <!-- row of tools: written by scripts/build-toolplace.py home, never by hand -->
+<script>(function(c){function f(){var o;try{o=JSON.parse(localStorage.getItem("xl-order"))}catch(e){}c.toggle("tp-no",!!(o&&o.arm&&o.arm.basalt==="no"))}f();addEventListener("xl-order",f);addEventListener("pageshow",f)})(document.documentElement.classList)</script>
+<ul class="h-five" aria-labelledby="t3c" data-added="“{name}”已加入购物车">
+          <li data-tool="screwdriver">
+            <picture><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/slice-bench-l.webp" width="800" height="1556"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/slice-bench.webp" width="540" height="1050"><img src="/images/home/slice-bench-s.webp" width="780" height="1200" alt="白色机械臂的手腕上是 Basalt 底座和电动螺丝刀，批头对着木凳凳面上的螺丝" loading="lazy" decoding="async"></picture>
+            <h4 class="h-4"><a href="/zh-cn/toolplace/screwdriver/">电动螺丝刀</a></h4>
+            <p class="h-five__mass">0.41 kg</p>
+            <p class="h-five__call"><code class="h-call">turn(<mark>100</mark>)</code></p>
+            <p class="h-five__buy" data-buy="screwdriver" data-no="TP-1001" data-level="2" data-status="soon" data-en="Screwdriver" data-zh="电动螺丝刀"><a data-add href="/zh-cn/toolplace/arms/?tool=screwdriver">加入购物车<span class="visually-hidden">“电动螺丝刀”</span></a></p>
+            <p class="h-five__state">即将推出</p>
+          </li>
+          <li data-tool="work-light">
+            <picture><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/slice-light-l.webp" width="800" height="1556"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/slice-light.webp" width="540" height="1050"><img src="/images/home/slice-light-s.webp" width="780" height="1200" alt="同样的手腕和底座，装着工作灯，光束垂直照在四个玻璃样品瓶上，瓶里的粉色液体和下面的托盘被照亮" loading="lazy" decoding="async"></picture>
+            <h4 class="h-4"><a href="/zh-cn/toolplace/work-light/">工作灯</a></h4>
+            <p class="h-five__mass">0.24 kg</p>
+            <p class="h-five__call"><code class="h-call">light(<mark>80</mark>)</code></p>
+            <p class="h-five__buy" data-buy="work-light" data-no="TP-1005" data-level="2" data-status="soon" data-en="Work light" data-zh="工作灯"><a data-add href="/zh-cn/toolplace/arms/?tool=work-light">加入购物车<span class="visually-hidden">“工作灯”</span></a></p>
+            <p class="h-five__state">即将推出</p>
+          </li>
+          <li data-tool="clothes-iron">
+            <picture><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/slice-home-l.webp" width="800" height="1556"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/slice-home.webp" width="540" height="1050"><img src="/images/home/slice-home-s.webp" width="780" height="1200" alt="同样的手腕和底座，装着熨斗，平放在小熨衣板上的浅蓝色衬衫上，尖端前面的布还皱着，熨过的地方已经平整，桌上放着一件叠好的白衬衫" loading="lazy" decoding="async"></picture>
+            <h4 class="h-4"><a href="/zh-cn/toolplace/clothes-iron/">熨斗</a></h4>
+            <p class="h-five__mass">0.76 kg</p>
+            <p class="h-five__call"><code class="h-call">heat(<mark>"on"</mark>)</code></p>
+            <p class="h-five__buy" data-buy="clothes-iron" data-no="TP-1002" data-level="2" data-status="soon" data-en="Clothes iron" data-zh="熨斗"><a data-add href="/zh-cn/toolplace/arms/?tool=clothes-iron">加入购物车<span class="visually-hidden">“熨斗”</span></a></p>
+            <p class="h-five__state">即将推出</p>
+          </li>
+          <li data-tool="carving-knife">
+            <picture><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/slice-knife-l.webp" width="800" height="1556"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/slice-knife.webp" width="540" height="1050"><img src="/images/home/slice-knife-s.webp" width="780" height="1200" alt="同样的手腕和底座，装着电动刀，刀刃朝下，贴着半个西瓜的红色切面，西瓜平放在木砧板上，前面是刚切下的一片" loading="lazy" decoding="async"></picture>
+            <h4 class="h-4"><a href="/zh-cn/toolplace/carving-knife/">电动刀</a></h4>
+            <p class="h-five__mass">0.62 kg</p>
+            <p class="h-five__call"><code class="h-call">speed(<mark>60</mark>)</code></p>
+            <p class="h-five__buy" data-buy="carving-knife" data-no="TP-1004" data-level="2" data-status="soon" data-en="Carving knife" data-zh="电动刀"><a data-add href="/zh-cn/toolplace/arms/?tool=carving-knife">加入购物车<span class="visually-hidden">“电动刀”</span></a></p>
+            <p class="h-five__state">即将推出</p>
+          </li>
+          <li data-tool="glue-gun">
+            <picture><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/slice-craft-l.webp" width="800" height="1556"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/slice-craft.webp" width="540" height="1050"><img src="/images/home/slice-craft-s.webp" width="780" height="1200" alt="同样的手腕和底座，装着热熔胶枪，对着小木屋的墙，屋顶放在旁边" loading="lazy" decoding="async"></picture>
+            <h4 class="h-4"><a href="/zh-cn/toolplace/glue-gun/">热熔胶枪</a></h4>
+            <p class="h-five__mass">0.38 kg</p>
+            <p class="h-five__call"><code class="h-call">feed(<mark>50</mark>)</code></p>
+            <p class="h-five__buy" data-buy="glue-gun" data-no="TP-1003" data-level="2" data-status="soon" data-en="Glue gun" data-zh="热熔胶枪"><a data-add href="/zh-cn/toolplace/arms/?tool=glue-gun">加入购物车<span class="visually-hidden">“热熔胶枪”</span></a></p>
+            <p class="h-five__state">即将推出</p>
+          </li>
+        </ul>
+        <!-- /row of tools -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The base -->
+<section class="h-setup" id="setup" aria-labelledby="t4">
+  <div class="wrap h-wall">
+    <h2 class="h-3" id="t4w"><b><span data-catalog-count="patterns">186</span></b> <span>种法兰孔位</span></h2>
+    <div class="h-wall__say"><p><span class="h-u">这是 <span data-catalog-count="holes">2,273</span> 款机械臂法兰上的</span><span class="h-u">全部孔位。</span><span class="h-u">为一种孔位做的支架，</span><span class="h-u">很少能装到另一种上</span></p>
+      <p><span class="h-u"><b>50&nbsp;mm · 4 × M6</b> 是最常见的一种，</span><span class="h-u">Basalt 就装在这四个孔上。</span><span class="h-u"><span data-catalog-count="supported">515</span> 款机械臂有这四个孔，</span><span class="h-u">我们收录的 <span data-catalog-count="cobots">725</span> 款协作机械臂里</span><span class="h-u">就有 <span data-catalog-count="supported-cobots">385</span> 款</span></p></div>
+    <!-- flange wall: written by scripts/build-toolplace.py home, never by hand -->
+    <div class="fw" style="--wide:0.0303;--mid:0.0329;--slim:0.0539;--most:398.9" aria-hidden="true"><svg style="--d:398.9" viewBox="-199.4 -199.4 398.9 398.9"><circle class="b" r="198.4"/><circle class="h" r="157.5" pathLength="16" stroke-dasharray="0 1" stroke-width="16"/></svg><svg style="--d:335.9" viewBox="-167.9 -167.9 335.9 335.9"><circle class="b" r="166.9"/><circle class="h" r="132.5" pathLength="12" stroke-dasharray="0 1" stroke-width="16"/></svg><svg style="--d:317" viewBox="-158.5 -158.5 317 317"><circle class="b" r="157.5"/><circle class="h" r="125" pathLength="23" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:317" viewBox="-158.5 -158.5 317 317"><circle class="b" r="157.5"/><circle class="h" r="125" pathLength="12" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:317" viewBox="-158.5 -158.5 317 317"><circle class="b" r="157.5"/><circle class="h" r="125" pathLength="10" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:269.1" viewBox="-134.6 -134.6 269.1 269.1"><circle class="b" r="133.6"/><circle class="h" r="106" pathLength="8" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="23" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="16" stroke-dasharray="0 1" stroke-width="16"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="12" stroke-dasharray="0 1" stroke-width="16"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="12" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="12" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="12"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="10" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="6" stroke-dasharray="0 1" stroke-width="12" transform="rotate(30)"/></svg><svg style="--d:254" viewBox="-127 -127 254 254"><circle class="b" r="126"/><circle class="h" r="100" pathLength="6" stroke-dasharray="0 1" stroke-width="10" transform="rotate(30)"/></svg><svg style="--d:228.8" viewBox="-114.4 -114.4 228.8 228.8"><circle class="b" r="113.4"/><circle class="h" r="90" pathLength="12" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:209.9" viewBox="-105 -105 209.9 209.9"><circle class="b" r="104"/><circle class="h" r="82.5" pathLength="12" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="23" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="12" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="12" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="12" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="12"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="12" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="10"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="10" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="6" stroke-dasharray="0 1" stroke-width="16" transform="rotate(30)"/></svg><svg style="--d:203.6" viewBox="-101.8 -101.8 203.6 203.6"><circle class="b" r="100.8"/><circle class="h" r="80" pathLength="6" stroke-dasharray="0 1" stroke-width="10" transform="rotate(30)"/></svg><svg style="--d:178.4" viewBox="-89.2 -89.2 178.4 178.4"><circle class="b" r="88.2"/><circle class="h" r="70" pathLength="12" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:175.9" viewBox="-87.9 -87.9 175.9 175.9"><circle class="b" r="86.9"/><circle class="h" r="69" pathLength="24" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:172.1" viewBox="-86 -86 172.1 172.1"><circle class="b" r="85"/><circle class="h" r="67.5" pathLength="10" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:165.8" viewBox="-82.9 -82.9 165.8 165.8"><circle class="b" r="81.9"/><circle class="h" r="65" pathLength="16" stroke-dasharray="0 1" stroke-width="16"/></svg><svg style="--d:160.8" viewBox="-80.4 -80.4 160.8 160.8"><circle class="b" r="79.4"/><circle class="h" r="63" pathLength="14" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:159.5" viewBox="-79.8 -79.8 159.5 159.5"><circle class="b" r="78.8"/><circle class="h" r="62.5" pathLength="12" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="10"/></svg><svg style="--d:159.5" viewBox="-79.8 -79.8 159.5 159.5"><circle class="b" r="78.8"/><circle class="h" r="62.5" pathLength="10" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:159.5" viewBox="-79.8 -79.8 159.5 159.5"><circle class="b" r="78.8"/><circle class="h" r="62.5" pathLength="6" stroke-dasharray="0 1" stroke-width="10" transform="rotate(30)"/></svg><svg style="--d:159.5" viewBox="-79.8 -79.8 159.5 159.5"><circle class="b" r="78.8"/><circle class="h" r="62.5" pathLength="4" stroke-dasharray="0 1" stroke-width="10" transform="rotate(45)"/></svg><svg style="--d:158.2" viewBox="-79.1 -79.1 158.2 158.2"><circle class="b" r="78.1"/><circle class="h" r="62" pathLength="8" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:145.6" viewBox="-72.8 -72.8 145.6 145.6"><circle class="b" r="71.8"/><circle class="h" r="57" pathLength="9" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:144.4" viewBox="-72.2 -72.2 144.4 144.4"><circle class="b" r="71.2"/><circle class="h" r="56.5" pathLength="8" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:135.6" viewBox="-67.8 -67.8 135.6 135.6"><circle class="b" r="66.8"/><circle class="h" r="53" pathLength="12" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:133" viewBox="-66.5 -66.5 133 133"><circle class="b" r="65.5"/><circle class="h" r="52" pathLength="8" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:133" viewBox="-66.5 -66.5 133 133"><circle class="b" r="65.5"/><circle class="h" r="52" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:130.5" viewBox="-65.3 -65.3 130.5 130.5"><circle class="b" r="64.3"/><circle class="h" r="51" pathLength="10" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:130.5" viewBox="-65.3 -65.3 130.5 130.5"><circle class="b" r="64.3"/><circle class="h" r="51" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="16" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="10" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="9" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="9" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="8" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="6" stroke-dasharray="0 1" stroke-width="8" transform="rotate(30)"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:128" viewBox="-64 -64 128 128"><circle class="b" r="63"/><circle class="h" r="50" pathLength="6" stroke-dasharray="0 1" stroke-width="10" transform="rotate(30)"/></svg><svg style="--d:125.5" viewBox="-62.7 -62.7 125.5 125.5"><circle class="b" r="61.7"/><circle class="h" r="49" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:123" viewBox="-61.5 -61.5 123 123"><circle class="b" r="60.5"/><circle class="h" r="48" pathLength="10" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:123" viewBox="-61.5 -61.5 123 123"><circle class="b" r="60.5"/><circle class="h" r="48" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:121.7" viewBox="-60.9 -60.9 121.7 121.7"><circle class="b" r="59.9"/><circle class="h" r="47.5" pathLength="6" stroke-dasharray="0 1" stroke-width="8" transform="rotate(30)"/></svg><svg style="--d:120.4" viewBox="-60.2 -60.2 120.4 120.4"><circle class="b" r="59.2"/><circle class="h" r="47" pathLength="6" stroke-dasharray="0 1" stroke-width="8" transform="rotate(30)"/></svg><svg style="--d:115.4" viewBox="-57.7 -57.7 115.4 115.4"><circle class="b" r="56.7"/><circle class="h" r="45" pathLength="12" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:115.4" viewBox="-57.7 -57.7 115.4 115.4"><circle class="b" r="56.7"/><circle class="h" r="45" pathLength="4" stroke-dasharray="0 1" stroke-width="8" transform="rotate(45)"/></svg><svg style="--d:110.4" viewBox="-55.2 -55.2 110.4 110.4"><circle class="b" r="54.2"/><circle class="h" r="43" pathLength="12" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:109.1" viewBox="-54.5 -54.5 109.1 109.1"><circle class="b" r="53.5"/><circle class="h" r="42.5" pathLength="12" stroke-dasharray="0 1" stroke-width="12"/></svg><svg style="--d:109.1" viewBox="-54.5 -54.5 109.1 109.1"><circle class="b" r="53.5"/><circle class="h" r="42.5" pathLength="10" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:102.8" viewBox="-51.4 -51.4 102.8 102.8"><circle class="b" r="50.4"/><circle class="h" r="40" pathLength="12" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:102.8" viewBox="-51.4 -51.4 102.8 102.8"><circle class="b" r="50.4"/><circle class="h" r="40" pathLength="12" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:102.8" viewBox="-51.4 -51.4 102.8 102.8"><circle class="b" r="50.4"/><circle class="h" r="40" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:102.8" viewBox="-51.4 -51.4 102.8 102.8"><circle class="b" r="50.4"/><circle class="h" r="40" pathLength="6" stroke-dasharray="0 1" stroke-width="8" transform="rotate(30)"/></svg><svg style="--d:102.8" viewBox="-51.4 -51.4 102.8 102.8"><circle class="b" r="50.4"/><circle class="h" r="40" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:100.3" viewBox="-50.1 -50.1 100.3 100.3"><circle class="b" r="49.1"/><circle class="h" r="39" pathLength="10" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:100.3" viewBox="-50.1 -50.1 100.3 100.3"><circle class="b" r="49.1"/><circle class="h" r="39" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:97.8" viewBox="-48.9 -48.9 97.8 97.8"><circle class="b" r="47.9"/><circle class="h" r="38" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:96.5" viewBox="-48.2 -48.2 96.5 96.5"><circle class="b" r="47.2"/><circle class="h" r="37.5" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:92.7" viewBox="-46.4 -46.4 92.7 92.7"><circle class="b" r="45.4"/><circle class="h" r="36" pathLength="8" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:92.7" viewBox="-46.4 -46.4 92.7 92.7"><circle class="b" r="45.4"/><circle class="h" r="36" pathLength="6" stroke-dasharray="0 1" stroke-width="3" transform="rotate(30)"/></svg><svg style="--d:90.2" viewBox="-45.1 -45.1 90.2 90.2"><circle class="b" r="44.1"/><circle class="h" r="35" pathLength="9" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:90.2" viewBox="-45.1 -45.1 90.2 90.2"><circle class="b" r="44.1"/><circle class="h" r="35" pathLength="8" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:90.2" viewBox="-45.1 -45.1 90.2 90.2"><circle class="b" r="44.1"/><circle class="h" r="35" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:90.2" viewBox="-45.1 -45.1 90.2 90.2"><circle class="b" r="44.1"/><circle class="h" r="35" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:87.7" viewBox="-43.8 -43.8 87.7 87.7"><circle class="b" r="42.8"/><circle class="h" r="34" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:87.7" viewBox="-43.8 -43.8 87.7 87.7"><circle class="b" r="42.8"/><circle class="h" r="34" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:87.7" viewBox="-43.8 -43.8 87.7 87.7"><circle class="b" r="42.8"/><circle class="h" r="34" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:85.2" viewBox="-42.6 -42.6 85.2 85.2"><circle class="b" r="41.6"/><circle class="h" r="33" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:85.2" viewBox="-42.6 -42.6 85.2 85.2"><circle class="b" r="41.6"/><circle class="h" r="33" pathLength="3" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:83.9" viewBox="-42 -42 83.9 83.9"><circle class="b" r="41"/><circle class="h" r="32.5" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:82.6" viewBox="-41.3 -41.3 82.6 82.6"><circle class="b" r="40.3"/><circle class="h" r="32" pathLength="14" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:82.6" viewBox="-41.3 -41.3 82.6 82.6"><circle class="b" r="40.3"/><circle class="h" r="32" pathLength="8" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:81.4" viewBox="-40.7 -40.7 81.4 81.4"><circle class="b" r="39.7"/><circle class="h" r="31.5" pathLength="12" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:81.4" viewBox="-40.7 -40.7 81.4 81.4"><circle class="b" r="39.7"/><circle class="h" r="31.5" pathLength="12" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="6"/></svg><svg style="--d:81.4" viewBox="-40.7 -40.7 81.4 81.4"><circle class="b" r="39.7"/><circle class="h" r="31.5" pathLength="8" stroke-dasharray="0 1" stroke-width="10"/></svg><svg style="--d:81.4" viewBox="-40.7 -40.7 81.4 81.4"><circle class="b" r="39.7"/><circle class="h" r="31.5" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:81.4" viewBox="-40.7 -40.7 81.4 81.4"><circle class="b" r="39.7"/><circle class="h" r="31.5" pathLength="5" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:81.4" viewBox="-40.7 -40.7 81.4 81.4"><circle class="b" r="39.7"/><circle class="h" r="31.5" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:80.1" viewBox="-40.1 -40.1 80.1 80.1"><circle class="b" r="39.1"/><circle class="h" r="31" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:77.6" viewBox="-38.8 -38.8 77.6 77.6"><circle class="b" r="37.8"/><circle class="h" r="30" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:77.6" viewBox="-38.8 -38.8 77.6 77.6"><circle class="b" r="37.8"/><circle class="h" r="30" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:77.6" viewBox="-38.8 -38.8 77.6 77.6"><circle class="b" r="37.8"/><circle class="h" r="30" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:77.6" viewBox="-38.8 -38.8 77.6 77.6"><circle class="b" r="37.8"/><circle class="h" r="30" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:77.6" viewBox="-38.8 -38.8 77.6 77.6"><circle class="b" r="37.8"/><circle class="h" r="30" pathLength="6" stroke-dasharray="0 1" stroke-width="3" transform="rotate(30)"/></svg><svg style="--d:77.6" viewBox="-38.8 -38.8 77.6 77.6"><circle class="b" r="37.8"/><circle class="h" r="30" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:77" viewBox="-38.5 -38.5 77 77"><circle class="b" r="37.5"/><circle class="h" r="29.8" pathLength="8" stroke-dasharray="0 1" stroke-width="3"/></svg><svg style="--d:75.1" viewBox="-37.5 -37.5 75.1 75.1"><circle class="b" r="36.5"/><circle class="h" r="29" pathLength="16" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:75.1" viewBox="-37.5 -37.5 75.1 75.1"><circle class="b" r="36.5"/><circle class="h" r="29" pathLength="12" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="4"/></svg><svg style="--d:75.1" viewBox="-37.5 -37.5 75.1 75.1"><circle class="b" r="36.5"/><circle class="h" r="29" pathLength="8" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:73.3" viewBox="-36.7 -36.7 73.3 73.3"><circle class="b" r="35.7"/><circle class="h" r="28.3" pathLength="4" stroke-dasharray="0 1" stroke-width="2.5" transform="rotate(45)"/></svg><svg style="--d:72.6" viewBox="-36.3 -36.3 72.6 72.6"><circle class="b" r="35.3"/><circle class="h" r="28" pathLength="15" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:72.6" viewBox="-36.3 -36.3 72.6 72.6"><circle class="b" r="35.3"/><circle class="h" r="28" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:72.6" viewBox="-36.3 -36.3 72.6 72.6"><circle class="b" r="35.3"/><circle class="h" r="28" pathLength="8" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:72.6" viewBox="-36.3 -36.3 72.6 72.6"><circle class="b" r="35.3"/><circle class="h" r="28" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:72.6" viewBox="-36.3 -36.3 72.6 72.6"><circle class="b" r="35.3"/><circle class="h" r="28" pathLength="4" stroke-dasharray="0 1" stroke-width="4" transform="rotate(45)"/></svg><svg style="--d:71.3" viewBox="-35.6 -35.6 71.3 71.3"><circle class="b" r="34.6"/><circle class="h" r="27.5" pathLength="8" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:71.3" viewBox="-35.6 -35.6 71.3 71.3"><circle class="b" r="34.6"/><circle class="h" r="27.5" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:71.3" viewBox="-35.6 -35.6 71.3 71.3"><circle class="b" r="34.6"/><circle class="h" r="27.5" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:71.3" viewBox="-35.6 -35.6 71.3 71.3"><circle class="b" r="34.6"/><circle class="h" r="27.5" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:71.3" viewBox="-35.6 -35.6 71.3 71.3"><circle class="b" r="34.6"/><circle class="h" r="27.5" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:71.3" viewBox="-35.6 -35.6 71.3 71.3"><circle class="b" r="34.6"/><circle class="h" r="27.5" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:71.3" viewBox="-35.6 -35.6 71.3 71.3"><circle class="b" r="34.6"/><circle class="h" r="27.5" pathLength="4" stroke-dasharray="0 1" stroke-width="4" transform="rotate(45)"/></svg><svg style="--d:70" viewBox="-35 -35 70 70"><circle class="b" r="34"/><circle class="h" r="27" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:70" viewBox="-35 -35 70 70"><circle class="b" r="34"/><circle class="h" r="27" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:69.4" viewBox="-34.7 -34.7 69.4 69.4"><circle class="b" r="33.7"/><circle class="h" r="26.8" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:67.5" viewBox="-33.8 -33.8 67.5 67.5"><circle class="b" r="32.8"/><circle class="h" r="26" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:65" viewBox="-32.5 -32.5 65 65"><circle class="b" r="31.5"/><circle class="h" r="25" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:65" viewBox="-32.5 -32.5 65 65"><circle class="b" r="31.5"/><circle class="h" r="25" pathLength="8" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="6"/></svg><svg style="--d:65" viewBox="-32.5 -32.5 65 65"><circle class="b" r="31.5"/><circle class="h" r="25" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:65" viewBox="-32.5 -32.5 65 65"><circle class="b" r="31.5"/><circle class="h" r="25" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:65" viewBox="-32.5 -32.5 65 65"><circle class="b" r="31.5"/><circle class="h" r="25" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg class="is-basalt" style="--d:65" viewBox="-32.5 -32.5 65 65"><circle class="b" r="31.5"/><circle class="h" r="25" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:63.7" viewBox="-31.9 -31.9 63.7 63.7"><circle class="b" r="30.9"/><circle class="h" r="24.5" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:62.5" viewBox="-31.2 -31.2 62.5 62.5"><circle class="b" r="30.2"/><circle class="h" r="24" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:62.5" viewBox="-31.2 -31.2 62.5 62.5"><circle class="b" r="30.2"/><circle class="h" r="24" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:61.2" viewBox="-30.6 -30.6 61.2 61.2"><circle class="b" r="29.6"/><circle class="h" r="23.5" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:60" viewBox="-30 -30 60 60"><circle class="b" r="29"/><circle class="h" r="23" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:58.7" viewBox="-29.4 -29.4 58.7 58.7"><circle class="b" r="28.4"/><circle class="h" r="22.5" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:57.4" viewBox="-28.7 -28.7 57.4 57.4"><circle class="b" r="27.7"/><circle class="h" r="22" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:57.4" viewBox="-28.7 -28.7 57.4 57.4"><circle class="b" r="27.7"/><circle class="h" r="22" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:57.4" viewBox="-28.7 -28.7 57.4 57.4"><circle class="b" r="27.7"/><circle class="h" r="22" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:56.2" viewBox="-28.1 -28.1 56.2 56.2"><circle class="b" r="27.1"/><circle class="h" r="21.5" pathLength="8" stroke-dasharray="0 1" stroke-width="3"/></svg><svg style="--d:56.2" viewBox="-28.1 -28.1 56.2 56.2"><circle class="b" r="27.1"/><circle class="h" r="21.5" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:56.2" viewBox="-28.1 -28.1 56.2 56.2"><circle class="b" r="27.1"/><circle class="h" r="21.5" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:56.2" viewBox="-28.1 -28.1 56.2 56.2"><circle class="b" r="27.1"/><circle class="h" r="21.5" pathLength="6" stroke-dasharray="0 1" stroke-width="3" transform="rotate(30)"/></svg><svg style="--d:56.2" viewBox="-28.1 -28.1 56.2 56.2"><circle class="b" r="27.1"/><circle class="h" r="21.5" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:54.9" viewBox="-27.5 -27.5 54.9 54.9"><circle class="b" r="26.5"/><circle class="h" r="21" pathLength="8" stroke-dasharray="0 1" stroke-width="8"/></svg><svg style="--d:54.9" viewBox="-27.5 -27.5 54.9 54.9"><circle class="b" r="26.5"/><circle class="h" r="21" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:53.7" viewBox="-26.8 -26.8 53.7 53.7"><circle class="b" r="25.8"/><circle class="h" r="20.5" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:53" viewBox="-26.5 -26.5 53 53"><circle class="b" r="25.5"/><circle class="h" r="20.2" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:53" viewBox="-26.5 -26.5 53 53"><circle class="b" r="25.5"/><circle class="h" r="20.2" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="8" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="6"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="6" stroke-dasharray="0 1" stroke-width="6" transform="rotate(30)"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="5" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="4" stroke-dasharray="0 1" stroke-width="8" transform="rotate(45)"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:52.4" viewBox="-26.2 -26.2 52.4 52.4"><circle class="b" r="25.2"/><circle class="h" r="20" pathLength="4" stroke-dasharray="0 1" stroke-width="4" transform="rotate(45)"/></svg><svg style="--d:49.9" viewBox="-24.9 -24.9 49.9 49.9"><circle class="b" r="23.9"/><circle class="h" r="19" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:49.2" viewBox="-24.6 -24.6 49.2 49.2"><circle class="b" r="23.6"/><circle class="h" r="18.8" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:48.6" viewBox="-24.3 -24.3 48.6 48.6"><circle class="b" r="23.3"/><circle class="h" r="18.5" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:47.4" viewBox="-23.7 -23.7 47.4 47.4"><circle class="b" r="22.7"/><circle class="h" r="18" pathLength="6" stroke-dasharray="0 1" stroke-width="5" transform="rotate(30)"/></svg><svg style="--d:47.4" viewBox="-23.7 -23.7 47.4 47.4"><circle class="b" r="22.7"/><circle class="h" r="18" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:47.4" viewBox="-23.7 -23.7 47.4 47.4"><circle class="b" r="22.7"/><circle class="h" r="18" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:46.1" viewBox="-23.1 -23.1 46.1 46.1"><circle class="b" r="22.1"/><circle class="h" r="17.5" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:46.1" viewBox="-23.1 -23.1 46.1 46.1"><circle class="b" r="22.1"/><circle class="h" r="17.5" pathLength="8" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:46.1" viewBox="-23.1 -23.1 46.1 46.1"><circle class="b" r="22.1"/><circle class="h" r="17.5" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:43.6" viewBox="-21.8 -21.8 43.6 43.6"><circle class="b" r="20.8"/><circle class="h" r="16.5" pathLength="8" stroke-dasharray="0 1" stroke-width="4"/></svg><svg style="--d:43.6" viewBox="-21.8 -21.8 43.6 43.6"><circle class="b" r="20.8"/><circle class="h" r="16.5" pathLength="6" stroke-dasharray="0 1" stroke-width="4" transform="rotate(30)"/></svg><svg style="--d:42.3" viewBox="-21.2 -21.2 42.3 42.3"><circle class="b" r="20.2"/><circle class="h" r="16" pathLength="8" stroke-dasharray="0 1" stroke-width="6"/></svg><svg style="--d:41.7" viewBox="-20.8 -20.8 41.7 41.7"><circle class="b" r="19.8"/><circle class="h" r="15.8" pathLength="8" stroke-dasharray="0 1" stroke-width="5"/></svg><svg style="--d:41.7" viewBox="-20.8 -20.8 41.7 41.7"><circle class="b" r="19.8"/><circle class="h" r="15.8" pathLength="8" stroke-dasharray="0 1 0 1 0 1 0 1 0 1 0 1 0 2" stroke-width="5"/></svg><svg style="--d:41.7" viewBox="-20.8 -20.8 41.7 41.7"><circle class="b" r="19.8"/><circle class="h" r="15.8" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:41.7" viewBox="-20.8 -20.8 41.7 41.7"><circle class="b" r="19.8"/><circle class="h" r="15.8" pathLength="4" stroke-dasharray="0 1" stroke-width="4" transform="rotate(45)"/></svg><svg style="--d:39.8" viewBox="-19.9 -19.9 39.8 39.8"><circle class="b" r="18.9"/><circle class="h" r="15" pathLength="6" stroke-dasharray="0 1" stroke-width="3" transform="rotate(30)"/></svg><svg style="--d:39.8" viewBox="-19.9 -19.9 39.8 39.8"><circle class="b" r="18.9"/><circle class="h" r="15" pathLength="4" stroke-dasharray="0 1" stroke-width="3" transform="rotate(45)"/></svg><svg style="--d:39.8" viewBox="-19.9 -19.9 39.8 39.8"><circle class="b" r="18.9"/><circle class="h" r="15" pathLength="4" stroke-dasharray="0 1" stroke-width="2.5" transform="rotate(45)"/></svg><svg style="--d:38" viewBox="-19 -19 38 38"><circle class="b" r="18"/><circle class="h" r="14" pathLength="4" stroke-dasharray="0 1" stroke-width="6" transform="rotate(45)"/></svg><svg style="--d:36.6" viewBox="-18.3 -18.3 36.6 36.6"><circle class="b" r="17.3"/><circle class="h" r="13.8" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:36" viewBox="-18 -18 36 36"><circle class="b" r="17"/><circle class="h" r="13.5" pathLength="6" stroke-dasharray="0 1" stroke-width="3" transform="rotate(30)"/></svg><svg style="--d:36" viewBox="-18 -18 36 36"><circle class="b" r="17"/><circle class="h" r="13.5" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:34" viewBox="-17 -17 34 34"><circle class="b" r="16"/><circle class="h" r="12.5" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:33.5" viewBox="-16.8 -16.8 33.5 33.5"><circle class="b" r="15.8"/><circle class="h" r="12.5" pathLength="4" stroke-dasharray="0 1" stroke-width="4" transform="rotate(45)"/></svg><svg style="--d:33.5" viewBox="-16.8 -16.8 33.5 33.5"><circle class="b" r="15.8"/><circle class="h" r="12.5" pathLength="4" stroke-dasharray="0 1" stroke-width="3" transform="rotate(45)"/></svg><svg style="--d:28" viewBox="-14 -14 28 28"><circle class="b" r="13"/><circle class="h" r="10" pathLength="4" stroke-dasharray="0 1" stroke-width="4" transform="rotate(45)"/></svg><svg style="--d:27.2" viewBox="-13.6 -13.6 27.2 27.2"><circle class="b" r="12.6"/><circle class="h" r="10" pathLength="4" stroke-dasharray="0 1" stroke-width="3" transform="rotate(45)"/></svg><svg style="--d:25" viewBox="-12.5 -12.5 25 25"><circle class="b" r="11.5"/><circle class="h" r="9" pathLength="4" stroke-dasharray="0 1" stroke-width="3" transform="rotate(45)"/></svg><svg style="--d:22.2" viewBox="-11.1 -11.1 22.2 22.2"><circle class="b" r="10.1"/><circle class="h" r="8" pathLength="8" stroke-dasharray="0 1" stroke-width="2"/></svg><svg style="--d:25" viewBox="-12.5 -12.5 25 25"><circle class="b" r="11.5"/><circle class="h" r="8" pathLength="4" stroke-dasharray="0 1" stroke-width="5" transform="rotate(45)"/></svg><svg style="--d:22.5" viewBox="-11.2 -11.2 22.5 22.5"><circle class="b" r="10.2"/><circle class="h" r="7.8" pathLength="4" stroke-dasharray="0 1" stroke-width="3" transform="rotate(45)"/></svg><svg style="--d:20" viewBox="-10 -10 20 20"><circle class="b" r="9"/><circle class="h" r="6.5" pathLength="2" stroke-dasharray="0 1" stroke-width="3"/></svg><svg style="--d:18" viewBox="-9 -9 18 18"><circle class="b" r="8"/><circle class="h" r="6" pathLength="4" stroke-dasharray="0 1" stroke-width="2" transform="rotate(45)"/></svg></div>
+    <!-- /flange wall -->
+    <p class="h-tag h-wall__name" aria-hidden="true"><b>Basalt</b></p>
+  </div>
+  <div class="h-open" data-open>
+    <picture class="h-open__pic"><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx), (min-width: 2001px)" srcset="/images/home/open-l.webp" width="2880" height="1543"><source media="(min-width: 999.02px), (min-width: 700.02px) and (max-height: 500.98px), print and (min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/open.webp" width="1920" height="1029"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/open-u.webp" width="1640" height="2004"><img src="/images/home/open-s.webp" width="900" height="1100" alt="机械臂抬起的手腕末端没有手，是带 Xilume 标志的金属底座，正面敞开，看得见金色触点" loading="lazy" decoding="async"></picture>
+    <div class="wrap"><div class="h-open__copy">
+      <h2 class="h-2" id="t4"><span class="h-l h-u">Basalt 底座装一次，</span><span class="h-l h-u">以后只换工具</span></h2>
+      <p><span class="h-u">我们做手腕和工具之间的连接。</span><span class="h-u">以后每加一件电动工具，</span><span class="h-u">不用再做支架和接线，</span><span class="h-u">也不用写驱动程序</span></p>
+      <p><a class="line-link" href="/zh-cn/products/basalt/">Basalt 规格</a></p>
+    </div></div>
+  </div>
+  <div class="sheet h-steps">
+    <figure class="h-apart"><picture class="h-apart__pic"><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/apart-l.webp" width="3840" height="690"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/apart.webp" width="2400" height="431"><img src="/images/home/apart-s.webp" width="1140" height="1901" alt="机械臂的手腕、Basalt 底座和电动螺丝刀，沿一条直线拉开" loading="lazy" decoding="async"></picture>
+      <svg class="h-apart__lines" viewBox="0 0 2400 431" aria-hidden="true"><path d="M1305.5 96V60H2321V212M1673 214V8M620 392V436M1019 398V436M1700 356V436"/><circle cx="1673" cy="234" r="19"/><path class="h-mass" d="M1673 215A19 19 0 0 1 1692 234H1654A19 19 0 0 0 1673 253Z"/></svg>
+      <figcaption>
+        <p class="h-part-name h-part-name--1"><b>手腕</b></p><p class="h-part-name h-part-name--2"><b>Basalt</b></p><p class="h-part-name h-part-name--3"><b>电动螺丝刀</b></p>
+        <dl class="h-data"><div><dt>质量</dt><dd>0.41 kg</dd></div><div><dt>质心</dt><dd>85 mm</dd></div><div><dt>批头尖端</dt><dd>235 mm</dd></div></dl>
+      </figcaption></figure>
+    <div class="h-pair">
+      <section class="h-phase" aria-labelledby="t4a"><h3 id="t4a"><small class="h-4">只做一次</small> <b class="h-3"><span class="h-l h-u">把 Basalt 装到每只手腕上，</span><span class="h-l h-u">接上 24&nbsp;V 和一路总线</span></b></h3>
+        <p><span class="h-u">用四颗 M6 螺钉固定，</span><span class="h-u">电源和总线从法兰或侧面接口接入，</span><span class="h-u">总线用 CAN 或 RS‑485</span></p></section>
+      <section class="h-phase" aria-labelledby="t4b"><h3 id="t4b"><small class="h-4">每次换工具</small> <b class="h-3"><span class="h-l h-u">三步就扣上：</span><span class="h-l h-u">按下，旋转 40°，抬起</span></b></h3>
+        <p><span class="h-u">机器人的主机程序</span><span class="h-u">通过我们的开放协议 <a href="/zh-cn/toolif/">ToolIF</a>，</span><span class="h-u">从工具里读出上面三个数值，</span><span class="h-u">不用人工测量</span></p></section>
+    </div>
+    <div class="h-sum">
+      <h3 class="h-2" id="t4c"><span class="h-l h-u">机械臂换一种工具，</span><span class="h-l h-u">不应该重新集成一遍</span></h3>
+      <figure><figcaption><b>24</b><p><span class="h-u">4&nbsp;款机械臂、6&nbsp;件工具，</span><span class="h-u">现在要集成 24&nbsp;次</span> <a href="/zh-cn/about/#problem-title">为什么要 24&nbsp;次</a></p></figcaption><div><svg viewBox="0 0 608 490" aria-hidden="true"><g class="h-lines"><path d="M127.6 134.6C127.6 139.5 123 139.5 123 184C123 296.2 13.8 258.8 13.8 371" pathLength="1"/><path d="M129.2 134.6C129.2 139.5 126.4 139.5 126.4 184C126.4 296.2 103.8 258.8 103.8 371" pathLength="1"/><path d="M130.7 134.6C130.7 139.5 129.8 139.5 129.8 184C129.8 296.2 241.2 258.8 241.2 371" pathLength="1"/><path d="M132.3 134.6C132.3 139.5 133.2 139.5 133.2 184C133.2 296.2 370.2 258.8 370.2 371" pathLength="1"/><path d="M133.8 134.6C133.8 139.5 136.6 139.5 136.6 184C136.6 296.2 453.5 258.8 453.5 371" pathLength="1"/><path d="M135.4 134.6C135.4 139.5 140 139.5 140 184C140 296.2 561.4 258.8 561.4 371" pathLength="1"/><path d="M272.1 75.6C272.1 86.4 267.4 86.4 267.4 184C267.4 296.2 17.6 258.8 17.6 371" pathLength="1"/><path d="M273.6 75.6C273.6 86.4 270.8 86.4 270.8 184C270.8 296.2 107.6 258.8 107.6 371" pathLength="1"/><path d="M275.1 75.6C275.1 86.4 274.2 86.4 274.2 184C274.2 296.2 245 258.8 245 371" pathLength="1"/><path d="M276.6 75.6C276.6 86.4 277.6 86.4 277.6 184C277.6 296.2 374 258.8 374 371" pathLength="1"/><path d="M278.1 75.6C278.1 86.4 281 86.4 281 184C281 296.2 457.3 258.8 457.3 371" pathLength="1"/><path d="M279.6 75.6C279.6 86.4 284.4 86.4 284.4 184C284.4 296.2 565.2 258.8 565.2 371" pathLength="1"/><path d="M328.3 67.1C328.3 78.8 323.5 78.8 323.5 184C323.5 296.2 21.4 258.8 21.4 371" pathLength="1"/><path d="M329.8 67.1C329.8 78.8 326.9 78.8 326.9 184C326.9 296.2 111.4 258.8 111.4 371" pathLength="1"/><path d="M331.3 67.1C331.3 78.8 330.3 78.8 330.3 184C330.3 296.2 248.8 258.8 248.8 371" pathLength="1"/><path d="M332.8 67.1C332.8 78.8 333.7 78.8 333.7 184C333.7 296.2 377.8 258.8 377.8 371" pathLength="1"/><path d="M334.3 67.1C334.3 78.8 337.1 78.8 337.1 184C337.1 296.2 461.1 258.8 461.1 371" pathLength="1"/><path d="M335.8 67.1C335.8 78.8 340.5 78.8 340.5 184C340.5 296.2 569 258.8 569 371" pathLength="1"/><path d="M480.3 130.9C480.3 136.2 475.5 136.2 475.5 184C475.5 296.2 25.2 258.8 25.2 371" pathLength="1"/><path d="M481.8 130.9C481.8 136.2 478.9 136.2 478.9 184C478.9 296.2 115.2 258.8 115.2 371" pathLength="1"/><path d="M483.3 130.9C483.3 136.2 482.3 136.2 482.3 184C482.3 296.2 252.6 258.8 252.6 371" pathLength="1"/><path d="M484.8 130.9C484.8 136.2 485.7 136.2 485.7 184C485.7 296.2 381.6 258.8 381.6 371" pathLength="1"/><path d="M486.3 130.9C486.3 136.2 489.1 136.2 489.1 184C489.1 296.2 464.9 258.8 464.9 371" pathLength="1"/><path d="M487.8 130.9C487.8 136.2 492.5 136.2 492.5 184C492.5 296.2 572.8 258.8 572.8 371" pathLength="1"/></g></svg><img src="/images/home/sum.webp" width="1216" height="980" alt="" loading="lazy" decoding="async"></div></figure>
+      <figure class="h-sum__one"><figcaption><b>10</b><p><span class="h-u">用同一个接口，</span><span class="h-u">只要 10&nbsp;次：</span><span class="h-u">每款机械臂装一个 Basalt，</span><span class="h-u">每件工具里装一个</span><span class="h-u">我们的工具模块</span></p></figcaption><div><picture style="width: 25.49%; margin: 36.68% 0 0 37.25%"><img src="/images/home/ring.webp" width="310" height="164" alt="" loading="lazy" decoding="async"></picture><svg viewBox="0 0 608 490" aria-hidden="true"><g class="h-lines"><path d="M131.5 141.2V170C131.5 203.8 242 190.7 242 224.6" pathLength="1"/><path d="M275.9 82.2V170V224" pathLength="1"/><path d="M332 73.7V170V224" pathLength="1"/><path d="M484 137.5V170C484 203.9 366 190.8 366 224.6" pathLength="1"/><path d="M245.9 300.1C245.9 349.7 19.5 321.4 19.5 371" pathLength="1"/><path d="M269.1 302.5C269.1 350.4 109.5 323.1 109.5 371" pathLength="1"/><path d="M292.4 303.5C292.4 350.8 246.9 323.8 246.9 371" pathLength="1"/><path d="M315.6 303.5C315.6 350.8 375.9 323.8 375.9 371" pathLength="1"/><path d="M338.9 302.5C338.9 350.4 459.2 323.1 459.2 371" pathLength="1"/><path d="M362.1 300C362.1 349.7 567.1 321.3 567.1 371" pathLength="1"/></g><linearGradient id="h-basalt"><stop stop-color="#23272e"/><stop offset=".25" stop-color="#4d545f"/><stop offset=".5" stop-color="#20242b"/><stop offset="1" stop-color="#0e1116"/></linearGradient><path d="M125.8 135.6v5.6a5.7 1.1 0 0 0 11.4 0v-5.6a5.7 1.1 0 0 0 -11.4 0z" fill="url(#h-basalt)"/><path d="M125.8 137.4a5.7 1.1 0 0 0 11.4 0" fill="none" stroke="#8b95a5" stroke-width=".6"/><path d="M270.2 76.6v5.6a5.7 1.1 0 0 0 11.4 0v-5.6a5.7 1.1 0 0 0 -11.4 0z" fill="url(#h-basalt)"/><path d="M270.2 78.4a5.7 1.1 0 0 0 11.4 0" fill="none" stroke="#8b95a5" stroke-width=".6"/><path d="M326.3 68.1v5.6a5.7 1.1 0 0 0 11.4 0v-5.6a5.7 1.1 0 0 0 -11.4 0z" fill="url(#h-basalt)"/><path d="M326.3 69.9a5.7 1.1 0 0 0 11.4 0" fill="none" stroke="#8b95a5" stroke-width=".6"/><path d="M478.3 131.9v5.6a5.7 1.1 0 0 0 11.4 0v-5.6a5.7 1.1 0 0 0 -11.4 0z" fill="url(#h-basalt)"/><path d="M478.3 133.7a5.7 1.1 0 0 0 11.4 0" fill="none" stroke="#8b95a5" stroke-width=".6"/></svg><img src="/images/home/sum.webp" width="1216" height="980" alt="" loading="lazy" decoding="async"></div></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ToolPlace -->
+<div class="sheet h-shop">
+<section class="home-shop" id="tools" aria-labelledby="t5">
+  <div class="wrap">
+    <div class="h-base">
+      <figure class="h-lock"><div class="h-lock__in"><picture><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/day.webp" width="1500" height="1000"><img src="/images/home/day-s.webp" width="900" height="820" alt="白色机械臂手腕的近景。末端是 Basalt 底座，一个带 Xilume 标志的深色金属环，下面露出一件工具的上端" loading="lazy" decoding="async"></picture><svg class="h-click" viewBox="0 0 1500 1000" aria-hidden="true" data-click='{"down":[1.912,8.737],"dot":[[-1.905,-10.486,-2.932],[1.501,0.938,4.871],[2.007,0.354,-0.344],[9.841,1.017,0.365],[956.487,-34.324,322.239],[663.783,100.253,-54.109]],"turns":[-40,-31,-20,-9,0],"gaps":[8,4,0],"times":{"rise":[0,1],"turn":[1.3,2.1],"line":[2.2,2.8],"fade":[2.9,3.5],"end":3.5}}'><defs><path id="h-edge" d="M1243.1 1110L600 1110L599.7 735.6L610.6 741.6L611.9 741.6L615 743.4L621.9 745.9L628.8 743.4L634.4 740.3L644.4 740.9L645.9 742.5L646.6 746.9L648.4 750L648.4 751.2L651.2 754.1L653.1 754.1L653.8 754.7L664.4 755.9L668.8 757.2L673.1 757.2L673.8 757.8L684.4 758.4L685 759.1L700.6 759.7L701.2 760.3L710.6 760.3L711.2 760.9L758.8 760.9L759.4 760.3L770.6 760.3L771.2 759.7L783.1 759.7L783.8 759.1L805.6 757.8L806.2 757.2L811.9 757.2L812.5 756.6L817.5 756.6L818.1 755.9L834.4 754.7L835 754.1L838.8 754.1L839.4 753.4L843.8 753.4L844.4 752.8L861.2 750.9L865.6 749.7L868.8 749.7L869.4 749.1L887.5 746.6L888.1 745.9L891.2 745.9L891.9 745.3L900.6 744.1L901.2 743.4L904.4 743.4L905 742.8L907.5 742.8L911.2 741.6L920 740.3L923.1 739.1L925.6 739.1L928.8 737.8L931.2 737.8L934.4 736.6L936.9 736.6L940 735.3L948.1 734.1L948.8 733.4L973.1 727.8L980 725.3L984.4 724.7L986.9 723.4L995.6 721.6L1004.4 718.4L1006.2 718.4L1020.6 713.4L1022.5 713.4L1045 705.9L1046.9 704.7L1055.6 702.2L1057.5 700.9L1075.6 694.7L1081.9 691.6L1089.4 689.1L1100 684.1L1101.2 684.1L1106.9 680.9L1108.1 680.9L1113.8 677.8L1115 677.8L1152.5 658.4L1165 650.3L1166.9 649.7L1185 637.2L1198.8 625.9L1206.9 617.8L1243.1 617.8Z"/><clipPath id="h-under"><use href="#h-edge"/></clipPath><clipPath id="h-free"><use href="#h-edge" y="3.8"/></clipPath></defs><image data-src="/images/home/lock/0.webp" x="600" y="600" width="644" height="400"/><g><image data-src="/images/home/lock/3.webp" x="608" y="626" width="628" height="411"/><image data-src="/images/home/lock/1.webp" x="608" y="626" width="628" height="411"/><image data-src="/images/home/lock/2.webp" x="608" y="626" width="628" height="411"/><image data-src="/images/home/lock/3.webp" x="608" y="626" width="628" height="411"/><image data-src="/images/home/lock/4.webp" x="608" y="626" width="628" height="411"/><image data-src="/images/home/lock/5.webp" x="608" y="626" width="628" height="411"/><image data-src="/images/home/lock/6.webp" x="608" y="626" width="628" height="411"/><image data-src="/images/home/lock/7.webp" x="608" y="626" width="628" height="411"/></g><g clip-path="url(#h-under)"><circle r="1"/><path pathLength="1" d="M723.1 775.4L743.5 776.9L765.6 777.7L789.2 777.5L814 776.5L839.9 774.6L866.7 771.9L894.2 768.4L922.2 764"/></g><image data-src="/images/home/lock/8.webp" x="608" y="626" width="628" height="411"/><path pathLength="1" d="M601.1 737.7L605.6 740.2L610.5 742.7L615.9 745L621.6 747.2L627.8 749.2L634.3 751.1L641.3 752.9L648.7 754.5L656.4 755.9L664.6 757.2L673.1 758.4L682.1 759.3L691.3 760.1L701 760.8L710.9 761.2L721.2 761.5L731.8 761.6L742.7 761.5L753.8 761.2L765.3 760.8L776.9 760.2L788.8 759.3L800.9 758.3L813.2 757.1L825.7 755.8L838.3 754.2L851 752.5L863.9 750.6L876.8 748.5L889.7 746.2L902.7 743.8L915.7 741.2L928.7 738.4L941.7 735.5L954.6 732.5L967.4 729.3L980.1 725.9L992.6 722.4L1005.1 718.8L1017.3 715.1L1029.3 711.3L1041.2 707.4L1052.8 703.3L1064.1 699.2L1075.2 695L1086 690.7L1096.5 686.4L1106.6 682L1116.4 677.5L1125.9 673.1L1134.9 668.5L1143.6 664L1152 659.4L1159.9 654.8L1167.4 650.2L1174.5 645.7L1181.1 641.1L1187.4 636.5L1193.2 632L1198.5 627.5L1203.5 623.1L1207.9 618.7L1212 614.3L1215.6 610L1218.7 605.8"/></svg></div><button class="h-again" type="button" aria-label="再看一遍换工具的动作" hidden></button></figure>
+      <ol class="h-moves h-3"><li>按下</li><li>旋转 40°</li><li>抬起</li></ol>
+      <div class="h-base__text">
+        <h2 class="h-2" id="t5"><span class="h-l h-u">在&nbsp;ToolPlace&nbsp;上</span><span class="h-l h-u">选底座和工具</span></h2>
+        <h3 class="h-4"><a href="/zh-cn/products/basalt/">Basalt 底座：换工具、供电、传数据</a></h3>
+        <p>Basalt 能直接装到 <span data-catalog-count="supported-makers">67</span> 家厂商的 <span data-catalog-count="supported">515</span> 款机械臂上</p>
+        <dl class="h-figs"><div><dt>尺寸</dt><dd>Ø70 × 31.5 mm</dd></div><div><dt>工具供电</dt><dd>24&nbsp;V，最大 3&nbsp;A</dd></div><div><dt>总线</dt><dd>CAN 或 RS‑485</dd></div><div><dt>机械臂法兰</dt><dd><span class="h-u">4 × M6，</span><span class="h-u">分布圆直径 50&nbsp;mm</span></dd></div></dl>
+        <a class="btn btn--ink" href="/zh-cn/toolplace/arms/?base=y">订购 Basalt</a>
+        <p class="h-pay"><span class="h-u">现在不付款，</span><span class="h-u">一个工作日内回复，</span><span class="h-u">价格和交期用邮件发给你</span></p>
+      </div>
+    </div>
+    <div class="home-find">
+      <form class="home-find__form" role="search" action="/zh-cn/toolplace/arms/" data-armfind="/zh-cn/toolplace/base/" data-yes="Basalt 支持" data-plate="先装转接板" data-ask="待确认" data-no="不支持" data-none="机械臂库里没有“{q}”。手腕上有四个 M6 孔、分布圆直径 50&nbsp;mm，就能装 Basalt。自己填写型号和法兰" data-dual="看能装 Basalt 的双臂机器人" data-near="没有找到“{q}”，下面是“{near}”的结果" data-all="查看全部 {n} 个结果" data-found="找到 {n} 款机械臂" data-found-1="找到 1&nbsp;款机械臂">
+        <label class="h-2" for="home-arm">你用哪款机械臂？</label>
+        <div class="home-find__f"><input id="home-arm" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80" placeholder="UR5e"><ul id="home-arm-list" role="listbox" aria-label="机械臂" tabindex="-1" hidden></ul></div>
+      </form>
+      <p class="home-find__eg"><span>例如</span><a href="/zh-cn/toolplace/base/?arm=universal-robots-ur5e">UR5e</a><a href="/zh-cn/toolplace/base/?arm=franka-robotics-franka-research-3">Franka Research 3</a><a href="/zh-cn/toolplace/base/?arm=franka-robotics-fr3-duo">Franka FR3 Duo</a><a href="/zh-cn/toolplace/base/?arm=ufactory-xarm-6">众为创造 xArm 6</a><a href="/zh-cn/toolplace/base/?arm=dobot-x-trainer">越疆 X-Trainer</a><a href="/zh-cn/toolplace/base/?arm=jaka-zu-5">节卡 Zu5</a></p>
+      <a class="home-find__all" href="/zh-cn/toolplace/arms/">浏览全部 <span data-catalog-count="arms">4,598</span> 款机械臂</a>
+    </div>
+    <div class="h-wish">
+      <h3 class="h-2"><span class="h-l h-u">接下来的 <span data-catalog-count="planned">35</span> 件工具，</span><span class="h-l h-u">你最先需要哪一件？</span></h3>
+      <p><a class="line-link" href="/zh-cn/toolplace/?status=planned">到 ToolPlace 上看看</a></p>
+      <div class="h-table"><picture><source media="(min-width: 1179.02px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx)" srcset="/images/home/table-12-l.webp" width="2688" height="720"><source media="(min-width: 1179.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/table-12.webp" width="1344" height="360"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/table-9.webp" width="1890" height="900"><img src="/images/home/table-6.webp" width="960" height="1032" alt="三十五件机械臂工具排在一起，有夹爪、电动剪刀、刷子、打蛋器和移液器等。最后一个位置上立着一件没有花纹的灰色工具" loading="lazy" decoding="async"></picture>
+        <ul><li><a href="/zh-cn/toolplace/gripper/"><span>夹爪</span></a></li><li><a href="/zh-cn/toolplace/camera/"><span>相机</span></a></li><li><a href="/zh-cn/toolplace/suction-cup/"><span>吸盘</span></a></li><li><a href="/zh-cn/toolplace/paint-roller/"><span>滚筒刷</span></a></li><li><a href="/zh-cn/toolplace/sander/"><span>砂光机</span></a></li><li><a href="/zh-cn/toolplace/soldering-iron/"><span>电烙铁</span></a></li><li><a href="/zh-cn/toolplace/scoop/"><span>冰淇淋勺</span></a></li><li><a href="/zh-cn/toolplace/rotary-tool/"><span>电磨</span></a></li><li><a href="/zh-cn/toolplace/pipette/"><span>移液器</span></a></li><li><a href="/zh-cn/toolplace/scissors/"><span>电动剪刀</span></a></li><li><a href="/zh-cn/toolplace/kitchen-turner/"><span>锅铲</span></a></li><li><a href="/zh-cn/toolplace/wire-stripper/"><span>剥线钳</span></a></li><li><a href="/zh-cn/toolplace/putty-knife/"><span>油灰刀</span></a></li><li><a href="/zh-cn/toolplace/test-probe/"><span>检测探针</span></a></li><li><a href="/zh-cn/toolplace/whisk/"><span>打蛋器</span></a></li><li><a href="/zh-cn/toolplace/barcode-scanner/"><span>扫码器</span></a></li><li><a href="/zh-cn/toolplace/polisher/"><span>抛光机</span></a></li><li><a href="/zh-cn/toolplace/pencil/"><span>铅笔</span></a></li><li><a href="/zh-cn/toolplace/nut-runner/"><span>电动扳手</span></a></li><li><a href="/zh-cn/toolplace/brush/"><span>刷子</span></a></li><li><a href="/zh-cn/toolplace/thermal-camera/"><span>热像仪</span></a></li><li><a href="/zh-cn/toolplace/hook/"><span>钩子</span></a></li><li><a href="/zh-cn/toolplace/pruner/"><span>电动修枝剪</span></a></li><li><a href="/zh-cn/toolplace/spray-gun/"><span>喷枪</span></a></li><li><a href="/zh-cn/toolplace/dispenser/"><span>点胶器</span></a></li><li><a href="/zh-cn/toolplace/soft-gripper/"><span>柔性夹爪</span></a></li><li><a href="/zh-cn/toolplace/ladle/"><span>汤勺</span></a></li><li><a href="/zh-cn/toolplace/vacuum-head/"><span>吸尘头</span></a></li><li><a href="/zh-cn/toolplace/sealant-gun/"><span>打胶枪</span></a></li><li><a href="/zh-cn/toolplace/electromagnet/"><span>电磁铁</span></a></li><li><a href="/zh-cn/toolplace/marker/"><span>记号笔</span></a></li><li><a href="/zh-cn/toolplace/hot-air-gun/"><span>热风枪</span></a></li><li><a href="/zh-cn/toolplace/stamp/"><span>印章</span></a></li><li><a href="/zh-cn/toolplace/uv-lamp/"><span>UV 固化灯</span></a></li><li><a href="/zh-cn/toolplace/squeegee/"><span>玻璃刮</span></a></li><li><a href="/zh-cn/toolplace/publish/"><b>你的工具</b></a></li></ul></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- Start -->
+<section class="h-start" id="start" aria-labelledby="t6">
+  <div class="h-last" data-last>
+    <div class="h-last__frame">
+      <picture class="h-last__off"><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx), (min-width: 1700px)" srcset="/images/home/last-off-l.webp" width="2400" height="1067"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/last-off.webp" width="1600" height="711"><img src="/images/home/last-off-s.webp" width="860" height="822" alt="修好的凳子立在台面上，机器人的手臂停在一旁。一只手腕上的工作灯已经关掉，另一只手腕上的 Basalt 底座空着，下面的横杆上，一件没有花纹的灰色工具立在支架里" loading="lazy" decoding="async"></picture>
+      <picture class="h-last__on"><source media="(min-width: 1000px) and (min-resolution: 1.5dppx), (max-width: 1px) and (pointer: fine) and (min-resolution: 1.5dppx), (min-width: 1700px)" srcset="/images/home/last-on-l.webp" width="2400" height="1067"><source media="(min-width: 700.02px), (max-width: 1px) and (pointer: fine)" srcset="/images/home/last-on.webp" width="1600" height="711"><img src="/images/home/last-on-s.webp" width="860" height="822" alt="" loading="lazy" decoding="async"></picture>
+      <a class="h-yours" href="/zh-cn/toolplace/publish/" aria-label="你的工具：发布到 ToolPlace"><b class="h-4">你的工具</b></a>
+      <p class="h-last__call" data-last-call data-name="工作灯"><code class="h-call">light(<b>0</b>)</code></p>
+    </div>
+    <div class="wrap h-last__in"><h2 class="h-2" id="t6"><span class="h-l h-u">凳子修好了，</span><span class="h-l h-u">现在轮到你了</span></h2></div>
+  </div>
+  <div class="wrap">
+    <div class="h-doors" id="doors">
+      <div class="h-door"><h3 class="h-2">你有机器人</h3><p><span class="h-u">机械臂库里每一款都标明</span><span class="h-u">能不能装 Basalt，</span><span class="h-u">留下邮箱就能提交订单。</span> <a href="/zh-cn/toolplace/arms/?kind=dual&amp;base=y">看双臂机器人</a></p><a class="btn btn--light" href="/zh-cn/toolplace/arms/">查机械臂型号</a></div>
+      <div class="h-door"><h3 class="h-2">你做具身智能</h3><p><span class="h-u">五件电动工具的说明和函数都是公开的，</span><span class="h-u">交给你自己的大模型或智能体，</span><span class="h-u">用你的任务试一试。</span> <a href="/zh-cn/contact/?product=host-program#contact-form-title">咨询主机程序</a></p><a class="btn btn--line" href="/zh-cn/toolplace/manual/#skill">打开 skill 文件</a></div>
+      <div class="h-door"><h3 class="h-2">你有自己的工具</h3><p><span class="h-u">不用电的工具可以发布，</span><span class="h-u">24&nbsp;V 下功率不超过 72&nbsp;W 的电动工具也可以，</span><span class="h-u"><a href="/zh-cn/toolplace/design/">我们帮你把工具模块装进去</a>。</span><span class="h-u">ToolPlace 佣金 0%</span></p><a class="btn btn--line" href="/zh-cn/toolplace/publish/">发布工具</a></div>
+      <div class="h-door"><h3 class="h-2">你做机器人</h3><p><span class="h-u">装 Basalt 需要 ISO 9409‑1‑50‑4‑M6 法兰、</span><span class="h-u">24&nbsp;V 直流供电，</span><span class="h-u">以及&nbsp;CAN&nbsp;或&nbsp;RS‑485&nbsp;总线。</span><span class="h-u">有一项不同，</span><span class="h-u">也请告诉我们，</span><span class="h-u">一个工作日内回复</span></p><a class="btn btn--line" href="/zh-cn/integration/#start">咨询方案</a></div>
+    </div>
+    <div class="h-ends"><p><span class="h-u">我们从具身智能做起，</span><span class="h-u">先是教机器人干活的实验室，</span><span class="h-u">接着是科学实验室，</span><span class="h-u">再进入家庭</span></p><p><span class="h-u">熙联迈是一支工程团队，</span><span class="h-u">调试机器人用的 <a href="/zh-cn/products/">CAN FD 卡和 USB 适配器</a>已经在卖</span></p><a class="line-link" href="/zh-cn/about/#team-title">关于我们</a></div>
+  </div>
+</section>
+</main>
   <footer class="site-footer" id="site-foot">
     <div class="footer-inner">
       <div class="footer-cols">

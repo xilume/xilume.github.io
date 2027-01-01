@@ -251,7 +251,7 @@ FIELDS = {'tool_what': 'what', 'tool_does': 'does', 'category': 'category', 'mas
 LABELS = {'主要危险': 'hazards', 'main hazards': 'hazards', '名称': 'what', 'name': 'what', '这是什么工具': 'what', 'what is the tool': 'what', '用途': 'category', 'use': 'use', '一句话说明它做什么': 'does', 'what it does, in one line': 'does',
           '做什么': 'does', 'does': 'does', '质量（g）': 'mass_g', 'mass (g)': 'mass_g', '质量（kg）': 'mass', 'mass (kg)': 'mass', '质量': 'mass', 'mass': 'mass', '等级': 'level', 'level': 'level', '别人可以怎么用这个模型': 'licence', 'what may others do with the model': 'licence',
           '别人可以怎么用它': 'licence', 'what may others do with it': 'licence', '设计的链接': 'design', 'link to the design': 'design', '页面上的署名': 'maker', 'name on the page': 'maker',
-          '怎么用': 'use', '不能做什么': 'avoid', 'avoid': 'avoid', '怎样算完成': 'done', 'done': 'done', '出错时怎么办': 'fail', 'fail': 'fail', 'goal': 'goal',
+          '怎么用': 'use', '不要做什么': 'avoid', '不能做什么': 'avoid', 'avoid': 'avoid', '怎样算完成': 'done', 'done': 'done', '出错时怎么办': 'fail', 'fail': 'fail', 'goal': 'goal',
           'how to use it': 'use', 'what to avoid': 'avoid', 'done when': 'done', 'if it fails': 'fail',          # the six lines of a card have these names since December 2026; the older ones above still arrive
           'your price for one tool, with currency': 'price', '你的单价和币种': 'price', 'real height': 'height', '实际高度': 'height'}
 
@@ -902,7 +902,7 @@ def load_design(folder, pictures=PICTURES):
     if tool.get('site', {}).get('name') and (d['working'] or {}).get('en'):
         tool['site']['name'] = d['working']['en']
     if d['alt']['en'] == '':
-        d['alt'] = {'en': f'{d["name"]["en"]}, a model on a white sheet of A4 paper.', 'zh': f'{d["name"]["zh"]}的模型，放在一张白色 A4 纸上'}
+        d['alt'] = {'en': f'{d["name"]["en"]} on a white sheet of A4 paper.', 'zh': f'{d["name"]["zh"]}，放在一张白色 A4 纸上'}
     if not re.fullmatch(r'TP-\d{4}', d['no']) or int(d['no'][3:]) < FIRST_NO:
         say(f'"no" in page.json must be an item number from TP-{FIRST_NO} on.')
     if d['level'] not in (0, 1, 2):

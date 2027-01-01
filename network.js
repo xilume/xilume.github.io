@@ -1,6 +1,6 @@
 /* The figure about integrations: every arm joined with every tool, or all of them on one interface.
-   Home shows it with two steppers, Company as a still picture. The markup in those pages is what this file writes
-   for 4 arms and 6 tools, so the figure is complete without the script. To write it again:
+   Company shows it as a still picture. The markup in that page is what this file writes for 4 arms and 6 tools, so no page loads this file.
+   To write it again:
      node network.js en        node network.js zh        (add "still" for the one without steppers) */
 (function () {
   'use strict';

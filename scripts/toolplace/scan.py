@@ -185,8 +185,8 @@ def work(t):
             </div>
             <ul class="scan__warn" data-warn hidden></ul>
             <div class="scan__measure">
-              <p class="scan__size">{t('The size is measured against the sheet of A4. If it is far from the real tool, film again with the whole sheet in the picture all the time. A flat tool comes out too thick. Go by the real tool for its height.', '尺寸是按 A4 纸量出来的。和实物差得多的话，请重拍一次，让整张纸一直在画面里。平的工具会显得偏厚，高度以实物为准')}</p>
-              <div data-height hidden>{number(t, t('Real height', '实际高度'), 'real_height_mm', 'mm', optional=True, hint=t('Measured with the tool as it lay on the sheet. The card and the saved model take this height.', '按工具放在纸上的样子量。卡片和保存的模型会用这个高度'))}</div>
+              <p class="scan__size">{t('The size is measured against the sheet of A4. If it is far from the real tool, film again with the whole sheet in the picture all the time.', '尺寸是按 A4 纸量出来的。和实物差得多的话，请重拍一次，让整张纸一直在画面里')}</p>
+              <div data-height hidden><p class="scan__size">{t('If your tool is flat, measure its height with a ruler and enter it as “Real height”.', '平的工具，请用尺量出高度，填进“实际高度”')}</p>{number(t, t('Real height', '实际高度'), 'real_height_mm', 'mm', optional=True, hint=t('Measured with the tool as it lay on the sheet. The card and the saved model take this height.', '按工具放在纸上的样子量。卡片和保存的模型会用这个高度'))}</div>
             </div>
             <div class="acts">{button(t('Save the model (GLB)', '保存模型（GLB）'), attrs='data-save', kind='line')}{button(t('Set both again', '重新点'), kind='line', attrs='data-reset hidden')}{button(again, kind='line', attrs='data-choose')}</div>
           </div>

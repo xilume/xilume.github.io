@@ -86,6 +86,12 @@ Pages treats unmatched routes as a single-page app and returns the home page.
 The bilingual error page uses absolute asset links so it works at nested paths.
 Keep it `noindex` and out of the sitemap.
 
+`_redirects` and `_headers` in the repository root are copied into `_site`, where
+Cloudflare Pages reads them. `_headers` sends the skill files of the tools as plain
+text, so that a browser shows them. Only one rule may give a `Content-Type` to an
+address: Cloudflare joins the values of two rules with a comma.
+`scripts/check-site.py` checks both files.
+
 ## Staging verification
 
 1. Create the project with `main` as the production branch and enable preview
@@ -97,6 +103,8 @@ Keep it `noindex` and out of the sitemap.
    served pages and downloads to the checked `_site` artifact.
 3. Check English and Chinese navigation, mobile layout, product links, Shop,
    checkout's unavailable-payment state, contact form, images and downloads.
+   `/toolplace/screwdriver/SKILL.md` must answer with
+   `content-type: text/plain; charset=utf-8` and open as text in the browser.
    FormSubmit may require source activation for a new hostname; do not call a
    form successful merely because the page or vendor endpoint returns HTTP 200.
 4. Require HTTP 404 for `/README.md`, `/AGENTS.md`,

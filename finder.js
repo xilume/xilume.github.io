@@ -255,7 +255,7 @@
       const solution = solutions.find((item) => item.target === state.target && item.host === state.host);
       if (!solution) {
         result.setAttribute("aria-live", "polite");
-        result.innerHTML = `<div class="result-path"><span class="path-node">${label(state.host)}</span><span class="path-line"></span><span class="path-node">${label(state.target)}</span></div><div class="result-content"><div class="result-top"><div><h3>${isSimplifiedChinese ? "暂无匹配产品" : "No current match"}</h3><p>${isSimplifiedChinese ? "当前目录没有此接口组合的模块，可选择 USB 接口产品或提交具体需求" : "The current catalog has no module for this combination. Explore USB products or share your integration requirements."}</p></div></div></div>`;
+        result.innerHTML = `<div class="result-path"><span class="path-node">${label(state.host)}</span><span class="path-line"></span><span class="path-node">${label(state.target)}</span></div><div class="result-content"><div class="result-top"><div><h3>${isSimplifiedChinese ? "没有匹配的产品" : "No match"}</h3><p>${isSimplifiedChinese ? "产品目录里没有这种接口组合的模块，可选择 USB 接口产品或提交具体需求" : "The catalog has no module for this combination. Explore USB products or share your integration requirements."}</p></div></div></div>`;
         return;
       }
 

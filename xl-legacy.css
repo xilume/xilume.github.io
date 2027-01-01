@@ -600,14 +600,12 @@ a.result-option:hover strong { text-decoration: underline; text-decoration-thick
 .battery-module-focus { position: absolute; left: 21.5%; top: 71%; width: 19%; height: 12%; border-radius: 6px; box-shadow: 0 0 0 1.5px #fff; }
 .battery-module-leader { position: absolute; left: 31%; top: 58%; width: 1px; height: 13%; background: #fff; }
 .battery-module-label { position: absolute; left: 21.5%; top: 48.5%; padding: 9px 14px; border-radius: 10px; background: rgba(1, 6, 17, 0.84); color: var(--fog); font-size: 14px; line-height: 1.35; }
-.platform-support-grid b { display: block; margin-top: 12px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
 .platform-support-grid h3 { margin-top: 0; }
 .product-safety-note { margin-top: 32px; max-width: 46em; color: var(--ink-2); }
 .product-safety-note :is(strong, p) { display: inline; }
 .product-safety-note strong { margin-right: 0.4em; color: var(--ink); }
 .ref-battery-use-list li { padding: 15px 0; border-top: 1px solid var(--rule); }
 .ref-battery-use-list li:last-child { border-bottom: 1px solid var(--rule); }
-.ref-battery-diagram-note { max-width: 46em; margin-top: 20px; font-size: 15px; color: var(--ink-2); }
 
 /* ---------- real steps: numbered, side by side on a page, one below the other in a guide ---------- */
 :is(.docs-steps, .ref-installation-steps) {
@@ -717,7 +715,6 @@ main details[open] > summary::after { transform: translateY(1px) rotate(225deg);
 .tracebox-overview-crop img { width: 131.5%; max-width: none; transform: translate(-10.6%, -9.2%); }
 .tracebox-feature, .tracebox-settings { margin-top: clamp(64px, 10vh, 112px); }
 .tracebox-feature-copy > p { margin-top: 16px; color: var(--ink-2); }
-.tracebox-feature-copy > .tracebox-precision-note { font-size: 15px; }
 .tracebox-capability-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 .tracebox-capability-list > span { padding: 15px 0; border-top: 1px solid var(--rule); }
 .tracebox-capability-list > span:nth-last-child(-n + 2) { border-bottom: 1px solid var(--rule); }

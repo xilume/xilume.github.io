@@ -38,6 +38,8 @@ jobs:
         run: python scripts/test-designs.py
       - name: Test the model file reader
         run: node scripts/test-mesh.mjs
+      - name: Test the film and the words of the home page against the tools
+        run: node scripts/test-stage.mjs
       - name: Test the scan of a tool from a phone video
         run: node scripts/test-scan.mjs
       - name: Test the order, the cart and the search

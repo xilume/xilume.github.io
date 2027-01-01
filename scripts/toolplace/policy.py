@@ -5,7 +5,7 @@ from .core import MAIL, closing, crumbs, head, menu, page, pane, section, spec, 
 from .data import SITE, TOOLS
 from .manual import code, joined
 
-CHANGED = ('2026-12-30', '30 December 2026', '2026 年 12 月 30 日')          # the day the text below was last edited
+CHANGED = ('2026-12-31', '31 December 2026', '2026 年 12 月 31 日')          # the day the text below was last edited
 
 
 def policy(t):
@@ -21,12 +21,12 @@ def policy(t):
         return t(f'{shown} tool{"" if n == 1 else "s"} in the shop today.', f'商城里现在有 {shown} 把')
     labels = [
         (status(t, 'available'), t('We quote a price and a lead time for it, and ship it.', '可以报价和发货')),
-        (status(t, 'soon'), t('It cannot ship yet. Our reply to an order says what we can quote today.', '还不能发货。回复订单时，我们写明现在能不能报价'), number('soon')),
-        (status(t, 'planned'), t('It has no provider yet. Its picture shows a model. Anybody may build it and list it.', '还没有提供方，图里是模型。谁都可以来做，做好后上架'), number('planned')),
+        (status(t, 'soon'), t('It ships once it is released. Put it in your order, and our reply gives the price and the lead time if we can quote it today.', '推出后发货。把它写进订单，能报价的，我们在回复里写明价格和交期'), number('soon')),
+        (status(t, 'planned'), t('This tool comes to the shop once it is built. Put it in your cart if you need it, or build it yourself and list it.', '计划上架的工具。需要它，就加入购物车，也可以由你来做，做好后上架'), number('planned')),
         (t.say('by_xilume'), t('Xilume provides the tool. It has the same page, the same kind of picture and the same data as every other tool.', '由熙联迈提供。页面、商品图和数据的格式与其他工具相同')),
         (t('By another provider', '其他提供方'), t.say('community')),
-        (f'{status(t, "yes")}', t(f'It means that Basalt can be mounted on the flange of this arm. It does not mean that a tool has run on it. {link("manual/#differs", "Which arms Basalt supports")}', f'表示 Basalt 可以装在这款机械臂的法兰上，不表示某把工具已经在这款机械臂上<span class="nw">运行过。</span>{link("manual/#differs", "Basalt 支持哪些机械臂")}')),
-        (f'{status(t, "plate")}', t('The flange of the arm has another hole pattern. An adapter plate from Xilume goes between the flange and Basalt. The plate is coming soon and cannot ship yet.', '机械臂法兰的孔位不同，法兰和 Basalt 之间加一块熙联迈的转接板。转接板即将推出，现在还不能发货'))]
+        (f'{status(t, "yes")}', t(f'Basalt can be mounted on the flange of this arm. {link("manual/#differs", "Which arms Basalt supports")}', f'Basalt 可以装在这款机械臂的法兰上。{link("manual/#differs", "Basalt 支持哪些机械臂")}')),
+        (f'{status(t, "plate")}', t('The flange of the arm has another hole pattern. An adapter plate from Xilume goes between the flange and Basalt. The plate is coming soon.', '机械臂法兰的孔位不同，法兰和 Basalt 之间加一块熙联迈的转接板。转接板即将推出'))]
     rules = [
         ('list', t('What can be listed', '什么可以上架'), t('Listing', '上架'), li(
             t('A tool that a robot arm can use, with or without electricity.', '机械臂末端用的工具，用电的和不用电的都可以'),
@@ -45,11 +45,11 @@ def policy(t):
             t('If this changes, we say so here and by email before it starts.', '如果有变化，会在生效前在这里写明，并用邮件通知'))),
         ('buy', t('Buying', '购买'), t('Buying', '购买'), li(
             t('Placing an order costs nothing and does not commit you to buy.', '提交订单不收费，也不代表你一定要购买'),
-            t('You get a reply within one working day. It gives the price and the lead time of what we can quote today and says what cannot ship yet. A quote also says who builds the tool.', '一个工作日内收到回复：能报价的写明价格和交期，还不能发货的也会说明。报价里还写明由谁制作'),
+            t('You get a reply within one working day. It goes through your order item by item and gives the price and the lead time of what we can quote today. A quote also says who builds the tool.', '一个工作日内收到逐项回复，能报价的写明价格和交期。报价里还写明由谁制作'),
             t('You pay only after you accept the quote. Nothing is paid on this site.', '接受报价之后才付款，网站上不收款'),
             t('Each arm needs one Basalt. An arm marked “Adapter plate first” also needs one adapter plate for each Basalt. An electric tool holds a tool module from Xilume, and a tool without electricity is clamped in Lumi. The adapter plate, the tool module and Lumi are coming soon.', '每台机械臂需要一个 Basalt。标着“先装转接板”的机械臂，每个 Basalt 还要配一块转接板。用电的工具里有一个熙联迈的工具模块，不用电的工具夹在 Lumi 上。转接板、工具模块和 Lumi 即将推出'),
             t('You can order for an arm that is to be confirmed. We check its flange with you in our reply.', '待确认的机械臂可以下单，我们在回复里和你确认法兰'),
-                t(f'An order for an arm that Basalt does not support yet cannot be placed. Leave your email address on the {link("base/", "page of the base")} and we write to you when there is a base for it.', f'Basalt 暂不支持的机械臂，订单还不能提交。在{link("base/", "选底座")}页留下邮箱，有底座时我们通知你'))),
+                t(f'An order for an arm that Basalt does not support cannot be placed. Leave your email address on the {link("base/", "page of the base")} and we write to you when there is a base for it.', f'Basalt 不支持的机械臂，订单不能提交。在{link("base/", "选底座")}页留下邮箱，有底座时我们通知你'))),
         ('labels', t('What the labels mean', '标签的含义'), t('Labels', '标签'), spec(labels)),
         ('addresses', t('Numbers and addresses', '编号和地址'), t('Addresses', '地址'), li(
             t('A listed tool keeps its item number and its address.', '上架的工具，编号和地址都不变'),

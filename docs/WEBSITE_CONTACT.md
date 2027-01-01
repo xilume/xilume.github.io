@@ -12,7 +12,7 @@
 | `/integration/` | 做机械臂的团队咨询集成 | `integration/integration.js`、`toolplace/forms.js` | `/contact/sent/` |
 | `/toolplace/order/` | 下单，只问一个邮箱 | `toolplace/order.js` | `/toolplace/order/sent/` |
 | `/toolif/describe/` | 请熙联迈写一份 ToolIF 描述 | `toolif/describe/describe.js` | `/contact/sent/` |
-| `/toolplace/base/` | 机械臂暂不支持时，有底座就通知我 | `toolplace/base.js` | `/toolplace/base/sent/` |
+| `/toolplace/base/` | Basalt 不支持这款机械臂时，有底座就通知我 | `toolplace/base.js` | `/toolplace/base/sent/` |
 | `/toolplace/publish/scan/` | 发布不用电的工具 | `toolplace/scan-page.js` | `/toolplace/publish/sent/` |
 | `/toolplace/publish/files/` | 发布用电的工具 | `toolplace/files.js`、`toolplace/drop.mjs` | `/toolplace/publish/sent/` |
 
@@ -59,6 +59,8 @@
 - 使用原生表单导航；不再调用 AJAX 接口，因为它不支持自动确认邮件
 - 表单值：`email`、`name`、`message`、`topic`；隐藏字段包含语言、固定公开来源页、主题、table 模板、验证码开关、用户提供的确认文案和蜜罐
 - 从设计教程点“联系工程师”会打开 `/contact/?product=tool-design`：主题选好“设计协助”（`topic=design`），问题框里有一句话和三行待填的内容，访客可以随意改。由 `shop/contact-prefill.js` 填写，只认这一个地址，不读地址里的其他内容
+- 使用手册和 ToolIF 页里问主机程序的链接都打开 `/contact/?product=host-program`：主题选好“集成”（`topic=selection`），问题框里有一句话和三行待填的内容。同一个文件填写，规则和上一条相同
+- “你的信息”和“关于哪方面”两组用 `role="group"` 加 `aria-labelledby`，不用 `fieldset`：Safari 不把浮动的 `legend` 排进网格，标题会压住边线。复制的内容里，一组选项的名称取自它的 `legend`、`aria-labelledby` 或 `aria-label`（`site.js`），`scripts/test-pages.py` 检查每组选项都有名称
 - `email` 作为可回复地址；没有客户端密钥、邮件密码或 SMTP 凭据
 - 仅在提交时发送；不把输入存进 localStorage、日志、分析事件或仓库；唯一的例外在订单页：点语言链接时，邮箱放进本标签页的 sessionStorage，另一种语言的页面打开后读一次就删掉；提交 payload 与固定 `_url` 不携带访问 URL 的 query/hash。浏览器自行发送的 Referer 头不属于离线测试已验证的字段
 - 页面说明通过 FormSubmit 发送并链接其 [隐私政策](https://formsubmit.co/privacy.pdf)

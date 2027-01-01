@@ -3,11 +3,12 @@
 
 Checks local HTML/CSS references, literal JS links, IDs, JSON-LD syntax and
 Product snippet essentials, manifest resources, the sitemap, bilingual SEO
-links, the numbers of tools and arms in the text, and the _redirects file.
+links, the numbers of tools and arms in the text, and the files _redirects and _headers.
 Does not execute JS, contact external sites, or validate product facts, full
 Google rich-result eligibility, downloads or visual layout.
 Usage: python scripts/check-site.py [PATH_TO_SITE]
 """
+import html
 import argparse
 from html import unescape
 from html.parser import HTMLParser
@@ -26,10 +27,12 @@ CSS_IMPORT = re.compile(r"@import\s+['\"]([^'\"]+)['\"]", re.I)
 # A site address inside quotes or after ${...} in a JavaScript template, also without its first slash
 # (root + "toolplace/arms/"), and a full address anywhere in a text.
 WRITTEN_ADDRESS = re.compile(r"""(?:["'`}](?:(?:https?:)?//xilume\.co)?|https?://xilume\.co)(/[^"'`\s<>\\]*|[\w-]+/[^"'`\s<>\\]*)""")
-WRITTEN_IN = {".html", ".js", ".mjs", ".json", ".csv", ".txt", ".svg", ".webmanifest"}
+WRITTEN_IN = {".html", ".js", ".mjs", ".json", ".csv", ".txt", ".md", ".svg", ".webmanifest"}
 # Limits of Cloudflare Pages: developers.cloudflare.com/pages/configuration/redirects/ (read 2026-12-22)
 MAX_STATIC, MAX_DYNAMIC, MAX_LINE = 2000, 100, 1000
-COUNTS = ("tools", "soon", "planned", "arms", "makers", "supported", "plated", "asked", "unsupported", "holes", "patterns")
+# The same for _headers: developers.cloudflare.com/pages/configuration/headers/ (read 2026-12-31)
+MAX_HEADER_RULES, MAX_HEADER_LINE = 100, 2000
+COUNTS = ("tools", "soon", "planned", "arms", "makers", "supported", "plated", "asked", "unsupported", "holes", "patterns", "supported-makers", "cobots", "supported-cobots")
 
 
 class Page(HTMLParser):
@@ -202,6 +205,54 @@ def moved(rules, path):
     return next((new for pattern, _, new, _ in rules if pattern.fullmatch(path)), None)
 
 
+def read_headers(source):
+    """Return the rules of a _headers file as [(pattern, address, {name in small letters: value}, line)], and what is wrong with it.
+    :name in an address stands for one part of it, * for any number of them."""
+    rules, errors = [], []
+    for number, line in enumerate(source.splitlines(), 1):
+        text, where = line.strip(), f"_headers:{number}"
+        if not text or text.startswith("#"):
+            continue
+        if len(line) > MAX_HEADER_LINE:
+            errors.append(f"{where}: longer than {MAX_HEADER_LINE} characters")
+        elif not line[0].isspace():
+            if re.fullmatch(r"/(?!/)[^\s?#]*", text) and text.count("*") < 2:
+                pattern = re.sub(r"\\\*|:[A-Za-z]\w*", lambda m: ".*" if m.group() == r"\*" else "[^/]+", re.escape(text))
+                rules.append((re.compile(pattern), text, {}, number))
+            else:
+                errors.append(f"{where}: an address begins with /, with at most one * and without ? and #")
+        elif not rules:
+            errors.append(f"{where}: no address stands above it")
+        elif not re.fullmatch(r"[A-Za-z][\w-]*:\s*\S.*", text):
+            errors.append(f"{where}: write the name of the header, a colon and its value")
+        else:
+            name, value = text.split(":", 1)
+            if name.lower() in rules[-1][2]:
+                errors.append(f"{where}: {name} stands twice under {rules[-1][1]}, and the host would send both values as one")
+            rules[-1][2][name.lower()] = value.strip()
+    errors += [f"_headers:{number}: {address} has no header under it" for _, address, headers, number in rules if not headers]
+    if len(rules) > MAX_HEADER_RULES:
+        errors.append(f"_headers: at most {MAX_HEADER_RULES} addresses")
+    return rules, errors
+
+
+def readable(root, files):
+    """A skill file is there to be read. A host sends .md with a type that some browsers offer as a download, so _headers calls it plain text.
+    One rule says so and no second one: the host joins the values of two rules with a comma, and no browser knows that type.
+    A rule for an address that no longer exists is an error too: it would stay for ever."""
+    if "_headers" not in files:
+        return []          # said already: it is one of ROOT_FILES
+    rules, errors = read_headers((root / "_headers").read_text(encoding="utf-8"))
+    for name in sorted(files):
+        if PurePosixPath(name).suffix.lower() == ".md":
+            sent = [headers["content-type"] for pattern, _, headers, _ in rules if pattern.fullmatch("/" + name) and "content-type" in headers]
+            if sent != ["text/plain; charset=utf-8"]:
+                errors.append(f"{name}: _headers does not send it as text/plain; charset=utf-8 but as {', '.join(sent) or 'the host likes'}, so a browser may download it instead of showing it")
+    errors += [f"_headers:{number}: no file has the address {address}" for pattern, address, _, number in rules
+               if not any(pattern.fullmatch(form) for name in files for form in addresses(name))]
+    return errors
+
+
 def catalogue_counts(root, files):
     """The numbers a page may state with data-catalog-count, from the public data files."""
     counts, errors = {}, []
@@ -223,11 +274,14 @@ def catalogue_counts(root, files):
             for status in ("soon", "planned"):
                 counts[status] = sum(row.get("status") == status for row in rows)
         else:
-            counts["makers"] = len({row.get("maker") for row in rows})
             for name, fits in (("supported", "yes"), ("plated", "plate"), ("asked", "ask"), ("unsupported", "no")):
                 counts[name] = sum(row.get("basalt") == fits for row in rows)
             holes = [(row["pcd_mm"], row["holes"], row["thread"]) for row in rows if row.get("pcd_mm") and row.get("holes") and row.get("thread")]
             counts.update(holes=len(holes), patterns=len(set(holes)))
+            # supported-…: only the arms that Basalt supports. cobots: the collaborative arms, kind "cobot"
+            for first, some in (("", rows), ("supported-", [row for row in rows if row.get("basalt") == "yes"])):
+                counts[first + "cobots"] = sum(row.get("kind") == "cobot" for row in some)
+                counts[first + "makers"] = len({row.get("maker") for row in some})
     return counts, errors
 
 
@@ -252,6 +306,8 @@ def named_by_scripts(root, files):
     toolif/index.html       data-pic="*-night": the script puts the chosen tool, data-tool of a tab, where the * is
     network.js              TOOLS and ARMS of the figure about integrations, each by day and by night
     toolplace/toolplace.js  the small cover of every tool in the cart, except the tools in data-nocover
+    the two homepages       every picture that stands in the page for its script: the stills of the rooms, the pictures of the poster; and for each room
+                            of data-rooms the picture behind the robot, which stage/rooms.mjs loads
     every script            addresses under /images/ that are written out
     """
     def text(name):
@@ -275,6 +331,10 @@ def named_by_scripts(root, files):
         tools = []
     bare = set(" ".join(re.findall(r'\bdata-nocover="([^"]*)"', text("toolplace/index.html"))).split())
     named.update((f"images/toolplace/tools/{tool['id']}-s.webp", "toolplace/toolplace.js") for tool in tools if tool.get("id") and tool["id"] not in bare)
+    for page in ("index.html", "zh-cn/index.html"):
+        named.update((address, page) for address in re.findall(r"/(images/[\w./-]+\.\w+)", text(page)))
+        rooms = re.search(r"\bdata-rooms='([^']*)'", text(page))
+        named.update((f"images/stage/{room['id']}.webp", "stage/rooms.mjs") for room in (json.loads(html.unescape(rooms.group(1))) if rooms else ()))
     for script in files:
         if script.endswith((".js", ".mjs")) and not script.startswith("vendor/"):
             named.update((address, script) for address in re.findall(r"""['"`]/(images/[\w./-]+\.\w+)(?:\?[\w=.-]*)?['"`]""", text(script)))
@@ -421,7 +481,7 @@ def check(root):
                 errors.extend(f"{name}: {error}" for error in product_snippet_errors(data))
     # Numbers of tools and arms are typed by hand on pages outside ToolPlace.
     counts, problems = catalogue_counts(root, files)
-    errors.extend(problems + fetched(root, files) + drawn(root, files))
+    errors.extend(problems + fetched(root, files) + drawn(root, files) + readable(root, files))
     for name, page in pages.items():
         for what, shown in page.counts:
             shown = shown.strip()

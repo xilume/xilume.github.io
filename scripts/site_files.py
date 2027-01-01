@@ -5,7 +5,7 @@ index.html 404.html xl.css xl-pages.css home.css xl-legacy.css styles.css site-r
 finder.js chip-selector.js home.js network.js site.js favicon.svg favicon.ico
 xilume-icon-96.png xilume-icon-180.png xilume-icon-192.png xilume-icon-512.png
 site.webmanifest brand-mark-48.png brand-mark-96.png brand-mark-180.png
-brand-mark-192.png brand-mark-512.png .nojekyll CNAME robots.txt sitemap.xml _redirects
+brand-mark-192.png brand-mark-512.png .nojekyll CNAME robots.txt sitemap.xml _redirects _headers
 google9b5d5cd94eca340c.html
 """.split()
 

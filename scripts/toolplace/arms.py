@@ -15,7 +15,7 @@ import re
 from urllib.parse import urlsplit
 
 from . import armdata
-from .core import MAIL, ROOT, SITE, button, crumbs, dialog, empty, field, filter_row, filters, more, notes, number, page, pane, select, sortbar, status, wrap
+from .core import ISO, MAIL, ROOT, SITE, button, crumbs, dialog, empty, field, filter_row, filters, more, notes, number, page, pane, select, sortbar, status, wrap
 
 SP = '\u00a0'          # keeps a figure and its unit, and the words of one bus, on one line
 DATA = armdata.load()
@@ -82,7 +82,7 @@ def words(t):
     return {
         'title': t('Robot arms: flange, payload and wrist data', '机械臂库：按型号查法兰、负载与末端接口'),
         'h1': t('Robot arms', '机械臂库'),
-        'lead': t('Find your arm and select “Choose”. Tools go on a base, and the base bolts to the flange of your arm. The base today is Basalt.', '找到你的机械臂，点“选择”。工具装在底座上，底座装在机械臂法兰上。现在的底座是 Basalt'),
+        'lead': t(f'Find your arm and select “Choose”. Tools go on Basalt, our tool base. Basalt bolts to the flange {ISO}.', f'找到你的机械臂，点“选择”。工具装在 Basalt 底座上，Basalt 底座装在 {ISO} 法兰上'),
         'count': t('{n} robot arms from {m} makers', '{n} 款，{m} 家厂商'),
         'count_maker': t('{n} robot arms', '{n} 款机械臂'),
         'count_1': t('1 robot arm', '1 款机械臂'),
@@ -90,7 +90,7 @@ def words(t):
         'found_1': t('1 robot arm found', '找到 1 款机械臂'),
         'near': t('Nothing found for “{q}”. These are the results for “{near}”.', '没有找到“{q}”，下面是“{near}”的结果'),
         'chosen': t('The {arm} is chosen. Go on to the base, or choose another arm below.', '已选 {arm}。可以直接去选底座，也可以在下面换一款'),
-        'chosen_no': t('Basalt does not support the {arm} yet. You can choose another arm below.', 'Basalt 暂不支持 {arm}。可以在下面换一款'),
+        'chosen_no': t('Basalt does not support the {arm}. You can choose another arm below.', 'Basalt 不支持 {arm}。可以在下面换一款'),
         'chosen_base': t('The {arm} and Basalt are chosen. Go back to the shop, or choose another arm below.', '已选 {arm} 和 Basalt。可以回到商城，也可以在下面换一款'),
         'pick_base': t.say('pick_base'), 'back_shop': t.say('back_shop'),
         'none_q': t('Nothing found for “{q}”', '没有找到“{q}”'),
@@ -150,10 +150,8 @@ def words(t):
                       '启用 JavaScript 后可以搜索、筛选、排序和选择。这张表先列出常见的机械臂，每家厂商的完整表格见页面底部的厂商列表'),
         'noscript_maker': t('With JavaScript on you can sort and choose. Every robot arm of this maker is in the table below.', '启用 JavaScript 后可以排序和选择。这家厂商的所有机械臂都列在下面的表里'),
         'checked': t(f'Checked in {MONTHS[int(m) - 1]} {y}.', f'核对于 {y} 年 {int(m)} 月'),
-        'drawings': t('The drawings are made from the published type, number of axes, reach and payload. They are not the makers’ product pictures.', '图是按公开的类型、轴数、臂展和负载画出的线稿，不是厂商的产品图'),
-        'kept_by': t('Some of these documents are kept by dealers or document sites.', '部分厂商资料由经销商或资料网站保存'),
         'files': t('Download the whole table', '下载整张表'),
-        'mistake': t(f'If a figure is wrong, write to <a href="mailto:{MAIL}">{MAIL}</a> and include the address of the maker’s document.', f'发现数据有误，请写信到 <a href="mailto:{MAIL}">{MAIL}</a>，并附上厂商资料的地址'),
+        'mistake': t(f'To add or correct a figure, write to <a href="mailto:{MAIL}">{MAIL}</a> and include the address of the maker’s document.', f'补充或更正数据，请写信到 <a href="mailto:{MAIL}">{MAIL}</a>，并附上厂商资料的地址'),
         'sources_here': t('In this table “Source” leads to the row on the maker’s page, where the addresses of the documents are listed.', '这张表里的“来源”会打开厂商页面上对应的一行，资料的地址写在那里'),
     }
 
@@ -284,9 +282,9 @@ def own(t, w):
 
 def under(t, w, rows, library=False):
     """The small print under the list: where the figures come from and when they were checked, what "supported" means, what an adapter plate is where
-    an arm of the list needs one, the drawings, the files."""
+    an arm of the list needs one, the files."""
     files = f'{w["files"]}{t(": ", "：")}<a href="/toolplace/arms/arms.json" download>JSON</a> · <a href="/toolplace/arms/arms.csv" download>CSV</a>'
-    items = [f'{t.say("sources")}{t(" ", "。")}{w["kept_by"]}{t(" ", "。")}{w["checked"]}' + (f'{t(" ", "。")}{w["sources_here"]}' if library else ''), t.say('supports'), *([t.say('plates')] if any(r['basalt'] == 'plate' for r in rows) else []), w['drawings'], f'{files}{t(". ", "。")}{w["mistake"]}']
+    items = [f'{t.say("sources")}{t(" ", "。")}{w["checked"]}' + (f'{t(" ", "。")}{w["sources_here"]}' if library else ''), t.say('supports'), *([t.say('plates')] if any(r['basalt'] == 'plate' for r in rows) else []), f'{files}{t(". ", "。")}{w["mistake"]}']
     return notes(items)
 
 

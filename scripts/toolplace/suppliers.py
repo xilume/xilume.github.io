@@ -13,7 +13,7 @@ def suppliers(t):
              t('Customers choose their arm and base, and order your tool in the shop.', '客户选好机械臂和底座，<span class="ib">在商城里就能订到你的工具</span>')]
     facts = [t('0% commission, no listing fee', '佣金 0%，没有上架费'), t('One email is enough to start', '写一封邮件就可以开始'),
              t('Xilume earns from the base and the tool module in each electric tool', '熙联迈的收入来自底座和每把用电的工具里的工具模块'),
-             t('The base, Basalt, gives a tool 24&nbsp;V, up to 3&nbsp;A (72&nbsp;W)', '底座 Basalt 给工具 24&nbsp;V，最大 3&nbsp;A（72&nbsp;W）'),
+             t('The base, Basalt, gives a tool 24&nbsp;V, up to 3&nbsp;A (72&nbsp;W)', 'Basalt 底座给工具 24&nbsp;V，最大 3&nbsp;A（72&nbsp;W）'),
              t('We agree on the cost of the interface design, the quantity and the dates by email', '接口设计的费用、数量和交期在邮件里谈')]
     lines = [t('A link to the product page, or the model', '产品页面的链接，或者型号'), t('Quantity: roughly how many you make a month or a batch', '数量：每月或每批大约生产多少'),
              t('Supply and power: voltage, current or watts, and whether it runs on a battery or&nbsp;a&nbsp;cord', '供电和功率：电压、电流或瓦数，用电池还是电源线'), t('Whether the housing can be changed', '外壳能不能改')]

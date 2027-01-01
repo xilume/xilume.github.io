@@ -1,4 +1,4 @@
-/* ToolPlace, step 2: the arm, an adapter plate if the arm needs one, Basalt on it, Lumi in Basalt; the comparison; the flanges no base serves yet. Parts of the frame: toolplace.css. */
+/* ToolPlace, step 2: the arm, an adapter plate if the arm needs one, Basalt on it, Lumi in Basalt; the comparison; the other flanges of the library. Parts of the frame: toolplace.css. */
 
 /* The page is filled from the order. Until base.js has done that nothing of it is seen, so nothing jumps; when the script does not come, it shows itself. */
 .basepage { min-height: 100vh; }

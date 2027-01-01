@@ -22,8 +22,8 @@ def publish_sent(t):
     rest = ''.join(f'<div{f" data-of={chr(34)}{form}{chr(34)}" if form else ""}{" hidden" if form == "scan-link" else ""}><h2>{title}{f"<small>{small}</small>" if small else ""}</h2><p>{text}</p></div>' for form, title, small, text in parts)
     name = t('Sent', '已发送')
     body = wrap(f'<div class="pubsent">'
-                + head(t, name, t('If you completed the verification step, your entries are on their way to contact@xilume.co and you get a confirmation email. We reply within one working day.',
-                                  '完成验证后，你填的内容会发到 contact@xilume.co，你会收到一封确认邮件。我们在一个工作日内回复'),
+                + head(t, name, t('Your entries go to contact@xilume.co, and you get a confirmation email. We reply within one working day.',
+                                  '你填的内容会发到 contact@xilume.co，你会收到一封确认邮件。我们在一个工作日内回复'),
                        above=crumbs(t, [(t.say('list'), t.url('publish/')), (name, '')]))
                 + pane(f'<ol class="pubsent__line">{line}</ol><div class="pubsent__next">{rest}</div>')
                 + "<script>try{var f=sessionStorage.getItem('xl-sent-tool');if(f==='scan'||f==='scan-link'||f==='files')document.querySelectorAll('[data-of]').forEach(function(x){x.hidden=x.getAttribute('data-of')!==f})}catch(e){}</script>"

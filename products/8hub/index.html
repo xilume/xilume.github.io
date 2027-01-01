@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Xilume Octant USB interface hub adds 2 CAN FD, 4 RS-485 and 2 RS-232 channels to Windows or Linux test computers. US$199; academic and volume pricing available.">
   <title>USB CAN FD, RS-485 &amp; RS-232 Interface Hub | Xilume Octant</title>
-  <link rel="icon" href="/favicon.svg?v=20261230-shop7" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261230-shop7" sizes="180x180">
-  <script defer src="/site.js?v=20261230-shop7"></script>
-  <script defer src="/products/fold.js?v=20261230-shop7"></script>
-  <script defer src="./product.js?v=20261230-shop7"></script>
+  <link rel="icon" href="/favicon.svg?v=20261231-home1" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/xilume-icon-180.png?v=20261231-home1" sizes="180x180">
+  <script defer src="/site.js?v=20261231-home1"></script>
+  <script defer src="/products/fold.js?v=20261231-home1"></script>
+  <script defer src="./product.js?v=20261231-home1"></script>
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xilume.co/products/8hub/">
   <link rel="alternate" hreflang="en" href="https://xilume.co/products/8hub/">
@@ -51,8 +51,8 @@
   }
   </script>
   <link rel="preload" href="/fonts/hubot-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xl.css?v=20261230-shop7">
-  <link rel="stylesheet" href="/xl-legacy.css?v=20261230-shop7">
+  <link rel="stylesheet" href="/xl.css?v=20261231-home1">
+  <link rel="stylesheet" href="/xl-legacy.css?v=20261231-home1">
   <script>document.documentElement.offsetWidth</script>
 </head>
 <body class="xl hub-site-shell">
@@ -117,7 +117,7 @@
       <div class="hub-wide hub-role-layout">
         <header class="hub-role-copy">
           <h2 id="hub-role-title">USB interface expansion for a test computer</h2>
-          <p>Octant connects CAN&nbsp;FD and serial equipment through one USB device, replacing several <span class="dt-name">single-purpose</span> adapters. Control logic continues to run on the computer, PLC, or another controller.</p>
+          <p>Octant connects CAN&nbsp;FD and serial equipment through one USB device, replacing several <span class="dt-name">single-purpose</span> adapters.</p>
         </header>
         <div class="hub-role-flow" aria-label="Computer to Octant to industrial equipment connection flow">
           <div class="hub-role-node">
@@ -296,9 +296,9 @@
         <div class="hub-spec-heading"><h2 id="hub-selection-title">Before you choose Octant</h2></div>
         <div>
         <dl class="ref-technical-list">
-          <div><dt>Octant or an internal module?</dt><dd>Choose Octant for an external USB connection to a laptop or test computer. For permanent installation inside a machine, compare <a href="/products/8hub-embedded/">XE826 internal USB</a> or <a href="/products/mini-pcie-dual-can-fd/">DualCANFD Mini&nbsp;PCIe</a>. The host continues to run the application and control logic.</dd></div>
+          <div><dt>Octant or an internal module?</dt><dd>Choose Octant for an external USB connection to a laptop or test computer. For permanent installation inside a machine, compare <a href="/products/8hub-embedded/">XE826 internal USB</a> or <a href="/products/mini-pcie-dual-can-fd/">DualCANFD Mini&nbsp;PCIe</a>.</dd></div>
           <div><dt>How does my application access the channels?</dt><dd>Windows provides six standard serial COM ports and two CAN&nbsp;FD COM endpoints using Xilume software or protocol. Linux provides two SocketCAN interfaces and six serial devices; the driver requires Linux 5.4 or later on <span class="dt-name">x86-64</span> or aarch64, DKMS, a compiler and matching kernel headers. See <a href="/documentation/octant-xe826/#linux">driver setup</a>.</dd></div>
-          <div><dt>What should I check before a CAN test?</dt><dd>Match wiring, termination and bus rates to the target device. The <span class="dt-name">8 Mbit/s</span> rating is the CAN FD data phase. The current CAN text protocol does not represent RTR remote frames or distinguish extended frames whose numeric IDs are at or below 0x7FF from standard frames. Check <a href="/documentation/octant-xe826/#compatibility">interface compatibility</a>.</dd></div>
+          <div><dt>Which CAN frames does Octant support?</dt><dd>Octant supports Classical CAN data frames and CAN FD data frames with BRS, and the CAN FD data phase runs at up to <span class="dt-name">8 Mbit/s</span>. The CAN text protocol does not support RTR remote frames, and it does not distinguish extended frames whose numeric IDs are at or below 0x7FF from standard frames. Match wiring, termination and bus rates to the target device. See <a href="/documentation/octant-xe826/#compatibility">interface compatibility</a>.</dd></div>
         </dl>
         <div class="ref-integration-note"><strong>Discuss a test bench or volume order</strong><p>Share the equipment to connect, required channel count, operating system, quantity and delivery country. Review the <a href="/documentation/octant-xe826/">installation guide</a> and <a href="/downloads/#octant-xe826-driver">driver package</a> before selecting your configuration.</p><a href="/contact/?product=octant&amp;intent=integration">Discuss Octant</a></div>
         </div>
