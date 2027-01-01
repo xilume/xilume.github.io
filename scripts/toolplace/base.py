@@ -6,7 +6,7 @@ sentences; what is compared with what stands there in one function, compare(), a
 The data of one arm comes from one of the small files /toolplace/base/arms/<nn>.json, which this module writes from arms.json: a page
 that needs one arm does not load all of them. drawer() says in which file an arm lies; base.js has the same rule.
 
-/toolplace/base/sent/: where the form service returns after "Tell me when there is a base"."""
+/toolplace/base/sent/: for a receiver of the forms that leads back to us after "Tell me when there is a base". Today nothing leads there (forms.py)."""
 from collections import Counter
 import json
 import re
@@ -342,10 +342,10 @@ def base_sent(t):
     title = t('Email address sent', '邮箱已提交')
     sent_page(t, 'base/sent/', 'base', title,
               lead=t(f'Your address goes to {MAIL}. We write to you once, when there is a base for your arm.', f'你的邮箱会发到 {MAIL}。有适合你这款机械臂的底座时，我们给你发一封邮件'),
-              direct=t('When you get the confirmation email, we have noted your address. We write to you once, when there is a base for your arm.', '收到确认邮件，就说明邮箱已经登记。有适合你这款机械臂的底座时，我们给你发一封邮件'),
+              direct=t('Press send in the email that the form opens, and we note your address. We write to you once, when there is a base for your arm.', '在表单打开的邮件里点“发送”，邮箱就登记好了。有适合你这款机械臂的底座时，我们给你发一封邮件'),
               direct_head=t('After you send your email address', '提交邮箱之后'),
               steps=[], kept='',
-              rows=[(t('Confirmation email', '确认邮件'), t('It may be in the spam folder. If you know the hole pattern of your flange, reply to it with the figures.', '可能在垃圾邮件里。如果你知道法兰的孔位，可以直接回复那封邮件告诉我们')),
+              rows=[(t('Your flange', '你的法兰'), t(f'If you know its hole pattern, write to {MAIL} with the figures.', f'如果你知道它的孔位，可以写信到 {MAIL} 告诉我们')),
                     (t('Your order', '你的订单'), t('The tools in your cart are kept. Order them after you change the arm, or once there is a base.', '购物车里的工具会保留，换一款机械臂或等到有底座时再下单'))],
               actions=button(t.say('back_shop'), t.url(), size='l') + button(t.say('change_arm'), t.url('arms/'), 'line', 'l'),
               direct_actions=button(t.say('pick_base'), t.url('base/'), size='l') + button(t.say('back_shop'), t.url(), 'line', 'l'),

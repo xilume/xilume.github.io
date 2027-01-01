@@ -10,7 +10,8 @@ window.XLForm = (function () {
   'use strict';
   var zh = /^zh/i.test(document.documentElement.lang || '');
   function XLForm(form, rules, before) {
-    var opening = 0;
+    if (!window.XLMail) return;          /* site.js has not arrived: the browser checks the fields and writes the email itself */
+    var opening = 0, said = form.querySelector('[data-said]');
     form.noValidate = true;
     /* a field made by core.field() has a place for the message, <id>-err, that stays */
     function own(el) { return document.getElementById(el.id + '-err'); }
@@ -48,13 +49,14 @@ window.XLForm = (function () {
       rules.forEach(function (r) { clear(r.at); });
       for (var i = 0; i < rules.length; i++) {
         var text = rules[i].problem();
-        if (text) { show(rules[i].at, text, rules[i].under, rules[i].also); return; }
+        if (text) { said.textContent = ''; show(rules[i].at, text, rules[i].under, rules[i].also); return; }
       }
       window.XLMail(form, before && before());
       opening = setTimeout(ready, 1000);
     });
     function ready() { clearTimeout(opening); opening = 0; form.dispatchEvent(new Event('xl-ready')); }
     window.addEventListener('pageshow', ready);
+    form.addEventListener('reset', function () { said.textContent = ''; });          /* and with the answers goes what was left to do for them */
   }
   /* the rule every form has */
   XLForm.email = function (el) {

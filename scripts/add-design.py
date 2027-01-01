@@ -404,7 +404,7 @@ def add(args, at):
     if data.get('heard') and 'mass' in tool and not args.mass:
         notes.append(f'The maker writes "{D.clean(data["heard"], 60)}" for the mass. It is read as {tool["mass"]:g} kg: ask whether that is right.')
     if how == 'answers':
-        notes.append('This mail holds the answers and not the field tool_json, so size and places are not in it.')
+        notes.append('This mail holds the answers and not the line “Data for the product page” (tool_json), so size and places are not in it.')
 
     # what speaks against it, all at once, and its address
     need = missing(data, tool, files, old)

@@ -400,7 +400,7 @@ def manual(t):
              (t.say('step1'), t(f'Find your model in the {to("arms/", "library")} and select “Choose”. If it is not there, enter model, flange and payload by hand.', f'在{to("arms/", "机械臂库")}里找到你的型号，点“选择”。库里没有的，可以自己填写型号、法兰和负载')),
              (t.say('step2'), t('The page compares Basalt with your arm row by row: flange, supply, bus and payload. Select “Choose Basalt and go to the tools”.', '页面把 Basalt 和你的机械臂逐项对照：法兰、供电、总线和负载。点“选择 Basalt，去选工具”')),
              (t.say('step3'), t(f'Select “Add to cart” for each tool you need in the {to("", "shop")}. You can also order without tools.', f'在{to("", "商城")}里找到要用的工具，点“加入购物车”。不选工具也可以下单')),
-             (t.say('step4'), t('Check the list, enter your email address and select “Place order”.', '核对清单，填上邮箱，点“提交订单”'))], 'mn-cols')
+             (t.say('step4'), t('Check the list, enter your email address, select “Place order” and press send in the email that opens.', '核对清单，填上邮箱，点“提交订单”，再在打开的邮件里点“发送”'))], 'mn-cols')
          + para(f'The order holds the arm, the bases, the tools with their quantities, and your email address. {t.say("no_pay")}', f'订单里有机械臂、底座、工具和数量，以及你的邮箱。{t.say("no_pay")}')
          + para(f'{t.say("o_note")} {to("policy/#labels", "What the labels mean")}', f'{t.say("o_note")}。{to("policy/#labels", "标签的含义")}')
          + acts_(button(t.say('pick_arm'), t.url('arms/')), button(t.say('shop_tools'), t.url(), 'line'))),

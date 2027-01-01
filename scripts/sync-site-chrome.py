@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '20270101-mail1'
+VERSION = '20270101-home2'
 
 # (path, Chinese label, English label). The longest matching path marks the current section.
 NAVIGATION = [

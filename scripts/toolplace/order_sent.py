@@ -1,8 +1,8 @@
-"""/toolplace/order/sent/: where the form service returns after "Place order". noindex.
+"""/toolplace/order/sent/: for a receiver of the forms that leads back to us after "Place order". Today the forms open an email (forms.py) and nothing leads here. noindex.
 
 The page has two states. The one in the markup is for whoever opens the address directly: nothing was sent, nothing changes. Only when this
 browser has just sent the form (the mark xl-sent, set by toolplace/forms.js) does toolplace/order.js show the other one and empty the tools
-of the cart. Neither says that an email has arrived. sent_page() writes the page of the base notice as well (base.py)."""
+of the cart. Neither says that an email has arrived, and neither promises one from a service. sent_page() writes the page of the base notice as well (base.py)."""
 from .core import MAIL, SITE, button, page, pane, spec, wrap
 
 
@@ -27,13 +27,13 @@ def sent_page(t, path, form, title, lead, direct, direct_head, steps, kept, rows
 
 def order_sent(t):
     sent_page(t, 'order/sent/', 'order', t('Order sent', '订单已提交'),
-              lead=t(f'Your order goes to {MAIL}, and you get a confirmation email. Within one working day you get our reply. It goes through your order item by item and gives the price and the lead time of what we can quote today.',
-                     f'订单会发到 {MAIL}，你会收到一封确认邮件。一个工作日内再收到我们的逐项回复，能报价的写明价格和交期'),
-              direct=t('Your cart has not changed. When you get the confirmation email, your order has gone out, and our reply follows within one working day.', '购物车没有变。收到确认邮件，就说明订单已经发出，一个工作日内再收到我们的回复'),
+              lead=t(f'Your order goes to {MAIL}. Within one working day you get our reply. It goes through your order item by item and gives the price and the lead time of what we can quote today.',
+                     f'订单会发到 {MAIL}，一个工作日内收到我们的逐项回复，能报价的写明价格和交期'),
+              direct=t('Your cart has not changed. Your order goes out when you press send in the email that “Place order” opens, and our reply follows within one working day.', '购物车没有变。点“提交订单”会打开一封邮件，在里面点“发送”，订单就发出了，一个工作日内收到我们的回复'),
               direct_head=t('After you place an order', '提交订单之后'),
               steps=[t('Sent', '已提交'), t('A reply within one working day', '一个工作日内收到回复'), t('You pay only after you accept the quote', '接受报价之后才付款')],
               kept=t('The tools were taken out of your cart. Arm and base are kept, so next time you start with the tools.', '购物车里的工具已清空。机械臂和底座还留着，下次可以直接选工具'),
-              rows=[(t('Confirmation email', '确认邮件'), t('It may be in the spam folder. To change the order or add details, reply to it.', '可能在垃圾邮件里。要修改订单或补充资料，直接回复那封邮件'))],
+              rows=[(t('Changes', '修改订单'), t('To change the order or add details, reply to our email.', '要修改订单或补充资料，直接回复我们的邮件'))],
               actions=button(t.say('back_shop'), t.url(), size='l') + button(t('Read the Manual', '看使用手册'), t.url('manual/'), 'line', 'l'),
               direct_actions=button(t.say('to_order'), t.url('order/'), size='l') + button(t.say('back_shop'), t.url(), 'line', 'l'),
               trail=(t.say('your_order'), SITE + t.url('order/')))

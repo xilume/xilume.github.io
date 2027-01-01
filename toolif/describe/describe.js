@@ -1,4 +1,4 @@
-/* Tool form: shows, while you type, what a robot would read. The form itself is a plain POST and works without this file. */
+/* Tool form: shows, while you type, what a robot would read. The form itself opens an email and works without this file. */
 (function () {
   'use strict';
   var form = document.querySelector('[data-tool-form]');
@@ -175,7 +175,7 @@
 
   form.addEventListener('input', render);
   form.addEventListener('change', function () { gate(); render(); });
-  form.addEventListener('submit', function () { if (compiled) compiled.value = compile(gather()); });
+  form.addEventListener('submit', function () { if (compiled) compiled.value = compiled.defaultValue = compile(gather()); });          /* defaultValue: what the page writes itself is nothing that the visitor could lose (site.js, the question at a language link) */
   /* the checks and the way back all forms share (toolplace/forms.js). Without that file the browser checks the two fields itself */
   if (window.XLForm) XLForm(form, [
     { at: form.elements.tool_what, problem: function () { return val('tool_what') ? '' : zh ? '请填写这是什么工具' : 'Enter what the tool is.'; } },

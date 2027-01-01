@@ -1,6 +1,6 @@
 /* /toolplace/publish/scan/: opens the visitor's video, has toolplace/scan/ make the model, takes the two clicks, and keeps the product card and the
    description in step with the form. The video never leaves the browser: it is read here, and neither it nor its name goes into the form.
-   The form is a plain POST and works without this file (with a link to the video). Every text comes from the page (scripts/toolplace/scan.py). */
+   The form opens an email and works without this file (with a link to the video). Every text comes from the page (scripts/toolplace/scan.py). */
 (function () {
   'use strict';
   var d = document, form = d.querySelector('[data-scan-form]');
@@ -190,7 +190,8 @@
     (part === 1 ? Promise.resolve(result.glb) : import('/toolplace/scan/glb.mjs').then(function (m) { return m.squeeze(result.glb, part); })).then(function (glb) {
       if (mine !== turn) return;
       var a = d.createElement('a'), url = URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })), name = val('tool_what').replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
-      a.href = url; a.download = (name || 'tool') + '.glb'; d.body.append(a); a.click(); a.remove();
+      a.href = url; a.download = (name || 'tool') + '-' + new Date().toTimeString().slice(0, 8).replace(/:/g, '') + '.glb'; d.body.append(a);          /* the time: a second file of the same name would get a number from the browser, and the email would ask for the first one */
+      a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
       if (own()) { saved = a.download; savedAt = high; unsay(keep); update(); if (b !== keep && window.XLToolPlace) window.XLToolPlace.say(fill(TEXT.saved, { file: saved })); }
     }).catch(function () { complain(WHY['not-loaded']); });
@@ -220,6 +221,7 @@
     $('[data-keep-head]').textContent = kept() ? TEXT.kept : keepHead;
     $('[data-keep-text]').textContent = kept() ? fill(TEXT.saved, { file: saved }) : saved ? TEXT.again : keepText;
     el.tool_json.value = JSON.stringify(listing());
+    el.model_file.value = own() && kept() ? saved + (zh ? '，附在这封邮件里' : ', attached to this email') : '';
   }
   function listing() {
     var said = function (text) { var o = {}; o[/[\u3400-\u9fff]/.test(text) ? 'zh' : 'en'] = text; return o; }, r = own(), g = grams(), part = tall();
@@ -280,7 +282,7 @@
   form.addEventListener('input', function (e) { if (e.isTrusted && e.target.name) typed = true; });
   var weight = window.XLBring.figure(el.mass_g, function (g) { return g >= 1 ? '' : g > 0 ? TEXT.light : TEXT.mass; });
   window.XLForm(form, [
-    /* a video that gave no model: the page then says to send the form and to attach a 3D file to the reply, so the form goes */
+    /* a video that gave no model: the page then says to send the form and to attach a 3D file to the email, so the form goes */
     { at: title, under: title, problem: function () { return own() || val('video_link') || state() === 'no' ? '' : example ? TEXT.example : state() === 'busy' ? TEXT.busy : TEXT.model; } },
     { at: $('[data-result]'), under: clicked, problem: function () { return !own() || noView || (spots.grip && spots.work) ? '' : TEXT.clicks; } },
     { at: el.real_height_mm, problem: window.XLBring.figure(el.real_height_mm, function () { return !own() || height() ? '' : fill(TEXT.tall, { h: sizes(result).h }); }) },
@@ -297,6 +299,8 @@
     return own() && kept() ? saved : val('video_link') ? '' : TEXT.file;
   });
   form.setAttribute('data-asks', '');          /* site.js then does not ask a second time at a language link */
+  /* our address below the button opens an email and leaves nothing */
+  d.addEventListener('click', function (e) { if (e.target.closest('a[href^="mailto:"]')) { leaving = true; setTimeout(function () { leaving = false; }, 1000); } });
   window.addEventListener('beforeunload', function (e) { if (!leaving && (typed || job || own())) { e.preventDefault(); e.returnValue = ''; } });
   form.addEventListener('xl-ready', function () { leaving = false; preset(); update(); });
   show('empty'); preset(); update();

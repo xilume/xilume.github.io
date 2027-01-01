@@ -828,11 +828,13 @@ class Forms(Case):
                 self.assertIn('href="mailto:contact@xilume.co"', lines[0])
                 self.assertEqual(form.count('<p class="form__said" role="status" data-said></p>'), 1)
                 self.assertGreater(form.index('data-said'), form.index('type="submit"'), 'what is left to do stands below the button')
+                self.assertEqual((lines[0].count('data-before'), lines[0].index('data-before') < lines[0].index('data-copy-form')), (1, True), 'what the click does goes away with the click: xl.css')
+                self.assertNotRegex(form[form.index('data-said'):form.index(lines[0])], r'</?div', 'xl.css finds the small print behind the line, in the same box')
 
     def test_no_page_speaks_of_a_form_service(self):
         """A form goes out as an email of the visitor: nobody is led to a verification page or told to wait for an automatic reply."""
         faults = []
-        for p in pages(ROOT / start / where / 'index.html' for start in LANGS for where in (*FORMS, 'toolplace/policy', 'toolplace/manual')):
+        for p in pages(ROOT / start / where / 'index.html' for start in LANGS for where in (*FORMS, 'toolplace/policy', 'toolplace/manual', 'contact/sent', 'toolplace/order/sent', 'toolplace/base/sent', 'toolplace/publish/sent')):
             faults += [f'{rel(p.path)}: {m.group(0)}' for m in re.finditer(r'(?i)formsubmit|recaptcha|verification step|confirmation email|完成验证|确认邮件', p.html)]
         self.none(faults)
 

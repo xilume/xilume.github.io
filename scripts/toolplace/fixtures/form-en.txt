@@ -1,0 +1,42 @@
+ToolPlace design
+
+What is the tool: cable stripper
+Use: Cut
+Link to the design: https://example.com/example-maker/stripper
+What may others do with it: Anyone may build and sell it
+When somebody orders this tool: Any workshop may build it
+Your price for one tool, with currency: 45 EUR
+Email: visitor@example.com
+Name on the page: Sample Maker
+What it does, in one line: Strips the insulation from the end of a cable.
+How to use it:
+Set grip to 0. Put the cable end between the jaws.
+Set grip to 60. Pull back 20 mm.
+What to avoid: Do not close the jaws on a finger.
+Done when: The bare wire shows.
+If it fails: Set grip to 0 and start again.
+Level: 2 Powered
+Width: 46 mm
+Depth: 44 mm
+Length: 132 mm
+Mass: 0.42 kg
+From the balance point to the top face, the one that meets the tool module: 45 mm
+Working part: jaws
+Press force, smallest: 2 N
+Press force, largest: 10 N
+Shape of the working part: Edge
+Control 1, name: grip
+Control 1, type: Value
+Control 1, unit: %
+Control 1, minimum: 0
+Control 1, maximum: 100
+Control 2, name: lamp
+Control 2, type: On / off
+Reading 1, name: jaw_opening
+Reading 1, unit: mm
+Reading 2, name: temperature
+Reading 2, unit: °C
+Largest current at 24 V: 1.2 A
+Main hazards: Sharp edge, Moving blade
+Notes: Torque 1.2 N·m measured.
+Data for the product page: {"format":"toolplace-listing/2","name":{"en":"cable stripper"},"does":{"en":"Strips the insulation from the end of a cable."},"category":"cut","maker":"Sample Maker","licence":"Permissive (CERN-OHL-P, MIT, Apache-2.0, CC BY)","design":"https://example.com/example-maker/stripper","build":"Any workshop may build it","mount":"Xilume Basalt","frame":{"origin":"centre of the top of the maker's part, tool module not included","z":"away from the arm","handedness":"right","units":"m, kg, s, N"},"description":{"protocol":"ToolIF 1.0","level":2,"card":{"what":"cable stripper","does":"Strips the insulation from the end of a cable.","use":"Set grip to 0. Put the cable end between the jaws.\nSet grip to 60. Pull back 20 mm.","avoid":"Do not close the jaws on a finger.","done":"The bare wire shows.","fail":"Set grip to 0 and start again."},"mass_kg":0.42,"centre_of_mass_m":[0,0,0.045],"bounds_m":[[-0.023,-0.022,0],[0.023,0.022,0.132]],"working_part":{"name":"jaws","kind":"edge","at_m":[0,0,0.132],"press_n":[2,10]},"controls":[{"name":"grip","type":"level","unit":"%","min":0,"max":100,"off":0},{"name":"lamp","type":"on/off","off":"off"}],"readings":[{"name":"jaw_opening","unit":"mm"},{"name":"temperature","unit":"°C"}],"max_current_a":1.2},"hazards":{"en":"Sharp edge. Moving blade."}}

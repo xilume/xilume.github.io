@@ -1,0 +1,42 @@
+ToolPlace 工具设计
+
+这是什么工具：剥线钳
+用途：切割
+设计的链接：https://example.com/example-maker/stripper
+别人可以怎么用它：任何人都可以制作和销售
+有人订这把工具时：任何加工厂都可以制作
+你的单价和币种：45 EUR
+邮箱：visitor@example.com
+页面上的署名：示例工坊
+一句话说明它做什么：剥掉电缆端头的绝缘皮
+怎么用：
+把 grip 设为 0，把电缆端头放进钳口
+把 grip 设为 60，向后拉 20 mm
+不要做什么：不要夹到手指
+怎样算完成：露出铜线
+出错时怎么办：把 grip 设为 0，再来一次
+等级：2 带驱动
+宽：46 mm
+深：44 mm
+长：132 mm
+质量：0.42 kg
+平衡点到顶面的距离（顶面是朝工具模块的一面）：45 mm
+工作部位：钳口
+下压力，最小：2 N
+下压力，最大：10 N
+工作部位的形状：边
+控制项 1，名称：grip
+控制项 1，类型：数值
+控制项 1，单位：%
+控制项 1，最小值：0
+控制项 1，最大值：100
+控制项 2，名称：lamp
+控制项 2，类型：开 / 关
+读数 1，名称：jaw_opening
+读数 1，单位：mm
+读数 2，名称：temperature
+读数 2，单位：°C
+24 V 下的最大电流：1.2 A
+主要危险：锋利边缘，运动刀片
+备注：量到 1.2 N·m
+商品页数据：{"format":"toolplace-listing/2","name":{"zh":"剥线钳"},"does":{"zh":"剥掉电缆端头的绝缘皮"},"category":"cut","maker":"示例工坊","licence":"Permissive (CERN-OHL-P, MIT, Apache-2.0, CC BY)","design":"https://example.com/example-maker/stripper","build":"Any workshop may build it","mount":"Xilume Basalt","frame":{"origin":"centre of the top of the maker's part, tool module not included","z":"away from the arm","handedness":"right","units":"m, kg, s, N"},"description":{"protocol":"ToolIF 1.0","level":2,"card":{"what":"剥线钳","does":"剥掉电缆端头的绝缘皮","use":"把 grip 设为 0，把电缆端头放进钳口\n把 grip 设为 60，向后拉 20 mm","avoid":"不要夹到手指","done":"露出铜线","fail":"把 grip 设为 0，再来一次"},"mass_kg":0.42,"centre_of_mass_m":[0,0,0.045],"bounds_m":[[-0.023,-0.022,0],[0.023,0.022,0.132]],"working_part":{"name":"钳口","kind":"edge","at_m":[0,0,0.132],"press_n":[2,10]},"controls":[{"name":"grip","type":"level","unit":"%","min":0,"max":100,"off":0},{"name":"lamp","type":"on/off","off":"off"}],"readings":[{"name":"jaw_opening","unit":"mm"},{"name":"temperature","unit":"°C"}],"max_current_a":1.2},"hazards":{"en":"Sharp edge. Moving blade."}}

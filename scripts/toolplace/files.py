@@ -140,8 +140,8 @@ def details(t):
               <p class="field__hint">{t('Weigh the built tool and find its balance point. Leave both empty if it is not built yet.', '请用实物称质量、找平衡点，还没做出来可以留空')}</p>
             </section>
             <section>{head_('Working part', '工作部位', 'The part that touches the work.', '接触工件的部位')}
-              <div class="files__three">{field(t, t('Name', '名称'), 'working_part', placeholder=t('blade', '刀片'), attrs='maxlength="40"')}{number(t, t('Press force, from', '下压力，最小'), 'press_min_n', 'N')}{number(t, t('to', '最大'), 'press_max_n', 'N')}</div>
-              <fieldset class="field"><legend>{t('Its shape', '形状')}</legend>{chips('working_part_kind', [('point', t('Point', '点')), ('edge', t('Edge', '边')), ('plane', t('Face', '面'))])}</fieldset>
+              <div class="files__three">{field(t, t('Name', '名称'), 'working_part', placeholder=t('blade', '刀片'), attrs=f'maxlength="40" data-say="{t("Working part", "工作部位")}"')}{number(t, t('Press force, from', '下压力，最小'), 'press_min_n', 'N', attrs=f'data-say="{t("Press force, smallest", "下压力，最小")}"')}{number(t, t('to', '最大'), 'press_max_n', 'N', attrs=f'data-say="{t("Press force, largest", "下压力，最大")}"')}</div>
+              <fieldset class="field"><legend>{t('Shape of the working part', '工作部位的形状')}</legend>{chips('working_part_kind', [('point', t('Point', '点')), ('edge', t('Edge', '边')), ('plane', t('Face', '面'))])}</fieldset>
             </section>
             <section data-needs="2">{head_('Controls', '控制项', 'What the robot can set. Example: speed, a value in %, from 0 to 100.', '机器人能设定的量。例如：转速，数值，单位 %，最小 0，最大 100')}
               <div class="rows"><div class="rowx rows__head" aria-hidden="true"><span>{t('Name', '名称')}</span><span>{t('Type', '类型')}</span><span>{t('Unit', '单位')}</span><span>{t('Min', '最小')}</span><span>{t('Max', '最大')}</span></div>{control}</div>
@@ -170,10 +170,10 @@ def files(t):
     said = lambda x, key: t.of(x[key]) if x.get(key) else []
     planned = {x['slug']: {'name': t.of(x['name']), 'category': x['category'], 'does': t.of(x['does']), 'level': kinds[x['level']], 'part': said(x, 'working') or '', 'controls': said(x, 'controls'), 'readings': said(x, 'readings')}
                for x in TOOLS if x['level'] > 0 and x['status'] == 'planned'}
-    after = [(t('We check the link', '我们核对链接'), t('We check that the files open and the licence is clear, and reply within one working day.', '确认文件能打开、许可明确，并在一个工作日内回复')),
+    after = [(t('We check the files', '我们核对文件'), t('We check that the files open and the licence is clear, and reply within one working day.', '确认文件能打开、许可明确，并在一个工作日内回复')),
              (t('We write the description with you', '我们和你一起写描述'), t('It is written in ToolIF 1.0.', '用 ToolIF 1.0 格式写')),
-             (t('Your tool is listed', '工具上架'), t('After you confirm the product page. It shows your name, your link and your licence.', '你确认商品页之后上架。页面写明你的名字、链接和许可'))]
-    own = [(t('Your files', '你的文件'), t('They stay at your link. ToolPlace shows a page, a description and a model made from your design.', '留在你的链接里。ToolPlace 展示页面、描述，以及由你的设计生成的模型')),
+             (t('Your tool is listed', '工具上架'), t('After you confirm the product page. It shows your name, your licence and, if you gave one, your link.', '你确认商品页之后上架。页面写明你的名字、许可，以及你给的链接'))]
+    own = [(t('Your files', '你的文件'), t('They stay at your link or in your email. ToolPlace shows a page, a description and a model made from your design.', '留在你的链接或邮件里。ToolPlace 展示页面、描述，以及由你的设计生成的模型')),
            (t('Your rights', '你的权利'), t('All rights stay with you. The page shows the licence you chose.', '所有权利归你，页面显示你选的许可')),
            (t('The mount', '安装接口'), t(f'What a tool needs to go on Basalt is in <a class="tlink" href="{t.url("design/")}">the design guide</a>. Every electric tool holds a tool module from Xilume, which is coming soon.', f'工具装上 Basalt 需要什么，写在<a class="tlink" href="{t.url("design/")}">设计教程</a>里。每把用电的工具里都有一个熙联迈的工具模块，工具模块即将推出')),
            (t('Taking it down', '下架'), t(f'Write to <a class="tlink" href="mailto:{MAIL}">{MAIL}</a> and we take the page, the description and the model down.', f'写信到 <a class="tlink" href="mailto:{MAIL}">{MAIL}</a>，我们撤下页面、描述和模型'))]
@@ -195,7 +195,7 @@ def files(t):
         {details(t)}
         {own_card(t, t('An electric tool, on Basalt', '用电的工具，装在 Basalt 上'), t('The picture appears here once you open a 3D file.', '打开 3D 文件后，商品图会出现在这里'))}
         {end}
-        <input type="hidden" name="tool_json" value="" data-say="tool_json" data-json>
+        <input type="hidden" name="tool_json" value="" data-say="{t('Data for the product page', '商品页数据')}" data-json>
       </form>'''
     name = t('An electric tool', '用电的工具')
     body = wrap(head(t, t('Send your design', '发送设计'),

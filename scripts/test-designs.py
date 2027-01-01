@@ -351,6 +351,59 @@ class Mail(unittest.TestCase):
         for text in ('What is the tool: cable stripper\nHow to use it: Put it in.\nWhat to avoid: Live cables.\nDone when: It is bare.\nIf it fails: Try again.\n', 'What is the tool: cable stripper\nUse: Put it in.\nAvoid: Live cables.\nDone: It is bare.\nFail: Try again.\n'):
             self.assertEqual(D.find_listing(text)[0]['description']['card'], {'use': 'Put it in.', 'avoid': 'Live cables.', 'done': 'It is bare.', 'fail': 'Try again.'})
 
+    """What arrives since January 2027: the page for electric tools puts its answers into an email of the visitor. Both texts were taken from a browser."""
+    FORM = {lang: (FIX / f'form-{lang}.txt').read_text(encoding='utf-8') for lang in ('en', 'zh')}
+
+    def heard(self, text):
+        """(what is stored of the tool, the remarks for the person who lists it)"""
+        data, _ = D.find_listing(text if isinstance(text, str) else D.mail_text(text), CATALOG['categories'])
+        tool, notes = D.listing(data)
+        return tool, [n for n in notes if 'says something else' in n]
+
+    def test_an_email_of_the_visitor_is_read_whole(self):
+        for lang, name in (('en', 'cable stripper'), ('zh', '剥线钳')):
+            tool, changed = self.heard(self.FORM[lang])
+            self.assertEqual((tool['name'], tool['category'], tool['level'], tool['mass'], tool['site']['name'], tool['build'], D.licence_key(tool['licence_said']), changed),
+                             ({lang: name}, 'cut', 2, 0.42, 'jaws' if lang == 'en' else '钳口', 'workshop', 'sell', []))
+
+    def test_a_quoted_email_with_broken_lines_is_the_same_tool(self):
+        """An answer quotes the email: a program has broken its lines and put > before each. A break inside a Chinese sentence was no space."""
+        for lang, wide in (('en', 76), ('zh', 38)):
+            whole = self.heard(self.FORM[lang])
+            lines = [part for line in self.FORM[lang].split('\n') for part in re.sub(rf'(.{{{wide // 2},{wide}}})(?: |(?<=[\u2e80-\uffef])(?=[\u2e80-\uffef]))', r'\1\n', line).split('\n')]          # at a space, or between two Chinese letters
+            self.assertGreater(len(lines), len(self.FORM[lang].split('\n')) + 5)
+            for mark in ('', '> ', '>> '):
+                with self.subTest(lang, mark=mark):
+                    self.assertEqual(self.heard('Here is the file.\n\n' + '\n'.join(mark + line for line in lines)), whole)
+
+    def test_a_chinese_windows_says_gb2312_and_writes_more(self):
+        text = self.FORM['zh'].replace('示例工坊', '喆工坊').replace('露出铜线', '露出铜线——不伤线芯')
+        raw = b'From: visitor@example.com\r\nTo: contact@xilume.co\r\nSubject: ToolPlace\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset="gb2312"\r\nContent-Transfer-Encoding: 8bit\r\n\r\n' + text.replace('\n', '\r\n').encode('gb18030')
+        tool, _ = self.heard(raw)
+        self.assertEqual((tool['maker'], tool['card']['done']), ('喆工坊', '露出铜线——不伤线芯'))
+
+    def test_an_answer_corrected_in_the_email_is_said(self):
+        """tool_json does not know what the visitor changed in the email that had opened."""
+        for lang, old, new, key in (('en', 'with it: Anyone may build and sell it', 'with it: Ask me first', 'licence'), ('zh', '页面上的署名：示例工坊', '页面上的署名：另一家工坊', 'maker'), ('en', 'What to avoid: Do not close the jaws on a finger.', 'What to avoid: Live cables.', 'avoid')):
+            with self.subTest(new):
+                self.assertEqual(self.FORM[lang].count(old), 1)
+                changed = self.heard(self.FORM[lang].replace(old, new))[1]
+                self.assertEqual(len(changed), 1, changed)
+                self.assertIn(f'"{re.split("[:：] ?", new)[1]}" ({key})', changed[0])
+
+    def test_without_its_last_line_the_answers_are_still_there(self):
+        """The line for the page looks odd, and a visitor may take it out."""
+        for lang in self.FORM:
+            with self.subTest(lang):
+                tool, _ = self.heard(self.FORM[lang][:self.FORM[lang].index('{"format"')].rsplit('\n', 1)[0])
+                self.assertEqual((tool['category'], tool['mass'], tool['level'], D.licence_key(tool['licence_said'])), ('cut', 0.42, 2, 'sell'))
+
+    def test_a_note_that_begins_like_an_answer_is_a_note(self):
+        for lang, line in (('en', 'Goal: 100 pieces a month.'), ('zh', '上架：请用公司的名字')):
+            text = self.FORM[lang].replace('\nData for', f'\n{line}\nData for').replace('\n商品页数据', f'\n{line}\n商品页数据')
+            self.assertIn(line, text)
+            self.assertNotIn('goal', D.find_listing(text, CATALOG['categories'])[0])
+
     def test_a_mail_without_a_tool_or_with_a_damaged_one_is_refused(self):
         for text, words in (('Hello, are you open on Friday?', 'No tool was found'), (self.STRIPPER.replace('"mass_kg": 0.42,', '"mass_kg": 0.4\n=\n2 '), 'damaged')):
             with self.assertRaisesRegex(D.Refuse, words):

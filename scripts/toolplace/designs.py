@@ -38,7 +38,7 @@ SHEET = {'origin': 'middle of the sheet of A4', 'x': 'along the long side of the
 
 # key: (how the form says it, the sentence on the page in English, in Chinese). "by" and "shown" are the choices for a scanned model
 LICENCES = {
-    'by': (r'CC BY 4\.0', 'Anyone may use the model if they name the source.', '任何人都可以使用这个模型，注明来源'),
+    'by': (r'CC BY 4\.0|name the source|注明来源', 'Anyone may use the model if they name the source.', '任何人都可以使用这个模型，注明来源'),
     'shown': (r'ToolPlace only|只在 ?ToolPlace', 'The model is shown on ToolPlace only.', '模型只在 ToolPlace 上展示'),
     'share': (r'^Share-alike|must share changes|改动也?要公开', 'Anyone may build and sell this tool. Changes must be shared under the same licence.', '任何人都可以制作和销售这把工具，改动要按同样的许可公开'),
     'ask': (r'^Non-commercial|Commercial use|商业使用', "Commercial use needs the provider's permission.", '商业使用要先征得提供方同意'),
@@ -248,21 +248,24 @@ def licence_key(said):
 FIELDS = {'tool_what': 'what', 'tool_does': 'does', 'category': 'category', 'mass_g': 'mass_g', 'mass_kg': 'mass', 'licence': 'licence', 'design_link': 'design', 'name': 'maker',
           'build': 'build', 'price_each': 'price', 'real_height_mm': 'height', 'level': 'level', 'brief': 'brief', 'goal': 'goal', 'card_does': 'does', 'card_use': 'use', 'card_avoid': 'avoid', 'card_done': 'done', 'card_fail': 'fail',
           'hazards': 'hazards', 'hazard_none': 'hazard none', **{'hazard_' + en.lower().replace(' ', '_'): 'hazard ' + en for en in HAZARDS}}          # one box each on the page for files, one answer on the page for a scan
-LABELS = {'主要危险': 'hazards', 'main hazards': 'hazards', '名称': 'what', 'name': 'what', '这是什么工具': 'what', 'what is the tool': 'what', '用途': 'category', 'use': 'use', '一句话说明它做什么': 'does', 'what it does, in one line': 'does',
-          '做什么': 'does', 'does': 'does', '质量（g）': 'mass_g', 'mass (g)': 'mass_g', '质量（kg）': 'mass', 'mass (kg)': 'mass', '质量': 'mass', 'mass': 'mass', '等级': 'level', 'level': 'level', '别人可以怎么用这个模型': 'licence', 'what may others do with the model': 'licence',
+LABELS = {'主要危险': 'hazards', 'main hazards': 'hazards', '名称': 'what', 'name': 'what', '这是什么工具': 'what', 'what is the tool': 'what', '用途': 'category', 'use': 'use or category', '一句话说明它做什么': 'does', 'what it does, in one line': 'does',
+          '做什么': 'does', 'does': 'does', '质量（g）': 'mass_g', 'mass (g)': 'mass_g', '质量（kg）': 'mass', 'mass (kg)': 'mass', '质量': 'mass', 'mass': 'mass',
+          'from the balance point to the top face, the one that meets the tool module': 'balance', '平衡点到顶面的距离（顶面是朝工具模块的一面）': 'balance',          # not read here, but it ends the mass above it: the name is longer than other allows
+          'tool_json': 'json', 'data for the product page': 'json', '商品页数据': 'json', 'model file': 'model file', '模型文件': 'model file', '等级': 'level', 'level': 'level', '别人可以怎么用这个模型': 'licence', 'what may others do with the model': 'licence',
           '别人可以怎么用它': 'licence', 'what may others do with it': 'licence', '设计的链接': 'design', 'link to the design': 'design', '页面上的署名': 'maker', 'name on the page': 'maker',
           '怎么用': 'use', '不要做什么': 'avoid', '不能做什么': 'avoid', 'avoid': 'avoid', '怎样算完成': 'done', 'done': 'done', '出错时怎么办': 'fail', 'fail': 'fail', 'goal': 'goal', 'listing': 'goal', '上架': 'goal',
           'how to use it': 'use', 'what to avoid': 'avoid', 'done when': 'done', 'if it fails': 'fail',          # the six lines of a card have these names since December 2026; the older ones above still arrive
           'your price for one tool, with currency': 'price', '你的单价和币种': 'price', 'real height': 'height', '实际高度': 'height'}
 
 # a tag of HTML, with its attributes. Not every < in a mail begins one: the words of a maker may hold it too
-TAG = r'''</?[A-Za-z][A-Za-z0-9]*(?:\s+[A-Za-z:_-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))?)*\s*/?>|<![^<>]*>'''
+TAG = r'''</?[A-Za-z][A-Za-z0-9:]*(?:\s+[A-Za-z:_-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))?)*\s*/?>|<![^<>]*>'''
 
 
 def mail_text(raw, name='The first file'):
     """The text of what somebody saved: a .txt or .json, a page saved as .html, or a whole message (.eml) with its parts decoded.
     Answers that a person pasted behind a saved message count too, although they belong to none of its parts."""
     if re.match(rb'(?:[A-Za-z][A-Za-z0-9-]*:[^\n]*\n(?:[ \t][^\n]*\n)*){3}', raw) and re.search(rb'^(?:MIME-Version|Content-Type):', raw, re.I | re.M):
+        raw = re.sub(rb'(?i)(charset="?)gb2312\b', rb'\1gb18030', raw)          # Outlook and Foxmail write gb2312 and mean the code page 936, which has more characters
         message, tail, parts = message_from_bytes(raw, policy=policy.default), b'', []
         if message.is_multipart():
             end = b'--' + str(message.get_boundary()).encode('utf-8', 'surrogateescape') + b'--'
@@ -291,12 +294,12 @@ def answers(text):
     """The answers in a mail of the form, or copied from the page: {key: words}. A value stands behind the name or below it."""
     names = FIELDS if re.search(r'^\W*tool_what\b', text, re.M) else LABELS
     # what ends an empty field, or one whose words fill several lines: a field that is not read here
-    other = re.compile(r'(?:[a-z][a-z0-9]*(?:_[a-z0-9]+)+|email|notes)\s*(?:$|[\t:：|])' if names is FIELDS else r'[^：:.。]{1,40}[：:]\s*\S')
-    lines, said, k = [line.strip(' \t|*>') for line in text.splitlines()], {}, 0
+    other = re.compile(r'(?:[a-z][a-z0-9]*(?:_[a-z0-9]+)+|email|notes)\s*(?:$|[\t:：|=])' if names is FIELDS else r'[^：:.。]{1,40}[：:]\s*\S')
+    lines, said, k = [line.strip(' \t|*>') for line in text.replace('\xa0', ' ').splitlines()], {}, 0          # some programs write every space as one that does not break
     lines = [line for line in lines if line]
 
     def split(line):
-        for cut in (r'\t+', r'\s*[：:]\s*', r'\s*\|\s*'):
+        for cut in (r'\t+', r'\s*[：:]\s*', r'\s*\|\s*', *([r'\s*=\s*'] if names is FIELDS else [])):          # = is how a browser without JavaScript writes an answer into the email
             name, *rest = re.split(cut, line, maxsplit=1)
             key = names.get(name.strip().lower().rstrip('?？:：').replace(' · 选填', '').replace(' · optional', '').strip())
             if key:
@@ -309,7 +312,7 @@ def answers(text):
             value = f'{value} {lines[k]}'.strip()
             k += 1
         if key and value and (key, value.lower()) != ('maker', 'value'):          # "Name | Value" is the head of the table in the mail
-            said.setdefault(key, value)
+            said.setdefault(key, value if key in ('use', 'avoid', 'done', 'fail') else re.sub(r'(?<=[\u2e80-\uffef]) (?=[\u2e80-\uffef])', '', value))          # only these four have lines of their own. Elsewhere a mail program has broken the line, and inside a Chinese sentence that was no space
     return said
 
 
@@ -336,7 +339,7 @@ def find_listing(text, categories=()):
     and a mass such as "ca. 85 g" is no number for the page. heard: the maker's own words for the mass, where they are more or less than one number.
     goal: there when the maker ticked "Do not list it. I only want the ToolIF description." Nothing is listed then."""
     decoder, sent, how = json.JSONDecoder(strict=False), [], 'mail'
-    plain = unescape(re.sub(TAG, ' ', re.sub(r'(?i)</(?:td|th|tr|p|div|li|h\d)>|<br[^<>]*>', '\n', re.sub(r'(?is)<(style|script)\b.*?</\1>', ' ', text)))) if re.search(r'(?i)<(?:td|br|p|div)\b', text) else text
+    plain = unescape(re.sub(TAG, ' ', re.sub(r'(?i)</t[dh]>|</?(?:tr|p|div|li|h\d)\b[^<>]*>|<br[^<>]*>', '\n', re.sub(r'(?is)<(style|script)\b.*?</\1>', ' ', text)))) if re.search(r'(?i)<(?:td|br|p|div)\b', text) else text
     try:
         return decoder.decode(text.strip()), 'file'
     except ValueError:
@@ -344,8 +347,11 @@ def find_listing(text, categories=()):
     for source in dict.fromkeys((text, unescape(text), plain)):          # the one that shows the most: a mail may hold one listing in HTML and one pasted behind it
         seen = []
         for found in re.finditer(r'\{\s*(?="format")', source):
+            quoted = re.match(r'(?:[ \t]*>)*', source[source.rfind('\n', 0, found.start()) + 1:found.start()]).group(0).count('>')
+            line = re.sub(r'[ \t]*\r?\n(?:[ \t]*>){0,%d}[ \t]?' % quoted, '\n', source[found.start():])          # the page writes it in one line: a mail program has broken it, and a quoted one has > before each line
+            line = re.sub(r'(?<=[\u2e80-\uffef])\n(?=[\u2e80-\uffef])', '', line).replace('\n', ' ').replace('\xa0', ' ')          # a break inside a Chinese sentence was no space
             try:
-                data, _ = decoder.raw_decode(re.sub(r' ?\r?\n', ' ', source[found.start():]))          # the page writes it in one line: a mail program has broken it
+                data, _ = decoder.raw_decode(line)
             except ValueError:
                 continue
             if str(data.get('format')).startswith('toolplace-listing/'):
@@ -353,7 +359,7 @@ def find_listing(text, categories=()):
         sent = seen if len(seen) > len(sent) else sent
     said = answers(plain)
     if not sent and 'toolplace-listing/' in text:
-        raise Refuse('The field tool_json in this mail is damaged, and with it the size and the figures would be lost. Save the mail once more as .eml or .txt without changing it.')
+        raise Refuse('The line “Data for the product page” (tool_json) in this mail is damaged, and with it the size and the figures would be lost. Save the mail once more as .eml or .txt without changing it.')
     if not sent and 'what' not in said:
         raise Refuse('No tool was found in this file. Save the whole mail as text (.txt or .eml) and give that, or give the tool.json.')
     data, how = (sent[0], 'mail') if sent else ({'format': FORMAT}, 'answers')
@@ -361,12 +367,17 @@ def find_listing(text, categories=()):
         fill(data, more)
     if said.get('brief') and not data.get('brief'):          # the planned tool the maker answers
         data['brief'] = said['brief']
-    if said.get('use') and category_key(said['use'], categories):          # "Use" is the label of two fields
-        said.setdefault('category', said.pop('use'))
+    both = said.pop('use or category', '')          # "Use" is the label of two fields
+    if both:
+        said.setdefault('category' if category_key(both, categories) else 'use', both)
+    if category_key(said.get('category'), categories):
+        said['category'] = category_key(said['category'], categories)
     ticked = [key[7:] for key in said if key.startswith('hazard ')]
     if 'hazards' not in data and (said.get('hazards') or ticked):
         data['hazards'] = hazards_of(said.get('hazards') or ', '.join([h for h in ticked if h != 'none'] or ticked))
     des = data.setdefault('description', {}) if isinstance(data.get('description', {}), dict) else data.update(description={}) or data['description']
+    if not re.match(r'(?i)do not list|不上架|only the toolif|on$', said.get('goal', '')):          # a line of the maker's notes may begin with "Goal:" too
+        said.pop('goal', None)
     for key in ('goal', 'price', 'height'):          # price and height are remarks for the person who lists it: stored() does not keep them, and no page shows them
         if said.get(key):
             data[key] = said[key]
@@ -385,6 +396,14 @@ def find_listing(text, categories=()):
             where[key] = value
     if how == 'answers':
         des['card'] = {k: said[k] for k in STEPS + LINES if k in said}
+    else:          # the visitor can correct an answer in the email that has opened. tool_json does not know of it
+        card = des.get('card') if isinstance(des.get('card'), dict) else {}
+        bare = lambda text: re.sub(r'\W+', '', str(text)).lower()
+        other = [(key, said[key]) for key, have in (('what', data.get('name')), ('does', data.get('does')), ('maker', data.get('maker')), ('design', data.get('design')), ('category', data.get('category')), *((k, card.get(k)) for k in ('use', 'avoid', 'done', 'fail')))
+                 if said.get(key) and bare(said[key]) not in [bare(v) for v in (have.values() if isinstance(have, dict) else [have])]]
+        if said.get('licence') and licence_key(said['licence']) != licence_key(data.get('licence')):
+            other.append(('licence', said['licence']))
+        data['corrected'] = other
     return data, how
 
 
@@ -436,10 +455,12 @@ def listing(data, against=None):
     if build:
         tool['build'] = next((k for k, pattern in BUILDS.items() if pattern and re.search(pattern, build)), 'ask')
     tool['design'] = https(data.get('design'))
+    for key, text in data.get('corrected') or []:
+        notes.append(f'The email says "{words(str(text), 160, "the email")}" ({key}), and its line for the product page (tool_json) says something else. The visitor has changed it in the email: ask, or give the option.')
     if data.get('price'):
         notes.append(f'The maker asks "{words(str(data["price"]), 40, "the price")}" for one tool. This is for our quote. No page shows it.')
     if data.get('height'):
-        notes.append(f'The maker measured the height: "{words(str(data["height"]), 12, "the height")}" mm. The size here and the saved model have it already. In a video that we work on ourselves, bring the model to it.')
+        notes.append(f'The maker measured the height: "{words(re.sub(r' ?mm$', '', str(data["height"])), 12, "the height")}" mm. The size here and the saved model have it already. In a video that we work on ourselves, bring the model to it.')
     level = number(des.get('level'))
     if level in (0, 1, 2):
         tool['level'] = int(level)

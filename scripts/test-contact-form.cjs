@@ -175,7 +175,7 @@ function email({ language = 'en', agent = 'Mozilla/5.0 (Macintosh)', subject = '
   const words = text => ({ cloneNode: () => ({ textContent: text, querySelectorAll: () => [] }) });
   const line = { textContent: '', scrollIntoView() {} }, copied = [], location = {}, form = { action: `mailto:contact@xilume.co?subject=${encodeURIComponent(subject)}` };
   form.elements = Object.entries(answers).map(([name, value]) => ({ name, value, type: 'text', dataset: {}, labels: [words(name)], matches: () => false, closest: () => null }));
-  form.querySelector = selector => selector === '[data-said]' ? line : { form, dataset: { copyForm: '' } };
+  form.querySelector = selector => selector === '[data-said]' ? line : { scrollIntoView() {} };
   const box = { select() {}, remove() {} }, window = {};
   const document = { documentElement: { lang: language }, activeElement: { focus() {} }, querySelectorAll: () => [], createElement: () => box, body: { appendChild: element => element },
     execCommand: () => { if (clipboard) copied.push(box.value); return clipboard; } };
@@ -196,7 +196,7 @@ test('the email carries every answer, line by line, to our address', () => {
 });
 
 test('a text that Windows does not hand to a mail program is copied, and the email asks for it', () => {
-  for (const [language, long, asks, said] of [['en', 'word '.repeat(500), /^\(Paste the copied text here/, /paste the copied text/], ['zh-CN', '中文'.repeat(120), /^（把复制好的内容粘贴在这里/, /把复制好的内容粘贴到打开的邮件里/]]) {
+  for (const [language, long, asks, said] of [['en', 'word '.repeat(500), /^\(Paste the copied text here/, /the text is copied\. Paste it into the email that has opened/], ['zh-CN', '中文'.repeat(120), /^（把复制好的内容粘贴在这里/, /内容已经复制好，粘贴到打开的邮件里/]]) {
     for (const clipboard of [true, false]) {
       const mail = email({ language, agent: windows, subject: '熙联迈网站咨询', answers: { question: long }, clipboard });
       assert.ok(mail.href.length < 2048, `${mail.href.length} characters`);
@@ -212,17 +212,21 @@ test('a text that Windows does not hand to a mail program is copied, and the ema
   assert.equal(short.said, '还差一步：在打开的邮件里点“发送”');
 });
 
+test('half an emoji in an answer does not stop the email', () => {
+  assert.equal(email({ answers: { question: 'a \uD83D b \u{1F600}' } }).body, 'question: a \uFFFD b \u{1F600}');
+});
+
 test('a file that belongs to the email is named, because no page can attach it', () => {
   const said = (language, file, long) => email({ language, file, agent: windows, answers: { question: long ? 'word '.repeat(500) : 'word' } }).said;
   assert.deepEqual([said('en'), said('en', 'clip.glb'), said('en', '', true), said('en', 'clip.glb', true)], [
     'One step left: press send in the email that has opened.',
     'One step left: attach clip.glb to the email that has opened, then press send.',
-    'One step left: paste the copied text into the email that has opened, then press send.',
-    'One step left: paste the copied text into the email that has opened, attach clip.glb, then press send.']);
+    'One step left: the text is copied. Paste it into the email that has opened, then press send.',
+    'One step left: the text is copied. Paste it into the email that has opened, attach clip.glb, then press send.']);
   assert.deepEqual([said('zh-CN', 'clip.glb'), said('zh-CN', '', true), said('zh-CN', 'clip.glb', true)], [
     '还差一步：在打开的邮件里附上 clip.glb，再点“发送”',
-    '还差一步：把复制好的内容粘贴到打开的邮件里，再点“发送”',
-    '还差一步：把复制好的内容粘贴到打开的邮件里，附上 clip.glb，再点“发送”']);
+    '还差一步：内容已经复制好，粘贴到打开的邮件里，再点“发送”',
+    '还差一步：内容已经复制好，粘贴到打开的邮件里，附上 clip.glb，再点“发送”']);
 });
 
 for (const language of ['en', 'zh-CN']) {

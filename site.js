@@ -349,7 +349,7 @@
     }
     return [subject(form), "", ...[...lines].map(([name, said]) => name.replace(/[?？:：]$/, "") + (said.includes("\n") ? colon.trim() + "\n" : colon) + said)].join("\n");
   };
-  const said = (button) => (button.form && "copyForm" in button.dataset ? answers(button.form) : button.dataset.copy);
+  const said = (button) => (button.form && "copyForm" in button.dataset ? `${chinese ? "收件人：" : "To: "}${new URL(button.form.action).pathname}\n${chinese ? "主题：" : "Subject: "}${answers(button.form)}` : button.dataset.copy);          // whoever copies has no email yet
   /* the way without the clipboard of the browser. It works at once, and where that one is not allowed */
   const put = (text) => {
     const had = document.activeElement, box = document.body.appendChild(Object.assign(document.createElement("textarea"), { value: text, style: "position:fixed;left:-9999px;top:0" }));
@@ -360,14 +360,14 @@
     return done;
   };
   window.XLMail = (form, file) => {
-    const line = form.querySelector("[data-said]"), text = said(form.querySelector(".form__status button"));
-    const mail = (body) => `${form.action}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+    const line = form.querySelector("[data-said]"), way = form.querySelector(".form__status"), text = answers(form);
+    const mail = (body) => `${form.action}&body=${encodeURIComponent(body.replace(/\p{Cs}/gu, "\uFFFD").replace(/\n/g, "\r\n"))}`;
     const whole = mail(text.replace(subject(form), "").trim()), long = whole.length > (/Windows/.test(navigator.userAgent) ? 2000 : 16000);
     if (long && !put(text) && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
     line.textContent = chinese
-      ? `还差一步：${long ? "把复制好的内容粘贴到" : "在"}打开的邮件里${file ? `${long ? "，" : ""}附上 ${file}` : ""}${long || file ? "，再点" : "点"}“发送”`
-      : `One step left: ${[long && "paste the copied text into the email that has opened", file && `attach ${file}${long ? "" : " to the email that has opened"}`, long || file ? "then press send" : "press send in the email that has opened"].filter(Boolean).join(", ")}.`;
-    line.scrollIntoView({ block: "nearest" });
+      ? `还差一步：${long ? "内容已经复制好，粘贴到" : "在"}打开的邮件里${file ? `${long ? "，" : ""}附上 ${file}` : ""}${long || file ? "，再点" : "点"}“发送”`
+      : `One step left: ${[long && "the text is copied. Paste it into the email that has opened", file && `attach ${file}${long ? "" : " to the email that has opened"}`, long || file ? "then press send" : "press send in the email that has opened"].filter(Boolean).join(", ")}.`;
+    way.scrollIntoView({ block: "nearest" });
     location.href = long ? mail(chinese ? "（把复制好的内容粘贴在这里，再发送）" : "(Paste the copied text here, then press send.)") : whole;
   };
   document.querySelectorAll("[data-copy], [data-copy-from], [data-copy-form]").forEach((button) => {

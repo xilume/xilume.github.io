@@ -41,7 +41,7 @@ function init() {
       case 'too-large': return T(`This file is ${mb(e.bytes)}\u00a0MB and this device reads up to ${mb(e.limit)}\u00a0MB. Export it with a coarser tolerance: 0.1\u00a0mm is enough for the shape.`, `这个文件 ${mb(e.bytes)}\u00a0MB，这台设备最多读取 ${mb(e.limit)}\u00a0MB。请用更粗的精度重新导出，0.1\u00a0mm 就够描述外形`);
       case 'too-many-triangles': return T(`This file has ${e.atLeast && e.atLeast > e.triangles ? 'more than ' + n(e.atLeast) : n(e.triangles)} triangles and this device reads up to ${n(e.limit)}. Export it with a coarser tolerance: 0.1\u00a0mm is enough for the shape.`, `这个文件有${e.atLeast && e.atLeast > e.triangles ? '超过 ' + n(e.atLeast) : ' ' + n(e.triangles)} 个三角面，这台设备最多读取 ${n(e.limit)} 个。请用更粗的精度重新导出，0.1\u00a0mm 就够描述外形`);
       case 'out-of-memory': return T('The browser ran out of memory on this file. Close other tabs and try again, or export it with a coarser tolerance.', '浏览器读这个文件时内存不够。请关掉其他标签页再试，或者用更粗的精度重新导出');
-      default: return T(`${name || 'This file'} could not be read here. The form works without it, and you can send us the file by email afterwards.`, `这里读不了${name ? ' ' + name : '这个文件'}。表单不需要它，发送后可以再用邮件把文件发来`);
+      default: return T(`${name || 'This file'} could not be read here. Fill in the form without it and attach the file to the email that the form opens.`, `这里读不了${name ? ' ' + name : '这个文件'}。可以直接填表单，再把文件附在表单打开的邮件里`);
     }
   }
 

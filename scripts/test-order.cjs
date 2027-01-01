@@ -658,7 +658,7 @@ test('the adapter plate stands where a visitor looks for it', () => {
   has('toolplace/shop.js', 'plate ? `${W.is_plate}<br><a class="tlink" href="${D.home}arms/?base=plate">${W.see_plate}</a>`');
   has('integration/integration.js', "if (a && (a.basalt === 'yes' || plate)) {");
   has('integration/integration.js', "rig.classList.toggle('has-plate', plate);");
-  has('integration/integration.js', "plate: 'adapter plate first'");
+  has('integration/integration.js', "plate: say('adapter plate first', '先装转接板')");
   /* B601-DM stays in one piece, and a longer part such as "(high-power" may still break */
   const unbroken = new Function('name', 'return ' + read('toolplace/toolplace.js').match(/const unbroken = \(name\) => (.+);/)[1]);
   assert.equal(unbroken('reBot Arm B601-DM'), 'reBot Arm B601\u2011DM');

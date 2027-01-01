@@ -47,8 +47,8 @@
   /* ---------- the figures in words ---------- */
   var BUS = { DIO: ['digital I/O', '数字量 I/O'], Ethernet: ['Ethernet', '以太网'], wires: ['free wires', '用户线'], other: ['another bus', '其他总线'] };
   var firm = function (text) { return String(text).replace(/ISO [\d-]+(?:-M\d+)?/g, function (s) { return s.replace(/-/g, '\u2011'); }).replace(/RS-/g, 'RS\u2011').replace(/(\d) (?=(?:mm|kg|V|A|×)(?![a-z]))/g, '$1\u00a0'); };
-  function facts(a, en) {
-    var t = function (e, c) { return en || !zh ? e : c; };
+  function facts(a) {
+    var t = say;
     var bus = String(a.bus || '').split(/[ |]+/).filter(Boolean).map(function (b) { return BUS[b] ? t(BUS[b][0], BUS[b][1]) : b; }).join(t(', ', '、'));
     return {
       flange: t(a.flange, a.flange_zh),
@@ -66,9 +66,10 @@
   var chosen = null, shown = '';
   function tell(a, text) {
     var key = a ? a.id || a.model + '|' + a.flange : text ? '?' + text : '', f = a && a.id ? facts(a) : {}, none = say('no data', '未查到');
-    /* an arm typed in by hand carries the hole pattern it was entered with. XLOrder.flange() says it in words */
-    data.value = a && a.own ? 'flange: ' + (XLOrder.flange(a, 'en') || (a.flange === 'other' ? 'another flange' : 'not entered')) + (a.kg ? '; payload: ' + a.kg + ' kg' : '') : a && a.id ? [a.id, 'flange: ' + (facts(a, true).flange || 'no data'), 'supply: ' + (facts(a, true).supply || 'no data'), 'bus: ' + (facts(a, true).bus || 'no data'),
-      a.kg && 'payload: ' + a.kg + ' kg', a.mm && 'reach: ' + a.mm + ' mm', 'Basalt: ' + { yes: 'supported', plate: 'adapter plate first', no: 'not supported', ask: 'to be confirmed' }[a.basalt]].filter(Boolean).join('; ') : '';
+    /* one line for the email. An arm typed in by hand carries the hole pattern it was entered with: XLOrder.flange() says it in words */
+    var flange = a && a.own ? XLOrder.flange(a) || (a.flange === 'other' ? say('another flange', '其他法兰') : say('not entered', '未填写')) : f.flange || none;
+    data.value = !a || !(a.own || a.id) ? '' : [[say('flange', '法兰'), flange], [say('supply', '供电'), a.id && (f.supply || none)], [say('bus', '总线'), a.id && (f.bus || none)], [say('payload', '负载'), a.kg && a.kg + ' kg'], [say('reach', '臂展'), a.id && a.mm && a.mm + ' mm'],
+      ['Basalt', a.id && { yes: say('supported', '支持'), plate: say('adapter plate first', '先装转接板'), no: say('not supported', '不支持'), ask: say('to be confirmed', '待确认') }[a.basalt]]].filter(function (x) { return x[1]; }).map(function (x) { return x.join(say(': ', '：')); }).join(say('; ', '；'));
     if (key === shown) return;
     shown = key;
     line.hidden = !key;

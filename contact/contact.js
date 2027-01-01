@@ -40,7 +40,7 @@
   const email = form.elements.namedItem('email');
   const name = form.elements.namedItem('name');
   const message = form.elements.namedItem('message');
-  if (!email || !message) return;
+  if (!email || !message || !window.XLMail) return;          // without site.js the browser checks the fields and writes the email itself
 
   // The sentences under the fields replace the browser's own bubbles. Without this script the bubbles stay.
   form.noValidate = true;
@@ -69,6 +69,8 @@
       if (text && !first) first = field;
     }
     if (first) {
+      const line = form.querySelector('[data-said]');          // what an email that opened before has left there
+      if (line) line.textContent = '';
       if (first.focus) first.focus();
       return;
     }

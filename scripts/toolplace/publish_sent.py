@@ -1,4 +1,4 @@
-"""/toolplace/publish/sent/: where the verification step returns after "Send the tool details" and "Send your design".
+"""/toolplace/publish/sent/: for a receiver of the forms that leads back to us after "Send the tool details" and "Send your design". Today nothing leads here (forms.py).
 It says what was sent and what follows. It claims nothing about delivery, so it also reads correctly when it is opened directly.
 Both forms end here. Before it leaves, a form notes its name for this tab (toolplace/scan-page.js, files.js), and the page then shows only what belongs to
 that form. Without the note, for example without storage or when the page is opened directly, both next steps stand under their own names.
@@ -12,18 +12,18 @@ def publish_sent(t):
     mail = f'<a href="mailto:{MAIL}">{MAIL}</a>'
     parts = [
         ('scan', t('One step is left', '还差一步'), t('A tool without electricity', '不用电的工具'),
-         t('Reply to the confirmation email with the saved model file (GLB), your own 3D file or a link to the video.', '请直接回复确认邮件，附上保存的模型文件（GLB）、你自己的 3D 文件，或者视频的链接')),
+         t(f'Send the saved model file (GLB), your own 3D file or a link to the video to {mail}.', f'请把保存的模型文件（GLB）、你自己的 3D 文件，或者视频的链接发到 {mail}')),
         ('scan-link', t('No file is needed', '不用再发文件'), t('A tool without electricity', '不用电的工具'),
          t('You gave the link to your video in the form. We make the model from it.', '你已经在表单里给了视频的链接，由我们来生成模型')),
         ('files', t('Have this ready for our reply', '收到回复前，可以先准备'), t('An electric tool', '用电的工具'),
-         t('Keep the files or the link at hand. Weigh the built tool and find its balance point. We ask for both. You can also reply to the confirmation email and attach the 3D file.', '把文件或链接放在手边。做好的工具请称一下质量，找出平衡点，这两项我们都会问。也可以直接回复确认邮件，附上 3D 文件')),
+         t(f'Keep the files or the link at hand. Weigh the built tool and find its balance point. We ask for both. You can also send the 3D file to {mail}.', f'把文件或链接放在手边。做好的工具请称一下质量，找出平衡点，这两项我们都会问。也可以把 3D 文件发到 {mail}')),
         ('', t('No reply', '没有收到回复'), '', t(f'If there is no reply after one working day, write to {mail}.', f'一个工作日后还没有收到回复，请写信到 {mail}')),
     ]
     rest = ''.join(f'<div{f" data-of={chr(34)}{form}{chr(34)}" if form else ""}{" hidden" if form == "scan-link" else ""}><h2>{title}{f"<small>{small}</small>" if small else ""}</h2><p>{text}</p></div>' for form, title, small, text in parts)
     name = t('Sent', '已发送')
     body = wrap(f'<div class="pubsent">'
-                + head(t, name, t('Your entries go to contact@xilume.co, and you get a confirmation email. We reply within one working day.',
-                                  '你填的内容会发到 contact@xilume.co，你会收到一封确认邮件。我们在一个工作日内回复'),
+                + head(t, name, t('Your entries go to contact@xilume.co. We reply within one working day.',
+                                  '你填的内容会发到 contact@xilume.co，我们在一个工作日内回复'),
                        above=crumbs(t, [(t.say('list'), t.url('publish/')), (name, '')]))
                 + pane(f'<ol class="pubsent__line">{line}</ol><div class="pubsent__next">{rest}</div>')
                 + "<script>try{var f=sessionStorage.getItem('xl-sent-tool');if(f==='scan'||f==='scan-link'||f==='files')document.querySelectorAll('[data-of]').forEach(function(x){x.hidden=x.getAttribute('data-of')!==f})}catch(e){}</script>"

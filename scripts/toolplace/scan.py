@@ -49,8 +49,8 @@ SAY = {
     'clicks': ('Mark the grip and the working part on the model first.', '请先在模型上点出夹持位置和工作部位'),
     'save': ('Save the model first. It is gone once you leave this page.', '请先保存模型，离开这个页面后模型就没有了'),
     'kept': ('The model is saved', '模型已保存'),
-    'saved': ('Saved as {file}. Attach this file to the email that the form opens.', '已保存为 {file}。发送时，把它附在打开的邮件里'),
-    'file': ('your 3D file', '你的 3D 文件'),
+    'saved': ('Saved in your downloads as {file}. Attach this file to the email that the form opens.', '已保存到“下载”文件夹：{file}。发送时，把它附在打开的邮件里'),
+    'file': ('your 3D file', '3D 文件'),
     'again': ('The height has changed. Save the model once more.', '高度改过了，请再保存一次模型'),
     'replace': ('The model is not saved yet. Use another video and drop this model?', '模型还没有保存。要换一段视频，放弃这个模型吗？'),
     'tall': ('Enter the height in mm, with the tool as it lay on the sheet. The video gave {h} mm.', '请按毫米填写工具放在纸上时的高度，视频量出的是 {h} mm'),
@@ -265,7 +265,8 @@ def scan(t):
         {questions(t)}
         {own_card(t, t.say('l0_lumi'), t('The picture appears here once the model is made.', '模型生成后，商品图会出现在这里'))}
         {end}
-        <input type="hidden" name="tool_json" value="" data-say="tool_json" data-json>
+        <input type="hidden" name="model_file" value="" data-say="{t('Model file', '模型文件')}">
+        <input type="hidden" name="tool_json" value="" data-say="{t('Data for the product page', '商品页数据')}" data-json>
       </form>'''
     name = t('A tool without electricity', '不用电的工具')
     body = wrap(head(t, t('Film a tool without electricity', '不用电的工具：拍一圈上架'),

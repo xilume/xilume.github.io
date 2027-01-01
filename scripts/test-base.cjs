@@ -199,7 +199,7 @@ test('the scripts of both pages', () => {
   }
   const intg = read(ROOT, 'integration', 'integration.js');
   assert.doesNotMatch(intg, /not publish|未公布|没有公布|user wires/);
-  assert.match(intg, /XLOrder\.flange\(a, 'en'\)/, 'our mail names the hole pattern of an arm typed in by hand');
+  assert.match(intg, /XLOrder\.flange\(a\)/, 'our mail names the hole pattern of an arm typed in by hand');
 });
 
 test('the library reads a flange also without the file of the hole patterns', () => {

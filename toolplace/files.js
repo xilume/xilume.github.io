@@ -1,5 +1,5 @@
 /* The form on /toolplace/publish/files/. While the maker types it fills in the product card and writes the description (tool_json).
-   The form is a plain POST and works without this file. Nothing here is sent by a script and nothing of the form is stored.
+   The form opens an email and works without this file. Nothing here is sent by a script and nothing of the form is stored.
    drop.mjs (the 3D file) talks to this file through window.XLPublish:
      shape(result or null)   a file was opened, changed or removed. result: { example, size_mm, bounds, points, unit, side (1 to 6), quarter }. Never the name of the file.
      picture(view)           the open view of model-view.mjs: its first picture goes on the card
@@ -293,6 +293,8 @@ window.XLBring = (function () {
   /* leaving with a half-written form: the browser asks first. What the page itself wrote does not count */
   form.setAttribute('data-asks', '');          /* site.js then does not ask a second time at a language link */
   var typed = false; form.addEventListener('input', function (e) { if (e.isTrusted && e.target.name && e.target.name !== 'file_unit') typed = true; });
+  /* our address below the button opens an email and leaves nothing */
+  d.addEventListener('click', function (e) { if (e.target.closest('a[href^="mailto:"]')) { leaving = true; setTimeout(function () { leaving = false; }, 1000); } });
   window.addEventListener('beforeunload', function (e) { if (!leaving && typed) { e.preventDefault(); e.returnValue = ''; } });
   var limits = $$('[name^="control_"]').filter(function (x) { return /_(min|max)$/.test(x.name); });
   limits.forEach(function (x) { window.XLBring.figure(x, function () { return ''; }); });
@@ -319,7 +321,8 @@ window.XLBring = (function () {
     update(); leaving = true;          /* some browsers take the address of an email for a page to go to, and would ask whether to leave this one */
     return note.checked ? TEXT.file : '';
   });
-  /* a reload, Back, or the email is open (forms.js): the browser has put the answers back */
-  form.addEventListener('xl-ready', function () { leaving = false; preset(); if (sync() && !brief) fold.open = true; });
+  /* a reload or Back: the browser has put the answers back. The same event comes a second after the email has opened (forms.js), and then nothing changes:
+     what the visitor took out stays out, and what is closed stays closed */
+  form.addEventListener('xl-ready', function () { var sent = leaving; leaving = false; if (!sent) preset(); if (sync() && !brief && !sent) fold.open = true; });
   preset(); sync();
 })();

@@ -221,10 +221,10 @@ function formOf(rects) {
   const made = [], timers = [], mails = [], win = { innerHeight: 800, XLMail: (form) => mails.push(form), on: {}, addEventListener(k, f) { this.on[k] = f; } };
   const el = (name) => ({ name, id: name, textContent: '', on: {}, attrs: {}, scrolled: 0, addEventListener(k, f) { this.on[k] = f; }, removeEventListener() {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, remove() { made.splice(made.indexOf(this), 1); },
     focus() { win.focus = this; }, scrollIntoView() { this.scrolled++; }, getBoundingClientRect() { return rects[this.name] || rects.message; }, closest: () => field, after(x) { made.push(x); }, appendChild(x) { made.push(x); } });
-  const field = el('field'), form = el('form'); form.elements = {}; form.heard = [];
+  const field = el('field'), form = el('form'), said = el('said'); form.elements = {}; form.heard = []; form.querySelector = () => said;
   form.dispatchEvent = (e) => form.heard.push(e.type);
   vm.runInNewContext(readFileSync(new URL('../toolplace/forms.js', import.meta.url), 'utf8'), { window: win, document: { documentElement: { lang: 'en' }, getElementById: (id) => made.find((x) => x.id === id) || null, createElement: () => el('message') }, Event: class { constructor(type) { this.type = type; } }, setTimeout: (f, ms) => timers.push([f, ms]), clearTimeout() {} });
-  return { win, el, form, made, timers, mails, submit() { let stopped = false; form.on.submit({ preventDefault() { stopped = true; } }); return stopped; } };
+  return { win, el, form, made, timers, mails, said, submit() { let stopped = false; form.on.submit({ preventDefault() { stopped = true; } }); return stopped; } };
 }
 test('a message stands in view although the line it belongs to is hidden while it is there', () => {
   const f = formOf({ field: { top: 100, bottom: 200 }, hidden: { top: 0, bottom: 0 }, message: { top: 1900, bottom: 1920 } }), at = f.el('result'), under = f.el('hidden');
@@ -238,6 +238,15 @@ test('a form opens one email, and a second later it can open another', () => {
   assert.deepEqual(order, ['before', 'clip.glb'], 'one email, after the page has written what belongs into it, and the name of the file goes along'); assert.equal(f.timers[0][1], 1000);
   f.timers[0][0](); assert.equal(order.pop(), 'xl-ready', 'the page puts back what it had switched off');
   f.submit(); assert.equal(order.pop(), 'clip.glb');
+});
+test('what is left to do for an email goes with the next mistake, and with the answers', () => {
+  let wrong = ''; const f = formOf({ field: { top: 100, bottom: 200 }, message: { top: 120, bottom: 140 } }), at = f.el('email'), sent = () => { f.said.textContent = 'One step left'; f.timers.forEach(([run]) => run()); };
+  f.win.XLForm(f.form, [{ at, problem: () => wrong }]); f.submit(); sent();
+  wrong = 'Enter your email address.'; f.submit(); assert.equal(f.said.textContent, '', 'no email has opened this time'); assert.equal(f.mails.length, 1);
+  wrong = ''; f.submit(); sent(); f.form.on.reset(); assert.equal(f.said.textContent, '', 'the answers are gone');
+});
+test('without site.js the browser sends the form as it is', () => {
+  const f = formOf({}); delete f.win.XLMail; f.win.XLForm(f.form, []); assert.equal(f.form.on.submit, undefined); assert.notEqual(f.form.noValidate, true, 'and checks the fields');
 });
 test('two figures that belong together: whoever puts the other one right has answered the message as well', () => {
   const f = formOf({ field: { top: 100, bottom: 200 }, message: { top: 120, bottom: 140 } }), low = f.el('low'), high = f.el('high');

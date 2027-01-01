@@ -375,6 +375,7 @@ body.xl {
 .chips input:focus-visible + span { outline: 2px solid var(--signal-ink); outline-offset: 2px; }
 /* Windows high contrast takes shadows and backgrounds away, and with them the difference between chosen and not chosen */
 @media (forced-colors: active) {
+  .btn { border: 1px solid; }          /* a filled button has no edge there */
   .chips span { border: 1px solid; }
   .chips input:checked + span { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
 }
@@ -387,6 +388,7 @@ body.xl {
 /* under a Send button, once the email has opened: what is left to do. site.js, XLMail */
 .form__said { font-weight: 620; color: var(--ink); text-wrap: pretty; }
 .form__said:empty { position: absolute; }          /* it takes no room, and a screen reader knows the line before something is said there */
+.form__said:not(:empty) ~ .form__status [data-before] { display: none; }          /* what the click does: now it has happened. It comes back with the next mistake, which empties the line above */
 /* the text button inside that line copies the answers for an email: site.js, data-copy-form */
 .form__status button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 520; text-decoration: underline; text-decoration-color: rgba(11, 19, 38, 0.3); text-underline-offset: 4px; cursor: pointer; }
 .form__status button:hover { text-decoration-color: currentColor; }
@@ -395,7 +397,7 @@ body.xl {
 /* the lines under a Send button: a link stays in one piece, and a Chinese line ends at a mark or a space */
 .form .note a { white-space: nowrap; }
 :lang(zh) .form :is(.form__status, .note) { word-break: keep-all; overflow-wrap: anywhere; }
-.form__status span { display: inline-block; }          /* a clause goes to the next line as a whole, and a comma stays with the button before it */
+.form__status span:not([data-before]) { display: inline-block; }          /* a clause goes to the next line as a whole, and a comma stays with the button before it */
 /* a finger needs more than one line of small text. Each link takes the room on the side where no other link stands: the button and the first link of the note
    upwards, the address and the last link downwards. So none covers another when they stand under each other on a phone */
 @media (pointer: coarse) {

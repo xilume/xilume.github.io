@@ -19,10 +19,10 @@ STEP_LEFT = '<p class="form__said" role="status" data-said></p>'          # righ
 
 
 def way_out(t, inside=('your answers', '你填的内容都在里面'), copy=('copy your answers', '复制填好的内容'), them='them'):
-    """What the button does, and what to do when no email opens."""
+    """What the button does, and what to do when no email opens. The first part, data-before, is not shown after the click (xl.css, .form__said)."""
     return ('<p class="form__status">'
-            + t(f'An email opens with {inside[0]} in it. Press send there. If no email opens, <button type="button" data-copy-form>{copy[0]}</button> and send {them} to <a href="mailto:{MAIL}">{MAIL}</a>.',
-                f'点击后会打开一封写好的邮件，<span>{inside[1]}，</span>确认后发送即可。<span>没有打开时，<span>可以<button type="button" data-copy-form>{copy[1]}</button>，</span>发到 <a href="mailto:{MAIL}">{MAIL}</a></span>')
+            + t(f'<span data-before>An email opens with {inside[0]} in it. Press send there. </span>If no email opens, <button type="button" data-copy-form>{copy[0]}</button> and send {them} to <a href="mailto:{MAIL}">{MAIL}</a>.',
+                f'<span data-before>点击后会打开一封写好的邮件，<span>{inside[1]}，</span>确认后发送即可。</span><span>没有打开时，<span>可以<button type="button" data-copy-form>{copy[1]}</button>，</span>发到 <a href="mailto:{MAIL}">{MAIL}</a></span>')
             + '</p>')
 
 

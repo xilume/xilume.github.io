@@ -53,6 +53,7 @@ html:is(.tp-arm, .tp-wait) .omore { display: none; }
   .obar__sum span { display: flex; flex-wrap: wrap; align-content: flex-end; height: 18px; overflow: hidden; font-size: 13px; line-height: 18px; color: var(--ink2); }          /* one line. When base and tools do not fit side by side, the tools stand alone in it */
 .obar__sum i { overflow: hidden; max-width: 100%; font-style: normal; text-overflow: ellipsis; white-space: pre; }
   .obar .btn-buy { flex: none; }
+@media (max-height: 320px) { .obar.obar { display: none; } }          /* a page at 400 %: the bar would cover the field for the email */
 @media (max-width: 359px) { .obar__sum span { display: none; } }          /* beside the button there is room for the total only */
   html:has(> .has-obar) { scroll-padding-bottom: 100px; }
   .has-obar .toast { bottom: 76px; }

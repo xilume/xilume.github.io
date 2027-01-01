@@ -512,6 +512,7 @@
 /* contrast themes: the browser lays a plate behind every line of text, and the plate of one clause would cover the clause above it */
 @media (forced-colors: active) {
   .co-part, .fw__n b { forced-color-adjust: none; color: CanvasText; }
+  .co-part :is(a, button) { forced-color-adjust: auto; }          /* the colours of the theme for links and buttons */
   .co-fit i, .co-fit li::before, .co-key::before, .co-stack__line { forced-color-adjust: none; }
   .fw .b { stroke: GrayText; }
   .fw .h, .fw .is-on .b { stroke: CanvasText; }
