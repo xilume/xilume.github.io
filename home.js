@@ -217,11 +217,11 @@
     const $ = (q, e = S) => e.querySelector(q), $$ = (q, e = S) => [...e.querySelectorAll(q)], put = (k, v, e = S) => e.style.setProperty(k, v), is = (names, on) => names.split(' ').forEach((n) => S.classList.toggle('is-' + n, !!on)), later = setTimeout, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), soft = (t) => t * t * (3 - 2 * t), one = (q, w) => $$(q + ' [data-who]').forEach((e) => (e.hidden = !e.dataset.who.split(' ').includes(w)));
     const see = $('.h-wsee'), win = $('.h-win'), num = $('.h-wnum'), range = $('input', num), flip = $('button', num), scale = $('.h-wscale'), live = $('[role=status]'), tag = $('.h-wtag p'), codes = $$('.h-wnow > code'), row = $('.h-wpick'), film = $('.h-wfilm'), half = $('h2 b'), says = half.dataset.say.split('|'), spoken = $('[data-who=say]'), picks = $$('[data-tool]', row), calls = $$('.h-wcall'), letters = $$('.h-wl'), glue = $('canvas'), ink = glue.getContext('2d'), wet = document.createElement('canvas'), name = range.getAttribute('aria-label');
     let tool = ALL[0], told = tool, said = T[tool].v, last = said, now = 0, p = 1, busy = false, run = 0, raf = 0, drag = null, near = false, open = false, taken = false, halted = false, typed = '', typedAt = 0, pause = 0, over = 0, speak = 0, top = 1;
-    const known = {}, max = () => Math.min(100, said), dark = () => still.matches || !near, wait = (ms, id) => new Promise((r) => later(() => id === run && r(), ms)), done = () => T[tool].ms && !T[tool].on && !busy && said && p === 1;
+    const known = {}, max = () => Math.min(100, said), dark = () => still.matches || !near, wait = (ms, id) => new Promise((r) => later(() => id === run && r(), ms)), done = () => T[tool].ms && !busy && said && p === 1;
 
     /* the call: numbers of its signs in signs.webp: ( 0 to 9 ) " o n f. On the sleeve it is text */
     const signs = (v) => { const s = [...String(v)]; return [0, ...(T[tool].on ? (v ? [12, 13, 14, 12] : [12, 13, 15, 15, 12]) : s.map((d) => 1 + +d)), 11]; };
-    const value = () => (T[tool].on ? `"${said ? 'on' : 'off'}"` : said), call = () => `${tool}(${value()})`;
+    const value = () => (T[tool].on ? `"${said ? 'on' : 'off'}"` : said), call = () => `${tool}(${value()})`, ends = () => (T[tool].on ? '"off"' : 0);
     function write(v, own) {   /* own: by a visitor. Then the hint has done its work */
       if (own && v !== said) known[!!T[tool].on] = 1; if (v) last = Math.min(100, v);
       said = v; halted = false; const g = signs(v), end = g.length - 1, s = [...call()], from = tool.length;
@@ -229,10 +229,10 @@
       tag.innerHTML = s.map((c, i) => `<i${i > from && i < s.length - 1 ? ' class="n"' : ''} style="--i:${i - (s.length - 1) / 2}">${c}</i>`).join(''); $('.h-wcode').textContent = call();
       put('--v', v); put('--len', end - 1); is('over', v > 100); range.value = v; range.setAttribute('aria-valuetext', v > 100 ? `${v}. ${$('[data-who=over]').textContent}` : v); flip.setAttribute('aria-checked', !!v);
     }
-    /* the one place beside the number: what to do with it, then what the tool answers. A finished tool stops. Lamp and iron stay on */
+    /* the one place beside the number: what to do with it, then what the tool answers. A finished tool is switched off. The lamp stays on */
     function report() {
-      const t = T[tool]; is('hot', t.on && now); codes[0].innerHTML = `${tool}(<b>${done() ? 0 : value()}</b>)`; codes[1].textContent = t.on ? `heat_on:\xa0${now ? 'on' : 'off'}` : `${tool}_now:\xa0${t.ms && !busy ? 0 : Math.round(now)}\xa0%`;
-      one('.h-wnow', going && small.matches ? 'say' : said > 100 ? 'over' : halted ? 'stop' : !known[!!t.on] ? 'hint' : done() ? 'done' : 'in');
+      const t = T[tool], end = done(); is('hot', t.on && now && !end); codes[0].innerHTML = `${tool}(<b>${end ? ends() : value()}</b>)`; codes[1].textContent = t.on ? `heat_on:\xa0${now && !end ? 'on' : 'off'}` : `${tool}_now:\xa0${t.ms && !busy ? 0 : Math.round(now)}\xa0%`;
+      one('.h-wnow', going && small.matches ? 'say' : said > 100 ? 'over' : halted ? 'stop' : !known[!!t.on] ? 'hint' : end ? 'done' : 'in');
     }
     const tell = () => { clearTimeout(speak); speak = later(() => {
       const end = document.documentElement.lang.startsWith('zh') ? '。' : '. ', over = said > 100, words = $(over ? '[data-who=over]' : `small[data-who=${done() ? 'done' : 'in'}]`).textContent;

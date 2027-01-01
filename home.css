@@ -499,6 +499,7 @@ html.menu-open .site-header { background: var(--night); mix-blend-mode: normal }
 /* the 35 tools that come next, 12 beside each other. Every cell of the picture is a link with the name of its tool, the last one is free */
 .h-wish { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; align-items: last baseline; gap: 4px 24px; margin: var(--part) 0 12px }
 .h-wish .line-link { font-size: var(--f4) }
+.h-wish__say { grid-area: 2 / 1 / auto / -1; padding-top: 4px; color: var(--ink-2) }
 .h-table { grid-column: 1 / -1; position: relative }
 .h-table ul { --n: 12; position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-auto-rows: 1fr }
 .h-table a { position: relative; display: block; height: 100%; text-decoration: none }
@@ -734,6 +735,7 @@ html.menu-open .site-header { background: var(--night); mix-blend-mode: normal }
   .home-find li > a { gap: 0 12px; padding-inline: 16px }
   .home-find li strong { white-space: normal }
   .h-wish { grid-template-columns: minmax(0, 1fr) }
+  .h-wish__say { grid-row: auto }
   .h-table ul { --n: 6 }
   .h-table li:nth-child(6n + 1) span { left: 0; translate: none }          /* the names of the outer columns stay in the window */
   .h-table li:nth-child(6n) span { left: auto; right: 0; translate: none }
