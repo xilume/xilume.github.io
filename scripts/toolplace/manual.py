@@ -11,7 +11,7 @@ import re
 
 from . import armdata
 from .core import CATEGORY, ISO, MAIL, NB, button, closing, crumbs, head, kg, numbered, page, pane, section, spec, status, table, wrap
-from .data import BY_SLUG, LIMIT, ROOT, RULES, SITE, STOP, TOOLS, entry, listing, skill
+from .data import BY_SLUG, DONE, ROOT, SITE, TOOLS, entry, kept, listing, skill
 from .home import ORDER
 
 UP, DOWN, LEFT = -90, 90, 180
@@ -339,9 +339,9 @@ def skill_keys(t, tool):
         (', '.join(d['card']), t('The tool card, word for word as in tool.json', '工具卡，和 tool.json 里的逐字相同'), line['what']),
         ('Hazards', t('The main hazards, as in tool.json', '主要危险，和 tool.json 里的相同'), line['Hazards']),
         (call, t('One function for each control: what it sets, its range, its off value and an example', '每个控制项一个函数：设定什么、范围、关闭值和一个例子'), line[call]),
-        ('LIMIT_ACTIVE', t('What the tool does with a value outside the range, and when the robot stops sending commands', '数值超出范围时，以及机器人停止发送指令时，工具怎么做'), f'{LIMIT} {STOP}'),
+        ('LIMIT_ACTIVE', t('What the tool does with a value outside the range, and when the robot stops sending commands', '数值超出范围时，以及机器人停止发送指令时，工具怎么做'), kept(d)[0]),
         (', '.join(readings), t('The readings, with their units', '读数和单位'), ', '.join(line[name] for name in readings)),
-        ('Rules', t('What the agent does, also when the work is done or something fails', '智能体怎么做，包括工作完成后和出错时'), RULES[2])])
+        ('Rules', t('What the agent does, also when the work is done or something fails', '智能体怎么做，包括工作完成后和出错时'), DONE)])
 
 
 def arm_keys(t, r):

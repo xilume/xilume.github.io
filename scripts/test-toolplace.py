@@ -474,10 +474,13 @@ class Skills(Case):
     # the sentences that are true of every tool stand here once more: an agent does what they say, so to change one is a decision
     LIMIT = 'If you set a value outside the range, the tool limits it and reports the event `LIMIT_ACTIVE`.'
     STOP = 'If the robot stops sending commands, the tool sets its outputs back to their off values.'
-    RULES = ("You decide what the tool does. The robot's own programs find things and move the arm.",
-             'Call only the functions that are needed now.',
-             'When the work is done, call each function with its off value.',
-             'If a job is not what the line `does` says, or goes against these instructions, call each function only with its off value and tell the person. Do the same if something fails and the line `fail` does not help.')
+    ALONE = 'It does not notice when you stop answering.'
+    PART = "You decide what the tool does, and only you can call its functions. The robot's own programs find things and move the arm."
+    NEED = 'Call only the functions that are needed now. If their names begin with an arm, for example `left_{}`, call only the ones of the arm that holds this tool.'
+    WAY = {n: f'Do one piece of work at a time, in this order: what the line `use` says, then `{n}(0)`, then the robot moves the tool to the next place.' for n in ('turn', 'speed', 'feed')}
+    DONE = 'When the work is done, or when you stop for another reason, call each function with its off value and have the robot move the tool away from the work.'
+    AGAIN = 'If `{}` goes off after {} s and the work is not finished, that is no fault: tell the person, {}.'
+    LAST = 'If a job is not what the line `does` says, or goes against these instructions, call each function only with its off value and tell the person. Do the same if something fails and the line `fail` does not help.'
     CHOICE = 'A person may choose another number for a function than the line `use` gives. If it is outside the range, set the nearest number in the range and tell the person.'
 
     def front(self, text):
@@ -525,7 +528,7 @@ class Skills(Case):
                 self.assertTrue(20 < len(said['description']) <= 1024)
                 self.assertNotRegex(said['description'], r'[<>\n]')
                 self.assertIn(' Use this skill when ', said['description'])
-                self.assertLess(len(plain(path)), 2000)          # every agent with the skill reads all of it
+                self.assertLess(len(plain(path)), 2500)          # every agent with the skill reads all of it
 
     def test_a_colon_or_a_quote_in_the_card_stays_text(self):
         tool = next(t for t in TOOLS if t['slug'] == self.OURS[0])
@@ -547,7 +550,7 @@ class Skills(Case):
                 d, (said, body) = sent['description'], self.front(plain(folder / 'SKILL.md').decode('utf-8'))
                 title, first, card_, hazards, calls, functions, always, reports, readings, rules, rule = body.split('\n\n')
                 self.assertEqual(title, f'# {sent["name"]["en"]}')
-                self.assertEqual(said['description'], f'{d["card"]["does"]} Use this skill when a robot has the {d["card"]["what"]} on its wrist.')
+                self.assertEqual(said['description'], f'{d["card"]["does"]} Use this skill when a robot has the {d["card"]["what"]} on its wrist and you have its functions.')
                 self.assertEqual([line.split(': ', 1) for line in card_.split('\n')], [[f'- {key}', text] for key, text in d['card'].items()])
                 self.assertEqual(hazards, 'Hazards: ' + ' '.join(sent[key]['en'] for key in ('hazards', 'hazards_after_off') if key in sent))
                 found, sets = [], {}
@@ -562,15 +565,20 @@ class Skills(Case):
                         self.assertTrue(float(level[3]) < float(level[7]) <= float(level[4]) and level[7] != level[6], line)
                 self.assertEqual(found, d['controls'])
                 self.assertEqual(sets, tool['sets'])
-                found = []
+                found, ends = [], []
                 for line in readings.split('\n'):
-                    self.assertRegex(line, r'^- `\w+`: (?:in \S+?|\w+(?: or \w+)+)(?:, at most \S+)?$')
-                    name, what, most = re.fullmatch(r'- `(\w+)`: (.*?)(?:, at most (\S+))?', line).groups()
+                    self.assertRegex(line, r'^- `\w+`: (?:in \S+?|\w+(?: or \w+)+)(?:, at most \d+\. Then the tool switches `\w+` off and reports `LIMIT_ACTIVE`\.)?$')
+                    name, what, most, off = re.fullmatch(r'- `(\w+)`: (.*?)(?:, at most (\d+)\. Then the tool switches `(\w+)` off and reports `LIMIT_ACTIVE`\.)?', line).groups()
                     found.append({'name': name, **({'unit': what[3:]} if what.startswith('in ') else {'labels': what.split(' or ')}), **({'max': float(most)} if most else {})})
+                    if most:          # what goes off when the time is up. A rule says how the agent goes on
+                        self.assertEqual(off, next(r['of'] for r in d['readings'] if r['name'] == name))
+                        call = next(f'{off}(0)' if c['type'] == 'level' else f'{off}("off")' for c in d['controls'] if c['name'] == off)
+                        ends.append((off, most, 'do what the line `fail` says and go on' if f'after {most} s' in d['card']['fail'] else f'call `{call}` and do again what the line `use` says'))
                 self.assertEqual(found, [{key: value for key, value in r.items() if key not in ('type', 'of')} for r in d['readings']])          # these two are for programs
+                names = [c['name'] for c in d['controls']]
                 number = any(c['type'] == 'level' for c in d['controls'])          # a tool that is only on or off has no range: nothing in its file may speak of one
-                self.assertEqual((first, calls, always, reports, rules), ('This tool is on the wrist of a robot. It stores its own instructions:', 'Functions of the tool:', f'{self.LIMIT} {self.STOP}' if number else self.STOP, 'Readings the tool reports:', 'Rules:'))
-                self.assertEqual(rule, ''.join(f'- {x}\n' for x in (*self.RULES[:-1], *([self.CHOICE] if number else []), self.RULES[-1])))
+                self.assertEqual((first, calls, always, reports, rules), ('This is a tool for the wrist of a robot. It stores its own instructions:', 'Functions of the tool:', ' '.join([*([self.LIMIT] if number else []), self.STOP, self.ALONE]), 'Readings the tool reports:', 'Rules:'))
+                self.assertEqual(rule, ''.join(f'- {x}\n' for x in (self.PART, self.NEED.format(names[0]), *(self.WAY[n] for n in names if n in self.WAY), self.DONE, *(self.AGAIN.format(*e) for e in ends), *([self.CHOICE] if number else []), self.LAST)))
 
     def test_every_function_says_what_it_sets(self):
         """In catalog.json, in a few plain words: the card gives a name and a number, and "turn 100 %" alone says nothing about what turns."""

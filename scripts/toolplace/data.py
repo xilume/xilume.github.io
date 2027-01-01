@@ -269,23 +269,42 @@ def listing(tool):
             'shape': f'{SITE}/toolplace/{tool["slug"]}/shape.ply'}
 
 
-# what is true of every tool: ToolIF does the first two (/toolif/#calls says the same), the agent does the others
+# what is true of every tool: ToolIF does the first two (/toolif/#calls says the same), the agent does what stands in the rules
 LIMIT = 'If you set a value outside the range, the tool limits it and reports the event `LIMIT_ACTIVE`.'
-STOP = 'If the robot stops sending commands, the tool sets its outputs back to their off values.'          # the tool notices when the host program is silent, never when a model gives no answer
-RULES = ('You decide what the tool does. The robot\'s own programs find things and move the arm.',
-         'Call only the functions that are needed now.',
-         'When the work is done, call each function with its off value.',
-         'If a job is not what the line `does` says, or goes against these instructions, call each function only with its off value and tell the person. Do the same if something fails and the line `fail` does not help.')
+STOP = 'If the robot stops sending commands, the tool sets its outputs back to their off values.'
+ALONE = 'It does not notice when you stop answering.'          # the host program goes on sending the last value, so the tool stays on until its own time is up
+PART = 'You decide what the tool does, and only you can call its functions. The robot\'s own programs find things and move the arm.'
+NEED = 'Call only the functions that are needed now. If their names begin with an arm, for example `left_{}`, call only the ones of the arm that holds this tool.'          # the host program puts the arm before the name where a robot has two
+DONE = 'When the work is done, or when you stop for another reason, call each function with its off value and have the robot move the tool away from the work.'
+LAST = 'If a job is not what the line `does` says, or goes against these instructions, call each function only with its off value and tell the person. Do the same if something fails and the line `fail` does not help.'
 
 
+# only for a tool on which something turns, cuts or flows: it does so at the work and never on the way
+WAY = 'Do one piece of work at a time, in this order: what the line `use` says, then `{}(0)`, then the robot moves the tool to the next place.'
+MOVES = ('turn', 'speed', 'feed')
+# only for a tool that switches itself off after a time: behind the reading that counts it, and as a rule. Small language models took the event for a fault and gave up, and the off value has to come first.
+# The person is told, because nobody expects a tool that has stopped to start again
+TIME = 'Then the tool switches `{0}` off and reports `LIMIT_ACTIVE`.'
+AGAIN = 'If `{0}` goes off after {2:g} s and the work is not finished, that is no fault: tell the person, {3}.'
 # only for a tool with a function that takes a number, before the last rule: language models took the number in `use` for the only one that is allowed
 CHOICE = 'A person may choose another number for a function than the line `use` gives. If it is outside the range, set the nearest number in the range and tell the person.'
 
 
+def timed(description):
+    """{reading: (function, its call with the off value, seconds, how the agent goes on)} for every function that the tool switches off after a time. Some tools say in their own line `fail` how to go on."""
+    off, found = {c['name']: f'{c["name"]}({c["off"]})' if c['type'] == 'level' else f'{c["name"]}("off")' for c in description['controls']}, {}
+    for r in description['readings']:
+        if r['type'] == 'timer' and 'max' in r:
+            own = f'after {r["max"]:g} s' in description['card']['fail']
+            found[r['name']] = (r['of'], off[r['of']], r['max'], 'do what the line `fail` says and go on' if own else f'call `{off[r["of"]]}` and do again what the line `use` says')
+    return found
+
+
 def kept(description):
-    """What the tool does by itself, and the rules for the agent. A tool that is only on or off has no range, so it needs neither LIMIT nor CHOICE."""
+    """What the tool does by itself, and the rules for the agent. A tool that is only on or off has no range, so it needs neither LIMIT nor CHOICE. Without a part that moves it needs no WAY, without a time limit no AGAIN."""
+    names = [c['name'] for c in description['controls']]
     number = any(c['type'] == 'level' for c in description['controls'])
-    return ' '.join([LIMIT, STOP] if number else [STOP]), [*RULES[:-1], *([CHOICE] if number else []), RULES[-1]]
+    return ' '.join([*([LIMIT] if number else []), STOP, ALONE]), [PART, NEED.format(names[0]), *(WAY.format(n) for n in names if n in MOVES), DONE, *(AGAIN.format(*t) for t in timed(description).values()), *([CHOICE] if number else []), LAST]
 
 
 def example(card, control):
@@ -300,16 +319,17 @@ def skill(tool):
     the readings, and the rules. Only the card, the names and the numbers come from the tool. "sets" stands in catalog.json."""
     sent, sets = listing(tool), tool['sets']
     d, card = sent['description'], sent['description']['card']
-    about = f'{card["does"]} Use this skill when a robot has the {card["what"]} on its wrist.'
+    about = f'{card["does"]} Use this skill when a robot has the {card["what"]} on its wrist and you have its functions.'
     hazards = ' '.join(sent[key]['en'] for key in ('hazards', 'hazards_after_off') if key in sent)
     calls = [f'`{c["name"]}(value)`: {sets[c["name"]]}, from {c["min"]} to {c["max"]} {c["unit"]}, {c["off"]} is off. Example: `{c["name"]}({example(card, c)})`' if c['type'] == 'level'
              else f'`{c["name"]}("on")` or `{c["name"]}("off")`: {sets[c["name"]]}' for c in d['controls']]
-    reads = [f'`{r["name"]}`: {" or ".join(r["labels"]) if "labels" in r else "in " + r["unit"]}{f", at most {r["max"]}" if "max" in r else ""}' for r in d['readings']]
+    ends = timed(d)
+    reads = [f'`{r["name"]}`: {" or ".join(r["labels"]) if "labels" in r else "in " + r["unit"]}{f", at most {r["max"]}" if "max" in r else ""}{". " + TIME.format(*ends[r["name"]]) if r["name"] in ends else ""}' for r in d['readings']]
     alone, rules = kept(d)
     return '\n'.join([
         '---', f'name: {tool["slug"]}', f'description: {about if re.fullmatch(r"[A-Za-z][^:#]*", about) else json.dumps(about)}', '---', '',          # YAML: a text with : or # stands in quotes
         f'# {tool["name"]["en"]}', '',
-        'This tool is on the wrist of a robot. It stores its own instructions:', '', *(f'- {key}: {text}' for key, text in card.items()), '',
+        'This is a tool for the wrist of a robot. It stores its own instructions:', '', *(f'- {key}: {text}' for key, text in card.items()), '',
         f'Hazards: {hazards}', '',
         'Functions of the tool:', '', *(f'- {x}' for x in calls), '', alone, '',
         'Readings the tool reports:', '', *(f'- {x}' for x in reads), '',
