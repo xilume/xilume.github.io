@@ -1,99 +1,1140 @@
-/* Home: the part about ToolPlace. Loaded on the two home pages after xl.css, xl-pages.css and toolplace/toolplace.css.
-   The rest of the home page (first screen, the three things, where to start) is styled in xl-pages.css.
+/* The styles of the homepage. xl.css comes before them.
+   The order: the page from its first window (1) to its last picture (6), the narrower windows, a page without a script, Chinese, paper. Then the poster of #skill. At the end the search for the robot arm.
+   Night: a picture from edge to edge, one window high. Sheet: the page of a book, as long as its text.
+   A call to a tool: the word and the brackets have the colour of the text, the value is gold.
+   --f1 first heading, --f2 headings, --f3 statements, --f4 small headings, --f5 text, --f6 small text, --f7 notes, --ls the wider setting of small Latin letters.
+   The pauses. --top from the upper edge of a sheet or of a dark part to its heading, --end from the last line to the lower edge: both together lie between two chapters. --part between two parts of one chapter, always less than that. --d1 under a small heading, --d2 under a heading, --d3 beside a line, --d4 between two blocks of one part.
+   --side: from the edge of the window to the text. */
+:root {
+  --f1: clamp(52px, min(5vw, 9.1svh), 78px); --f2: clamp(30px, 14px + 2.083vw, 46px); --f3: clamp(23px, 2.02vw, 29px); --f4: 20px; --f5: 17px; --f6: 15px; --f7: 14px; --ls: 0.015em;
+  --top: 96px; --end: 72px; --part: 96px; --d1: 8px; --d2: 16px; --d3: 24px; --d4: 40px;
+  --side: max(var(--gutter), 50cqw - 672px); --third: calc((100% - 48px) / 3); --fine: #8e9ab0; --pale: #b9c4d6; --soft: #0b13264c;
+  --two: repeat(2, minmax(0, 1fr)); --three: repeat(3, minmax(0, 1fr)); --five: repeat(5, minmax(0, 1fr)) }
+:root:lang(zh) { --ls: 0 }
+main { container-type: inline-size; font-size: var(--f5) }
+main :is(p, dd) { text-wrap: pretty }
+.h-u { display: inline-block }
+.h-1, .h-2, .h-3, .h-4 { text-wrap: balance }
+.h-1 { font: 630 var(--f1)/1 var(--sans); font-stretch: 118%; letter-spacing: -0.024em }
+.h-2 { font: 620 var(--f2)/1.08 var(--sans); font-stretch: 114%; letter-spacing: -0.02em }
+.h-3 { font: 600 var(--f3)/1.22 var(--sans); font-stretch: 109%; letter-spacing: -0.012em }
+.h-4 { font: 620 var(--f4)/1.3 var(--sans); font-stretch: 107%; letter-spacing: -0.006em }
+main code { font-family: var(--mono); font-stretch: 87.5%; letter-spacing: 0 }
+.h-call { white-space: nowrap }
+.h-call b { font-weight: inherit; color: var(--contact) }
+main small, .h-now, .h-more, .h-tag, .h-once, .h-try p, .h-fine, .h-apart figcaption, .h-figs dt, .h-five__mass, .h-five__buy, .h-five__state, .h-pay, .home-find__eg span, .home-find__note { font-size: var(--f6); letter-spacing: var(--ls) }          /* small text: one size, one setting */
+.xl mark { padding: 0.1em 0.26em; margin: 0 0.06em; border-radius: 4px; background: var(--contact); color: var(--ink); white-space: nowrap }
+main a, .h-table b, .h-yours b { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--soft); text-underline-offset: 5px }          /* one line under every link. Long hand: Safari knows only the first word of the short one */
+main a:hover, :is(.h-table a, .h-yours):hover b { text-decoration-color: currentColor }
+.h-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 30px }
+.h-skill, .h-setup, .h-start { background: var(--night) }
+.h-hero, .h-start { --soft: var(--hair-strong) }
+@media (min-width: 1280px) { :root:lang(zh) { --part: 84px } .h-l { display: block; white-space: nowrap } }          /* the lines of a headline, set by hand */
+@media (min-width: 380px) { .h-open .h-l { display: block } }
+@media (min-width: 620px) { .h-setup .h-2 .h-l { display: block } }
+.h-head p, .h-row p:nth-child(2), .h-phase p, .h-sum p { color: var(--ink-2) }
+.h-open p, .h-door p, .h-ends p { color: var(--mist) }
+/* the name of a part: a fine line with a small ring that stands on it */
+.h-tag { position: absolute; display: flex; gap: 9px; line-height: 20px; white-space: nowrap }
+.h-tag b, .h-part-name b { font-weight: 600; font-stretch: 105% }
+.h-tag i { position: relative; flex: 1; height: 1px; margin: 10px 5px 0 0; background: var(--fine) }
+.h-tag i::after { content: ""; position: absolute; right: -9px; top: -4px; width: 9px; height: 9px; border: 1px solid var(--fine); border-radius: 50% }
+.sheet .h-tag i::after { background: var(--sheet) }          /* whole also where it lies on dark metal */
+.h-tag--r i { margin: 10px 0 0 5px }
+.h-tag--r i::after { right: auto; left: -9px }
 
-   The product cards, the white pane, the status marks and the buying button are the shop's own parts (toolplace/toolplace.css,
-   made by card() and cards() in scripts/toolplace/core.py). This file only places them on the light sheet of the home page and
-   adds what the shop has on its own page: the question for the arm, and the counts.
-   Colours, corners and lines come with the class tp (toolplace.css). Type and colour follow the frame of the shop: 13 (second lines), 15 (text), 20 (the question), blue for links, hairlines, corners 10 and 6. */
+/* ---------- the header stands on the picture. The wordmark has a dark ground: only what is lighter than the picture is drawn ---------- */
+.site-header { position: absolute; inset: 0 0 auto; background: none; mix-blend-mode: lighten }
+html.menu-open .site-header { background: var(--night); mix-blend-mode: normal }
+/* a contrast theme of the system: it paints its own ground and letters */
+@media (forced-colors: active) { .site-header { mix-blend-mode: normal } .h-hero .h-play, .h-word .h-wfilm { border-radius: 50%; background: ButtonFace } .h-wscale, .h-word .h-wring::after, .h-wfive button::before { forced-color-adjust: none } .btn { border: 1px solid } }
 
-.home-shop .home-headrow { margin-bottom: clamp(24px, 3.6vh, 36px); }
-
-/* ---------- "Which robot arm do you have?": one white pane, the question, the field, a few arms many people own, the whole library ---------- */
-.home-find { display: grid; grid-template-columns: auto minmax(0, 440px) minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; margin-bottom: 16px; padding: 16px 20px; }
-.home-find__form { display: contents; }
-.home-find label { font-size: 20px; line-height: 28px; font-weight: 650; white-space: nowrap; }
-:lang(zh) .home-find label { font-weight: 600; }
-.home-find__f { position: relative; min-width: 0; }
-.home-find input { display: block; width: 100%; height: 40px; margin: 0; padding: 0 12px; border: 1px solid var(--edge); border-radius: var(--rc); background: #fff; color: var(--ink); font-size: 15px; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
-.home-find input::placeholder { color: var(--ink3); opacity: 1; }
-.home-find input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.home-find input:focus-visible { outline: none; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-.home-find__eg { grid-area: 2 / 1 / auto / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; min-width: 0; }
-.home-find__eg span { font-size: 13px; color: var(--ink2); white-space: nowrap; }
-.home-find__eg a, .home-find__all { color: var(--blue); white-space: nowrap; }
-.home-find__eg a:hover, .home-find__all:hover { text-decoration: underline; }
-.home-find__all { grid-column: 4; font-weight: 580; }
-.home-find__why { grid-column: 1 / -1; font-size: 13px; line-height: 19px; color: var(--ink2); }
-.home-find__why:lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }          /* a line ends at a <wbr>, behind a comma, and not inside a word */
-
-/* what the field finds while somebody types. The first line is the one Enter takes */
-.home-find ul { position: absolute; left: 0; top: 44px; z-index: 6; width: max(100%, 380px); max-width: calc(100vw - 2 * var(--gutter) - 40px); max-height: 372px; overflow-y: auto; padding: 4px; border-radius: var(--r); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(11, 19, 38, 0.14); }
-.home-find li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 7px 10px; border-radius: 5px; font-size: 13px; line-height: 19px; color: var(--ink2); }
-.home-find li strong { font-size: 15px; line-height: 22px; font-weight: 620; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-find li span { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-find li .status { grid-area: 1 / 2; }
-.home-find li[aria-selected="true"] > a, .home-find li > a:hover { background: var(--tint); }
-.home-find li.home-find__more > a { display: block; color: var(--blue); }
-.home-find li.home-find__none > a { display: block; color: var(--ink); }
-.home-find li.home-find__note { padding: 6px 10px 4px; font-size: 13px; line-height: 19px; color: var(--ink2); }
-
-/* ---------- the counts under the cards ---------- */
-.home-counts { display: flex; flex-wrap: wrap; gap: 12px clamp(32px, 5vw, 72px); margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
-.home-counts li { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.home-counts b { font-size: 30px; line-height: 36px; font-weight: 630; font-stretch: 114%; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.home-counts span { font-size: 15px; line-height: 22px; color: var(--ink2); }
-
-/* ---------- the three things: ToolPlace shows a product as the shop shows it, on its sheet of A4 ---------- */
-.home-trio__art--cover { background: #e7ebee; }          /* the ground of every cover */
-.home-trio__art.home-trio__art--cover img { height: 100%; margin: 0; }
-
-/* ---------- where to start: the three ways to bring a tool, one line each ---------- */
-.home-way__list { grid-area: 3 / 1; display: grid; align-content: start; gap: 10px; max-width: 27em; margin-top: 10px; font-size: 16px; }
-.home-way__list li { display: grid; justify-items: start; }
-.home-way__list a { color: var(--fog); font-weight: 560; text-decoration: underline; text-decoration-color: var(--hair-strong); text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.home-way__list a:hover { text-decoration-color: currentColor; }
-.home-way__list span { color: var(--mist); text-wrap: balance; }
-:lang(zh) .home-way__list span { word-break: keep-all; overflow-wrap: anywhere; }
-
-/* The place where a file could be dropped is gone (xl-pages.css still draws its outline with a mouse): the drawing stands as the two beside it */
-@media (hover: hover) and (pointer: fine) {
-  .home-way--maker .home-way__art { height: var(--draw); margin-bottom: 0; padding: 0; }
-  .home-way--maker .home-way__art::before { content: none; }
-  .home-way--maker img { height: 105%; }
+/* ---------- 1. the first window. --text: the end of the headline column. --s: the view of the film (0.98 x 0.98 m), which fits into what is left. A still has room round its view for every shape of window ---------- */
+.h-hero { --stage: clamp(540px, min(100svh - 120px, 66cqw), 1000px); --text: calc(var(--side) + min(632px, min(100cqw - 2 * var(--gutter), 1344px) * 0.475)); --air: 0px; --s: min(var(--stage) - var(--air), 100cqw - var(--text) - 40px); position: relative }
+@media (min-width: 1300px) and (min-aspect-ratio: 19/10), (min-width: 2060px) { .h-hero { --air: clamp(36px, 2.2vw, 56px) } }          /* a flat or a very large window: the head of the robot stays under the menu */
+.h-hero__in { display: grid; grid-template: 66px 1fr repeat(5, auto) 1fr 58px 84px / minmax(0, 1fr); justify-items: start; height: calc(var(--stage) + 84px) }
+.h-hero__in > * { z-index: 1; max-width: min(632px, 47.5%) }
+/* the lines of the headline are set by hand, at every width: the longest is nine times as wide as the letters are high */
+.h-hero .h-1 { grid-row: 3; max-width: none }
+.h-1 span { display: block; white-space: nowrap }
+.h-lede { grid-row: 4; max-width: min(33.5em, 47.5%); font-size: clamp(16px, 1.3svh + 6.3px, 18.5px) }
+.h-hero .actions { grid-row: 5 }
+.h-now { grid-row: 6; color: var(--mist) }
+:lang(en) .h-now .h-u { display: block }          /* two sentences, two lines: nothing moves when the font arrives */
+.h-more { grid-row: 7; line-height: 28px; color: var(--mist) }
+.h-more span { white-space: nowrap }
+.h-more:hover { color: var(--fog) }
+.h-lede, .h-hero .actions, .h-now { margin-top: clamp(11px, 2.4svh, 24px) }
+@media (min-width: 1000px) and (max-width: 1279.9px) and (max-height: 719.9px) { .h-hero .h-1:lang(en) { font-size: clamp(44px, 7svh, var(--f1)) } :is(.h-lede, .h-hero .actions, .h-now):lang(en) { margin-top: 11px } }          /* a small tablet held sideways: button and link stand on two lines, and the last line must stay above the names of the rooms */
+@media (min-width: 1000px) and (max-height: 740px) { .h-hero .btn { height: 46px } }
+.h-hero .h-stage { position: absolute; z-index: 0; inset: 0 0 auto; height: var(--stage); max-width: none }
+.h-stage__box { position: absolute; inset: 0; overflow: clip; isolation: isolate; background: var(--night) }
+.h-stage__frame { position: absolute; left: calc(50% + (var(--text) + 40px) / 2 - var(--s) * 0.94985); top: calc(50% + var(--air) / 2 - var(--s) * 0.69638); width: calc(var(--s) * 1.8997); aspect-ratio: 1364 / 1000 }
+.h-stage__frame img { width: 100% }
+@media (min-width: 1000px) { .h-stage__frame[data-in=kitchen] { translate: -4.2% -1% } }          /* the robot stands there where it stood in the workshop */
+.h-next { animation: h-come 0.4s }          /* the next still comes over the one before it */
+@keyframes h-come { from { opacity: 0 } }
+.h-stage__film { position: absolute; z-index: 2; top: var(--air); right: 0; width: calc(100% - var(--text) + 60px); height: calc(100% - var(--air)); opacity: 0; transition: opacity 0.4s }
+.has-film .h-stage__film { opacity: 1 }
+.has-film .h-stage__pic { visibility: hidden; transition: visibility 0s 0.4s }
+.is-swap .h-stage__film { transition: opacity 0.25s 0.18s }          /* the still is not the first picture of the film (on a phone, or in another room): first it goes dark, then the film comes. Two robots never lie over each other */
+.is-swap .h-stage__frame { opacity: 0; transition: opacity 0.16s }
+/* the dark under the words lies on the still and under the film, which has its own: nothing jumps when one takes the place of the other */
+.h-stage__box::before, .h-stage__box::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--night) calc(var(--text) - 50px), transparent calc(var(--text) + 116px)) }
+.h-stage__box::after { z-index: 3; background: linear-gradient(var(--night) var(--air), #010611db calc(var(--air) + 14px), #01061199 calc(var(--air) + 46px), #0106112e calc(var(--air) + 92px), transparent calc(var(--air) + 128px)), linear-gradient(0deg, var(--night) 16px, #010611db 56px, transparent 136px) }
+/* who makes the ring. It stands beside the ring in the first picture, and goes when the film begins to move */
+.h-tag--stage { --half: 10px; z-index: 4; right: 54.5%; top: calc(50.8% - var(--half)); text-align: right; opacity: 0; transition: opacity 0.25s }
+.is-first .h-tag--stage { opacity: 1; transition-duration: 0.6s }
+.h-tag--stage i { flex: none; width: clamp(16px, 3vw, 44px); margin-top: var(--half); background: #edf1f7b2 }
+.h-tag--stage i::after { border-color: #edf1f7e6 }
+.h-tag--stage b { margin-top: 3px }          /* clear of the forearm above it, on the lowest phones too */
+@media (min-width: 1200px) { .h-tag--stage { --half: 12px; font-size: 20px; line-height: 24px } }          /* the only words that say which part is ours: beside a robot of 600 px they have to be read in the first second */
+/* where the film begins by itself, its first picture stands there from the beginning: the open ring on both wrists, seen with the camera of the film. Its view is wider than high, and only the other ring has room for the name. The same condition stands in home.js (START) and at the first picture of both pages */
+@media (min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .is-start .h-stage__frame:not(.h-next) { --s: min((var(--stage) - var(--air)) * 1.1708, 100cqw - var(--text) - 40px) }
+  .is-start .h-tag--stage { flex-direction: row-reverse; right: auto; left: 60.7%; top: calc(55.2% - var(--half)); text-align: left }
+  .is-start .h-tag--stage i { width: clamp(14px, 10vw - 108px, 26px); margin: var(--half) 0 0 9px }          /* the small ring stands beside the name on the base, not on it. The line is short where the edge of the window is near */
+  .is-start .h-tag--stage b { margin: 0; font-stretch: 100% }
+  .is-start .h-tag--stage i::after { right: auto; left: -9px }
+  .is-start ~ .h-subs .h-tell:not(.is-told) > * { opacity: 0 }
+  .is-start ~ .h-subs .h-ask + .h-tell:not(.is-told) > * { opacity: 1 }
 }
-@media (max-width: 900px) {
-  .home-find { grid-template-columns: auto minmax(0, 1fr); }
-  .home-find__all { grid-area: 3 / 1 / auto / -1; justify-self: start; }
+.h-play { position: absolute; z-index: 5; right: var(--side); bottom: 7px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--fog); cursor: pointer }
+.h-play svg { display: block; overflow: visible; fill: currentColor }
+.h-play circle { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0.4; transform-origin: 50% 50%; transition: opacity 0.2s }
+.h-play:hover circle { opacity: 1 }
+.h-play:not(.is-on) .h-i-pause, .h-play.is-on .h-i-play, .h-play.is-wait path { display: none }
+.h-play.is-wait circle { opacity: 1; stroke-width: 1.6; stroke-dasharray: 30 80; animation: h-turn 0.9s linear infinite }
+@keyframes h-turn { to { transform: rotate(1turn) } }
+/* the film waits for a tap: a button on the picture */
+.h-film { position: absolute; z-index: 5; right: var(--side); bottom: 76px; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 17px 0 11px; border: 0; border-radius: 20px; background: #010611b8; box-shadow: inset 0 0 0 1px #edf1f759; color: var(--fog); font: 580 var(--f6)/1 var(--sans); letter-spacing: var(--ls); cursor: pointer; transition: opacity 0.4s, visibility 0s }
+@media (min-width: 1500px) { .h-film { right: var(--gutter) } }          /* in the corner of the picture: at the edge of the column it would lie on the work */
+.h-film[hidden] { visibility: hidden; opacity: 0; transition-delay: 0s, 0.4s }
+.h-film svg { width: 20px; height: 20px; fill: currentColor }
+.h-film circle { display: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-dasharray: 14 30; transform-origin: 50% 50%; animation: h-turn 0.9s linear infinite }
+.h-film.is-wait circle { display: inline }
+.h-film.is-wait path, .h-film:not(.is-wait) span + span, .h-film.is-wait span:not(span + span) { display: none }
+.h-reel { position: absolute; z-index: 4; inset: auto calc(var(--side) + 64px) 0 var(--side); display: grid; grid-template-columns: var(--five); gap: 6px; height: 58px }
+.h-reel button { position: relative; height: 50px; padding: 6px 0 0; border: 0; background: none; color: var(--pale); font: 480 var(--f6)/1.3 var(--sans); letter-spacing: var(--ls); text-align: left; cursor: pointer; transition: color 0.2s }
+.h-reel :is(button:hover, [aria-pressed=true]) { color: var(--fog) }
+.h-reel [aria-pressed=true] { font-weight: 600 }
+.h-reel button:focus-visible { outline-offset: -2px }
+.h-reel button::before, .h-reel i { content: ""; position: absolute; inset: 6px 0 auto; height: 2px; background: #a8beeb57 }
+.h-reel i { background: var(--fog); transform: scaleX(var(--p, 0)); transform-origin: 0 0; transition: transform 0.12s linear }
+/* one story in two places: what a person says, and beside it what happens now. Three texts lie on each other there, one of them is seen: the base locks the tool, the tool brings its function, the model writes the value */
+.h-subs { grid-row: 10; display: grid; grid-template: 16px auto / var(--two); align-content: start; padding-top: 4px; align-items: baseline; justify-self: stretch; column-gap: 24px }
+.h-subs p * { white-space: nowrap }
+.h-hero .h-subs { max-width: none }
+.h-ask, .h-tell { display: contents }
+.h-hero small { grid-row: 1; color: var(--mist) }
+.h-hero :is(small, .h-lede) b { font-weight: 640; color: var(--fog) }          /* skill */
+.h-subs :is(b, span) { grid-row: 2 }
+.h-tell > * { grid-column: 2; transition: opacity 0.15s }
+.h-tell:not(.is-on) > * { opacity: 0; transition: none }          /* the old text goes at once, the new one comes: two texts on each other could not be read */
+.h-tell .h-call { margin-left: 8px; font-size: 32px }
+
+/* ---------- 2. beside a hand. --u is one pixel of the picture. The words stand between the two arms, on columns 4 to 9 ---------- */
+.h-wrist { --top: 48px; --f2: clamp(44px, 2.4vw, 46px); --u: max(min(100vw / 1500, 0.8px), min(100vw / 1714, 0.84px)); --at: calc(50% - 20 * var(--u)); --cut: 72; --tag: 24px; position: relative; height: calc(947 * var(--u) + 71px + var(--end)); overflow: clip; border-radius: inherit }
+.h-duel__pic { position: absolute; inset: 0 0 auto; height: calc((1003 - var(--cut)) * var(--u)) }          /* down to the lower edge of the beam */
+.h-duel__pic img, .h-held { position: absolute; top: calc(-1 * var(--cut) * var(--u)); left: var(--at); width: calc(1920 * var(--u)); height: calc(1110 * var(--u)); max-width: none; translate: -50% }
+.h-apart__lines { fill: none; stroke: var(--fine) }
+/* from the words to the places: straight pieces with a border at one, two or three sides, so that every line is exactly one pixel, and a ring at every end. Places in points of the picture */
+.h-duel__lines { color: var(--fine) }
+.h-duel__lines > * { position: absolute; left: calc(var(--at) + (var(--x) - 960) * var(--u) - 0.5px); top: calc((var(--y) - var(--cut)) * var(--u) - 0.5px); width: calc(var(--w) * var(--u) + 1px); height: calc(var(--h) * var(--u) + 1px); border: 0 solid }
+.h-duel__lines b { width: 9px; height: 9px; margin: -4px; border-width: 1px; border-radius: 50%; background: var(--sheet) }
+/* the same drill, held a little differently: outlines behind the drill of the picture, and a small ring on the front of the beam under every tip */
+.h-held { fill: none; stroke: #4b566c; stroke-width: 1.25px; stroke-linejoin: round }
+.h-held path { vector-effect: non-scaling-stroke }
+.h-held circle { fill: var(--sheet); vector-effect: non-scaling-stroke }
+.h-held__l, .h-held__r { stroke-opacity: 0.9 }
+.h-held__edge { stroke-width: 0.9px; stroke-opacity: 0.65 }
+.h-held__body { fill: #fff; fill-opacity: 0.75; stroke: none }
+/* as long as nobody is there (home.js) both lie on the drill itself. Then one after the other turns about the hand, and its ring comes */
+.h-held__l, .h-held__r { transform-origin: var(--grip); transition: transform 0.5s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.15s }
+.h-held__body { transition: opacity 0.25s 0.35s }
+.h-held__at--l { transition: opacity 0.2s 0.4s }
+.h-held__r { transition-delay: 0.55s }
+.h-held__r .h-held__body { transition-delay: 0.9s }
+.h-held__at--r { transition: opacity 0.2s 0.95s }
+.is-one :is(.h-held__l, .h-held__r, .h-held__body, .h-held__at--l, .h-held__at--r) { opacity: 0; transition: none }
+.is-one .h-held__l { transform: rotate(-6deg) translateY(1.4px) }
+.is-one .h-held__r { transform: rotate(5deg) translateY(-22px) }
+.h-held--phone { display: none }
+.h-duel p:not(.h-tag) > * { position: absolute; white-space: nowrap; font-size: 20px; line-height: 32px; font-weight: 600 }
+.h-duel p:not(.h-tag) > b { top: 38px; font-size: var(--f5); line-height: 24px }
+.h-duel p:not(.h-tag) > :is(span, code) { top: calc((1017 - var(--cut)) * var(--u)); translate: -50% }          /* each under its own screw */
+.h-duel__a > b { left: var(--side) }
+.h-duel__a > span { left: calc(var(--at) - 469 * var(--u)) }
+.h-duel__b > b { left: calc(var(--at) + 581 * var(--u) + var(--tag) + 14px) }          /* on one edge with the name of the ring */
+.h-duel .h-duel__b > code { left: calc(var(--at) + 507 * var(--u)); font-size: 26px; font-weight: 400 }
+:is(.h-duel, .h-five) mark { padding-block: 0 }
+.h-tag--ring { left: calc(var(--at) + 581 * var(--u)); top: calc((420 - var(--cut)) * var(--u) - 10.5px) }
+.h-tag--ring i { flex: none; width: var(--tag) }
+.h-tag--ring small { display: block; margin-top: 3px; line-height: 22px; color: var(--ink-2) }          /* what an engineer asks first, where the ring is first explained */
+@media (min-width: 701px) and (max-width: 1199px), (max-width: 384px) { .h-tag--ring small { display: none } }          /* no room beside the arm. #order says the same */
+.h-wrist__in { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; height: 100% }
+.h-wrist__in > * { grid-area: 1 / 4 / auto / 10 }
+.h-wrist .h-head { padding-top: var(--top) }
+.h-wrist h2 > span { display: block }          /* the lines are set by hand at every width */
+.h-wrist .h-head p { margin-top: var(--d2); text-wrap: balance }
+.h-rows { position: relative }
+.h-row { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: var(--two); gap: var(--d1) 24px; padding-top: var(--d2) }
+.h-row:nth-child(1) { top: calc((420 - var(--cut)) * var(--u) - 0.5px) }
+.h-row:nth-child(2) { top: calc((var(--second) - var(--cut)) * var(--u) - 0.5px) }
+.h-row:nth-child(3) { top: calc((var(--third) - var(--cut)) * var(--u) - 0.5px) }
+.h-row h3 { grid-column: 1 / -1 }
+.h-row p { line-height: 1.45; text-wrap: balance }
+.h-row span:not([class]) { display: inline-block }          /* a sentence begins on its own line */
+.h-fair { padding-top: calc((1019 - var(--cut)) * var(--u) + 45px) }
+.h-fair, .h-pay, .h-sum p, .h-door p { text-wrap: balance }
+.h-pay { max-width: 34em }
+@media (min-width: 1000px) and (max-width: 1340px) { :root { --f5: 16px } .h-wrist { --tag: 12px } .h-wrist .h-head { padding-top: var(--d4) } }
+@media (min-width: 1000px) and (max-width: 1279px) {          /* the columns of the page are narrower here than the place between the two arms: the words take the whole place between the two upright lines. The two names have no room beside the arms, they stand under the beam */
+  .h-wrist { height: calc(947 * var(--u) + 95px + var(--end)) }
+  .h-wrist__in { width: calc(814 * var(--u) - 18px); margin: 0 0 0 calc(var(--at) - 400 * var(--u) + 18px); padding: 0; grid-template-columns: 100% }
+  .h-wrist__in > * { grid-area: 1 / 1 }
+  .h-duel p:not(.h-tag) > b { top: calc((1017 - var(--cut)) * var(--u)); translate: -50% }
+  .h-duel p:not(.h-tag) > :is(span, code) { top: calc((1017 - var(--cut)) * var(--u) + 24px) }
+  .h-duel__a > b { left: calc(var(--at) - 469 * var(--u)) }
+  .h-duel .h-duel__b > b { left: calc(var(--at) + 507 * var(--u)) }
+  .h-fair { padding-top: calc((1019 - var(--cut)) * var(--u) + 69px) }
+  .h-row > :last-child { padding-right: 14px }          /* clear of the upright line */
 }
-@media (max-width: 900px) {
-  .home-way__list { grid-area: 2 / 1; }
+/* at the lower edge of the first window one sees 36 px of this sheet. Two arms cut off there look like a page that has not loaded: the edge is plain until somebody scrolls (home.js). In a high window more of the sheet stands there, and the arms are arms */
+@media (scripting: enabled) and (min-aspect-ratio: 4/3) and (max-height: 1130px) { .h-duel__pic::after { content: ""; position: absolute; inset: 0 0 auto; height: 100px; background: linear-gradient(var(--sheet) 52px, #eceef200); transition: opacity 0.25s } .is-moved .h-duel__pic::after { opacity: 0 } }
+@media (min-width: 1000px) and (max-width: 1099px) { .h-row p { font-size: var(--f6) } }
+/* a wide window: the beam goes on at both sides */
+@media (min-width: 1660px) { .h-duel__pic::before { content: ""; position: absolute; top: calc(-1 * var(--cut) * var(--u)); left: var(--at); width: calc(3200 * var(--u)); height: calc(1110 * var(--u)); translate: -50%; background: url(/images/home/duel-w.webp) 0 0 / 100% 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 1% 99%, transparent) ; mask-image: linear-gradient(90deg, transparent, #000 1% 99%, transparent) } }
+@media (min-width: 2501px) { .h-duel__pic::before { width: calc(4800 * var(--u)); background-image: url(/images/home/duel-ww.webp) } }
+
+/* ---------- 3 A. the poster has its own part, further down. One thing is said here: a link that jumps to it on a phone shows sleeve, ring, word, number and headline in one window. --past: so much of its upper end is passed ---------- */
+@media (max-width: 699.9px) { #skill { --past: 48px; scroll-margin-top: calc(-1 * var(--past)) } }
+
+/* ---------- 3 B. one tool in two forms. Left the thing, it hangs from the upper edge. It stays in the window until its words have passed. Right the words that are stored in it, one sentence on one line.
+   --p: one pixel of the picture. --low: where tool and light end. --y, --to: the place of a name and the end of its line. --w: size of the words. --l: from the labels to the words. --bar: the closed part at the end, the knife hangs beside it ---------- */
+.h-two { --p: clamp(0.5px, 100vw / 1330, 0.94px); --low: 585; --w: clamp(20px, 8px + 1.112vw, 24px); --l: clamp(128px, 10.7vw, 154px); --bar: 58px; position: relative; overflow: clip }
+/* while only its upper edge stands in the window, below the poster, the sheet is plain: an arm cut off there looks like a page that has not loaded (home.js) */
+.h-two::after { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 100px; background: linear-gradient(var(--sheet) 80px, #eceef200); opacity: 0; transition: opacity 0.25s; pointer-events: none }
+.h-two.is-low::after { opacity: 1 }
+.h-two[data-tool=light] { --low: 640 } .h-two[data-tool=heat] { --low: 400 } .h-two[data-tool=feed] { --low: 530 } .h-two[data-tool=speed] { --low: 925 }
+[data-form][hidden] { display: none }
+.h-tool { isolation: isolate; display: grid; grid-template-columns: var(--third) minmax(0, 1fr); column-gap: 24px }
+.h-form__tool { position: sticky; top: 0; z-index: -1; grid-area: 1 / 1 / 3; height: calc(var(--low) * var(--p)); margin: 0 0 calc(-1 * var(--bar)); pointer-events: none }
+.h-form__tool img { width: calc(444 * var(--p)); max-width: none; margin-left: calc(50% - 222 * var(--p)) }
+.h-form__tool .h-tag { left: 0; right: calc(50% + var(--to, 59) * var(--p)); top: calc(var(--y) * var(--p) - 10px) }
+.h-tag--arm { --y: 58 } .h-tag--base { --y: 145 } .h-tag--tool { --y: 224; --to: 30 } [data-tool=heat] .h-tag--tool { --y: 180; --to: 40 }
+/* the light: white, strongest at the lens. It opens from a point above the lens, its edges get softer on the way */
+[data-tool=light] .h-form__tool::after { content: ""; position: absolute; left: 0; right: 0; top: calc(427 * var(--p)); height: calc(213 * var(--p)); background: linear-gradient(#fff, #ffffffd9 26%, #ffffff80 58%, #fff0 96%); -webkit-mask-image: conic-gradient(from 160deg at 50% calc(-172 * var(--p)), transparent 3deg, #000 8deg 32deg, transparent 37deg) ; mask-image: conic-gradient(from 160deg at 50% calc(-172 * var(--p)), transparent 3deg, #000 8deg 32deg, transparent 37deg) }
+.h-form__text { padding-top: var(--top) }
+.h-say { --f2: min(14px + 2.083vw, 3.2cqw, 46px) }
+.h-say > span { display: block; white-space: nowrap }
+:lang(en) .h-say .h-u { display: inline }
+@media (min-width: 1000px) { .h-say > span { white-space: normal } }          /* room for a reader who sets wide letters. With the letters of the page every line is narrower */
+.h-nohand { margin-top: 14px; font-size: clamp(20px, 1.6vw, 23px); line-height: 1.35; color: var(--ink-2); text-wrap: balance }
+.h-nohand > span { display: block }
+.h-words { display: grid; gap: 15px; margin-top: 30px }
+:lang(zh) .h-words { gap: 12px }
+.h-words > div { display: grid; grid-template-columns: var(--l) minmax(0, 1fr); align-items: baseline }
+.h-words dt, .h-orig { font-size: var(--f7); letter-spacing: 0.015em; color: var(--ink-2) }
+.h-words dd { font-size: var(--w); line-height: 1.38 }
+.h-orig { display: block; max-width: 31em; margin-top: 1px; text-wrap: balance }
+.h-words dd > span { display: block; text-wrap: balance }
+.h-orig b { white-space: nowrap }
+:is(.h-tool, .h-dev) code { font-weight: 340 }
+.h-words code { font-size: 0.92em }
+.h-words .h-fn { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px }
+.h-fn small { font-size: var(--f5); letter-spacing: 0; color: var(--ink-2) }
+.h-once { margin: 17px 0 0 var(--l); color: var(--ink-2); text-wrap: balance }
+.h-try { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin: 22px 0 0 var(--l) }
+.h-try p { flex: 1 0 100%; color: var(--ink-2); text-wrap: balance }
+.h-copy { gap: 10px; height: 48px; padding: 0 24px 0 20px }
+.h-copy svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round }
+.h-copy:not(.is-done) path + path, .h-copy.is-done path:first-child { display: none }
+.h-try textarea { flex: 1 0 100%; height: 11em; padding: 12px 14px; border: 1px solid var(--fine); border-radius: 6px; background: #fff; color: var(--ink); font: 400 var(--f7)/1.6 var(--mono); font-stretch: 87.5% }
+/* the model reads: one line after the other */
+.h-words.is-read > div { animation: h-read 0.42s calc(var(--i) * 0.11s) ease-out both }
+@keyframes h-read { 30% { opacity: 0.25 } }
+.h-gains { --f4: clamp(18px, 1.39vw, 20px); grid-area: 2 / 2; display: grid; grid-template-columns: var(--three); gap: 24px; margin-top: 48px }
+@media (min-width: 1000px) and (max-width: 1239px) { .h-gains { gap: 16px } }
+.is-new [data-form]:not(picture) { animation: h-in 0.26s linear }          /* arm and ring are the same in all five pictures: they do not blink */
+@keyframes h-in { from { opacity: 0.2 } }
+/* for developers: closed, one line */
+.h-dev { position: relative; margin-top: 28px }
+.h-dev summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: calc(var(--bar) - 5px); margin: 0 0 5px calc(var(--third) + 24px); padding: 12px 4px 7px 0; border-top: 1px solid var(--rule); list-style: none; cursor: pointer }
+.h-dev summary::-webkit-details-marker { display: none }
+.h-dev summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) }
+.h-dev[open] summary::after { margin-top: 6px; transform: rotate(225deg) }
+.h-fine { display: grid; grid-template-columns: var(--three); gap: 0 24px; padding-top: 28px }
+.h-part { display: grid; grid: subgrid / minmax(0, 1fr); grid-row: span 3; align-items: start }
+.h-part:nth-child(n + 4) { margin-top: 32px }
+.h-part h4 { margin-bottom: 4px; font-size: var(--f5); line-height: 1.4; font-weight: 620; font-stretch: 104%; text-wrap: balance }
+.h-part p { color: var(--ink-2); text-wrap: balance }
+.h-part:nth-child(n + 4) p { font-size: var(--f5); color: inherit }
+.h-part p code { font-size: 0.94em; color: var(--ink) }
+.h-part pre { margin: 14px 0 0; font-size: var(--f7); line-height: 1.6; white-space: pre-wrap }
+.h-part pre code { display: block }
+.h-part pre code + code { margin-top: 8px }
+.h-part :is(pre, .h-talk) code { font-size: var(--f7); font-stretch: 76%; letter-spacing: -0.02em }
+@media (max-width: 430px) { .h-part :is(pre, .h-talk) code { font-size: clamp(11.5px, (100vw - 40px) / 27.5, var(--f7)) } }          /* the longest line of a description fits */
+.h-part code i, .h-part dd small { font-style: normal; color: var(--ink-2) }
+.h-talk { margin-top: 14px }
+.h-talk > div { display: grid; grid-template-columns: var(--n, 72px) minmax(0, 1fr); align-items: baseline; line-height: 24px }
+.h-part:last-child .h-talk { margin-top: 0; --n: 96px }
+.h-talk dt { font-size: var(--f7); color: var(--ink-2) }
+.h-talk small { margin-left: 4px }
+:lang(zh) .h-talk small { margin: 0 4px 0 0 }          /* there it stands before the word */
+.h-part table { width: 100%; margin-top: 11px; border-collapse: collapse; font: 400 var(--f7)/1.3 var(--mono); font-stretch: 81% }
+.h-part :is(th, td) { padding: 5px 0; border-top: 1px solid var(--rule); font-weight: 400; text-align: right }
+.h-part thead th { border-top: 0; color: var(--ink-2) }
+.h-part :is(th, td):first-child { text-align: left; color: var(--ink-2) }
+.h-dev .h-links { padding-top: 32px; font-size: var(--f6) }
+@media (min-width: 701px) { :lang(en) .h-once span { display: block } }
+@media (max-width: 1179px) {
+  .h-two { --p: clamp(0.5px, 100vw / 1330, 0.75px) }
+  .h-gains { grid-template-columns: minmax(0, 1fr); gap: 10px }          /* below one another beside the tool: nothing may stand below it, it stays in the window */
 }
-@media (max-width: 699px) {
-  /* a phone: question, why, field, four arms, the library, one below the other; everything one taps is 44 high */
-  .home-find { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 10px; padding: 14px 16px 6px; }
-  .home-find label { white-space: normal; }
-  .home-find__why { grid-row: 2; margin-top: 2px; }
-  .home-find__f { grid-row: 3; margin-top: 12px; }
-  .home-find input { height: 44px; font-size: 16px; }
-  .home-find ul { top: 48px; width: 100%; max-width: none; }
-  .home-find li > a { display: flex; flex-wrap: wrap; justify-content: space-between; min-height: 44px; }          /* the name has a line of its own; the status goes below the figures when both do not fit */
-  .home-find li strong { flex: 0 0 100%; }
-  .home-find li span { flex: 0 1 auto; }
-  .home-find__eg { grid-area: 4 / 1; margin-top: 6px; gap: 0 18px; }
-  .home-find__eg a, .home-find__all { padding: 11px 0; }
-  .home-find__eg a:nth-of-type(n + 5) { display: none; }
-  .home-find__all { grid-area: 5 / 1; }
-  .home-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 22px; padding-top: 18px; }
-  .home-counts li { display: grid; gap: 0; }
-  .home-counts b { font-size: 26px; line-height: 32px; }
-  .home-way__list a { display: inline-flex; align-items: center; min-height: 44px; }
-  .home-way__list { gap: 4px; margin-top: 4px; }
+@media (max-width: 999px) {
+  .h-say { --f2: inherit }
+  .h-say > span { white-space: normal }
+  .h-form__tool figcaption { display: none }
+  .h-fine { grid-template-columns: minmax(0, 1fr); padding-top: 16px }
+  .h-part { display: block }
+  .h-part:not(:first-child) { margin-top: 28px }
+  .h-part p { max-width: 31em }
+  .h-part table { max-width: 440px }
 }
-@media (pointer: coarse) {
-  .home-find input { height: 44px; font-size: 16px; }          /* below 16 px a phone enlarges the page when the field gets the focus */
-  .home-find ul { top: 48px; }
-  .home-find li > a { min-height: 44px; }
-  .home-find__eg a, .home-find__all { padding: 11px 0; }
-  .home-way__list a { display: inline-flex; align-items: center; min-height: 44px; }
+/* a phone: the tool hangs beside the words, they run round it */
+@media (max-width: 700px) {
+  .h-two { --p: 0.5px }
+  .h-two[data-tool=light] { --low: 590 } .h-two[data-tool=speed] { --low: 896 }
+  .h-tool, .h-words, .h-words > div { display: block }
+  .h-form__tool { position: relative; float: right; width: 117px; margin: 0 calc(-1 * var(--gutter)) 0 0 }
+  .h-form__tool img { margin-left: calc(55px - 222 * var(--p)) }
+  .h-form__text { --f2: min(29px, 7.4vw) }
+  .h-nohand { margin-top: 12px; font-size: min(20px, 5.15vw); text-wrap: pretty }
+  :lang(en) .h-say .h-u { display: inline-block }
+  :lang(zh) .h-form__text { --f2: min(29px, 6.7vw) }          /* the longest name in Chinese stays on one line beside the tool. On the smallest phones it breaks once */
+  @media (max-width: 385px) { :lang(zh) .h-form__text { --f2: 7.4vw } .h-say .h-u:is([data-form=turn], [data-form=feed]):not([hidden]) { display: inline } }
+  .h-words { margin-top: 22px }
+  .h-words > div + div { margin-top: 14px }
+  [data-tool=heat] .h-nohand { margin-top: calc(170px - 5.4 * var(--f2)); font-size: min(20px, 4.95vw) }          /* below the sole of the iron, two lines */
+  :lang(zh) [data-tool=heat] .h-nohand { margin-top: calc(165px - 4.86 * var(--f2)) }
+  .h-fn + .h-fn { margin-top: 4px }
+  .h-once { margin: 16px 0 0 }
+  .h-try { margin: 18px 0 0 }
+  .h-gains { --f4: clamp(16.4px, 4.55vw, 18px); margin-top: 36px }
+  .h-dev { margin-top: 20px }
+  .h-dev summary { margin-left: 0 }
+  .h-talk { --n: 66px }
+  /* from here the iron fits whole, and the lines end before it */
+  @media (min-width: 472px) { [data-tool=heat] .h-form__tool { width: 220px } [data-tool=heat] .h-form__tool img { margin-left: calc(110px - 222 * var(--p)) } }
 }
-@media (max-width: 359px) { .home-find input { padding-inline: 8px; } }          /* the example in the field is whole */
+
+/* ---------- 4 A. the wall of hole patterns. The drawing comes from the generator of the site (.fw: one svg for each pattern, the largest first, --d its width) and stays as it is, only these rules shape it.
+   --u is 1 % of the width of the text, and everything is counted in it, so a row holds the same circles at every width. The number stands in the first three rows, the circles flow round it.
+   This table: --k size of the circles, --g gap, --v gap between the rows, --s share of the number in the first three rows, --n size of the number, --z how much larger our own pattern is drawn. With other numbers the rows have to be filled again ---------- */
+.h-wall { --k: 0.0171; --g: 0.9; --v: 0.6; --s: 61; --n: 16.5; --z: 3; --u: calc((100cqw - 2 * var(--side)) / 100); position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--v) * var(--u)) calc(var(--g) * var(--u)); padding-block: calc(var(--top) + 6px) 46px }          /* 6: a heading has as much air over its letters, the number has none */
+.h-wall h2 { width: calc(var(--s) * var(--u)); height: 0; align-self: flex-start }
+.h-wall h2 b, .h-sum b { display: block; margin: 0 0 0.09em -0.03em; font: 630 calc(var(--n) * var(--u)) / 0.73 var(--sans); font-stretch: 118%; letter-spacing: -0.045em }
+.h-wall__say { position: absolute; top: var(--top); left: calc(var(--gutter) + 33.93 * var(--u)); width: calc(26 * var(--u)); color: var(--mist) }
+.h-wall__say p { text-wrap: balance }
+.h-wall__say p + p { margin-top: 12px }
+.h-wall__say b { font-weight: 580; white-space: nowrap; color: var(--fog) }
+.fw { display: contents }
+.fw svg { order: 4; flex: none; width: calc(var(--d) * var(--k) * var(--u)); overflow: visible; opacity: 0.56 }
+.fw circle { fill: none }
+.fw .b { stroke: #a3bcffc7; vector-effect: non-scaling-stroke }
+.fw .h { stroke: #dfe8ff; stroke-linecap: round }
+.h-wall::before, .fw::before { content: ""; order: 1; width: calc(var(--s) * var(--u)) }          /* the place of the number in the second and in the third row */
+.fw::before { order: 3 }
+.h-wall::after { content: ""; order: 5; flex: 1000 0 0 }          /* the last row stays together */
+@media (min-width: 1280px) { .fw svg:nth-child(-n + 13) { order: 2 } .fw svg:nth-child(-n + 6) { order: 0 } }
+/* our own: the same drawing, larger, as under a glass, with a dark gap to its neighbours */
+.fw .is-basalt { z-index: 2; border-radius: 50%; box-shadow: 0 0 0 1.6px var(--night); scale: var(--z); opacity: 1 }
+.fw .is-basalt .b { fill: var(--night); stroke: #2b78ff; stroke-width: calc(2px / var(--z)) }
+.h-wall__name { z-index: 1; align-items: end; translate: -50% }          /* its place: home.js */
+.h-wall__name::before { content: ""; position: absolute; inset: 0 auto 23px 50%; border-left: 1px solid #2b78ff }
+/* all of them come in reading order, step back, and ours stays */
+.is-dark :is(.fw svg, .h-wall__name) { opacity: 0 }
+.is-come .fw svg { animation: h-rest 0.6s 1.2s backwards, h-in 0.12s calc(var(--i) * 4.2ms) backwards }
+.is-come .fw .is-basalt { animation-name: h-ours, h-in; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1) }
+.is-come .h-wall__name { animation: h-in 0.4s 1.6s backwards }
+@keyframes h-rest { from { opacity: 1 } }
+@keyframes h-ours { from { scale: 1 } }
+@media (max-width: 1279px) {          /* the number and the words have rows of their own */
+  .h-wall { --k: 0.02145; --s: 42; --n: 15 }
+  .h-wall::before, .fw::before { content: none }
+  .h-wall h2 { height: auto }
+  .h-wall__say { position: static; width: calc((99 - var(--s)) * var(--u)); margin-bottom: 20px }
+}
+@media (max-width: 999px) { .h-wall { --k: 0.0264; --g: 1; --v: 0.8; --n: 20 } }
+@media (max-width: 700px) {
+  .h-wall { --k: 0.0351; --g: 1.7; --v: 1.2; --s: 100; --n: 42; --z: 4.2 }
+  .h-wall__say { width: 100%; margin-block: 6px 12px }
+}
+@media print, (scripting: none) { .h-wall__name { display: none } }
+
+/* ---------- 4 B. the open ring, one window. The lamp on the other arm goes on when the picture is there (home.js) ---------- */
+.h-open { --h: clamp(600px, 100svh - 72px, 980px); --f: clamp(40px, 3.75vw, 58px); position: relative; height: var(--h); margin-top: -20px; overflow: clip }
+/* the whole scene is as high as the section, its ground is the page. The head of the robot (0.857 of the height from the left) stands beside the end of the heading (a little more than 9.6 times --f), at every width */
+.h-open__pic img { position: absolute; top: 0; left: calc(max(var(--gutter), 50% - 672px) + 9.6 * var(--f) + clamp(40px, 22.7vw - 227px, 100px) - 0.857 * var(--h)); width: calc(1.8665 * var(--h)); max-width: none; height: 100% }
+.h-open__pic { transition: opacity 0.35s }
+.h-open.is-dark .h-open__pic { opacity: 0.3 }
+.h-open__copy { position: relative; width: min(620px, 46cqw); padding-top: var(--part) }
+.h-open h2 { font-size: clamp(34px, 4.7vw - 17.6px, 54px); line-height: 1.06 }
+.h-open p { max-width: 400px; margin-top: var(--d3); line-height: 1.55 }
+.h-open .line-link { color: var(--fog) }
+
+/* ---------- 4 C. left of the gap between base and tool: what is done once. Right of it: what is done each time ---------- */
+.h-steps { position: relative; padding: var(--top) 0 var(--end) }
+.h-apart { position: relative; aspect-ratio: 2400 / 431 }
+.h-apart img, .h-apart__lines { position: absolute; inset: 0; width: 100%; height: 100% }
+.h-apart__lines { overflow: visible }
+.h-apart__lines circle { fill: var(--sheet); stroke: var(--ink) }
+.h-apart__lines .h-mass { fill: var(--ink); stroke: none }
+.h-apart figcaption { line-height: 20px }
+.h-part-name { position: absolute; top: calc(100% + 6px); white-space: nowrap }
+.h-part-name--1 { left: 25.83%; translate: -50% } .h-part-name--2 { left: 42.46%; translate: -50% } .h-part-name--3 { left: 70.83%; translate: -50% }
+.h-data > div { position: absolute; display: flex; flex-direction: column-reverse; bottom: calc(100% - 60 / 431 * 100% + 6px); right: calc(30.29% + 11px); text-align: right }
+.h-data > div:nth-child(2) { right: auto; left: calc(69.71% + 11px); text-align: left }
+.h-data > div:nth-child(3) { right: 3.29% }
+.h-data dt { color: var(--ink-2) }
+.h-data dd { font: 440 var(--f5)/22px var(--mono); font-stretch: 87.5% }
+.h-pair { display: grid; grid-template-columns: 54.4% minmax(0, 1fr); margin-top: 52px }
+.h-pair > :first-child { margin: 0 24px 0 var(--side) } .h-pair > :last-child { margin-right: var(--side) }
+.h-phase { padding-top: 13px; border-top: 1px solid var(--ink) }
+.h-phase :is(p, .h-3) { margin-top: 10px; text-wrap: balance }
+.h-phase h3 > * { display: block }          /* the small word and the statement are one heading */
+.h-phase p { max-width: 35em }
+.h-phase a, .h-sum a { color: var(--ink) }
+
+/* ---------- 4 D. the sum as a drawing. The lines come one after the other, first 24, then 10. Number and words stand in one row above the drawing at every width, the words at the foot of the number. --w: both drawings are equally wide; the second begins where "each time" begins ---------- */
+.h-sum { --w: calc(45.6cqw - var(--side)); --n: 88; --u: 1px; display: grid; grid-template-columns: calc(54.4cqw - var(--side) - 24px) minmax(0, 1fr); gap: 32px 24px; margin: calc(var(--part) * 0.6) var(--side) 0; padding-top: calc(var(--part) * 0.5); border-top: 1px solid var(--rule) }
+.h-sum h3 { grid-column: 1 / -1 }
+.h-sum figure { display: grid; grid-template-columns: var(--w); align-content: end; gap: 16px }
+.h-sum figcaption { display: flex; align-items: last baseline; gap: 20px }
+.h-sum b { margin-block: 0; color: #76819a }
+.h-sum__one b { color: var(--ink) }
+.h-sum a { position: relative; display: table; margin: -8px 0 -12px; padding: 12px 0 }          /* the padding: easy to tap */
+.h-sum figure div { display: grid }
+.h-sum figure div > * { grid-area: 1 / 1 }
+.h-sum svg { overflow: visible }
+.h-sum figure div > img { width: 100%; height: auto }
+.h-lines { fill: none; stroke: var(--fine); stroke-width: calc(1.92px - var(--w) * 0.0015); stroke-dasharray: 1 }          /* px of the drawing, which is 608 wide: on the screen that is 1 px in a window of 1440, and 0.8 px on a phone, where the drawing is 350 px wide */
+.h-sum__one .h-lines { stroke: var(--ink); stroke-width: calc(2.87px - var(--w) * 0.00225) }          /* 1.5 px and 1.2 px */
+@media (max-width: 700px) { .h-sum { --w: calc(100cqw - 2 * var(--side)); grid-template-columns: minmax(0, 1fr); gap: 26px } }
+.is-dark .h-lines { stroke-dashoffset: 1 }
+.is-come .h-lines path { animation: h-draw 0.45s calc(var(--late) + var(--i) * 45ms) backwards }
+@keyframes h-draw { from { stroke-dashoffset: 1 } }
+
+/* ---------- 5. the shop. The one thing that can be ordered today hangs from the upper edge, as large as nowhere else ---------- */
+.h-shop { margin-top: 12px; padding-bottom: var(--end); overflow: clip }
+.h-base { position: relative; display: grid; grid-template-columns: min(684px, 52cqw) minmax(0, 1fr) }
+.h-lock { position: absolute; left: 23.5%; height: 100%; aspect-ratio: 3 / 2; translate: -54.6%; overflow: clip }          /* arm and ring stand at 54.6 % of the width. The layer of the click lies over the picture */
+.h-lock__in { --broad: 1500; --tall: 1000; translate: calc(var(--x, 0) / var(--broad) * 100%) calc(var(--y, 0) / var(--tall) * 100%) }          /* the arm comes down and lifts: --x, --y in points of the picture (home.js), --broad, --tall: its size */
+.h-lock :is(div, picture, img), .h-click { position: absolute; inset: 0; width: 100%; height: 100% }
+.h-click image { opacity: 0.004 }          /* drawn once before they are needed, too faint to be seen */
+.h-click { overflow: visible; stroke-width: 3.6 }
+.h-click path { fill: none; stroke: var(--fog); stroke-width: 4; stroke-dasharray: 1 2 }
+.h-click > path { stroke: #2b78ff; stroke-width: inherit; stroke-linecap: round }
+.h-click :is(svg > path, g + g) { opacity: 0 }          /* both lines are seen only while the script plays the click */
+.h-click circle { fill: var(--fog) }
+.h-click g > :first-child:not(circle) { clip-path: inset(66% 0 0) }          /* only the lower end of the tool (home.js) */
+.h-again { position: absolute; left: 33%; top: 25%; width: 51%; height: 51%; border: 0; background: none; outline-offset: -4px; cursor: pointer }          /* the base is a button: it plays the click again */
+.h-moves { position: absolute; bottom: 32px; pointer-events: none }
+.h-base__text { position: relative; grid-column: 2; padding: var(--top) 0 32px }
+.h-base h3 { margin-top: 28px }
+.h-base__text > p { margin-top: 12px; color: var(--ink-2) }
+.h-figs { display: grid; grid-template-columns: var(--two); gap: 12px 24px; margin: 20px 0 26px }
+.h-figs dt { color: var(--ink-2) }
+.h-figs dd { font: 560 24px/1.3 var(--sans); font-stretch: 105%; letter-spacing: -0.01em; white-space: nowrap }
+/* ---------- the search for the robot arm: question and answer are one line. home.js writes the lines of the list, it opens under the line and lies over what follows ---------- */
+.home-find { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 20px 24px; padding-top: calc(var(--part) * 0.5); border-top: 1px solid var(--fine) }
+.home-find__form { flex: 1 0 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 28px; border-bottom: 1px solid }
+.home-find__form:focus-within { box-shadow: 0 1px }
+@media (min-width: 1000px) { .home-find__form label { white-space: nowrap } }
+.home-find__f { position: relative }
+.home-find input { display: block; width: 100%; height: 1.5em; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 480 var(--f2)/1.5 var(--sans); letter-spacing: -0.02em; text-overflow: ellipsis; appearance: none; outline: 0 }
+.home-find input::placeholder { color: #5f6a80; opacity: 1 }
+.home-find input::-webkit-search-cancel-button { appearance: none }
+.home-find__eg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px }
+.home-find__eg span { color: var(--ink-2) }
+.home-find ul { position: absolute; z-index: 6; left: -20px; top: calc(100% + 13px); width: min(100% + 20px, 680px); max-height: min(476px, 64svh); padding: 8px 0; overflow: hidden auto; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--rule), 0 24px 56px #0b132629 }
+.home-find li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 20px; padding: 8px 20px; text-decoration-line: none }
+.home-find li:is([aria-selected=true], :hover) > a { background: #eef0f4 }
+.home-find li[aria-selected=true] > a { box-shadow: inset 3px 0 0 var(--ink); outline: 2px solid transparent; outline-offset: -2px }          /* the one that Enter opens. The outline shows only in the colours of a contrast theme */
+.home-find li strong { font-weight: 600 }
+.home-find li span { grid-column: 1 / -1; font-size: var(--f6); color: var(--ink-2) }
+.home-find li :is(strong, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.home-find li .status { grid-area: 1 / 2; display: flex; align-items: center; gap: 7px; color: inherit }
+.status::before { content: ""; flex: none; width: 9px; height: 9px; border: 1px solid; border-radius: 1px }          /* how far an arm and our base fit: full, half, not */
+.status--full::before { background: currentColor }
+.status--half::before { box-shadow: inset 4px 0 }
+.home-find li:is(.home-find__more, .home-find__none) > a { display: block; text-decoration-line: underline }
+.home-find__note { padding: 8px 20px; color: var(--ink-2) }
+@media (pointer: coarse) { :is(.home-find__eg a, .home-find__all) { margin-block: -12px; padding-block: 12px } .home-find li > a { padding-block: 11px } }
+/* so many examples that they and the link to all arms stand on one line */
+@media (max-width: 1099px) { .home-find__eg a:nth-of-type(n + 5) { display: none } }
+@media (max-width: 849px) { .home-find { column-gap: 12px } .home-find__eg { column-gap: 15px } .home-find__eg a:nth-of-type(4) { display: none } }          /* the link behind them stays on their line, also on paper (717 px) */
+@media (max-width: 379px) { .home-find__eg a:first-of-type { display: none } }          /* it is the hint in the field */
+/* ---------- five tools in one row, from edge to edge. The ring stands at the same place in all five, so nothing has to be drawn. The list comes from the generator of the shop (scripts/toolplace/home.py).
+   --pic: the height of the pictures. They show the same part at every width, only a flat window takes something away. --l, --r: from the edges of a column to its words ---------- */
+.h-row5 { position: relative; padding: var(--part) 0 var(--end) }
+.h-row5__say { margin-bottom: 32px }
+.h-row5__say p { margin-top: 12px; font-size: 22px; line-height: 1.35; color: var(--ink-2) }
+.h-deck { --pic: min(32cqw, max(350px, 100svh - 304px)); --l: min(3.4cqw, 48px); --r: min(1.7cqw, 24px); position: relative }
+.h-names { display: none }
+.h-five { display: grid; grid-template-columns: var(--five) }
+.h-five li { position: relative; display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; justify-content: space-between; column-gap: 12px; padding: 0 var(--r) 0 var(--l) }
+.h-five picture { flex: none; width: calc(100% + var(--l) + var(--r)); margin: 0 calc(-1 * var(--r)) 16px calc(-1 * var(--l)) }
+.h-five img { width: 100%; height: var(--pic); object-fit: cover; object-position: 40% max((var(--pic) - 38.9cqw) * 0.9, -10cqw) }          /* what is too much goes away above, 90 of 100, as long as the ring stays whole. 38.9cqw: the height of the whole picture */
+.h-five .h-4 { font-size: min(1.39cqw, 20px) }
+.h-five h4 a:not(:hover) { text-decoration: none }
+.h-five h4 a::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--pic) + 6px) }          /* the picture belongs to the link of the name */
+.h-five :is(.h-five__mass, .h-five__state) { color: var(--ink-2) }
+.h-five__call { flex: 0 0 100%; margin: 2px 0 10px; font-size: 22px; line-height: 32px }
+.h-five__buy a, .home-find__all { font-weight: 560 }
+.h-five__buy a { padding-block: 2px }          /* 25 px for a mouse */
+.tp-no .h-five__buy a { color: var(--ink-2) }          /* the chosen arm does not fit: a click says why (home.js) */
+/* the 35 tools that come next, 12 beside each other. Every cell of the picture is a link with the name of its tool, the last one is free */
+.h-wish { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; align-items: last baseline; gap: 4px 24px; margin: var(--part) 0 12px }
+.h-wish .line-link { font-size: var(--f4) }
+.h-table { grid-column: 1 / -1; position: relative }
+.h-table ul { --n: 12; position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-auto-rows: 1fr }
+.h-table a { position: relative; display: block; height: 100%; text-decoration: none }
+.h-table a > * { position: absolute; top: 97%; left: 50%; translate: -50%; font-size: var(--f6); line-height: 22px; font-weight: 600; white-space: nowrap }
+.h-table a > span { opacity: 0; background: var(--sheet) }          /* it can touch the tip of the tool below */
+@media (hover: hover) { .h-table a:hover > span { opacity: 1 } }
+.h-table a:focus-visible > span { opacity: 1 }
+.h-table a > b { font-size: var(--f5) }
+
+/* ---------- 6. the last still. All places in pixels of last-on-2400 (phone: last-on-phone). --axis, --low, --foot: the middle of the blank tool under the empty ring, its upper and its lower end. --cx, --cy: where light(0) begins, under the lens. --mine, --stool: what stays lit when the lamp is out, the tool of the visitor and the stool ---------- */
+.h-last { --file: 2400; --high: 1067; --axis: 1149; --low: 644; --foot: 828; --cx: 1949; --cy: 704; --mine: 11% 36% at 47.9% 66%; --stool: 20% 32% at 74.6% 82%; --h: clamp(440px, min(42cqw, 100svh - 72px), 860px); position: relative; height: var(--h); overflow: clip }
+.h-last__frame { position: absolute; top: 0; right: 0; height: 100%; aspect-ratio: 2400 / 1067 }
+.h-last__frame img { position: absolute; inset: 0; width: 100%; height: 100% }
+.h-last__off img { -webkit-mask-image: radial-gradient(var(--mine), #000 30%, transparent), radial-gradient(var(--stool), #000c 30%, transparent), linear-gradient(#0006 0 0) ; mask-image: radial-gradient(var(--mine), #000 30%, transparent), radial-gradient(var(--stool), #000c 30%, transparent), linear-gradient(#0006 0 0) }
+.h-last__on img { opacity: 0; transition: opacity 0.35s }
+.is-lit .h-last__on img { opacity: 1; transition: none }
+.h-last__call { position: absolute; z-index: 1; left: calc(var(--cx) / var(--file) * 100%); top: calc(var(--cy) / var(--high) * 100%); line-height: 1; translate: 0 -50% }
+.h-last__call .h-call { font-size: calc(var(--h) * 0.066); color: #fff }
+.is-lit .h-last__call { visibility: hidden }
+.h-yours { position: absolute; z-index: 1; left: calc(var(--axis) / var(--file) * 100%); top: calc(var(--low) / var(--high) * 100%); width: 4%; height: calc((var(--foot) - var(--low)) / var(--high) * 100%); translate: -50%; text-decoration: none }
+.h-yours b { position: absolute; right: calc(100% + 10px); top: 50%; padding: 10px 0; line-height: 24px; white-space: nowrap; translate: 0 -50% }
+.h-last__in { position: relative; z-index: 1; padding-top: var(--top); pointer-events: none }
+/* the lamp goes out: now it is the turn of the visitor */
+.h-moves li, .h-last h2 > :last-child { transition: opacity 0.3s }
+.is-lit h2 > :last-child { opacity: 0.3 }
+@media (max-width: 999px) { .is-lit h2 > :last-child { opacity: 1 } }          /* here the picture stands below the words: they are bright from the beginning */
+.h-doors { scroll-margin-top: 48px }          /* the link in the first window leads here */
+.h-door { --f2: clamp(25px, 2.5vw, 36px); display: grid; grid-template-columns: var(--third) minmax(0, 1fr) auto; align-items: center; column-gap: 24px; padding: 20px 0; border-top: 1px solid var(--hair-strong) }
+.h-door p { max-width: 38em }
+.h-start p a { color: var(--fog); white-space: nowrap }
+.h-door .btn { height: 48px; padding-inline: 24px; font-size: 16px }
+.h-ends { display: grid; grid-template-columns: calc(50% - 12px) minmax(0, 1fr) auto; align-items: baseline; gap: 16px 24px; padding: 40px 0 var(--end); border-top: 1px solid var(--hair-strong) }
+.h-ends p { max-width: 32em }
+.h-ends p:first-child { color: var(--fog) }
+:is(.h-last, .h-wish) .h-l { display: block }          /* two sentences, two lines, at every width */
+
+@media (max-width: 1279px) { :root { --top: 72px; --end: 56px; --part: 72px } }
+
+/* links in the text: 44 px for a finger, the lines stay where they are */
+@media (pointer: coarse) { .h-five h4 a { padding: 10px 0 12px } :is(.h-five__buy, .h-phase p, .h-base h3, .h-door p, .h-ends p) a { position: relative; padding: 12px 0 } }
+@media (min-width: 1000px) and (pointer: coarse) { main :is(.line-link, .h-more) { position: relative; margin-block: -12px; padding-block: 12px } .h-dev .h-links { padding-bottom: 11px } }
+
+/* ---------- up to 1179 px ---------- */
+@media (max-width: 1179px) {
+  :root { --f1: clamp(46px, min(5vw, 9svh), 58px); --f4: 18px; --f5: 16px }
+  .h-hero .actions { gap: 6px 24px }
+  .h-now { text-wrap: balance }
+  .h-base { grid-template-columns: 45% minmax(0, 1fr) }
+  /* a tablet: five slim ones, each the whole picture, one line below the other */
+  .h-deck { --pic: 38.88cqw; --l: 2cqw; --r: 0.6cqw }
+  .h-five li > :not(picture) { flex: 0 0 100% }
+  .h-five .h-4 { font-size: clamp(14.5px, 0.9cqw + 7.8px, 18px) }
+  .h-five__call { font-size: clamp(16px, 2cqw, 20px); line-height: 28px }
+  .h-lock { left: 19.5% }
+  .h-moves { --f3: 18px }
+  .h-table ul { --n: 9 }
+  .h-figs dd { font-size: 20px }
+}
+@media (max-width: 1100px) { .h-steps { padding-top: 84px } }
+@media (max-width: 840px) { .h-data dt { font-size: var(--f7); letter-spacing: 0 } .h-data > div:nth-child(2) { left: calc(69.71% + 7px) } }
+
+/* ---------- up to 999 px: one column, in the order of the file ---------- */
+@media (max-width: 999px) {
+  :root { --f1: clamp(38px, 8vw, 68px); --f2: clamp(29px, 4.6vw, 38px); --f3: clamp(22px, 3vw, 26px); --top: 60px; --end: 48px; --part: 60px }
+  /* the three reasons of #wrist stand under the picture */
+  .h-wrist { --f2: clamp(34px, 4.3vw, 44px); --u: calc(100vw / 1500); height: auto; padding-bottom: var(--end) }
+  .h-duel { position: relative; height: calc((1003 - var(--cut)) * var(--u)) }
+  .h-duel__pic { overflow: clip }
+  .h-duel__pic img, .h-held { left: calc(-232 * var(--u)); translate: none }
+  .h-duel__lines { display: none }
+  .h-tag--ring { left: calc(1313 * var(--u)) }
+  .h-tag--ring i { width: 12px }
+  .h-duel p:not(.h-tag) > :is(b, span, code) { top: calc(100% + 40px); left: var(--side); translate: none }          /* the heads of the two columns */
+  .h-duel p:not(.h-tag) > b { top: calc(100% + 16px) }
+  .h-duel .h-duel__b:not(.h-tag) > :is(b, code) { left: calc(50% + 12px) }
+  .h-wrist__in { display: block; position: static; height: auto }
+  .h-wrist .h-head { position: absolute; top: calc(44 * var(--u) + 6px); left: calc(379 * var(--u)); width: calc(764 * var(--u)); padding: 0 }
+  .h-rows { display: grid; margin-top: 90px }
+  .h-row { position: static; padding: var(--d2) 0 var(--d3); border-top: 1px solid var(--fine) }
+  .h-fair { max-width: 44em; padding-top: var(--d1) }
+  .h-hero { --stage: clamp(300px, 100svh - 330px, min(600px, 66cqw)); --s: min(var(--stage), 100cqw) }
+  .h-hero__in { display: flex; flex-direction: column; align-items: stretch; height: auto; padding-top: calc(var(--head-h) + 4px); padding-bottom: 32px; reading-flow: flex-visual }
+  .h-hero__in > * { max-width: 40em }
+  .h-hero :is(.h-1, .h-stage, .h-subs) { order: -1 }          /* the film stands between the headline and the words */
+  .h-hero .h-stage { position: relative; margin: 10px calc(-1 * var(--gutter)) 0 }
+  .h-stage__frame { left: calc(50% - var(--s) * 0.94985); translate: var(--x, 0) calc(var(--s) * var(--up, -0.037)); -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 20% 82%, transparent 96%) ; mask-image: linear-gradient(90deg, transparent 6%, #000 20% 82%, transparent 96%) }
+  /* one robot, five rooms: it stands at the same place in all of them, and what it works on stands above their names */
+  [data-in=lab] { --x: 1.5% } [data-in=home] { --x: 5.3% } [data-in=kitchen] { --x: -4.2%; --up: -0.051 } [data-in=craft] { --x: 1.7% }
+  .h-stage__film { width: 100% }
+  .h-stage__box::before { content: none }
+  .h-stage__box::after { background: linear-gradient(var(--night), transparent var(--sky, 48px)), linear-gradient(0deg, var(--night) 6px, #010611bd 50px, transparent 116px) }
+  .h-film { top: 14px; bottom: auto }
+  .h-subs { grid-template: auto / minmax(0, 1fr); margin-top: 6px; padding: 0 }
+  .h-subs .h-tell > * { grid-area: 3 / 1; margin-top: 7px }
+  .h-subs .h-tell > :last-child { grid-area: 4 / 1; margin: 0 }
+  .h-lede { max-width: 33.5em; margin-top: var(--d2); font-size: var(--f5) }
+  .h-hero .actions { margin-top: var(--d2) }
+  .h-more { align-self: flex-start; padding-block: 8px; line-height: 28px }          /* a finger has 44 px, and a second line stays near the first one */
+
+  .h-open { height: auto; padding-bottom: var(--end) }
+  .h-open__pic img { position: static; width: 100% }
+  .h-open__pic { display: block; -webkit-mask-image: linear-gradient(#000 88%, transparent) ; mask-image: linear-gradient(#000 88%, transparent) }
+  .h-open__copy { width: auto; max-width: 620px; padding-top: var(--d1) }
+  .h-open h2 { font-size: var(--f2) }
+  .h-open p { max-width: 34em; margin-top: var(--d2) }
+
+  .h-base { display: block }
+  .h-lock { position: relative; left: 50%; width: min(100cqw, 620px); translate: -50%; -webkit-mask-image: linear-gradient(#000 var(--soft-from, 88%), transparent) ; mask-image: linear-gradient(#000 var(--soft-from, 88%), transparent) }          /* no line under it here: the tool goes out softly */
+  .h-moves { --f3: 24px; bottom: auto; top: min(66.67cqw, 413px); translate: 0 -100% }
+  .h-base__text { padding: var(--d2) 0 32px }
+  .home-find__form { grid-template-columns: minmax(0, 1fr) }          /* the question has a line of its own */
+  .home-find input { height: 2em; line-height: 2 }
+  .h-last { display: flex; flex-direction: column-reverse; height: auto }
+  .h-last__in { width: 100% }
+  .h-last__frame { position: relative; left: -39.4cqw; width: 139.4cqw; height: 62cqw; margin-top: var(--d2) }
+  .h-last__frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--night), transparent 56px); pointer-events: none }
+  .h-door { --f2: 28px; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px }
+  .h-door p { grid-area: 2 / 1 / auto / -1 }
+  .h-ends { grid-template-columns: minmax(0, 1fr) auto }
+  .h-ends p:first-child { grid-column: 1 / -1 }
+}
+
+/* ---------- a phone held sideways: the headline in one or two lines, the whole picture under it. The open ring stands there as on a wide screen ---------- */
+@media (min-width: 701px) and (max-width: 999px) and (max-height: 500px) {
+  .h-hero { --f1: 5.2vw; --stage: clamp(220px, 100svh - 160px, 300px) }
+  .h-1 span { display: inline }
+  .h-tag--stage { display: none }
+  .h-open { --h: 56cqw; --f: 3.9cqw; height: var(--h); padding: 0 }
+  .h-open__pic { -webkit-mask-image: none ; mask-image: none }
+  .h-open__pic img { position: absolute; left: calc(var(--gutter) + 9.6 * var(--f) + 3cqw - 0.857 * var(--h)); width: calc(1.8665 * var(--h)); height: 100% }
+  .h-open__copy { width: 42cqw; padding-top: 5cqw }
+  :root .h-open h2.h-2 { font-size: var(--f) }
+  .h-open p { max-width: 34cqw; font-size: 15px }
+}
+@media (min-width: 701px) and (max-width: 779px) and (max-height: 500px) { .h-open { --h: 64cqw } }          /* here "Basalt specification" would end on the white arm */
+
+/* ---------- a phone ---------- */
+@media (max-width: 700px) {
+  :root { --top: 48px; --end: 40px; --part: 56px }
+  .h-hero { --f1: 9.9vw; --stage: clamp(max(230px, 73.7cqw - 25px), 100svh - 29.7vw - 306px, 88.5cqw); --s: max(67cqw, min(var(--stage), 86cqw)); --sky: 26px }
+  .h-stage__frame { left: calc(50% - var(--s) * 0.75); top: calc(50% - var(--s) * 0.55 - clamp(10px, 49.6px - var(--stage) * 0.12, 19px)); width: calc(var(--s) * 1.5); aspect-ratio: 600 / 440; translate: none; -webkit-mask: none ; mask: none }
+  .h-near { top: auto; bottom: clamp(-8px, 58px - var(--stage) * 0.2, 6px); -webkit-mask: linear-gradient(0deg, transparent, #000 32px) ; mask: linear-gradient(0deg, transparent, #000 32px) }          /* the four other rooms: what the tools work on stands at the foot of the picture, and the names of the rooms must not hide it in a low window */
+  [data-in=kitchen].h-near { translate: 0 -20px }          /* without the lower half of a head at the upper edge */
+  .h-tag--stage { right: 57.9%; top: calc(51.1% - 6px) }
+  .h-film { top: 10px; right: auto; left: var(--gutter); gap: 2px; height: 36px; padding: 0 11px 0 6px; font-size: min(3.5vw, 13px) }          /* at the left, beside the head of the robot, small enough for the words on the arms */
+  .h-film::after { content: ''; position: absolute; inset: -5px }          /* a finger has 46 px */
+  .h-reel { right: calc(var(--gutter) + 50px) }
+  :is(.h-reel, .is-deck .h-names) { grid-template-columns: 1.44fr 0.76fr 0.9fr 1.08fr 0.88fr; gap: 4px }
+  .h-reel button { letter-spacing: -0.01em; font-size: min(3.7vw, 14px) }
+  /* what a person says stands in quotation marks, its small label is only for screen readers, and the picture leaves room: so the words that say what we make are in the first window of a phone, and at 844 px the button too */
+  .h-subs { margin-top: -8px }
+  .h-lede { margin-top: 12px }
+  @media (max-height: 700px) { .h-subs { margin-top: -16px } .h-lede { margin-top: 4px } }
+  .h-ask small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .h-ask b { margin-left: -0.42em }
+  .h-ask b::before { content: "“" }
+  .h-ask b::after { content: "”" }
+  @media (max-width: 350px) { .h-ask b { font-size: 15px } .h-tag--stage { font-size: 13px } }
+  .h-tell .h-call { font-size: clamp(20px, 12.7vw - 22px, 30px) }          /* as large as the longest one allows: Carving knife speed(0–100) */
+
+  /* the two arms, then two columns: hand at the left, wrist at the right */
+  .h-wrist { --f2: 29px; display: grid; grid-template-columns: var(--two); column-gap: 14px; padding: 0 var(--gutter) var(--end) }
+  .h-duel, .h-duel figcaption, .h-wrist__in { display: contents }
+  .h-duel__pic { grid-area: 1 / 1 / auto / -1; position: relative; height: 98cqw; margin-inline: calc(-1 * var(--gutter)) }
+  .h-duel__pic img { top: auto; bottom: -3.4cqw; left: 0; width: 100%; height: auto }
+  .h-held--wide { display: none }
+  .h-held--phone { display: block; top: -13.6cqw; left: 0; width: 100cqw; height: 115cqw }
+  .h-tag--ring { flex-direction: row-reverse; left: auto; right: 25.4%; top: calc(35.13cqw - 10px); text-align: right }
+  .h-tag--ring i { width: 14px; margin: 10px 5px 0 0 }
+  .h-tag--ring i::after { left: auto; right: -9px }
+  .h-wrist .h-head { grid-area: 2 / 1 / auto / -1; position: static; width: auto; padding-top: var(--d3) }
+  .h-duel__a { grid-area: 3 / 1 } .h-duel__b { grid-area: 3 / 2 } .h-rows { grid-area: 4 / 1 / auto / -1; margin-top: 0 } .h-fair { grid-area: 5 / 1 / auto / -1 }
+  .h-duel p:not(.h-tag) { margin: 20px 0 14px }
+  .h-duel p:not(.h-tag) > * { position: static; display: block; font-size: var(--f5); line-height: 24px; white-space: normal }
+  .h-duel p:not(.h-tag) > :is(span, code) { margin-top: 2px; font-weight: 440 }
+  .h-duel .h-duel__b > code { font-size: var(--f4); line-height: 28px }
+  .h-row { column-gap: 14px; padding-bottom: 18px }
+  .h-fair { padding-top: 0 }
+
+  /* one picture at a time, as wide as the window, all five at the same place (home.js): the ring stands still, tool and room change. --pic: the names and the words still find room under it. Without a script it is a strip */
+  .h-deck { --pic: clamp(326px, 100svh - 314px, 122cqw); --l: var(--gutter); --r: var(--gutter) }
+  .h-five { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none }
+  .h-five:focus-visible { outline-offset: -3px }
+  .h-five li { flex: 0 0 calc(100cqw - 16px); scroll-snap-align: start; scroll-snap-stop: always }
+  .h-five li > :not(picture, .h-five__call) { flex: none }
+  .h-five .h-4 { font-size: var(--f4) }
+  .h-five__call { font-size: 22px; line-height: 32px }
+  .h-row5__say p { font-size: min(22px, 5.1vw) }
+  .h-five img { object-position: 50% 62% }
+  .is-deck .is-now h4 { z-index: 3 }
+  .h-five h4 a::before { content: none }          /* here a finger moves the picture */
+  .is-deck .h-five { display: grid; grid-template-columns: 100%; overflow: hidden; margin-bottom: -12px; padding-bottom: 12px; touch-action: pan-y }
+  .is-deck li { grid-area: 1 / 1 }
+  .is-deck picture { margin-bottom: 56px }
+  .is-deck li > * { opacity: 0; transition: opacity 0.25s }
+  .is-deck li > :not(picture) { visibility: hidden }          /* nobody gets to a link that is not there */
+  .is-deck .was picture { z-index: 1; opacity: 1 }
+  .is-deck .is-now > * { z-index: 2; opacity: 1; transition: opacity 0.9s }
+  .is-deck .is-now > :not(picture) { visibility: visible; transition: opacity 0.4s 0.25s }          /* when the words before have gone */
+  .is-deck .h-names { position: absolute; z-index: 3; inset: var(--pic) var(--gutter) auto; display: grid }
+  .h-names button { height: 44px; padding: 8px 0 0; border: 0; border-top: 2px solid var(--rule); background: none; color: var(--ink-2); font: 480 min(3.7vw, 14px)/1.3 var(--sans); text-align: left; cursor: pointer; transition: color 0.3s, border-color 0.3s }
+  .h-names [aria-pressed=true] { border-color: var(--ink); color: var(--ink); font-weight: 600 }
+
+  /* the parts pulled apart stand upright, then once, then each time */
+  .h-steps { padding-top: 0 }
+  .h-apart { --all: calc(100cqw * 1267 / 760 * 0.8); --top: calc(var(--all) * 0.09); aspect-ratio: auto; height: calc(var(--all) - var(--top) + 18px); overflow: clip }
+  .h-apart img { inset: auto 10% 18px; width: 80%; height: var(--all); -webkit-mask-image: linear-gradient(transparent 9%, #000 17%) ; mask-image: linear-gradient(transparent 9%, #000 17%) }
+  .h-apart__lines { display: none }
+  .h-part-name, .h-data > div { display: flex; align-items: center; gap: 9px; translate: none }
+  .h-part-name { left: var(--gutter); right: calc(50% + 14.5cqw); top: calc(var(--all) * var(--y) - var(--top) - 10px) }
+  .h-part-name::after, .h-data > div::before { content: ""; flex: 1; height: 1px; background: var(--fine) }
+  .h-part-name--1 { --y: 0.2 } .h-part-name--2 { --y: 0.3 } .h-part-name--3 { --y: 0.66; right: calc(50% + 10.5cqw); flex-wrap: wrap }
+  .h-data > div:nth-child(n) { left: calc(50% + 11.5cqw); right: var(--gutter); bottom: auto; top: calc(var(--all) * var(--y) - var(--top) - 11px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 9px; text-align: right }
+  .h-data > div:nth-child(1) { --y: 0.55 } .h-data > div:nth-child(2) { --y: 0.66; left: 50% } .h-data > div:nth-child(3) { --y: 0.968; left: calc(50% + 3cqw) }
+  .h-data dt { grid-area: 2 / 1 / auto / 3 } .h-data dd { grid-area: 1 / 2 } .h-data > div::before { grid-area: 1 / 1 }
+  .h-pair { grid-template-columns: minmax(0, 1fr); gap: var(--d3); margin: var(--d3) var(--gutter) 0 }
+  .h-pair > :nth-child(n) { margin: 0 }
+
+  :is(.h-base, .h-wish) { --f2: min(29px, 7.2vw) }          /* two lines at 360 px as well */
+  .h-lock { --soft-from: 94.5%; width: 100cqw; aspect-ratio: 900 / 820 }
+  .h-lock__in { --broad: 900; --tall: 820 }
+  .h-moves { --f3: 17px; top: 91.1cqw }
+  .h-click { inset: -17.07% auto auto -41.33%; width: 166.67%; height: auto; stroke-width: 4.8 }
+  .h-again { left: 0; width: 100% }
+  .h-figs { gap: 12px 14px }
+  .h-figs dd { font-size: 18px }
+  .h-base h3 { margin-top: 20px }
+  .h-base__text .btn { width: 100% }
+  .home-find { display: block }
+  .home-find__eg { margin: 16px 0 20px }
+  .home-find__eg span { display: none }          /* three examples stand in one line, right under the field */
+  .home-find ul { left: 0; width: 100% }
+  .home-find li > a { gap: 0 12px; padding-inline: 16px }
+  .home-find li strong { white-space: normal }
+  .h-wish { grid-template-columns: minmax(0, 1fr) }
+  .h-table ul { --n: 6 }
+  .h-table li:nth-child(6n + 1) span { left: 0; translate: none }          /* the names of the outer columns stay in the window */
+  .h-table li:nth-child(6n) span { left: auto; right: 0; translate: none }
+
+  /* the names stand under the picture, each below its thing: the drawn tool at the left, the lamp at the right */
+  .h-last { --file: 860; --high: 822; --axis: 124; --low: 491; --foot: 637; --mine: 18% 34% at 14.6% 66%; --stool: 28% 26% at 65.7% 83% }
+  .h-last__frame { left: 0; width: 100%; height: auto; margin-bottom: var(--d4); aspect-ratio: 860 / 822 }
+  .h-yours { left: var(--gutter); width: auto; height: auto; bottom: calc(-1 * var(--d3)); display: grid; align-items: end; translate: none }
+  .h-yours b { position: static; translate: none }
+  .h-last__call { left: auto; right: var(--gutter); top: auto; bottom: calc(-1 * var(--d3)); line-height: 44px; translate: none }
+  .h-last__call .h-call { font-size: 27px }
+  /* sentence and second link as they are, below them the action. The first keeps its button, the others are an underlined line, 44 px high for a finger */
+  .h-doors { scroll-margin-top: 20px }
+  .h-start .h-door { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 15px 0 }
+  .h-door .btn { position: relative; justify-self: start }
+  .h-door:first-child .btn { margin: 8px 0 3px }
+  .h-door:not(:first-child) .btn { height: 44px; margin: -6px 0 -10px; padding: 0; border-radius: 0; box-shadow: none; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--soft) }
+  .h-ends { grid-template-columns: minmax(0, 1fr); justify-items: start; padding-top: 32px }
+  .h-ends a.line-link { margin-top: -4px; padding: 8px 0 }
+}
+/* narrower than any phone: a phone that is zoomed in */
+@media (max-width: 319px) { .h-tag--stage { display: none } .h-figs { grid-template-columns: minmax(0, 1fr) } .h-figs dd { white-space: normal } .h-sum figcaption { display: block } .h-sum p { margin-top: 14px } }
+
+/* ---------- without a script: only what works ---------- */
+@media (scripting: none) { .h-reel, .h-play, .h-copy, .h-try p { display: none } }
+@media (prefers-reduced-motion: reduce) { main :is(*, ::before, ::after) { transition-duration: 0s !important; animation: none !important } }
+
+/* ---------- Chinese: a phrase stays together, a line has more air, nothing is squeezed ---------- */
+:lang(zh) .h-u { word-break: normal; text-wrap: balance }
+:lang(zh) .h-u:has(.h-u) { text-wrap: wrap }          /* a phrase of two parts breaks between them: lines of even length would cut a word there */
+:lang(zh) :is(.h-1, .h-2, .h-3, .h-4) { letter-spacing: 0; font-weight: 600 }
+:lang(zh) .h-1 { line-height: 1.18 }
+:lang(zh) .h-2 { font-size: calc(var(--f2) * 0.96); line-height: 1.22 }
+:lang(zh) .h-3 { font-size: calc(var(--f3) * 0.95); line-height: 1.32 }
+:lang(zh) .h-4 { font-size: calc(var(--f4) * 0.95); line-height: 1.45 }
+:lang(zh) .h-open h2 { line-height: 1.2 }
+/* In a wide window Chinese headlines are a step larger: the system's own font ends at weight 600, so size is the only way to make them strong. The comma of the first one stays clear of the arm, the headline over the open ring keeps the size of the English one */
+@media (min-width: 1000px) { :lang(zh) .h-1 { font-size: calc(var(--f1) * 1.12); line-height: 1.13 } :lang(zh) .h-2 { font-size: calc(var(--f2) * 1.08); line-height: 1.18 } :lang(zh) .h-open h2 { font-size: clamp(34px, 4.7vw - 17.6px, 54px); line-height: 1.17 } :lang(zh) .h-door .h-2 { font-size: calc(var(--f2) * 0.96) } }
+:lang(zh) main p { word-break: keep-all; overflow-wrap: anywhere; line-break: strict }
+/* Safari does not break behind a comma then, and a line could begin with one: there only .h-u keeps a phrase together */
+@supports (font: -apple-system-body) { :lang(zh) main p { word-break: normal } }
+:lang(zh) :is(.h-lede, .h-head p, .h-open p, .h-door p, .h-phase p, .h-row p, .h-sum p, .h-ends p) { line-height: 1.7 }
+:lang(zh) .h-lede { font-size: clamp(15.5px, 1.2svh + 6.4px, 17.5px) }
+:lang(zh) .h-tag--stage span { letter-spacing: -0.6em }          /* the comma ends the line without its empty half: the two lines stand under each other at the right */
+:lang(zh) .h-door { padding: 17px 0 }
+:lang(zh) .h-door p { max-width: 34em }          /* two lines in each row, as in English */
+@media (min-width: 1000px) and (max-width: 1439px) { :lang(zh) .h-figs { grid-template-columns: minmax(0, 1fr) max-content } }
+@media (min-width: 1180px) and (max-width: 1340px) { :lang(zh) .h-figs dd { font-size: clamp(18px, 1.56vw, 20px) } }
+@media (max-width: 700px) { :lang(zh) .h-figs dd { font-size: 17px; white-space: normal } :lang(zh) .h-1 { font-size: 11.6vw } :lang(zh) :is(.h-reel, .is-deck .h-names) { grid-template-columns: var(--five) } }
+
+/* on paper and in a PDF: the colours of the screen, every part whole on one sheet, nothing halfway. The filter changes nothing that one sees: with it Chrome puts a picture and its soft edges into the file as one image. Without it Preview on the Mac draws the soft edges as hard ones. The label in the first picture is measured for a window and would stand in the wrong place */
+@media print {
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  main *, .site-footer { break-inside: avoid; transition: none !important }
+  main :is(section, .sheet, .h-dev, .h-fine) { break-inside: auto }          /* a part that does not fit begins on the sheet of the part before it */
+  :is(h2, h3, [open] > summary) { break-after: avoid }
+  .h-hero { --stage: 336px }
+  :is(.h-stage__box, .h-open__pic, .h-lock, .h-last__frame) { filter: blur(0.1px) }
+  :is(.h-open__pic img, .h-lock__in) { -webkit-mask-image: inherit ; mask-image: inherit }
+  .h-tag--stage { display: none }
+}
+@media print and (min-width: 701px) { .h-stage__film { right: 138px; width: 441px; object-fit: cover; object-position: 50% 60%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent) ; mask-image: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent) } }          /* the sheet is wide and low: the film is cut there, not pressed */
+@media print and (max-width: 999px) { .h-fine { padding-top: 4px } .h-part:not(:first-child) { margin-top: 16px } }          /* the open fold ends on its second sheet, with the five tools under it */
+/* Safari on paper: there an inner shadow stays soft, a mask or a soft gradient does not; and between two sheets a block keeps its lines whole, a grid does not. The size of the sheet: home.js */
+@supports (font: -apple-system-body) {
+  @media print {
+    html { width: 717px; margin: 0 auto }
+    main * { -webkit-mask-image: none !important }
+    :is(.h-stage__box, .h-open__pic, .h-lock, .h-last__frame)::after { content: ""; position: absolute; inset: 0; background: none; color: var(--night); box-shadow: inset 0 -30px 24px }
+    .h-last__frame::after { box-shadow: inset 0 30px 24px }
+    .h-lock::after { color: var(--sheet) }
+    :is(.h-stage__film, .h-open__pic img, .h-lock__in, .h-last__frame img) { clip-path: inset(2px) }
+    .h-tool, .h-open__pic { position: relative }
+    .h-row5 * { break-inside: auto }
+    .site-footer { padding: 40px 0 0 }
+  }
+  @media print and (min-width: 701px) {
+    .h-stage__box::after { box-shadow: inset 0 -58px 40px 12px, inset 0 24px 20px 6px, inset 165px 0 20px, inset -165px 0 20px }
+    .h-two { break-before: page }
+    .h-tool, .h-fine { display: block }
+    .h-form__tool { position: absolute; width: var(--third) }
+    .h-form__tool::after { content: none !important }
+    .h-form__text, .h-gains { margin-left: calc(var(--third) + 24px) }
+  }
+}
+
+/* ---------- the poster of #skill: every tool works on the word of its own function ---------- */
+/* 1. PLACES, 1em = 100 parts of the pictures */
+.h-word{
+ --x0:.47em;
+ --z:1;--ox:0em;--du:0em;   /* size of a scene, how far to the right, how far down */
+ --sx:calc(6em / var(--z) - 5.98em);--sy:5.75em;--sw:2.3em;--sh:2.65em;
+ --ny:5.8em;--nh:2em;
+ --kx:.021em;--ky:.199em;--kt:-4.8deg;   /* call on the sleeve */
+ --kf:.27em;--kr:3.49em;--kb:1.97em;--ks:.166rad;
+ --rx:3.721em;--ry:2.041em;--rt:0deg;   /* ring */
+ --mx:0em;--my:0em;--wx:0em;--wy:0em;--up:0em;   /* way of the work, place of rest, lift */
+ --lx:3.5em;--ly:7.35em
+}
+[data-scene=turn],.h-wset[data-of=turn]{--rx:4.612em;--ry:2.887em;--rt:0deg;--up:-.17em;--my:-.17em;--wy:.075em}
+[data-scene=heat],.h-wset[data-of=heat]{--rx:4.279em;--ry:2.185em;--rt:-2.36deg;--up:-.28em;--mx:-1.45em;--wx:-.45em;--wy:1.5em}
+[data-scene=speed],.h-wset[data-of=speed]{--rx:3.397em;--ry:2.645em;--rt:7.8deg;--up:-.25em;--my:-1.78em}
+[data-scene=feed],.h-wset[data-of=feed]{--rx:5.062em;--ry:3.571em;--rt:6.62deg;--up:-.12em}
+.h-wsee [data-of]{--z:1;--ox:0em;--du:0em}
+:is([data-scene=light],.h-wsee [data-of=light]){--z:.87;--ox:.78em}
+:is([data-scene=heat],.h-wsee [data-of=heat]){--z:.87}
+:is([data-scene=speed],.h-wsee [data-of=speed]){--z:.82;--ox:.78em}
+[data-scene=light]{--kx:.013em;--ky:.166em;--kt:-2.3deg;--kb:1.87em;--kl:1.73deg}
+[data-at=table]{--x:-4em;--y:1.2em;--w:23em;--h:10em}
+[data-at=arm0]{--x:-8.641em;--y:-3.791em;--w:10.1em;--h:6.4em}
+[data-at=arm]{--x:-8.612em;--y:-3.787em;--w:10.1em;--h:6.4em}
+[data-at=torch]{--x:2.35em;--y:2.01em;--w:3em;--h:4.06em}
+[data-at=driver]{--x:3.4em;--y:2.75em;--w:6.2em;--h:7.2em}
+[data-at=iron]{--x:.4em;--y:1.95em;--w:9.6em;--h:7.2em}
+[data-at=gun]{--x:3.7em;--y:3.25em;--w:6.4em;--h:6.7em}
+[data-at=knife]{--x:2.2em;--y:2.47em;--w:2.9em;--h:5.9em}
+[data-at=rail]{--x:.4em;--y:7em;--w:5.6em;--h:1.1em}
+[data-at=screw]{--x:4.8em;--y:7.15em;--w:.6em;--h:.6em}
+[data-at=card]{--x:-.1em;--y:5.6em;--w:6em;--h:2.8em}
+.h-wtool .h-wbit{inset:50.694% 69.677% 33.75% 24.516%}
+[data-at=cloth]{--x:max(-.1em,20px - .27em - var(--o));--y:4.3em;--w:6.2em;--h:4.2em}
+[data-at=melon]{--x:-.6em;--y:5.32em;--w:8em;--h:4.7em}
+[data-at=glue]{--x:.25em;--y:5.85em;--w:5.4em;--h:2.15em}
+.h-wl{--x:calc(.22em + 1em * var(--n));--y:5.9em;--w:2.1em;--h:2.2em}
+.h-wcrack{--x:2.965em;--y:6.056em;--w:.255em;--h:1.993em}
+.h-whalf{--gx:-.696em;--gy:.016em;--ga:.056;--gb:.136;--gc:-.157;--gd:.007}   /* open halves: way back to the whole melon */
+.h-wleft .h-whalf{--gx:1.242em;--gy:-.319em;--ga:.16;--gb:-.307;--gc:.355;--gd:-.047}
+.h-wshut{--gx:.644em;--gy:-.103em;--ga:-.072;--gb:-.126;--gc:.144;--gd:-.027;clip-path:polygon(100% 0,47.8% 0,47.8% 15.7%,46.5% 18.6%,45.4% 24.9%,44.6% 38.3%,45.1% 51.2%,45.5% 54.4%,46.7% 58.1%,46.7% 100%,100% 100%)}   /* and from it to the open ones */
+.h-wleft .h-wshut{--gx:-1.068em;--gy:-.01em;--ga:-.215;--gb:.253;--gc:-.292;--gd:-.045;clip-path:polygon(0 0,47.9% 0,47.9% 15.7%,46.6% 18.6%,45.5% 24.9%,44.7% 38.3%,45.2% 51.2%,45.7% 54.4%,46.8% 58.1%,46.8% 100%,0 100%)}
+.h-wleft{clip-path:polygon(-9em 0,calc(var(--o) + 3.579em) 0,calc(var(--o) + 3.169em) 12em,-9em 12em)}
+@media (max-width:699.9px){
+ .h-word{--sx:-4.98em;--sy:8em;--ny:8.05em}
+ [data-scene=heat]{--ay:3.353em}
+ [data-at=table]{--x:-.6em;--y:1.2em;--w:9.6em;--h:10em}
+ [data-of=light] [data-at=table]{--w:7.2em}
+ [data-at=arm0]{--x:-4.321em;--y:-2.111em;--w:5.6em;--h:4.34em}
+ [data-at=arm]{--x:-5.212em;--y:-3.287em;--w:6.7em;--h:5.9em}
+}
+
+/* 2. PICTURES */
+.h-word{
+ --hh:calc(100svh - 36px);--W:min(var(--wrap),100vw - 2 * var(--gutter));--add:0px;   /* window, words, one more line */
+ --E:max(48px,min((var(--hh) - var(--add)) / 8.3,(var(--W) - 150px) / 10.95));
+ --H:max(8.3 * var(--E) + var(--add),min(var(--hh),8.3 * var(--E) + 380px));--rise:max(var(--add),.45 * (var(--H) - 8.3 * var(--E)));--y0:calc(var(--H) - 9.01 * var(--E) - max(var(--hl,40px),100px - var(--E)) - var(--rise));
+ --m:max(var(--gutter),50% - var(--wrap) / 2);--o:calc(var(--m) - var(--x0));--col:calc(var(--m) + 6em);--ya:7.5em;--row:calc(var(--y0) + 8em + 3px);   /* left edges, base line, line of the scale */
+ --p:1;--g:1;--v:100;--lit:.8;--off:calc(1 - var(--done,1));
+ --tx:calc(var(--mx) - var(--mx) * var(--p) + var(--wx) * var(--off));--ty:calc(var(--my) - var(--my) * var(--p) + var(--wy) * var(--off) + var(--up) - var(--up) * var(--off));   /* where arm and tool are */
+ position:relative;height:var(--H);overflow:clip;background:var(--night);font-size:var(--E);line-height:1;color:#c4cede;cursor:default}
+.h-word [hidden]{display:none !important}
+.h-word i{font-style:normal}
+.h-wsee,.h-win,.h-wlit{position:absolute;inset:0}
+.h-wsee{overflow:clip}
+.h-wsee i{display:block}
+.h-wu{position:absolute;inset:var(--y0) 0 0}
+:is(.h-wset,.h-woff,.h-wcall,.h-warms,.h-wfront){position:absolute;inset:0;scale:var(--z);transform-origin:var(--m) var(--ya)}
+:is(.h-wset,.h-woff,.h-wfront){translate:var(--ox) var(--du)}
+.h-wi,.h-wcrack,.h-wcall i,.h-warm [data-at]{position:absolute;left:calc(var(--o) + var(--x));top:var(--y);width:var(--w);height:var(--h);background:0 0 / 100% 100% no-repeat}
+.h-wcall{background:none !important}
+.h-wcall i{--x:calc(var(--sx) + 1em * var(--c));--y:var(--sy);--w:var(--sw);--h:var(--sh);--at:calc(var(--gx) * 100% / 7) calc(var(--gy) * 100%) / 800% 200% no-repeat;background:url(/images/home/skill/signs-s.webp) var(--at);opacity:var(--near,1);transition:opacity .16s,translate .2s}
+.h-wcall i::before{content:"";position:absolute;inset:0;background:url(/images/home/skill/signs.webp) var(--at);transition:translate .1s,filter .15s}
+.h-wlit{isolation:isolate}
+:is([data-scene=heat],[data-scene=feed]) .h-wcall i{z-index:1}
+.h-wdim i{filter:grayscale(1) brightness(.42) sepia(1) hue-rotate(178deg) saturate(2.6) brightness(.62)}
+.h-wdim .n{filter:brightness(.4) saturate(.8)}
+.h-wset:not([data-of=light])::after{content:"";position:absolute;inset:0 -20em;--t:calc(.13 * (100vw - var(--W)) + .966 * var(--ry) + 6.1em);background:linear-gradient(165deg,var(--night) var(--t),transparent calc(var(--t) + 2em)),linear-gradient(172deg,var(--night) 4.4em,#010611b8 5.9em,#01061138 7.7em,transparent 8.8em)}
+.h-wlow{position:absolute;inset:0 -4px -4em;background:linear-gradient(90deg,transparent,#edf1f740 14%,#edf1f726 60%,transparent) 0 8.3em / 100% 1.5px no-repeat,linear-gradient(transparent 7.5em,#0106118a 8.3em,#010611e0 8.31em,#010611 8.5em)}   /* front edge of the table */
+.h-wsee::after{content:"";position:absolute;inset:0 0 auto;height:1.05em;background:linear-gradient(var(--night),#010611d6 22%,#01061180 48%,#01061133 74%,transparent)}
+.h-wlit [data-of=light] [data-at=table]{--r:calc(2.3em + var(--lit) * 7em + var(--lit) * var(--lit) * 2em);-webkit-mask: radial-gradient(var(--r) calc(.62 * var(--r)) at calc(var(--lx) - var(--x)) calc(var(--ly) - var(--y)),#000 38%,transparent); mask: radial-gradient(var(--r) calc(.62 * var(--r)) at calc(var(--lx) - var(--x)) calc(var(--ly) - var(--y)),#000 38%,transparent)}
+.h-wl{background-size:400% 100%;background-position:calc(var(--n) * 100% / 3) 0;transform-origin:46% 76%}
+.h-wscrew,.h-wbit{background-size:800% 100% !important;background-position:calc(var(--k,0) * 100% / 7) 0}
+.h-wscrew{--d:calc(var(--my) - var(--my) * var(--p));height:100%;translate:0 var(--d);-webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(59.4% - var(--d)) no-repeat,radial-gradient(9.8% 6.3% at 50% calc(59.3% - var(--d)),#000 96%,#0000),radial-gradient(18.3% 12% at 50% 59.3%,#000 97%,#0000); mask: linear-gradient(#000 0 0) 0 0 / 100% calc(59.4% - var(--d)) no-repeat,radial-gradient(9.8% 6.3% at 50% calc(59.3% - var(--d)),#000 96%,#0000),radial-gradient(18.3% 12% at 50% 59.3%,#000 97%,#0000)}
+.h-wsmooth{--e:calc(12% + 78% * var(--p));-webkit-mask: linear-gradient(98deg,#000 calc(var(--e) - 7%),transparent calc(var(--e) + 7%)),linear-gradient(transparent 3%,#000 13%,#000 74%,transparent 92%); mask: linear-gradient(98deg,#000 calc(var(--e) - 7%),transparent calc(var(--e) + 7%)),linear-gradient(transparent 3%,#000 13%,#000 74%,transparent 92%);-webkit-mask-composite: source-in; mask-composite: intersect}
+/* the whole melon moves with the open halves, which fade in over it */
+.h-whalf,.h-wshut{--q:var(--g);translate:calc(var(--gx) * var(--q)) calc(var(--gy) * var(--q));transform:matrix(calc(1 + var(--ga) * var(--q)),calc(var(--gb) * var(--q)),calc(var(--gc) * var(--q)),calc(1 + var(--gd) * var(--q)),0,0);will-change:transform,opacity;opacity:calc(3 - 5 * var(--g))}
+.h-whalf{--q:calc(1 - var(--g));opacity:calc(.002 + 3 * var(--g))}
+.h-wfront{clip-path:inset(6.25em -20em -9em)}
+.h-wcrack{border-left:.022em solid #2a0a08;border-radius:50% 0 0 50%;clip-path:inset(0 0 calc(100% - 150% * var(--p)));opacity:calc(1 - 6 * var(--g))}
+.h-wword{position:absolute;left:var(--m);top:5.75em;width:5em;height:2.1em;scale:var(--z);transform-origin:0 calc(var(--ya) - 5.75em);translate:var(--ox) var(--du);cursor:pointer}
+.is-wait .h-wu > :not(.h-wcode),.is-wait .h-wring{visibility:hidden}
+.h-word .h-wcode{display:none;position:absolute;left:var(--m);top:3.7em;font-size:1.6em;color:var(--fog);white-space:nowrap}   /* no pictures yet */
+.is-wait.h-word .h-wcode{display:block}
+
+/* the arm */
+.h-warms,.h-win{pointer-events:none}
+.h-wshade{translate:var(--tx) var(--ty)}
+.h-warms{translate:calc(var(--tx) * var(--z) + var(--ox)) calc(var(--ty) * var(--z) + var(--du))}
+.h-warms,.h-wshade{transition:translate .3s ease-in-out}
+.h-warm{position:absolute;left:var(--o);top:0;translate:var(--rx) var(--ry);rotate:var(--rt)}
+.h-warm [data-at]{--o:0em;transition:opacity .3s;-webkit-mask: radial-gradient(6.6em var(--ay,3.8em) at calc(-1*var(--x)) calc(-1*var(--y)),#000 44%,#000c 58%,#0006 74%,#0002 87%,transparent 97%); mask: radial-gradient(6.6em var(--ay,3.8em) at calc(-1*var(--x)) calc(-1*var(--y)),#000 44%,#000c 58%,#0006 74%,#0002 87%,transparent 97%)}
+.h-wtool i{position:absolute;inset:0;background-size:100% 100%}
+.h-word .h-wsign{inset:26.4% 38.1% 58.1% 44.8%;opacity:0;transition:opacity .25s}
+.is-hot .h-wsign{opacity:1}
+.h-wtool{pointer-events:auto;cursor:pointer;transition:opacity .16s}
+.h-wshade{position:absolute;left:calc(var(--o) + 1.9em);top:4.4em;width:6.4em;height:1.35em;rotate:-11deg;background:radial-gradient(closest-side,#010611d9,#01061199 50%,transparent);margin:0 0 0 calc(.75em - .75em * var(--off));opacity:calc(.75 + .2 * var(--off))}
+[data-scene=light] :is(.h-wlit,.h-wtop,.h-wday){opacity:min(.36 + var(--lit) * .72,var(--lit) * 9)}
+[data-scene=light] .h-wtop :not(.n){--near:calc(var(--lit) * var(--lit) * 1.6)}
+[data-scene=light] .h-wtop i{background-image:url(/images/home/skill/signs-l.webp)}
+[data-scene=light] .h-wother,[data-scene]:not([data-scene=light]) .h-wnight{opacity:0}
+.h-wline{position:absolute;left:0;top:0;width:1em;height:1em;transform-origin:0 0;rotate:var(--kl,0deg);overflow:visible;fill:none;stroke:var(--signal-soft);stroke-width:3;stroke-linecap:round;stroke-dasharray:.34 2;stroke-dashoffset:.36;opacity:0}
+.h-wline path:first-of-type{stroke:var(--signal);stroke-width:13;filter:blur(6px)}
+.h-wtag{position:absolute;left:var(--kx);top:var(--ky);width:calc(2 * var(--kr));height:3em;margin:-3em calc(-1*var(--kr));font:600 var(--kf)/1 var(--mono);font-stretch:80%;letter-spacing:0;color:#10131a;rotate:var(--kt);overflow:hidden;border-radius:0 0 50% 50% / 0 0 var(--kb) var(--kb)}
+.h-wtag p{position:absolute;inset:0;font:inherit;transition:opacity .25s}
+.h-wtag i{--a:calc(var(--i) * var(--ks));position:absolute;left:50%;bottom:.75em;transform:translate(calc(var(--kr) * sin(var(--a)) - 50%),calc(var(--kb) * cos(var(--a)) - var(--kb))) skewY(atan(-.565 * tan(var(--a)))) scaleX(cos(var(--a)))}
+.h-wtag .n{color:#8f5b00}
+
+/* 3. WORDS */
+.h-word :is(small,code,b){font-size:inherit;font-weight:inherit;letter-spacing:0;line-height:inherit}
+.h-word code{font-family:var(--mono);font-stretch:80%}
+.h-word button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.h-word button:enabled{cursor:pointer}
+.h-word button:focus-visible{outline:2px solid var(--signal-soft);outline-offset:3px;border-radius:4px}
+.h-win > *{position:absolute;pointer-events:auto}
+.h-word h2{--F:min(max(26px,.485 * var(--E)),(var(--W) - 6.1 * var(--E)) / 14.6,var(--W) / 27.2,48px);display:grid;grid-template-columns:minmax(max-content,calc(6.1 * var(--E) - .3em)) auto;column-gap:.3em;font-size:var(--F);font-weight:620;font-stretch:114%;line-height:1.1;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.h-word h2 b{letter-spacing:inherit;color:var(--contact);transition:opacity .2s}
+.h-word h2 i{animation:h-wcome .15s ease-out}
+@keyframes h-wcome{0%{opacity:.25}}
+.h-wwho{left:var(--m);right:var(--m);bottom:calc(54px + var(--rise))}
+.h-word .h-wsay{left:var(--m);bottom:calc(16px + var(--rise));font-size:clamp(22px,1.8vw,28px);line-height:1.3;color:var(--fog);white-space:nowrap}
+.h-word .h-wsay b{font-weight:640}
+.h-word :is(.h-wfoot,.h-wnow > *,.h-wask small,.h-wring b){font-size:15px;line-height:20px;letter-spacing:.015em}
+.h-word .h-wfoot{right:var(--m);bottom:calc(22px + var(--rise));color:var(--mist)}
+.h-word .h-wfoot a{position:relative;display:inline-block;margin:-12px 0;padding:12px 0;font-weight:560;color:#fff}
+.h-word :is(.h-wfoot a,.h-wask button){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;text-decoration-color:#edf1f761;transition:color .2s,text-decoration-color .2s}
+.h-word .h-wfoot a:hover{text-decoration-color:#fff}
+.h-word .h-wring{left:var(--m);top:calc(var(--y0) + var(--ya) + var(--du) + (var(--ry) + var(--up) + .5em - var(--ya)) * var(--z));width:calc((var(--rx) - var(--x0) - .98em) * var(--z) + var(--ox));display:flex;align-items:center;gap:9px;translate:0 -50%;color:#fff;transition:opacity .25s .35s;pointer-events:none}
+.h-word .h-wring b{font-weight:600;font-stretch:105%}
+.h-wring span{font-weight:440}
+.h-wring::before{content:"";order:2;width:7px;height:7px;margin-left:-9px;border:1px solid #edf1f7e6;border-radius:50%}
+.h-wring::after{content:"";flex:1;height:1px;background:#edf1f7b2}
+.h-wask{left:var(--col);top:calc(var(--y0) + 2.2em)}
+.h-word .h-wask small{display:block;margin-bottom:.1em;color:#b9c4d6}
+.h-word .h-wask button{display:block;min-width:44px;font-size:clamp(26px,1.95vw,30px);line-height:max(44px,1.5em);color:#a9b5c9}
+.h-word .h-wask button:enabled:hover{color:#e1e7f0}
+.h-word .h-wask [aria-pressed=true]{color:#fff;text-decoration-color:transparent}
+.h-wmean{right:calc(100% - var(--col) + 14px);top:var(--row);translate:0 -50%;display:flex;white-space:nowrap;color:#e1e7f0}
+.h-word .h-wmean span{font-size:14px;line-height:18px;letter-spacing:.015em;text-shadow:0 0 5px #010611b8,0 0 11px #010611}
+.h-wnow{left:calc(var(--col) + 3em + 18px);right:var(--m);top:var(--row);translate:0 -50%;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;color:#fff}
+[data-tool=heat] .h-wnow{left:calc(var(--col) + 18px)}
+.h-wnow > :not([data-who=over]),.h-wnow [data-who=over] > span{display:inline-block;white-space:nowrap}
+.h-word .h-wnow small{color:#b9c4d6}
+.h-word .h-wnow > code{font-size:17px;line-height:22px}
+.h-wnow code b{color:var(--contact)}
+.h-wfive{--l:max(30px,.3375em - 3.5px);right:var(--m);top:calc(var(--y0) + 7.5em + var(--l) / 2 - 7px);translate:0 -100%}
+.h-word .h-wpick button{display:block;margin-left:auto;font-size:19px;line-height:var(--l);color:#b6c1d3;transition:color .2s}
+.h-word .h-wpick button:hover{color:#dfe5ee}
+.h-word .h-wpick [aria-pressed=true]{color:#fff}
+.h-wpick [aria-pressed=true]::before{content:"";display:inline-block;width:20px;height:1px;margin-right:12px;vertical-align:.32em;background:#fff}
+.h-wpick i{display:none}
+.h-word .h-wfilm{position:absolute;right:0;bottom:calc(100% + 10px);width:36px;color:var(--fog)}
+.h-wfilm::after{content:"";position:absolute;inset:-4px}
+.h-wfilm svg{display:block;width:100%;fill:currentColor}
+.h-wfilm circle{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.4}
+.h-wfilm:hover circle{opacity:1}
+.h-wfilm path + path,.h-wfilm.is-paused path{display:none}
+.h-wfilm.is-paused path + path{display:block}
+
+.h-wnum{z-index:1;left:calc(var(--col) - .12em);top:calc(var(--y0) + var(--ya) + (var(--ny) - var(--ya)) * var(--z));width:calc(3.24em * var(--z));height:calc(var(--nh) * var(--z));border-radius:.16em;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.h-wnum :is(input,button){position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.h-wnum input{pointer-events:none}
+.h-word:not(.is-hand) .h-wnum:has(:focus-visible)::after{content:"";position:absolute;left:calc(.12em - .8em * var(--z));top:-.04em;width:calc((var(--len) * 1em + 1.6em) * var(--z));height:100%;border-radius:.16em;outline:2px solid var(--signal-soft)}
+.h-word:not(.is-over):has(.h-wnum:hover) .n::before{filter:brightness(1.16)}
+.is-held .h-wcall .n{translate:-1px -1px}
+.is-held .n::before{translate:1px 3px}
+.is-stop .n::before{translate:5px 3px}
+.is-over .h-wcall .n{background-image:none}
+.is-over .h-wcall .n::before{filter:url(#h-whollow)}
+.is-over .h-wtag .n{color:transparent;-webkit-text-stroke:1px #8f5b00}
+.h-wscale{left:var(--col);top:calc(var(--row) - 22px);width:3em;height:44px;cursor:grab;touch-action:pan-y;background:linear-gradient(90deg,#edf1f780 83.3%,#edf1f740 0) 0 50% / 100% 2px no-repeat}
+.h-wscale i{position:absolute;top:11px;left:calc(var(--v) * 83.33% / 100 - 2px);width:4px;height:22px;border-radius:2px;background:#fff}
+.is-held :is(.h-wnum,.h-wscale){cursor:grabbing}
+
+/* 4. THE PLAYS */
+.h-wset,.h-wjob,.h-wtool,.is-mute .h-wlit{transition:opacity .18s}
+.h-wset[data-of=light]{transition-delay:.2s}
+.h-wset.is-come,.is-hush :is(.h-wjob,.h-wcall i,.h-wtag p),.is-mute :is(.n,.h-wscale i,.h-wnow > :not([data-who=say])),.is-bare :is(.h-wtool,.h-wshade),.is-up :is(.h-woff,.h-wshade){opacity:0}
+:is(.h-wask,.h-wscale,.h-wscale i,.h-wnow > *,.h-wtag .n){transition:opacity .2s}
+.is-gone .h-wjob,.is-quiet.h-word :is(.h-wask,.h-wscale,.h-wnow,.h-wmean,.h-wtag p){opacity:0;transition:none}
+.is-up :is(.h-wjob,.h-wcall i,.h-wtag p,.h-woff,.h-wshade){transition:opacity .15s}
+.is-mute h2 b{opacity:.62}
+.is-mute .h-wcall .n{translate:0 -.24em}
+[data-play]:not(.is-mute) .h-wcall .n{transition-delay:calc((var(--c) - 6) * 90ms)}
+:is(.is-up,.is-bare,.is-away[data-scene=heat],.is-away[data-scene=speed],.is-away[data-scene=feed]) .h-wring{opacity:0;transition-delay:0s}
+.is-take[data-scene=heat]{--tx:0em;--ty:var(--up)}
+[data-scene=feed]{--tx:calc(var(--jx,0em) * var(--off));--ty:calc(var(--jy,0em) * var(--off) + var(--up) - var(--up) * var(--off))}
+.is-take[data-scene=feed]{--tx:-3.31em;--ty:-1.3em}
+[data-scene=heat] :is(.h-warms,.h-wshade){transition:.4s ease-in-out;transition-property:translate,margin,opacity}
+.is-swap[data-scene=speed]{--tx:var(--mx);--ty:var(--my)}
+.is-swap .h-warms{transition-duration:.17s}
+.is-swap[data-scene=speed] .h-warms{transition-duration:.36s}
+.h-word.is-run :is(.h-warms,.h-wshade){transition:none}
+/* a change of the tool */
+.is-up.h-word .h-warms{translate:calc(var(--tx) * var(--z) + var(--ox)) -7.6em;transition:translate .4s cubic-bezier(.55,0,.9,.5)}
+.h-warm{transition:translate .42s cubic-bezier(.2,.75,.25,1)}
+.is-bare .h-warm{translate:var(--rx) calc(var(--ry) - 3.8em)}
+.is-bare :is(.h-warms,.h-warm,.h-wtool){transition:none}
+.is-swap[data-scene=speed] .h-wjob,.is-swap :is(.h-wglue,.h-wsmooth){opacity:0 !important;transition:opacity .14s}
+.is-down .h-wtag p{translate:0 3em;transition:translate .35s ease-in}
+.is-back .h-wtag p{opacity:0;transition:none}
+.h-wline.run{animation:h-wround .7s ease-in-out both}
+@keyframes h-wround{0%{opacity:1;stroke-dashoffset:.36}78%{opacity:1}100%{opacity:0;stroke-dashoffset:-1.02}}
+.is-cut *{transition:none !important;animation:none !important}
+@media (prefers-reduced-motion:reduce){.h-word *{transition:none !important;animation:none !important}}
+
+/* 5. NARROWER */
+@media (max-width:1249.9px){
+ .h-word{--add:30px}
+ .h-word .h-wfoot{left:var(--m);right:auto;bottom:16px}
+ .h-wnow{left:calc(var(--col) + 3.4em + 6px);translate:0 calc(10px - 100%)}
+ .h-wnow [data-of~=turn]{margin-left:calc(8px - .4 * var(--E))}
+ .h-wfive{top:calc(var(--y0) + 7.5em - 7px)}
+}
+/* a reader who sets wide letters and lines: the headline grows upwards, the sentence under it downwards. With the letters of the page nothing moves. The Chinese one stays on its line, it is as wide as the window */
+@media (min-width:1000px){.h-word .h-wsay{bottom:auto;top:calc(100% - 16px - var(--rise) - 1.3em)}.h-word:lang(en) h2{white-space:normal}}
+@media (min-width:1000px) and (max-width:1249.9px){.h-word .h-wfoot{bottom:auto;top:calc(100% - 36px)}}
+/* a small window: the names of the tools in small letters, so that they stay clear of the sentences */
+@media (min-width:700px) and (max-width:719.9px){.h-word .h-wsay{letter-spacing:-.02em}}
+@media (min-width:700px) and (max-width:833.9px){.h-word .h-wpick button{font-size:15px}.h-word .h-wask button{font-size:20px}}
+@media (max-height:649px){.h-word .h-wask button{color:#c9d2e1}}
+@media (max-height:499px){.h-word .h-wask button{font-size:20px;text-shadow:0 0 9px #010611,0 0 9px #010611,0 0 20px #010611}.h-wmean{color:#fff}}
+/* little room beside the ring: the name stands over its second half, and the line to the ring stays */
+@media (max-height:659px),(max-width:999.9px){.h-wring span{display:block}}
+/* upright */
+@media (max-width:699.9px),(max-width:1199.9px) and (max-aspect-ratio:5/4){
+ .h-word{--E:min(var(--W) / 10.9,90px);--y0:calc(-.71em - 34px);--L:calc(7.35 * var(--E) - 34px);--row:calc(var(--L) + 7px);height:auto;padding-bottom:24px}
+ .h-win{position:relative;padding:calc(var(--L) + 54px) var(--gutter) 0;display:grid;grid-template-columns:1fr auto;align-items:start}
+ .h-win > :is(.h-wwho,.h-wsay,.h-wask,.h-wfive,.h-wfoot){position:static;translate:none;grid-column:1 / -1}
+ .h-word h2{--F:46px;grid-template-columns:auto}
+ .h-word .h-wsay{margin-top:12px;font-size:min(24px,var(--W) / 32)}
+ .h-word .h-wask{margin-top:26px;grid-column:1}
+ .h-word .h-wfive{position:relative;top:0;right:0;margin-top:26px;--l:32px;grid-column:2}
+ .h-word .h-wfoot{margin-top:24px}
+ .h-word .h-wfilm{bottom:-52px}
+ .h-wnow{left:var(--m);right:auto;width:calc(6em - 18px);justify-content:flex-end;white-space:nowrap}
+ .h-wnow [data-who=over] > span{display:inline}
+ [data-tool=heat] .h-wnow{left:var(--col);justify-content:flex-start}
+ .h-wmean{left:var(--col);right:auto;top:calc(var(--row) + 23px)}
+ .h-wring span{display:block}
+}
+@media (pointer:coarse){.h-word .h-wfive{--l:44px}}
+/* 6. PHONE */
+@media (max-width:699.9px){
+ .h-word{--E:min(100vw / 5.82,78px);--L:min(151vw,690px);--ya:10.05em;--y0:calc(var(--L) - var(--ya));--row:calc(var(--L) + 22px);--zh:.5em;--col:0%;padding-bottom:20px}
+ :is(.h-word[data-scene],.h-wsee [data-of]){--ox:0em}
+ :is([data-scene=light],.h-wsee [data-of=light]){--z:.92}
+ :is([data-scene=speed],.h-wsee [data-of=speed]){--z:.88;--ox:.2em}
+ :is([data-scene=feed],.h-wsee [data-of=feed]){--z:.95}
+ :is([data-scene=heat],.h-wsee [data-of=heat]){--z:.77;--du:-.5em}
+ .h-wsee{touch-action:pan-y}
+ .h-wsee::after{height:.8em}
+ .h-wu{translate:var(--dx,0);transition:translate .25s}
+ .h-wlow{background:linear-gradient(transparent calc(var(--ya) - 50px),#01061199 calc(var(--ya) - 6px),var(--night) calc(var(--ya) + 34px))}
+ .h-wcall i{background-image:url(/images/home/skill/signs-s-p.webp)}
+ [data-scene=light] .h-wtop i{background-image:url(/images/home/skill/signs-l-p.webp)}
+ .h-wcall i::before{background-image:url(/images/home/skill/signs-p.webp)}
+ .h-win{display:flex;flex-direction:column;align-items:stretch;padding-top:calc(var(--L) + 48px)}
+ .h-word h2{--F:min(30px,var(--W) / 12.9);font-stretch:96%;line-height:1.14}
+ .h-word .h-wsay{font-size:clamp(19px,var(--W) / 18.25,20px);line-height:1.38;white-space:normal;text-wrap:balance}
+ .h-wsay span{display:block}
+ .h-wnum{left:0;width:100%}
+ .h-word:not(.is-hand) .h-wnum:has(:focus-visible)::after{left:.48em}
+ .h-wscale{left:var(--gutter);top:calc(var(--L) - 11px);width:calc(100% - 2 * var(--gutter) - 236px);min-width:60px}
+ .h-wmean{left:var(--gutter);top:calc(var(--L) + 32px)}
+ .h-word .h-wmean span{font-size:13px;letter-spacing:0;color:#b9c4d6}
+ .h-wnow{left:auto !important;right:var(--gutter);width:222px;top:calc(var(--L) + 1px);translate:none;flex-direction:column;align-items:flex-end;gap:0;white-space:normal;text-align:right}
+ .h-wnow [data-who=over] > span{display:inline-block}
+ .h-word .h-wnow > *{line-height:19px}
+ .h-wnow [data-who=say]{white-space:normal;text-wrap:balance}
+ .is-over .h-wmean{visibility:hidden}
+ .h-wnow [data-of~=turn]{margin:0}
+ [data-tool=heat] .h-wnow{left:var(--gutter) !important;width:auto;flex-direction:row;gap:0 8px}
+ .h-word .h-wask{margin-top:18px;display:grid}
+ .h-word .h-wask p{grid-area:2 / 1}
+ .h-word .h-wask p[hidden]{display:block !important;visibility:hidden}   /* all in one cell: nothing jumps */
+ .h-word .h-wask small{margin:0}
+ .h-word .h-wask button{font-size:min(21px,var(--W) / 16.4);line-height:44px}
+ .h-word .h-wfive{margin:10px calc(0px - var(--gutter)) 0}
+ .h-wpick{display:flex;gap:12px;padding:2px var(--gutter);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--gutter);scrollbar-width:none}
+ .h-word .h-wpick button{flex:0 0 38vw;margin:0;scroll-snap-align:start;font-size:15px;line-height:20px;letter-spacing:.015em}
+ .h-wpick i{display:block;margin-bottom:6px;aspect-ratio:16 / 9;border-radius:6px;background:#0b0f18 url(/images/home/skill/row-p.webp) calc(var(--n) * 25%) 0 / 500% auto;box-shadow:0 0 0 1px #9ba8be33;opacity:.85;transition:opacity .2s,box-shadow .2s}
+ .h-wpick [aria-pressed=true] i{opacity:1;box-shadow:0 0 0 2px #c4cede}
+ .h-word .h-wfilm{right:var(--gutter);bottom:calc(100% + 8px)}
+ .h-word .h-wfoot{margin-top:16px}
+ .h-wfoot span{display:block}
+ .h-wpick [aria-pressed=true]::before{display:none}
+ .h-word .h-wcode{top:6.4em;font-size:.95em}
+}
+
+/* 7. CHINESE */
+.h-word:lang(zh),.h-word:lang(zh) *{letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
+.h-word:lang(zh){--hl:61px}
+.h-word:lang(zh) h2{--F:max(26px,var(--zh,min(var(--W) / 18.4,.656em)));font-size:var(--F);line-height:1.14;font-weight:600}
+@media (min-width:700px) and (max-width:1249.9px){.h-word:lang(zh) h2{grid-template-columns:auto auto;justify-content:start;column-gap:0}}
+
+/* 8. ON PAPER AND WITHOUT SCRIPT: one picture of the finished work, the words below it */
+.h-wstill{display:none}
+@media print,(scripting:none){
+ .h-word{height:auto !important;padding-bottom:28px}
+ .h-word .h-wstill{display:block;width:100%;height:auto}
+ .h-wsee,.h-win,.h-win > *{position:static !important}
+ .h-word .h-win{display:block;padding:16px var(--m) 0}
+ .h-wsee::after,.h-wu,.h-win > :not(.h-wwho,.h-wsay,.h-wfoot){display:none !important}
+ .h-word h2 b{opacity:1}
+ .h-word .h-wfoot{margin-top:14px}
+}

@@ -13,7 +13,7 @@ it is called once for every language with a Lang (core.py) and writes its pages 
     def tool(t): ...          # scripts/toolplace/tool.py writes the page of every tool in core.TOOLS
 
 A module that is missing or fails stops the build. Two of them write into pages made by hand, between two comments, and nothing else there:
-home the five product cards on / and /zh-cn/, and the hole patterns where a page has the two comments for them; company the hole patterns
+home the row of five tools on / and /zh-cn/, and the hole patterns where a page has the two comments for them; company the hole patterns
 and the share of supported arms on /about/ and /zh-cn/about/.
 The frame of every page (bar, steps, cart, cards, forms) is scripts/toolplace/core.py, its data scripts/toolplace/data.py.
 A design by another maker is a folder in scripts/toolplace/designs/ and comes with "tool": docs/TOOLPLACE_LISTING.md.
@@ -42,7 +42,7 @@ PAGES = {
     'manual': 'manual',                # /toolplace/manual/
     'policy': 'policy',                # /toolplace/policy/
     'design': 'design',                # what is left of a design that was taken down
-    'home': 'home',                    # the product cards, and the hole patterns if there is a place for them, on / and /zh-cn/
+    'home': 'home',                    # the row of five tools, and the hole patterns if there is a place for them, on / and /zh-cn/
     'company': 'company',              # the two pictures of the arm library on /about/ and /zh-cn/about/
 }
 KIT = 'kit'          # /toolplace/kit/: for the people who build the pages

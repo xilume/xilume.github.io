@@ -374,20 +374,15 @@ class Tools(Case):
                     faults.append(f'{start}toolplace/index.html: the card of {tool["slug"]} has no price and does not say so')
         self.none(faults)
 
-    def test_the_home_page_shows_the_cards_of_the_shop(self):
-        """The five product cards of the home page are written by scripts/build-toolplace.py home. They are the cards of scripts/toolplace/core.py, letter for letter."""
+    def test_the_home_page_shows_the_five_tools_of_the_shop(self):
+        """The row of five tools on the home page is written by scripts/build-toolplace.py home: names, masses, calls and buttons come from the catalogue."""
         same = lambda html: re.sub(r'\?v=[\w-]+|\s+(?=<)|(?<=>)\s+', '', html)
+        self.assertEqual(sorted(home.ORDER), sorted(x['slug'] for x in TOOLS[:5]), 'the home page shows the first five tools of the catalogue')
         for start in LANGS:
             with self.subTest(page=f'{start}index.html'):
-                html = page(start or '.').html
-                shown = re.search(r'<div class="cardsrow">.*?</ul></div>', html, re.S)
-                self.assertIsNotNone(shown, 'the row of product cards is gone')
-                slugs = re.findall(r'<li class="pc" data-tool="([a-z0-9-]+)"', shown.group(0))
-                self.assertEqual(slugs, list(home.ORDER), 'run scripts/build-toolplace.py home')
-                self.assertEqual(sorted(slugs), sorted(x['slug'] for x in TOOLS[:5]), 'the home page shows the first five tools of the catalogue')
-                t = Lang(bool(start))
-                want = cards([card(t, next(x for x in TOOLS if x['slug'] == slug), anchor=False) for slug in slugs], 'cards--row')
-                self.assertEqual(same(shown.group(0)), same(want), 'run scripts/build-toolplace.py home')
+                shown = re.search(r'<ul class="h-five".*?</ul>', page(start or '.').html, re.S)
+                self.assertIsNotNone(shown, 'the row of the five tools is gone')
+                self.assertEqual(same(shown.group(0)), same(home.row(Lang(bool(start)))), 'run scripts/build-toolplace.py home')
 
     def test_a_chinese_line_on_a_card_ends_behind_a_phrase(self):
         """Chinese has no spaces, so a narrow card would end the line inside a word. Eight characters stand side by side on every phone."""

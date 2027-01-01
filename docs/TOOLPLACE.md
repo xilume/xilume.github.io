@@ -9,7 +9,7 @@ ToolPlace 是机械臂工具的商城。买方按一个方向走，一步一页�
 | 页面 | 地址 | 模块 |
 | --- | --- | --- |
 | 商城 | `/toolplace/` | `shop.py` |
-| 首页上的五张商品卡 | `/` 里两行 `product cards` 注释之间 | `home.py`，用 `build-toolplace.py home` 生成，不手改 |
+| 首页上的五件工具 | `/` 里两行 `row of tools` 注释之间 | `home.py`，用 `build-toolplace.py home` 生成，不手改 |
 | 首页上的法兰孔位墙，只有图，没有字 | `/` 里 `flange wall` 一对注释之间，没有这对注释就不写 | `home.py`，图由 `company.py` 画，同样用 `build-toolplace.py home` 生成 |
 | 公司页上的法兰孔位墙和“支持多少款”的横条 | `/about/` 里 `flange wall`、`base and arms` 两对注释之间 | `company.py`，用 `build-toolplace.py company` 生成，不手改 |
 | 工具的商品页，全部用同一个模板 | `/toolplace/<slug>/` | `tool.py` |

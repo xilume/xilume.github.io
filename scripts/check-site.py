@@ -8,6 +8,7 @@ Does not execute JS, contact external sites, or validate product facts, full
 Google rich-result eligibility, downloads or visual layout.
 Usage: python scripts/check-site.py [PATH_TO_SITE]
 """
+import html
 import argparse
 from html import unescape
 from html.parser import HTMLParser
@@ -305,6 +306,8 @@ def named_by_scripts(root, files):
     toolif/index.html       data-pic="*-night": the script puts the chosen tool, data-tool of a tab, where the * is
     network.js              TOOLS and ARMS of the figure about integrations, each by day and by night
     toolplace/toolplace.js  the small cover of every tool in the cart, except the tools in data-nocover
+    the two homepages       every picture that stands in the page for its script: the stills of the rooms, the pictures of the poster; and for each room
+                            of data-rooms the picture behind the robot, which stage/rooms.mjs loads
     every script            addresses under /images/ that are written out
     """
     def text(name):
@@ -328,6 +331,10 @@ def named_by_scripts(root, files):
         tools = []
     bare = set(" ".join(re.findall(r'\bdata-nocover="([^"]*)"', text("toolplace/index.html"))).split())
     named.update((f"images/toolplace/tools/{tool['id']}-s.webp", "toolplace/toolplace.js") for tool in tools if tool.get("id") and tool["id"] not in bare)
+    for page in ("index.html", "zh-cn/index.html"):
+        named.update((address, page) for address in re.findall(r"/(images/[\w./-]+\.\w+)", text(page)))
+        rooms = re.search(r"\bdata-rooms='([^']*)'", text(page))
+        named.update((f"images/stage/{room['id']}.webp", "stage/rooms.mjs") for room in (json.loads(html.unescape(rooms.group(1))) if rooms else ()))
     for script in files:
         if script.endswith((".js", ".mjs")) and not script.startswith("vendor/"):
             named.update((address, script) for address in re.findall(r"""['"`]/(images/[\w./-]+\.\w+)(?:\?[\w=.-]*)?['"`]""", text(script)))
